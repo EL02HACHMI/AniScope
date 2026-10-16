@@ -1,0 +1,103 @@
+import { test, expect } from "@playwright/test";
+
+test("orange identity, local fonts, pointer focus and keyboard focus work in three languages", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/?lang=fr");
+  await page.evaluate(async () => {
+    await document.fonts.load('400 16px "Sora"');
+  });
+  await expect(page.locator(".brand-logo")).toHaveAttribute(
+    "src",
+    "/assets/aniworth-logo-orange.png",
+  );
+  const input = page.getByRole("combobox", { name: "Rechercher un anime" });
+  const form = page.getByRole("search");
+  const originalShadow = await form.evaluate(
+    (el) => getComputedStyle(el).boxShadow,
+  );
+  await input.click();
+  await expect(input).toHaveCSS("outline-style", "none");
+  expect(await form.evaluate((el) => getComputedStyle(el).boxShadow)).toBe(
+    originalShadow,
+  );
+  await expect(
+    page.getByRole("button", { name: "Lancer la recherche" }),
+  ).toHaveCSS("background-color", "rgb(255, 107, 53)");
+  await expect(page.locator("html")).toHaveCSS(
+    "font-family",
+    'Sora, "Segoe UI", sans-serif',
+  );
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(input).toBeFocused();
+  await expect(input).toHaveCSS("outline-style", "solid");
+  await expect(input).toHaveCSS("outline-color", "rgb(255, 107, 53)");
+  await page.mouse.click(0, 400);
+  await page.screenshot({
+    path: testInfo.outputPath("aniworth-orange-fr.png"),
+  });
+  await page.getByRole("combobox", { name: "Langue" }).selectOption("en");
+  await expect(
+    page.getByRole("button", { name: "Search", exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveTitle("AniWorth — Is this anime worth your time?");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?lang=ar");
+  await page.evaluate(async () => {
+    await document.fonts.load('400 16px "Changa"');
+  });
+  await expect(page.locator("html")).toHaveCSS(
+    "font-family",
+    "Changa, Sora, Tahoma, sans-serif",
+  );
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+  ).toBe(false);
+  await page.screenshot({
+    path: testInfo.outputPath("aniworth-orange-ar-mobile.png"),
+  });
+});
+
+test("missing configuration is distinct from a search with no matching titles", async ({
+  page,
+}, testInfo) => {
+  await page.route("**/api/v1/search?**", (r) =>
+    r.fulfill({
+      json: {
+        items: [],
+        page: 1,
+        hasNextPage: false,
+        availability: "not_configured",
+        warnings: [],
+      },
+    }),
+  );
+  await page.goto("/search?q=attack%20on%20titan");
+  await expect(
+    page.getByRole("heading", {
+      name: "La recherche attend une source de catalogue",
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Votre recherche n’a pas pu être exécutée.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      name: "Aucun titre disponible pour ces critères",
+    }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: testInfo.outputPath("catalogue-not-configured.png"),
+    fullPage: true,
+  });
+  await page
+    .getByRole("link", { name: "Vérifier les sources", exact: true })
+    .click();
+  await expect(page).toHaveURL(/sources/);
+});

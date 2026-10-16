@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-10-16T03:10:28.833997+00:00",
+  "integration": "Jikan public catalogue, explicitly selected by user",
+  "apiKeyRequired": false,
+  "apiBase": "https://api.jikan.moe/v4",
+  "remoteChecks": [
+    {
+      "client": "Node fetch",
+      "result": "UND_ERR_CONNECT_TIMEOUT",
+      "httpStatus": null,
+      "message": "Connect Timeout Error (attempted address: api.jikan.moe:443, timeout: 10000ms)"
+    },
+    {
+      "client": "Windows curl",
+      "result": "CURLE_OPERATION_TIMEDOUT (28)",
+      "httpStatus": null,
+      "message": "Connection timed out after 10004 milliseconds"
+    }
+  ],
+  "termsPage": {
+    "url": "https://jikan.moe/terms",
+    "status": 404
+  },
+  "reviewsActuallyRetrieved": 0,
+  "catalogueItemsActuallyRetrieved": 0,
+  "githubShowcasePublished": false,
+  "localSearch": {
+    "url": "http://127.0.0.1:5173/api/v1/search?q=attack%20on%20titan&limit=3",
+    "status": null,
+    "error": "timed out"
+  },
+  "jikanStatus": {
+    "name": "jikan",
+    "enabled": true,
+    "available": false,
+    "reason": "Jikan est activé, mais la dernière requête réseau a échoué.",
+    "capabilities": [
+      "search",
+      "metadata",
+      "scores",
+      "distribution",
+      "recommendations"
+    ],
+    "lastError": "PROVIDER_NETWORK"
+  },
+  "localSearchAfterNetworkCooldownFix": {
+    "url": "http://127.0.0.1:5173/api/v1/search?q=Naruto&limit=3",
+    "checkedAt": "2026-10-16T03:12:05.072622+00:00",
+    "status": 503,
+    "body": {
+      "error": {
+        "code": "ALL_PROVIDERS_UNAVAILABLE",
+        "message": "jikan : Connexion au fournisseur impossible ou délai dépassé."
+      }
+    },
+    "elapsedSeconds": 10.83
+  }
+}

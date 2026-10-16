@@ -1,0 +1,20 @@
+[
+  {
+    "query": "attack on titan",
+    "status": 200,
+    "availability": "not_configured",
+    "itemCount": 0
+  },
+  {
+    "query": "Naruto",
+    "status": 200,
+    "availability": "not_configured",
+    "itemCount": 0
+  },
+  {
+    "query": "One Piece",
+    "status": 200,
+    "availability": "not_configured",
+    "itemCount": 0
+  }
+]

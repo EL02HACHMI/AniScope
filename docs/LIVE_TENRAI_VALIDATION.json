@@ -1,0 +1,194 @@
+{
+  "checkedAt": "2026-10-16T04:16:47.506Z",
+  "source": "https://api.tenrai.org/v1",
+  "mode": "real network; no fixtures",
+  "queries": [
+    {
+      "q": "Attack on Titan",
+      "count": 3,
+      "items": [
+        {
+          "id": "tenrai:16498",
+          "title": "Attack on Titan",
+          "url": "https://myanimelist.net/anime/16498"
+        },
+        {
+          "id": "tenrai:25777",
+          "title": "Attack on Titan Season 2",
+          "url": "https://myanimelist.net/anime/25777"
+        },
+        {
+          "id": "tenrai:35760",
+          "title": "Attack on Titan Season 3",
+          "url": "https://myanimelist.net/anime/35760"
+        }
+      ]
+    },
+    {
+      "q": "Naruto",
+      "count": 3,
+      "items": [
+        {
+          "id": "tenrai:20",
+          "title": "Naruto",
+          "url": "https://myanimelist.net/anime/20"
+        },
+        {
+          "id": "tenrai:1735",
+          "title": "Naruto Shippuden",
+          "url": "https://myanimelist.net/anime/1735"
+        },
+        {
+          "id": "tenrai:34566",
+          "title": "Boruto: Naruto Next Generations",
+          "url": "https://myanimelist.net/anime/34566"
+        }
+      ]
+    },
+    {
+      "q": "One Piece",
+      "count": 3,
+      "items": [
+        {
+          "id": "tenrai:21",
+          "title": "One Piece",
+          "url": "https://myanimelist.net/anime/21"
+        },
+        {
+          "id": "tenrai:12859",
+          "title": "One Piece Film: Z",
+          "url": "https://myanimelist.net/anime/12859"
+        },
+        {
+          "id": "tenrai:4155",
+          "title": "One Piece Film: Strong World",
+          "url": "https://myanimelist.net/anime/4155"
+        }
+      ]
+    }
+  ],
+  "detail": {
+    "id": "tenrai:16498",
+    "title": "Attack on Titan",
+    "synopsisLength": 1157,
+    "poster": "https://cdn.myanimelist.net/images/anime/10/47347l.jpg",
+    "scores": [
+      {
+        "provider": "tenrai",
+        "value": 8.58,
+        "scale": 10,
+        "votes": 3119533,
+        "url": "https://myanimelist.net/anime/16498"
+      }
+    ]
+  },
+  "reviews": {
+    "count": 20,
+    "hasNextPage": true,
+    "first": {
+      "id": "tenrai:163251",
+      "url": "https://myanimelist.net/reviews.php?id=163251",
+      "publishedAt": "2014-10-02T08:53:00+00:00",
+      "excerptLength": 801,
+      "category": "positive",
+      "categoryOrigin": "source"
+    },
+    "statistics": {
+      "sampleSize": 20,
+      "classified": 20,
+      "classificationOrigins": {
+        "source": 20,
+        "ai": 0
+      },
+      "counts": {
+        "positive": 15,
+        "mixed": 4,
+        "negative": 1,
+        "unclassified": 0
+      },
+      "percentages": {
+        "positive": 75,
+        "mixed": 20,
+        "negative": 5
+      },
+      "mean": 8.05,
+      "deviation": 2.060946384552495,
+      "controversy": 45.798808545611,
+      "ratedSample": 20
+    }
+  },
+  "distribution": [
+    {
+      "score": 1,
+      "count": 10141
+    },
+    {
+      "score": 2,
+      "count": 4206
+    },
+    {
+      "score": 3,
+      "count": 6995
+    },
+    {
+      "score": 4,
+      "count": 17000
+    },
+    {
+      "score": 5,
+      "count": 44027
+    },
+    {
+      "score": 6,
+      "count": 104533
+    },
+    {
+      "score": 7,
+      "count": 348998
+    },
+    {
+      "score": 8,
+      "count": 786175
+    },
+    {
+      "score": 9,
+      "count": 893288
+    },
+    {
+      "score": 10,
+      "count": 904012
+    }
+  ],
+  "recommendations": {
+    "count": 12,
+    "ids": [
+      "tenrai:28623",
+      "tenrai:37779",
+      "tenrai:26243",
+      "tenrai:41457",
+      "tenrai:5114",
+      "tenrai:20787",
+      "tenrai:22319",
+      "tenrai:37521",
+      "tenrai:19775",
+      "tenrai:1818",
+      "tenrai:30",
+      "tenrai:22729"
+    ]
+  },
+  "status": {
+    "name": "tenrai",
+    "enabled": true,
+    "available": true,
+    "reason": "Tenrai a répondu. Données MyAnimeList fournies par une API non officielle.",
+    "capabilities": [
+      "search",
+      "metadata",
+      "scores",
+      "distribution",
+      "recommendations",
+      "reviews"
+    ],
+    "lastSuccess": "2026-10-16T04:16:51.264Z"
+  }
+}

@@ -1,0 +1,235 @@
+import { tr } from "./i18n";
+import { t, useLocale } from "./i18n";
+import { LanguageSelector } from "./LanguageSelector";
+import { Component, lazy, Suspense, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Empty, Loading, SearchBox } from "./components";
+const SearchPage = lazy(() => import("./pages/SearchPage"));
+const DetailPage = lazy(() => import("./pages/DetailPage"));
+const AccountPage = lazy(() => import("./pages/AccountPage"));
+const InfoPage = lazy(() => import("./pages/InfoPage"));
+class ErrorBoundary extends Component<
+  {
+    children: ReactNode;
+  },
+  {
+    error: boolean;
+  }
+> {
+  state = { error: false };
+  static getDerivedStateFromError() {
+    return { error: true };
+  }
+  render() {
+    return this.state.error ? (
+      <main className="container">
+        <Empty
+          title={tr("Un probl\u00E8me d\u2019affichage est survenu")}
+          text={tr("Rechargez la page pour r\u00E9essayer.")}
+        />
+        <button onClick={() => window.location.reload()}>
+          {tr("Recharger")}
+        </button>
+      </main>
+    ) : (
+      this.props.children
+    );
+  }
+}
+export function Home() {
+  const language = useLocale();
+  useEffect(() => {
+    document.title = tr("AniWorth — Cet anime vaut-il votre temps ?");
+  }, [language]);
+  return (
+    <section className="search-screen" aria-label={tr("Rechercher un anime")}>
+      <img
+        className="search-backdrop"
+        src="/assets/anime-search-bg.jpg"
+        alt=""
+        fetchPriority="high"
+      />
+      <div className="search-shade" aria-hidden="true" />
+      <div className="search-stage">
+        <h1 className="sr-only">{tr("Rechercher un anime")}</h1>
+        <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
+      </div>
+    </section>
+  );
+}
+function Shell() {
+  const selectedLocale = useLocale();
+  useEffect(() => {
+    const description = tr(
+      "Explorez les avis du public, découvrez des notes sourcées et trouvez votre prochain anime.",
+    );
+    const meta = document.querySelector('meta[name="description"]');
+    meta?.setAttribute("content", description);
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute("content", document.title);
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute("content", description);
+  }, [selectedLocale]);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.inputMode = "pointer";
+    const pointer = () => {
+      root.dataset.inputMode = "pointer";
+    };
+    const keyboard = (event: KeyboardEvent) => {
+      if (event.key === "Tab") root.dataset.inputMode = "keyboard";
+    };
+    document.addEventListener("pointerdown", pointer, true);
+    document.addEventListener("keydown", keyboard, true);
+    return () => {
+      document.removeEventListener("pointerdown", pointer, true);
+      document.removeEventListener("keydown", keyboard, true);
+    };
+  }, []);
+  const [menu, setMenu] = useState(false);
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+  useEffect(() => {
+    setMenu(false);
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+  return (
+    <div className={isHome ? "site-shell home-mode" : "site-shell"}>
+      <a className="skip-link" href="#main">
+        {tr("Aller au contenu") + " "}
+      </a>
+      <header>
+        <div className="container header-inner">
+          <Link className="brand" to="/" aria-label={tr("AniWorth accueil")}>
+            <img
+              className="brand-logo"
+              src="/assets/aniworth-logo-orange.png"
+              alt="AniWorth"
+              width="2172"
+              height="724"
+            />
+          </Link>
+          <nav className="desktop-nav" aria-label={tr("Navigation principale")}>
+            <NavLink to="/" end>
+              {tr("Accueil") + " "}
+            </NavLink>
+            <NavLink to="/discover">{t("discover")}</NavLink>
+            <NavLink to="/methodology">{tr("Notre approche") + " "}</NavLink>
+          </nav>
+          <div className="header-actions">
+            <LanguageSelector />
+            <NavLink className="watchlist-link" to="/account">
+              <span>{tr("Ma liste")}</span>
+            </NavLink>
+            <button
+              className="mobile-toggle"
+              aria-label={menu ? tr("Fermer le menu") : tr("Ouvrir le menu")}
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? tr("Fermer") : tr("Menu")}
+            </button>
+          </div>
+        </div>
+        {menu && (
+          <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
+            <Link to="/">{tr("Accueil")}</Link>
+            <Link to="/discover">{tr("Explorer")}</Link>
+            <Link to="/account">{tr("Ma liste")}</Link>
+            <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
+          </nav>
+        )}
+      </header>
+      <main id="main">
+        <ErrorBoundary>
+          <Suspense
+            fallback={
+              <div className="container">
+                <Loading />
+              </div>
+            }
+          >
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/search" element={<SearchPage />} />
+              <Route path="/discover" element={<SearchPage discover />} />
+              <Route path="/anime/:id" element={<DetailPage />} />
+              <Route path="/account" element={<AccountPage />} />
+              {["about", "privacy", "terms", "sources", "methodology"].map(
+                (p) => (
+                  <Route
+                    key={p}
+                    path={"/" + p}
+                    element={<InfoPage page={p} />}
+                  />
+                ),
+              )}
+              <Route
+                path="*"
+                element={
+                  <div className="container">
+                    <Empty
+                      title={tr("Cette page n\u2019existe pas")}
+                      text={tr(
+                        "Retrouvez vos prochaines d\u00E9couvertes depuis l\u2019accueil ou la recherche.",
+                      )}
+                    />
+                    <Link to="/" className="button">
+                      {tr("Retour \u00E0 l\u2019accueil") + " "}
+                    </Link>
+                  </div>
+                }
+              />
+            </Routes>
+          </Suspense>
+        </ErrorBoundary>
+      </main>
+      {!isHome && (
+        <footer>
+          <div className="container">
+            <div className="footer-top">
+              <div>
+                <Link
+                  to="/"
+                  className="brand"
+                  aria-label={tr("AniWorth accueil")}
+                >
+                  <img
+                    className="brand-logo"
+                    src="/assets/aniworth-logo-orange.png"
+                    alt="AniWorth"
+                    width="2172"
+                    height="724"
+                    loading="lazy"
+                  />
+                </Link>
+                <p>{tr("Chaque avis ouvre une nouvelle perspective.")}</p>
+              </div>
+              <div className="footer-links">
+                <Link to="/about">{tr("\u00C0 propos")}</Link>
+                <Link to="/sources">{tr("Sources")}</Link>
+                <Link to="/methodology">{tr("M\u00E9thodologie IA")}</Link>
+                <Link to="/privacy">{tr("Confidentialit\u00E9")}</Link>
+                <Link to="/terms">{tr("Conditions")}</Link>
+              </div>
+            </div>
+            <div className="footer-bottom">
+              <span>
+                © {new Date().getFullYear()}
+                {tr("AniWorth. Une d\u00E9couverte \u00E9clair\u00E9e.") + " "}
+              </span>
+              <Link to="/sources">{tr("\u00C9tat des services") + " "}</Link>
+              <span>{tr("Fait pour les curieux.")}</span>
+            </div>
+          </div>
+        </footer>
+      )}
+    </div>
+  );
+}
+export default function App() {
+  return <Shell />;
+}

@@ -1,0 +1,56 @@
+import { useQuery } from "@tanstack/react-query";
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+    public code: string,
+  ) {
+    super(message);
+  }
+}
+export async function api<T>(
+  path: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const response = await fetch("/api/v1" + path, {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...options.headers,
+    },
+  });
+  const data = await response.json();
+  if (!response.ok)
+    throw new ApiError(
+      response.status,
+      data.error?.message || "Service indisponible.",
+      data.error?.code || "ERROR",
+    );
+  return data;
+}
+export function useAPI<T>(path: string, enabled = true) {
+  return useQuery({
+    queryKey: [path],
+    queryFn: ({ signal }) => api<T>(path, { signal }),
+    enabled,
+    staleTime: 60000,
+    retry: (count, error) =>
+      error instanceof ApiError &&
+      error.status >= 500 &&
+      count < 1 &&
+      ![
+        "ALL_PROVIDERS_UNAVAILABLE",
+        "PROVIDER_NETWORK",
+        "PROVIDER_BUSY",
+        "PROVIDER_RATE_LIMIT",
+      ].includes(error.code),
+  });
+}
+export interface Config {
+  authEnabled: boolean;
+  aiEnabled: boolean;
+  aiProvider?: "local" | "disabled" | "openai-compatible" | "ollama";
+  contactEmail: string;
+  genres: string[];
+}

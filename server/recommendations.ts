@@ -1,0 +1,55 @@
+import { detail, parseId, search } from "./catalog.js";
+export async function recommendations(key: string) {
+  const { provider, id } = parseId(key);
+  const warnings: string[] = [];
+  const picks: {
+    anime:
+      | Awaited<ReturnType<typeof detail>>
+      | import("../src/shared/types.js").Anime;
+    reason: string;
+  }[] = [];
+  try {
+    for (const anime of await provider.recommendations(id))
+      picks.push({
+        anime,
+        reason: `Recommandation publiée par ${provider.name}. Aucune personnalisation présumée.`,
+      });
+  } catch {
+    warnings.push("Recommandations de la source temporairement indisponibles.");
+  }
+  if (picks.length < 6) {
+    try {
+      const base = await detail(key);
+      if (base.genres.length) {
+        const similar = await search({
+          page: 1,
+          limit: 12,
+          sort: "score",
+          genre: base.genres[0],
+        });
+        for (const anime of similar.items) {
+          if (
+            anime.id === key ||
+            (anime.malId && anime.malId === base.malId) ||
+            picks.some(
+              (p) =>
+                p.anime.id === anime.id ||
+                (p.anime.malId && p.anime.malId === anime.malId),
+            )
+          )
+            continue;
+          const shared = anime.genres.filter((g) => base.genres.includes(g));
+          if (shared.length)
+            picks.push({
+              anime,
+              reason: `Genres en commun : ${shared.join(", ")}. Similarité de métadonnées, sans personnalisation.`,
+            });
+        }
+        warnings.push(...similar.warnings);
+      }
+    } catch {
+      warnings.push("Complément par genres indisponible.");
+    }
+  }
+  return { items: picks.slice(0, 12), warnings };
+}

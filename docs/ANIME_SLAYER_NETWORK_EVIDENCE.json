@@ -1,0 +1,95 @@
+[
+  {
+    "method": "GET",
+    "url": "https://app-mo.com/",
+    "requestedAt": "2026-10-16T02:54:39.137896+00:00",
+    "authenticationSent": false,
+    "status": 200,
+    "contentType": "text/html",
+    "bodySha256": "f1f1fdd8fbecbb1ed0e0f372825d3d5715fec1117a6d0ee4814f5c11cb265560"
+  },
+  {
+    "method": "GET",
+    "url": "https://anslayer.com/terms.html",
+    "requestedAt": "2026-10-16T02:54:39.597660+00:00",
+    "authenticationSent": false,
+    "status": 200,
+    "contentType": "text/html",
+    "bodySha256": "5bf7be32661c165f9b83e13f3de0a3240396d5728766716dff50b7d957d715f5"
+  },
+  {
+    "method": "GET",
+    "url": "https://anslayer.com/privacy.html",
+    "requestedAt": "2026-10-16T02:54:39.809499+00:00",
+    "authenticationSent": false,
+    "status": 200,
+    "contentType": "text/html",
+    "bodySha256": "a1f07c65dcb9580eb127acf7e9ccc71acd71a11be6f399f4cc2628331f615552"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:5173/api/v1/config",
+    "requestedAt": "2026-10-16T02:54:40.007777+00:00",
+    "authenticationSent": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "bodySha256": "48dd8f1ccde2702bb83abfb4a691e904788e313912130f0481c236e0c56e6851",
+    "observed": {
+      "authEnabled": false,
+      "aiEnabled": false
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:5173/api/v1/providers/status",
+    "requestedAt": "2026-10-16T02:54:40.018327+00:00",
+    "authenticationSent": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "bodySha256": "3bc591e03c2796a257b47ce53561e6ab2813d74bda51a04453105296b22bbc70",
+    "observed": {
+      "providers": [
+        {
+          "name": "anilist",
+          "enabled": false,
+          "available": false,
+          "reason": "Autorisation de catalogue/suivi à confirmer avant activation.",
+          "capabilities": [
+            "search",
+            "metadata",
+            "scores",
+            "distribution",
+            "recommendations"
+          ]
+        },
+        {
+          "name": "myanimelist",
+          "enabled": false,
+          "available": false,
+          "reason": "Identifiant développeur MAL_CLIENT_ID absent ou fournisseur désactivé.",
+          "capabilities": [
+            "search",
+            "metadata",
+            "scores",
+            "recommendations"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:5173/api/v1/search?q=attack%20on%20titan&limit=3",
+    "requestedAt": "2026-10-16T02:54:40.052674+00:00",
+    "authenticationSent": false,
+    "status": 200,
+    "contentType": "application/json; charset=utf-8",
+    "bodySha256": "ba0e6e82b14851c8b0672d396f5b108aa91d1b8978dd65ec5ed90748ecc99fea",
+    "observed": {
+      "itemCount": 0,
+      "warnings": [
+        "Aucune source autorisée n’est configurée. Consultez Sources et état du service."
+      ]
+    }
+  }
+]

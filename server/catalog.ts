@@ -1,0 +1,94 @@
+import { tenrai } from "../src/providers/tenrai/index.js";
+import { jikan } from "../src/providers/jikan/index.js";
+import { anilist } from "../src/providers/anilist/index.js";
+import { myanimelist } from "../src/providers/myanimelist/index.js";
+import type { Provider, SearchInput, Anime } from "../src/shared/types.js";
+import { AppError } from "./lib.js";
+export const providers: Provider[] = [anilist, myanimelist, jikan, tenrai];
+export function parseId(id: string) {
+  const match = /^(anilist|myanimelist|jikan|tenrai):([1-9]\d{0,8})$/.exec(id);
+  if (!match)
+    throw new AppError(400, "Identifiant anime invalide.", "INVALID_INPUT");
+  return {
+    provider: providers.find((p) => p.name === match[1])!,
+    id: Number(match[2]),
+  };
+}
+export async function search(i: SearchInput) {
+  const enabled = providers.filter((p) => p.status().enabled);
+  if (!enabled.length)
+    return {
+      items: [],
+      availability: "not_configured" as const,
+      page: i.page,
+      hasNextPage: false,
+      warnings: [
+        "Aucune source autorisée n’est configurée. Consultez Sources et état du service.",
+      ],
+    };
+  const results = await Promise.allSettled(enabled.map((p) => p.search(i)));
+  const items: Anime[] = [];
+  const warnings: string[] = [];
+  let hasNextPage = false;
+  for (let n = 0; n < results.length; n++) {
+    const r = results[n];
+    if (r.status === "rejected") {
+      warnings.push(
+        `${enabled[n].name} : ${r.reason instanceof Error ? r.reason.message : "indisponible"}`,
+      );
+      continue;
+    }
+    hasNextPage ||= r.value.hasNextPage;
+    warnings.push(...r.value.warnings);
+    for (const a of r.value.items) {
+      const existing = items.find(
+        (x) => x.malId && a.malId && x.malId === a.malId,
+      );
+      if (existing) {
+        // Jikan exposes MAL scores: never count them as an independent audience.
+        const origin = (name: string) =>
+          ["jikan", "tenrai"].includes(name) ? "myanimelist" : name;
+        existing.scores.push(
+          ...a.scores.filter(
+            (score) =>
+              !existing.scores.some(
+                (previous) =>
+                  origin(previous.provider) === origin(score.provider),
+              ),
+          ),
+        );
+        existing.titles = [...new Set([...existing.titles, ...a.titles])];
+      } else items.push(a);
+    }
+  }
+  if (!items.length && results.every((r) => r.status === "rejected"))
+    throw new AppError(503, warnings.join(" "), "ALL_PROVIDERS_UNAVAILABLE");
+  if (i.sort === "title") items.sort((a, b) => a.title.localeCompare(b.title));
+  return {
+    items,
+    page: i.page,
+    hasNextPage,
+    warnings,
+    availability: results.some((r) => r.status === "rejected")
+      ? ("partial" as const)
+      : ("available" as const),
+  };
+}
+export async function detail(key: string) {
+  const { provider, id } = parseId(key);
+  const anime = await provider.detail(id);
+  const warnings: string[] = [];
+  if (
+    provider.name === "anilist" &&
+    anime.malId &&
+    myanimelist.status().enabled
+  ) {
+    try {
+      const mal = await myanimelist.detail(anime.malId);
+      anime.scores.push(...mal.scores);
+    } catch {
+      warnings.push("Note MyAnimeList temporairement indisponible.");
+    }
+  }
+  return { ...anime, warnings };
+}

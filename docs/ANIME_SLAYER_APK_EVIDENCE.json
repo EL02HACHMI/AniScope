@@ -1,0 +1,26 @@
+{
+  "auditDate": "2026-10-16",
+  "file": "Anime_Slayer_V1.5.5.apk",
+  "sizeBytes": 13788550,
+  "sha256": "19194389f5048345a2829be669690ccbe9290165246de61be281a9cd6015cf7f",
+  "zipEntries": 1384,
+  "manifest": {
+    "versionCode": 41,
+    "versionName": "1.5.5",
+    "compileSdkVersion": 31,
+    "package": "com.anslayer"
+  },
+  "dexFiles": [
+    "classes.dex",
+    "classes2.dex"
+  ],
+  "signatureFiles": [
+    "META-INF/CERT.RSA"
+  ],
+  "toolsOnPath": {
+    "jadx": false,
+    "java": false,
+    "adb": false
+  },
+  "scope": "Archive inventory and manifest metadata only; no decompilation, no DEX strings extracted, no credentials accessed, no APK execution. Signing identity not authenticated."
+}

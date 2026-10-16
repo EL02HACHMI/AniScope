@@ -1,0 +1,171 @@
+import { env } from "../server/config";
+import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
+import { buildApp } from "../server/app";
+import { providers } from "../server/catalog";
+import { anime, review } from "./fixtures";
+const app = await buildApp();
+beforeAll(async () => app.ready());
+afterAll(async () => app.close());
+describe("public API and graceful configuration", () => {
+  it("responds to health and provider status", async () => {
+    expect((await app.inject("/health")).statusCode).toBe(200);
+    expect((await app.inject("/health/ready")).statusCode).toBe(200);
+    const r = await app.inject("/api/v1/providers/status");
+    expect(r.json().providers.every((p: any) => !p.enabled)).toBe(true);
+  });
+  it("provides config, OpenAPI and honest empty discovery", async () => {
+    expect(
+      (await app.inject("/api/v1/discover/community?mode=controversial")).json()
+        .items,
+    ).toEqual([]);
+    expect(
+      (await app.inject("/api/v1/discover/community?mode=invalid")).statusCode,
+    ).toBe(400);
+    expect((await app.inject("/api/v1/config")).statusCode).toBe(200);
+    expect((await app.inject("/api/docs/json")).json().openapi).toBeTruthy();
+    const r = await app.inject("/api/v1/search");
+    expect(r.json().items).toEqual([]);
+    expect(r.json().availability).toBe("not_configured");
+    expect(r.json().warnings.length).toBeGreaterThan(0);
+  });
+  it("rejects malformed input and unsafe origins", async () => {
+    expect((await app.inject("/api/v1/search?page=0")).statusCode).toBe(400);
+    expect((await app.inject("/api/v1/anime/bad")).statusCode).toBe(400);
+    expect(
+      (
+        await app.inject({
+          method: "POST",
+          url: "/api/v1/auth/login",
+          payload: {},
+          headers: { origin: "https://evil.invalid" },
+        })
+      ).statusCode,
+    ).toBe(403);
+  });
+  it("covers all detail endpoints with explicitly mocked provider fixtures", async () => {
+    const p = providers[0];
+    const mocks = [
+      vi.spyOn(p, "detail").mockResolvedValue(anime),
+      vi
+        .spyOn(p, "reviews")
+        .mockResolvedValue({ items: [review], hasNextPage: false }),
+      vi.spyOn(p, "recommendations").mockResolvedValue([anime]),
+    ];
+    try {
+      for (const part of [
+        "",
+        "/scores",
+        "/reviews",
+        "/statistics",
+        "/recommendations",
+      ]) {
+        const r = await app.inject("/api/v1/anime/anilist:1" + part);
+        expect(r.statusCode, part).toBe(200);
+      }
+      expect(
+        (
+          await app.inject("/api/v1/anime/anilist:1/reviews?sentiment=negative")
+        ).json().items,
+      ).toEqual([]);
+      const summary = await app.inject("/api/v1/anime/anilist:1/summary");
+      expect(summary.statusCode).toBe(503);
+      expect(summary.json().error.code).toBe("AI_DISABLED");
+    } finally {
+      mocks.forEach((m) => m.mockRestore());
+    }
+  });
+  it("validates affinity requests and reports disabled AI without fabricated scores", async () => {
+    const request = (payload: unknown) =>
+      app.inject({
+        method: "POST",
+        url: "/api/v1/anime/anilist:1/affinity",
+        payload: payload as any,
+        headers: { origin: "http://localhost:5173" },
+      });
+    expect((await request({ preferences: "" })).statusCode).toBe(400);
+    const response = await request({
+      preferences: "I enjoy science fiction adventures.",
+      language: "fr",
+    });
+    expect(response.statusCode).toBe(503);
+    expect(response.json().error.code).toBe("AI_DISABLED");
+    expect(response.json().percentage).toBeUndefined();
+  });
+  it("returns a structured provider outage, without fake data", async () => {
+    const mock = vi
+      .spyOn(providers[0], "detail")
+      .mockRejectedValue(new Error("private upstream details"));
+    const r = await app.inject("/api/v1/anime/anilist:1");
+    expect(r.statusCode).toBe(500);
+    expect(r.body).not.toContain("private upstream");
+    mock.mockRestore();
+  });
+  it("gates every community endpoint when database/auth is disabled", async () => {
+    const routes: [string, string][] = [
+      ["POST", "/auth/register"],
+      ["POST", "/auth/login"],
+      ["POST", "/auth/logout"],
+      ["GET", "/auth/me"],
+      ["DELETE", "/auth/me"],
+      ["GET", "/watchlist"],
+      ["PUT", "/watchlist/anilist:1"],
+      ["DELETE", "/watchlist/anilist:1"],
+      ["GET", "/preferences"],
+      ["PUT", "/preferences"],
+      ["GET", "/community/reviews/mine"],
+      ["POST", "/community/reviews"],
+      ["PUT", "/community/reviews/x"],
+      ["DELETE", "/community/reviews/x"],
+      ["POST", "/community/reviews/x/report"],
+      ["GET", "/moderation/reports"],
+      ["PUT", "/moderation/reviews/x"],
+    ];
+    for (const [method, path] of routes) {
+      const r = await app.inject({
+        method: method as any,
+        url: "/api/v1" + path,
+        headers: { origin: "http://localhost:5173" },
+      });
+      expect(r.statusCode, path).toBe(503);
+    }
+  });
+  it("limits abusive reads", async () => {
+    const fresh = await buildApp();
+    try {
+      for (let i = 0; i < 100; i++) await fresh.inject("/health");
+      expect((await fresh.inject("/health")).statusCode).toBe(429);
+    } finally {
+      await fresh.close();
+    }
+  });
+});
+
+it("accepts the local browser loopback alias only in development", async () => {
+  const previous = env.NODE_ENV;
+  env.NODE_ENV = "development";
+  let development;
+  try {
+    development = await buildApp();
+  } finally {
+    env.NODE_ENV = previous;
+  }
+  try {
+    const response = await development.inject({
+      method: "POST",
+      url: "/api/v1/anime/anilist:1/affinity",
+      headers: { origin: "http://127.0.0.1:5173" },
+      payload: { preferences: "I enjoy character development." },
+    });
+    expect(response.statusCode).toBe(503);
+    expect(response.json().error.code).toBe("AI_DISABLED");
+  } finally {
+    await development.close();
+  }
+  const response = await app.inject({
+    method: "POST",
+    url: "/api/v1/anime/anilist:1/affinity",
+    headers: { origin: "http://127.0.0.1:5173" },
+    payload: { preferences: "I enjoy character development." },
+  });
+  expect(response.statusCode).toBe(403);
+});

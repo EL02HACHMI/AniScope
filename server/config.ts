@@ -1,0 +1,65 @@
+import "dotenv/config";
+import { z } from "zod";
+const bool = z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((x) => x === "true");
+export const env = z
+  .object({
+    NODE_ENV: z
+      .enum(["development", "test", "production"])
+      .default("development"),
+    PORT: z.coerce.number().default(3001),
+    HOST: z.string().default("127.0.0.1"),
+    PUBLIC_URL: z.string().url().default("http://localhost:5173"),
+    CORS_ORIGIN: z.string().default("http://localhost:5173"),
+    DATABASE_URL: z.string().optional(),
+    AUTH_ENABLED: bool,
+    SESSION_SECRET: z.string().default(""),
+    ADMIN_EMAILS: z.string().default(""),
+    ANILIST_ENABLED: bool,
+    ANILIST_PERMISSION_CONFIRMED: bool,
+    EXTERNAL_REVIEW_TEXT_ALLOWED: bool,
+    MAL_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((x) => x === "true"),
+    MAL_CLIENT_ID: z.string().default(""),
+    JIKAN_ENABLED: bool,
+    JIKAN_MIN_INTERVAL_MS: z.coerce.number().min(1100).default(1100),
+    TENRAI_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((x) => x === "true"),
+    TENRAI_REVIEWS_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((x) => x === "true"),
+    TENRAI_MIN_INTERVAL_MS: z.coerce.number().min(550).default(600),
+    CACHE_TTL_SECONDS: z.coerce.number().min(0).max(3600).default(60),
+    PROVIDER_TIMEOUT_MS: z.coerce.number().min(100).max(30000).default(12000),
+    ANILIST_MIN_INTERVAL_MS: z.coerce.number().min(2100).default(2100),
+    MAL_MIN_INTERVAL_MS: z.coerce.number().min(1000).default(1200),
+    AI_PROVIDER: z
+      .enum(["disabled", "local", "openai-compatible", "ollama"])
+      .default("local"),
+    AI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
+    AI_API_KEY: z.string().default(""),
+    AI_MODEL: z.string().default(""),
+    AI_MIN_REVIEWS: z.coerce.number().min(3).default(5),
+    AI_MAX_REVIEWS: z.coerce.number().min(3).max(30).default(20),
+    AI_DAILY_LIMIT: z.coerce.number().min(1).max(1000).default(30),
+    AI_RETENTION_DAYS: z.coerce.number().min(1).max(30).default(7),
+    CONTACT_EMAIL: z.string().default(""),
+  })
+  .parse(process.env);
+if (env.AUTH_ENABLED && (!env.DATABASE_URL || env.SESSION_SECRET.length < 32))
+  throw new Error(
+    "AUTH_ENABLED requires DATABASE_URL and SESSION_SECRET (32+ characters)",
+  );
+if (
+  env.NODE_ENV === "production" &&
+  (!env.PUBLIC_URL.startsWith("https://") ||
+    !env.CORS_ORIGIN.startsWith("https://"))
+)
+  throw new Error("Production requires HTTPS PUBLIC_URL and CORS_ORIGIN");

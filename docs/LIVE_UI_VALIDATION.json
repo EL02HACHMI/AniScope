@@ -1,0 +1,104 @@
+{
+  "checkedAt": "2026-10-16T04:27:34.731Z",
+  "mode": "real browser, real HTTP, no mocks",
+  "anime": "tenrai:16498",
+  "displayedReviews": 20,
+  "posterLoaded": true,
+  "analysis": {
+    "sampleSize": 20,
+    "model": "local:Xenova/paraphrase-multilingual-MiniLM-L12-v2:semantic-extractive-v1:fr",
+    "evidenceCount": 20
+  },
+  "affinity": {
+    "percentage": 29,
+    "sampleSize": 20,
+    "evidenceCount": 3,
+    "model": "local:Xenova/paraphrase-multilingual-MiniLM-L12-v2:semantic-extractive-v1:fr"
+  },
+  "searchPage2Results": 5,
+  "catalogueResults": 18,
+  "arabicMobile": {
+    "rtl": true,
+    "horizontalOverflow": 0
+  },
+  "requests": [
+    {
+      "path": "/api/v1/search?q=Attack%20on%20Titan&limit=6",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/config",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 401
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/reviews?page=1&sentiment=all&sort=recent",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/recommendations",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/statistics",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/summary?lang=fr",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/affinity",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/config",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/search?q=ATTACK+ON+TITAN&page=2&lang=fr&limit=18",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/config",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/search?lang=en&limit=18",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/config",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/recommendations",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/reviews?page=1&sentiment=all&sort=recent",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:16498/statistics",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/auth/me",
+      "status": 401
+    }
+  ],
+  "pageErrors": [],
+  "passed": true
+}

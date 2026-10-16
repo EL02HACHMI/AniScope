@@ -1,0 +1,16 @@
+{
+  "model": "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+  "revision": "2c4055b12046f11709e9df2c122e59ffbdc2f900",
+  "method": "semantic-extractive-v1",
+  "device": "cpu",
+  "dimensions": 384,
+  "languages": [
+    "en",
+    "fr",
+    "ar"
+  ],
+  "cosineEnglishFrench": 0.9572619734164057,
+  "cosineEnglishArabic": 0.5141037830995294,
+  "elapsedMs": 35722,
+  "checkedAt": "2026-10-16T04:17:48.495Z"
+}

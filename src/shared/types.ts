@@ -1,0 +1,86 @@
+export type Source =
+  "anilist" | "myanimelist" | "jikan" | "tenrai" | "community";
+export type Sentiment = "positive" | "mixed" | "negative" | "unclassified";
+export interface Score {
+  provider: Source;
+  value: number;
+  scale: number;
+  votes: number | null;
+  url: string;
+}
+export interface Anime {
+  id: string;
+  malId?: number;
+  title: string;
+  titles: string[];
+  poster: string | null;
+  banner: string | null;
+  synopsis: string;
+  genres: string[];
+  year: number | null;
+  format: string;
+  status: string;
+  scores: Score[];
+  popularity: number | null;
+  url: string;
+  updatedAt: string;
+  distribution: { score: number; count: number }[];
+  recommendations?: Anime[];
+}
+export interface Review {
+  id: string;
+  provider: Source;
+  externalId: string;
+  animeId: string;
+  author: string | null;
+  rating: number | null;
+  scale: number;
+  publishedAt: string | null;
+  collectedAt: string;
+  url: string | null;
+  text: string | null;
+  viewingStatus?: string;
+  sentiment: Sentiment;
+  sentimentOrigin?: "source" | "ai";
+  sourceLabel?: string;
+  confidence?: number;
+  model?: string;
+  analyzedAt?: string;
+}
+export interface SearchInput {
+  q?: string;
+  page: number;
+  limit: number;
+  sort: "popular" | "score" | "title";
+  genre?: string;
+  year?: number;
+  format?: string;
+}
+export interface SearchResult {
+  availability?: "available" | "not_configured" | "partial";
+  items: Anime[];
+  page: number;
+  hasNextPage: boolean;
+  warnings: string[];
+}
+export interface ProviderStatus {
+  name: Source;
+  enabled: boolean;
+  available: boolean;
+  reason: string;
+  capabilities: string[];
+  lastSuccess?: string;
+  lastError?: string;
+}
+export interface Provider {
+  name: Source;
+  status(): ProviderStatus;
+  search(input: SearchInput): Promise<SearchResult>;
+  detail(id: number): Promise<Anime>;
+  reviews(
+    id: number,
+    page: number,
+  ): Promise<{ items: Review[]; hasNextPage: boolean }>;
+  distribution?(id: number): Promise<{ score: number; count: number }[]>;
+  recommendations(id: number): Promise<Anime[]>;
+}

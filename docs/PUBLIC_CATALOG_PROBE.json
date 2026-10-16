@@ -1,0 +1,13 @@
+{
+  "requestedAt": "2026-10-16T03:00:15.143390+00:00",
+  "source": "Jikan, independent candidate; NOT Anime Slayer",
+  "method": "GET",
+  "url": "https://api.jikan.moe/v4/anime?q=attack%20on%20titan&limit=3&sfw=true",
+  "documentation": "https://raw.githubusercontent.com/jikan-me/jikan-rest/master/storage/api-docs/api-docs.json",
+  "authenticationSent": false,
+  "providerActivated": false,
+  "reviewsRequested": false,
+  "status": null,
+  "error": "URLError",
+  "errorDetail": "Underlying URLError detail was not retained by the probe. No HTTP status or response body was observed; no retry or workaround was attempted."
+}

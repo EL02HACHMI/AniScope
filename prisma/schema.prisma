@@ -1,0 +1,143 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+}
+model Anime {
+ id String @id
+ title String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ sources AnimeSourceId[]
+ scores SourceScore[]
+ reviews ReviewMetadata[]
+ summaries AnimeSummary[]
+ watchlist WatchlistItem[]
+ userReviews UserReview[]
+}
+model AnimeSourceId {
+ id String @id @default(cuid())
+ animeId String
+ provider String
+ externalId String
+ anime Anime @relation(fields:[animeId],references:[id],onDelete:Cascade)
+ @@unique([provider,externalId])
+ @@index([animeId])
+}
+model SourceScore {
+ id String @id @default(cuid())
+ animeId String
+ provider String
+ value Float
+ scale Float
+ votes Int?
+ updatedAt DateTime @updatedAt
+ anime Anime @relation(fields:[animeId],references:[id],onDelete:Cascade)
+ @@unique([animeId,provider])
+}
+model ReviewMetadata {
+ id String @id @default(cuid())
+ animeId String
+ provider String
+ externalId String
+ author String?
+ rating Float?
+ scale Float
+ originalUrl String?
+ publishedAt DateTime?
+ collectedAt DateTime @default(now())
+ expiresAt DateTime
+ text String?
+ anime Anime @relation(fields:[animeId],references:[id],onDelete:Cascade)
+ analyses ReviewAnalysis[]
+ @@unique([provider,externalId])
+ @@index([animeId,expiresAt])
+}
+model ReviewAnalysis {
+ id String @id @default(cuid())
+ reviewId String
+ model String
+ sentiment String
+ confidence Float
+ analyzedAt DateTime @default(now())
+ review ReviewMetadata @relation(fields:[reviewId],references:[id],onDelete:Cascade)
+ @@unique([reviewId,model])
+}
+model AnimeSummary {
+ id String @id @default(cuid())
+ animeId String
+ inputHash String @unique
+ model String
+ result Json
+ createdAt DateTime @default(now())
+ expiresAt DateTime
+ anime Anime @relation(fields:[animeId],references:[id],onDelete:Cascade)
+ @@index([animeId,expiresAt])
+}
+model User {
+ id String @id @default(cuid())
+ email String @unique
+ name String
+ passwordHash String
+ createdAt DateTime @default(now())
+ preferences UserPreferences?
+ sessions Session[]
+ watchlist WatchlistItem[]
+ reviews UserReview[]
+ reports ReviewReport[]
+}
+model Session {
+ id String @id
+ userId String
+ expiresAt DateTime
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@index([userId])
+ @@index([expiresAt])
+}
+model UserPreferences {
+ userId String @id
+ genres String[]
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+}
+model WatchlistItem {
+ userId String
+ animeId String
+ createdAt DateTime @default(now())
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ anime Anime @relation(fields:[animeId],references:[id],onDelete:Cascade)
+ @@id([userId,animeId])
+}
+model UserReview {
+ id String @id @default(cuid())
+ userId String
+ animeId String
+ rating Int
+ text String
+ viewingStatus String
+ hidden Boolean @default(false)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ anime Anime @relation(fields:[animeId],references:[id],onDelete:Cascade)
+ reports ReviewReport[]
+ @@unique([userId,animeId])
+ @@index([animeId,hidden,createdAt])
+}
+model ReviewReport {
+ id String @id @default(cuid())
+ reviewId String
+ userId String
+ reason String
+ resolved Boolean @default(false)
+ createdAt DateTime @default(now())
+ review UserReview @relation(fields:[reviewId],references:[id],onDelete:Cascade)
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@unique([reviewId,userId])
+}
+model ProviderSyncStatus {
+ provider String @id
+ lastSuccess DateTime?
+ lastError String?
+ updatedAt DateTime @updatedAt
+}
