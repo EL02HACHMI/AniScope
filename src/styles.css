@@ -1940,6 +1940,21 @@ html[dir="rtl"] .genre-tile > svg {
   width: 100%;
   height: 8px;
   accent-color: var(--accent);
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border);
+  color: var(--accent);
+}
+.review-coverage progress::-webkit-progress-bar {
+  background: var(--border);
+}
+.review-coverage progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.review-coverage progress::-moz-progress-bar {
+  background: var(--accent);
 }
 .review-coverage span {
   color: var(--muted, #969ba7);
@@ -2047,4 +2062,7 @@ html[lang="ar"] :is(h1, h2, h3) {
   text-decoration: underline;
 }
 
-.ai-panel small, .affinity-result small { overflow-wrap:anywhere; }
+.ai-panel small,
+.affinity-result small {
+  overflow-wrap: anywhere;
+}

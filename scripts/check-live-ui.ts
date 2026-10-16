@@ -43,9 +43,7 @@ try {
   await expect(page.locator(".review").first()).toBeVisible({
     timeout: 30000,
   });
-  await expect
-    .poll(() => page.locator(".review").count())
-    .toBeGreaterThan(0);
+  await expect.poll(() => page.locator(".review").count()).toBeGreaterThan(0);
   const poster = page.locator(".detail-poster img");
   await expect
     .poll(() =>
@@ -147,7 +145,10 @@ try {
   console.log(JSON.stringify(result, null, 2));
 } catch (error) {
   // Assertion snapshots may contain review authors/text: keep those out of logs.
-  const message = error instanceof Error ? error.message.split("\n").slice(0, 4).join("\n") : "Live UI check failed";
+  const message =
+    error instanceof Error
+      ? error.message.split("\n").slice(0, 4).join("\n")
+      : "Live UI check failed";
   console.error(message);
   process.exitCode = 1;
 } finally {
