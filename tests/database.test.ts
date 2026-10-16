@@ -262,16 +262,21 @@ describe.skipIf(!enabled)("real PostgreSQL community integration", () => {
         confidence: 0.8,
       })),
     };
-    const mock = vi
-      .fn()
-      .mockImplementation(
-        async () =>
-          new Response(
-            JSON.stringify({
-              choices: [{ message: { content: JSON.stringify(output) } }],
-            }),
-          ),
-      );
+    const mock = vi.fn().mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            status: "completed",
+            output: [
+              {
+                content: [
+                  { type: "output_text", text: JSON.stringify(output) },
+                ],
+              },
+            ],
+          }),
+        ),
+    );
     vi.stubGlobal("fetch", mock);
     try {
       const first = await analyze("anilist:99999999", sample);

@@ -87,6 +87,7 @@ export const test = base.extend({
                 ".svg": "image/svg+xml",
                 ".png": "image/png",
                 ".jpg": "image/jpeg",
+                ".webp": "image/webp",
                 ".ttf": "font/ttf",
               } as Record<string, string>
             )[extname(path)] || "application/octet-stream";

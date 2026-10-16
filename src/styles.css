@@ -1770,6 +1770,103 @@ html[dir="rtl"] .genre-tile > svg {
   object-fit: cover;
   object-position: center;
 }
+.home-backdrops {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #101624;
+  pointer-events: none;
+}
+.home-backdrops .home-slide {
+  z-index: auto;
+  opacity: 0;
+  transition: opacity 1.8s ease-in-out;
+  animation: home-pan 18s ease-in-out infinite alternate;
+  transform-origin: center;
+  will-change: opacity, transform;
+}
+.home-backdrops .home-slide:first-child {
+  object-position: 92% center;
+}
+.home-backdrops .home-slide:nth-child(2) {
+  animation-direction: alternate-reverse;
+  object-position: 14% center;
+}
+.home-backdrops .home-slide:nth-child(3) {
+  object-position: 82% center;
+}
+.home-backdrops .home-slide.is-active {
+  opacity: 1;
+}
+.home-backdrops[data-paused="true"] .home-slide {
+  animation-play-state: paused;
+}
+@keyframes home-pan {
+  from {
+    transform: scale(1.035) translate3d(-0.6%, 0, 0);
+  }
+  to {
+    transform: scale(1.11) translate3d(0.6%, -0.6%, 0);
+  }
+}
+.home-scene-controls {
+  position: absolute;
+  inset-inline-start: 50%;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 10px;
+  border: 1px solid #ffffff20;
+  border-radius: 30px;
+  background: #080d1580;
+  backdrop-filter: blur(14px);
+}
+html[dir="rtl"] .home-scene-controls {
+  transform: translateX(50%);
+}
+.home-scene-controls button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e3e7ef;
+  display: grid;
+  place-items: center;
+}
+.home-scene-dot span {
+  width: 6px;
+  height: 6px;
+  border-radius: 8px;
+  background: #ffffff70;
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+.home-scene-dot[aria-pressed="true"] span {
+  width: 22px;
+  background: #ff8659;
+}
+.home-scene-controls .home-scene-pause {
+  padding-inline: 10px;
+  font-size: 11px;
+}
+.home-scene-controls button:hover {
+  color: #fff;
+  background: #ffffff0d;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-backdrops .home-slide {
+    animation: none;
+    transition: none;
+  }
+  .home-scene-dot span {
+    transition: none;
+  }
+}
 .search-shade {
   background: linear-gradient(
     180deg,

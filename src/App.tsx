@@ -1,6 +1,7 @@
 import { tr } from "./i18n";
 import { t, useLocale } from "./i18n";
 import { LanguageSelector } from "./LanguageSelector";
+import { HomeBackdrop } from "./HomeBackdrop";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -51,12 +52,7 @@ export function Home() {
   }, [language]);
   return (
     <section className="search-screen" aria-label={tr("Rechercher un anime")}>
-      <img
-        className="search-backdrop"
-        src="/assets/anime-search-bg.jpg"
-        alt=""
-        fetchPriority="high"
-      />
+      <HomeBackdrop />
       <div className="search-shade" aria-hidden="true" />
       <div className="search-stage">
         <h1 className="sr-only">{tr("Rechercher un anime")}</h1>
