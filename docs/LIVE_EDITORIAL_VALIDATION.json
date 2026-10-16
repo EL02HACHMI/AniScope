@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-16T20:04:30.751Z",
+  "mode": "Real local HTTP catalogue/reviews; real OpenAI generation through existing requestAI service; no mocked data",
+  "productionProviderUnchanged": "local",
+  "requests": [
+    {
+      "path": "/api/v1/anime/tenrai:52991",
+      "status": 200
+    },
+    {
+      "path": "/api/v1/anime/tenrai:52991/reviews?page=1",
+      "status": 200
+    }
+  ],
+  "results": [],
+  "complete": false,
+  "failure": {
+    "service": "OpenAI Responses",
+    "httpStatus": 429,
+    "code": "credit_balance_exhausted",
+    "action": "Stopped paid requests; no credit limit or provider changed"
+  }
+}

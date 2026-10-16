@@ -20,6 +20,8 @@ export interface Anime {
   year: number | null;
   format: string;
   status: string;
+  episodes?: number | null;
+  episodeMinutes?: number | null;
   scores: Score[];
   popularity: number | null;
   url: string;
@@ -40,6 +42,7 @@ export interface Review {
   url: string | null;
   text: string | null;
   viewingStatus?: string;
+  spoiler?: boolean;
   sentiment: Sentiment;
   sentimentOrigin?: "source" | "ai";
   sourceLabel?: string;

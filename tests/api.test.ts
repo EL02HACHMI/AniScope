@@ -91,6 +91,35 @@ describe("public API and graceful configuration", () => {
       const summary = await app.inject("/api/v1/anime/anilist:1/summary");
       expect(summary.statusCode).toBe(503);
       expect(summary.json().error.code).toBe("AI_DISABLED");
+      const editorial = await app.inject({
+        method: "POST",
+        url: "/api/v1/anime/anilist:1/editorial",
+        payload: { language: "ar", hideSpoilers: true },
+        headers: { origin: "http://localhost:5173" },
+      });
+      expect(editorial.statusCode).toBe(200);
+      expect(editorial.json().mode).toBe("insufficient");
+      expect(editorial.json().verdict).toBe("limited");
+      const invalidEditorial = await app.inject({
+        method: "POST",
+        url: "/api/v1/anime/anilist:1/editorial",
+        payload: { preferences: "x".repeat(801) },
+        headers: { origin: "http://localhost:5173" },
+      });
+      expect(invalidEditorial.statusCode).toBe(400);
+      mocks[1].mockRejectedValueOnce(
+        new Error("TEST FIXTURE upstream unavailable"),
+      );
+      const unavailableEditorial = await app.inject({
+        method: "POST",
+        url: "/api/v1/anime/anilist:1/editorial",
+        payload: { language: "fr" },
+        headers: { origin: "http://localhost:5173" },
+      });
+      expect(unavailableEditorial.statusCode).toBe(503);
+      expect(unavailableEditorial.json().error.code).toBe(
+        "SOURCE_REVIEWS_UNAVAILABLE",
+      );
     } finally {
       mocks.forEach((m) => m.mockRestore());
     }

@@ -23,7 +23,8 @@ export async function openAIJSON(
     body: JSON.stringify({
       model,
       instructions,
-      input: JSON.stringify(data),
+      // JSON mode validates the input messages themselves, not only instructions.
+      input: JSON.stringify({ outputFormat: "json", data }),
       store: false,
       max_output_tokens: maxTokens,
       ...(model === "gpt-6-luna" ? { reasoning: { effort: "none" } } : {}),
@@ -31,12 +32,21 @@ export async function openAIJSON(
     }),
     signal: AbortSignal.timeout(60000),
   });
-  if (!response.ok)
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null);
+    const safe = (value: unknown) =>
+      typeof value === "string" && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)
+        ? value
+        : null;
+    const details = [safe(failure?.error?.code), safe(failure?.error?.param)]
+      .filter(Boolean)
+      .join(", ");
     throw new AppError(
       502,
-      `Fournisseur IA : HTTP ${response.status}.`,
+      `Fournisseur IA : HTTP ${response.status}${details ? ` (${details})` : ""}.`,
       "AI_PROVIDER_ERROR",
     );
+  }
   const body = await response.json();
   if (body.status !== "completed")
     throw new AppError(

@@ -54,7 +54,7 @@ it("grounds personal affinity in supplied reviews and passes tastes and language
   const body = JSON.parse(mock.mock.calls[0][1].body);
   expect(body.instructions).toContain("anglais");
   expect(body.instructions).toContain("pas une probabilité calibrée");
-  expect(JSON.parse(body.input).preferences).toBe(input.preferences);
+  expect(JSON.parse(body.input).data.preferences).toBe(input.preferences);
   await estimateAffinity(anime, sample, {
     language: "ar",
     preferences: "I prefer slower adventures with complex characters.",

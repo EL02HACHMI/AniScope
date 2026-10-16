@@ -1,0 +1,147 @@
+{
+  "checkedAt": "2026-10-16T20:05:37.370Z",
+  "mode": "Real local HTTP end to end; active local extractive AI; no mock data or paid generation",
+  "results": [
+    {
+      "anime": {
+        "id": "tenrai:52991",
+        "title": "Frieren: Beyond Journey's End"
+      },
+      "language": "fr",
+      "metadataHttp": 200,
+      "reviewsHttp": 200,
+      "editorialHttp": 200,
+      "mode": "extractive",
+      "verdict": "limited",
+      "sample": {
+        "received": 20,
+        "usable": 20,
+        "analyzed": 20,
+        "duplicates": 0,
+        "excludedSpoilers": 0,
+        "unknownSpoilers": 0,
+        "truncated": 19,
+        "authors": 20,
+        "sources": [
+          "myanimelist"
+        ],
+        "counts": {
+          "positive": 2,
+          "mixed": 1,
+          "negative": 17,
+          "unclassified": 0
+        },
+        "confidence": "low",
+        "reasons": [
+          "paged_sample",
+          "single_source",
+          "truncated_text",
+          "limited_method"
+        ]
+      },
+      "time": {
+        "episodes": 28,
+        "episodeMinutes": 24,
+        "totalMinutes": 672,
+        "complete": true,
+        "engagement": "moderate",
+        "sourceUrl": "https://myanimelist.net/anime/52991"
+      },
+      "evidenceValid": true
+    },
+    {
+      "anime": {
+        "id": "tenrai:2476",
+        "title": "School Days"
+      },
+      "language": "en",
+      "metadataHttp": 200,
+      "reviewsHttp": 200,
+      "editorialHttp": 200,
+      "mode": "extractive",
+      "verdict": "limited",
+      "sample": {
+        "received": 20,
+        "usable": 20,
+        "analyzed": 20,
+        "duplicates": 0,
+        "excludedSpoilers": 0,
+        "unknownSpoilers": 0,
+        "truncated": 20,
+        "authors": 20,
+        "sources": [
+          "myanimelist"
+        ],
+        "counts": {
+          "positive": 10,
+          "mixed": 2,
+          "negative": 8,
+          "unclassified": 0
+        },
+        "confidence": "low",
+        "reasons": [
+          "paged_sample",
+          "single_source",
+          "truncated_text",
+          "limited_method"
+        ]
+      },
+      "time": {
+        "episodes": 12,
+        "episodeMinutes": 24,
+        "totalMinutes": 288,
+        "complete": true,
+        "engagement": "moderate",
+        "sourceUrl": "https://myanimelist.net/anime/2476"
+      },
+      "evidenceValid": true
+    },
+    {
+      "anime": {
+        "id": "tenrai:38853",
+        "title": "Ex-Arm"
+      },
+      "language": "ar",
+      "metadataHttp": 200,
+      "reviewsHttp": 200,
+      "editorialHttp": 200,
+      "mode": "extractive",
+      "verdict": "limited",
+      "sample": {
+        "received": 20,
+        "usable": 20,
+        "analyzed": 20,
+        "duplicates": 0,
+        "excludedSpoilers": 0,
+        "unknownSpoilers": 0,
+        "truncated": 13,
+        "authors": 20,
+        "sources": [
+          "myanimelist"
+        ],
+        "counts": {
+          "positive": 7,
+          "mixed": 2,
+          "negative": 11,
+          "unclassified": 0
+        },
+        "confidence": "low",
+        "reasons": [
+          "paged_sample",
+          "single_source",
+          "truncated_text",
+          "limited_method"
+        ]
+      },
+      "time": {
+        "episodes": 12,
+        "episodeMinutes": 23,
+        "totalMinutes": 276,
+        "complete": true,
+        "engagement": "moderate",
+        "sourceUrl": "https://myanimelist.net/anime/38853"
+      },
+      "evidenceValid": true
+    }
+  ]
+}

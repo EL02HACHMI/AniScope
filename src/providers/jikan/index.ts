@@ -14,6 +14,18 @@ const httpsUrl = z
   .refine((value) => new URL(value).protocol === "https:");
 const optionalText = z.string().nullable().optional();
 const count = z.number().int().nonnegative().nullable().optional();
+export function parseEpisodeMinutes(
+  value: string | null | undefined,
+): number | null {
+  if (!value) return null;
+  const match =
+    /^(?:(\d+)\s*hr\.?\s*)?(?:(\d+)\s*min\.?)?(?:\s+per\s+ep\.?)?$/i.exec(
+      value.trim(),
+    );
+  if (!match || (!match[1] && !match[2])) return null;
+  const minutes = Number(match[1] || 0) * 60 + Number(match[2] || 0);
+  return minutes > 0 && minutes <= 1440 ? minutes : null;
+}
 const genre = z.object({
   mal_id: z.number().int().positive(),
   name: z.string().min(1),
@@ -41,6 +53,8 @@ export const jikanAnimeSchema = z.object({
   aired: z.object({ from: optionalText }).optional(),
   type: optionalText,
   status: optionalText,
+  episodes: count,
+  duration: optionalText,
   score: z.number().min(0).max(10).nullable().optional(),
   scored_by: count,
   members: count,
@@ -103,6 +117,8 @@ export function mapJikan(
           "Not yet aired": "NOT_YET_RELEASED",
         } as Record<string, string>
       )[m.status || ""] || "UNKNOWN",
+    episodes: m.episodes ?? null,
+    episodeMinutes: parseEpisodeMinutes(m.duration),
     scores:
       m.score && m.scored_by !== 0
         ? [
@@ -275,6 +291,7 @@ export function createPublicMALProvider(options: {
           scale: 10,
           publishedAt: r.date,
           collectedAt: new Date().toISOString(),
+          spoiler: r.is_spoiler,
           url: r.url,
           text:
             name === "tenrai"

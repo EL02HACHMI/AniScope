@@ -231,6 +231,7 @@ export async function analyze(
 export async function requestAI(
   system: string,
   data: unknown,
+  maxTokens?: number,
 ): Promise<unknown> {
   if (!aiConfigured())
     throw new AppError(
@@ -262,7 +263,7 @@ export async function requestAI(
     const base = env.AI_BASE_URL.replace(/\/$/, "");
     const ollama = env.AI_PROVIDER === "ollama";
     if (!ollama && base === "https://api.openai.com/v1")
-      return await openAIJSON(system, data, env.AI_MODEL, 5000);
+      return await openAIJSON(system, data, env.AI_MODEL, maxTokens ?? 5000);
     const response = await fetch(
       base + (ollama ? "/api/chat" : "/chat/completions"),
       {
@@ -280,11 +281,11 @@ export async function requestAI(
             ? {
                 stream: false,
                 format: "json",
-                options: { temperature: 0, num_predict: 3000 },
+                options: { temperature: 0, num_predict: maxTokens ?? 3000 },
               }
             : {
                 temperature: 0,
-                max_tokens: 3000,
+                max_tokens: maxTokens ?? 3000,
                 response_format: { type: "json_object" },
               }),
         }),

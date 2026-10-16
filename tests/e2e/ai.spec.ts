@@ -1,5 +1,6 @@
 import { test, expect } from "./harness";
 import { anime, review } from "../fixtures";
+import { editorialResult } from "../editorial-fixtures";
 
 test("AI evidence never replaces the real source recommendation chart", async ({
   page,
@@ -33,27 +34,8 @@ test("AI evidence never replaces the real source recommendation chart", async ({
       distribution: [{ score: 8, count: 70 }],
       distributionSource: "tenrai",
     };
-    const json = path.endsWith("/summary")
-      ? {
-          summary: "TEST FIXTURE — grounded summary",
-          positive: [
-            {
-              text: "TEST FIXTURE — source-supported finding",
-              reviewIds: [reviews[0].id],
-            },
-          ],
-          negative: [],
-          themes: [],
-          disagreements: [],
-          classifications: [
-            { reviewId: reviews[0].id, sentiment: "negative", confidence: 0.7 },
-          ],
-          sampleSize: 5,
-          model: "TEST FIXTURE MODEL",
-          sources: ["tenrai"],
-          analyzedAt: "2026-10-16T00:00:00Z",
-          reviews,
-        }
+    const json = path.endsWith("/editorial")
+      ? editorialResult
       : path.endsWith("/reviews")
         ? { items: reviews, hasNextPage: false, warnings: [] }
         : path.endsWith("/statistics")
@@ -79,12 +61,12 @@ test("AI evidence never replaces the real source recommendation chart", async ({
     .getByRole("button", { name: "Analyser les avis", exact: true })
     .click();
   await expect(page.locator(".ai-summary")).toContainText(
-    "TEST FIXTURE — grounded summary",
+    "TEST FIXTURE — Essaie-le pour ses personnages",
   );
-  await expect(page.locator(".evidence a")).toHaveAttribute(
-    "href",
-    review.url!,
-  );
+  await page.locator(".editorial-verdict details summary").click();
+  await expect(
+    page.locator(".editorial-verdict .evidence a").first(),
+  ).toHaveAttribute("href", editorialResult.evidence[0].url!);
   await expect(page.locator(".sentiment-legend")).toContainText(
     "Recommandés : 5 (100 %)",
   );

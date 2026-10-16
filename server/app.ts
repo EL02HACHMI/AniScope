@@ -1,4 +1,6 @@
 import { estimateAffinity } from "./affinity.js";
+import { analyzeEditorial } from "./editorial.js";
+import { editorialRequestSchema } from "../src/shared/editorial.js";
 import { localizedContent, translationConfigured } from "./translation.js";
 import { rememberAnime } from "./seo-index.js";
 import { affinityRequestSchema } from "../src/shared/affinity.js";
@@ -432,6 +434,25 @@ export async function buildApp() {
             })),
             input,
           );
+        },
+      );
+      api.post(
+        "/anime/:id/editorial",
+        { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
+        async (req) => {
+          const input = editorialRequestSchema.parse(req.body || {});
+          const key = (req.params as { id: string }).id;
+          const [anime, reviews] = await Promise.all([
+            detail(key),
+            reviewPage(key, 1),
+          ]);
+          if (!reviews.items.length && reviews.warnings.length)
+            throw new AppError(
+              503,
+              "Les avis sources sont momentanément indisponibles.",
+              "SOURCE_REVIEWS_UNAVAILABLE",
+            );
+          return analyzeEditorial(anime, reviews.items, input);
         },
       );
       api.get("/anime/:id/summary", async (req) => {

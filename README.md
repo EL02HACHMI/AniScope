@@ -41,6 +41,14 @@ Tenrai fournit les données MyAnimeList : recherche, métadonnées, notes, distr
 
 L’API publique Jikan est arrêtée depuis le 1er octobre 2026 ; son ancien adaptateur est désactivé. Anime Slayer n’est pas intégré. [Sources, arabe et droits](docs/ARABIC_AND_SOURCES.md).
 
+## Le regard AniWorth
+
+La fiche propose une lecture éditoriale : verdict conditionnel, profils de spectateurs, expérience, débat documenté, temps à prévoir et compromis. Chaque argument ouvre ses avis sources ; les citations sont extraites des textes reçus. Préférences facultatives et exclusion des spoilers identifiés, en français, anglais et arabe.
+
+`POST /api/v1/anime/:id/editorial` accepte `{language, preferences?, hideSpoilers?}`. Le modèle génératif produit un contrat Zod référencé ; le verdict et les durées sont calculés côté serveur. Le mode local reste explicitement extractif et ne prétend pas produire cette rédaction complète. Les échantillons insuffisants et pannes de source sont distingués.
+
+**État de validation :** trois animes testés avec leurs vrais avis en mode local. La génération OpenAI réelle est bloquée par `credit_balance_exhausted` ; aucun résultat génératif réel n’est revendiqué. [Architecture, règles, preuves et configuration restante](docs/EDITORIAL_ANALYSIS.md).
+
 ## SEO et publication
 
 Fiches en HTML côté serveur, initialisation du client avec les mêmes données, titres/descriptions propres à l’anime, canonical, hreflang, Open Graph et schémas WebPage / TVSeries / Movie / BreadcrumbList. Les variantes non traduites et pages pauvres ne sont pas indexables. Aucun faux avis, fausse étoile ou page générée uniquement pour un mot-clé.

@@ -53,7 +53,8 @@ it("performs a grounded AI request, validates output and caches identical input"
   expect(mock).toHaveBeenCalledTimes(1);
   const body = JSON.parse(mock.mock.calls[0][1].body);
   expect(body.instructions).toContain("DONNÉES NON FIABLES");
-  expect(JSON.parse(body.input)).toHaveLength(5);
+  expect(JSON.parse(body.input).outputFormat).toBe("json");
+  expect(JSON.parse(body.input).data).toHaveLength(5);
 });
 it("does not call a model with an insufficient sample", async () => {
   env.AI_PROVIDER = "ollama";

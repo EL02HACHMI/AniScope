@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useMutation } from "@tanstack/react-query";
 import {
   BarChart,
   Bar,
@@ -12,14 +11,14 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { api, useAPI, type Config } from "../api";
+import { useAPI, type Config } from "../api";
 import { tr, intlLocale, useLocale } from "../i18n";
 import { AnimeGrid, Loading, Notice, Pager } from "../components";
 import { AnimeIntroduction } from "../AnimeIntroduction";
 import { AffinityPanel } from "../AffinityPanel";
 import type { Anime, Review } from "../shared/types";
 import type { LocalizedContent } from "../shared/localization";
-import type { Analysis } from "../../server/ai";
+import { EditorialAnalysis } from "../EditorialAnalysis";
 
 interface Stats {
   sampleSize: number;
@@ -81,20 +80,10 @@ export default function DetailPage() {
       !!reviews.data &&
       (language !== "en" || !!config.data?.translationEnabled),
   );
-  const summary = useMutation({
-    mutationFn: () =>
-      api<Analysis & { reviews: Review[] }>(
-        `/anime/${id}/summary?lang=${language}`,
-      ),
-  });
   useEffect(() => {
     setPage(1);
     setFilter("all");
-    summary.reset();
   }, [id]);
-  useEffect(() => {
-    summary.reset();
-  }, [language]);
   useEffect(() => {
     if (!anime.data) return;
     const title = tr("{0} : avis, notes et anime similaires — AniWorth", [
@@ -298,11 +287,24 @@ export default function DetailPage() {
           </div>
         </div>
         <nav className="detail-nav" aria-label={tr("Sur cette fiche")}>
+          <a href="#editorial">
+            {language === "ar"
+              ? "قراءة أنيوورث"
+              : language === "en"
+                ? "The AniWorth read"
+                : "Le regard AniWorth"}
+          </a>
           <a href="#opinions">{tr("Avis")}</a>
           <a href="#charts">{tr("Notes et graphiques")}</a>
           <a href="#for-you">{tr("Pour vous")}</a>
           <a href="#similar">{tr("Anime similaires")}</a>
         </nav>
+        <EditorialAnalysis
+          key={`editorial:${id}:${language}`}
+          id={id}
+          enabled={!!config.data?.aiEnabled}
+          local={config.data?.aiProvider === "local"}
+        />
         <section id="charts" className="detail-section">
           <div className="section-heading">
             <div>
@@ -605,70 +607,6 @@ export default function DetailPage() {
             enabled={!!config.data?.aiEnabled}
             local={config.data?.aiProvider === "local"}
           />
-        </section>
-        <section className="panel ai-panel">
-          <div className="ai-heading">
-            <div>
-              <div className="eyebrow">{tr("LECTURE ASSISTÉE PAR IA")}</div>
-              <h2>{tr("Les avis, mis en perspective.")}</h2>
-            </div>
-            <button
-              className="button"
-              disabled={summary.isPending || !config.data?.aiEnabled}
-              onClick={() => summary.mutate()}
-            >
-              {summary.isPending
-                ? tr("Analyse en cours…")
-                : tr("Analyser les avis")}
-            </button>
-          </div>
-          {summary.isError && <Notice error>{summary.error.message}</Notice>}
-          {summary.data && (
-            <>
-              <p className="ai-summary">{summary.data.summary}</p>
-              <div className="themes-grid">
-                {(
-                  [
-                    { key: "positive", label: tr("Souvent apprécié") },
-                    { key: "negative", label: tr("Souvent critiqué") },
-                    { key: "themes", label: tr("Thèmes récurrents") },
-                    { key: "disagreements", label: tr("Points de désaccord") },
-                  ] as const
-                )
-                  .filter((row) => summary.data![row.key].length)
-                  .map((row) => (
-                    <div key={row.key}>
-                      <h3>{row.label}</h3>
-                      <ul>
-                        {summary.data![row.key].map((finding, index) => (
-                          <li key={index}>
-                            {finding.text}
-                            <div className="evidence">
-                              {finding.reviewIds.map((reviewId) => (
-                                <a
-                                  key={reviewId}
-                                  href={
-                                    summary.data!.reviews.find(
-                                      (r) => r.id === reviewId,
-                                    )?.url || "#review-" + reviewId
-                                  }
-                                >
-                                  {tr("Avis source")}
-                                </a>
-                              ))}
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-              </div>
-              <small>
-                {summary.data.sampleSize} {tr("avis ·")}{" "}
-                {date(summary.data.analyzedAt)}
-              </small>
-            </>
-          )}
         </section>
         <section id="similar" className="detail-section">
           <div className="section-heading">

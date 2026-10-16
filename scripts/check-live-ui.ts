@@ -63,7 +63,7 @@ try {
   });
 
   const summaryResponse = page.waitForResponse(
-    (r) => r.url().includes("/summary?lang=fr"),
+    (r) => r.url().endsWith("/editorial"),
     { timeout: 60000 },
   );
   await page
@@ -74,9 +74,10 @@ try {
   const analysis = await summary.json();
   await expect(page.locator(".ai-summary")).toBeVisible();
   result.analysis = {
-    sampleSize: analysis.sampleSize,
+    sampleSize: analysis.sample.analyzed,
+    mode: analysis.mode,
     model: analysis.model,
-    evidenceCount: analysis.reviews?.length,
+    evidenceCount: analysis.evidence?.length,
   };
 
   await page

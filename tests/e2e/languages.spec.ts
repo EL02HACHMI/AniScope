@@ -102,8 +102,8 @@ test("Arabic translated reviews retain their original and request Arabic AI anal
   );
   await page.route("**/api/v1/anime/**", (route) => {
     const url = new URL(route.request().url());
-    if (url.pathname.endsWith("/summary")) {
-      requestedLanguage = url.searchParams.get("lang");
+    if (url.pathname.endsWith("/editorial")) {
+      requestedLanguage = route.request().postDataJSON().language;
       return route.fulfill({
         status: 422,
         json: {
@@ -156,6 +156,6 @@ test("Arabic translated reviews retain their original and request Arabic AI anal
   await page.getByText("عرض الرأي الأصلي", { exact: true }).click();
   await expect(page.getByText(review.text!, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "تحليل الآراء", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("العينة غير كافية");
+  await expect(page.getByRole("alert")).toContainText("نحتاج إلى آراء");
   expect(requestedLanguage).toBe("ar");
 });
