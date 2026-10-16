@@ -37,7 +37,10 @@ it("performs a grounded AI request, validates output and caches identical input"
   const mock = vi.fn().mockResolvedValue(
     new Response(
       JSON.stringify({
-        choices: [{ message: { content: JSON.stringify(result) } }],
+        status: "completed",
+        output: [
+          { content: [{ type: "output_text", text: JSON.stringify(result) }] },
+        ],
       }),
     ),
   );
@@ -49,8 +52,8 @@ it("performs a grounded AI request, validates output and caches identical input"
   expect(first.model).toContain("test-model");
   expect(mock).toHaveBeenCalledTimes(1);
   const body = JSON.parse(mock.mock.calls[0][1].body);
-  expect(body.messages[0].content).toContain("DONNÉES NON FIABLES");
-  expect(JSON.parse(body.messages[1].content)).toHaveLength(5);
+  expect(body.instructions).toContain("DONNÉES NON FIABLES");
+  expect(JSON.parse(body.input)).toHaveLength(5);
 });
 it("does not call a model with an insufficient sample", async () => {
   env.AI_PROVIDER = "ollama";
@@ -80,16 +83,19 @@ it("keeps AI caches separate by requested language and requests Arabic output", 
     disagreements: [],
     classifications: [],
   };
-  const mock = vi
-    .fn()
-    .mockImplementation(
-      async () =>
-        new Response(
-          JSON.stringify({
-            choices: [{ message: { content: JSON.stringify(output) } }],
-          }),
-        ),
-    );
+  const mock = vi.fn().mockImplementation(
+    async () =>
+      new Response(
+        JSON.stringify({
+          status: "completed",
+          output: [
+            {
+              content: [{ type: "output_text", text: JSON.stringify(output) }],
+            },
+          ],
+        }),
+      ),
+  );
   vi.stubGlobal("fetch", mock);
   const arabic = await analyze("anilist:88888886", sample, "ar");
   const english = await analyze("anilist:88888886", sample, "en");
@@ -97,10 +103,10 @@ it("keeps AI caches separate by requested language and requests Arabic output", 
   expect(mock).toHaveBeenCalledTimes(2);
   expect(arabic.inputHash).not.toBe(english.inputHash);
   expect(arabic.model).toMatch(/:ar$/);
-  expect(JSON.parse(mock.mock.calls[0][1].body).messages[0].content).toContain(
+  expect(JSON.parse(mock.mock.calls[0][1].body).instructions).toContain(
     "arabe",
   );
-  expect(JSON.parse(mock.mock.calls[1][1].body).messages[0].content).toContain(
+  expect(JSON.parse(mock.mock.calls[1][1].body).instructions).toContain(
     "anglais",
   );
 });

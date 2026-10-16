@@ -83,19 +83,19 @@ const getCopy = (): Record<
       {
         title: tr("Donn\u00E9es trait\u00E9es"),
         text: tr(
-          "La recherche publique ne n\u00E9cessite pas de compte. Lorsque les comptes sont activ\u00E9s : adresse e-mail, nom public, empreinte de mot de passe, pr\u00E9f\u00E9rences, liste, avis et signalements. Aucun mot de passe en clair n\u2019est stock\u00E9. Un cookie strictement n\u00E9cessaire maintient la session pendant 7 jours.",
+          "Ce site ne propose actuellement ni comptes ni favoris. Les avis affichés proviennent de sources externes identifiées. Les goûts saisis pour l’affinité ne sont pas enregistrés dans un compte.",
         ),
       },
       {
         title: tr("Sources et sous-traitants"),
         text: tr(
-          "Les recherches d’anime sont envoyées par le serveur aux sources activées. Les images sont chargées depuis leurs hébergeurs, qui reçoivent les informations techniques de connexion. Avec l’IA locale intégrée, les avis et vos goûts sont analysés sur le serveur AniWorth, sans envoi à un fournisseur IA externe. Le modèle est téléchargé lors de sa préparation. Si un autre fournisseur IA est configuré, les textes et goûts nécessaires à l’analyse sont transmis au service choisi ; évaluez ses conditions et ses règles de conservation avant activation.",
+          "AI_PROVIDER=local compare les textes sur ce serveur. Les modes externes et la traduction OpenAI transmettent les extraits nécessaires à l’endpoint configuré. Les traductions sont conservées sept jours pour limiter les appels ; les textes originaux ne sont pas archivés par cette fonctionnalité.",
         ),
       },
       {
         title: tr("Conservation et droits"),
         text: tr(
-          "La suppression du compte efface ses donn\u00E9es associ\u00E9es. Les sessions expirent au bout de 7 jours ; le script de r\u00E9tention les purge. Les caches externes restent en m\u00E9moire, au maximum une heure pour les r\u00E9ponses et 7 jours par d\u00E9faut pour les analyses. Les r\u00E9sum\u00E9s communautaires expirent selon AI_RETENTION_DAYS. L\u2019exploitant doit documenter la dur\u00E9e des journaux et sauvegardes ainsi que ses proc\u00E9dures d\u2019acc\u00E8s, correction et opposition.",
+          "Les réponses des sources restent dans des caches mémoire bornés. Les traductions expirent après sept jours et leur purge doit être planifiée. Les représentations sémantiques locales des goûts expirent après dix minutes. L’exploitant doit préciser la conservation des journaux et sauvegardes et les modalités d’exercice des droits.",
         ),
       },
       {
@@ -119,9 +119,9 @@ const getCopy = (): Record<
         ),
       },
       {
-        title: tr("Communaut\u00E9"),
+        title: tr("Avis externes"),
         text: tr(
-          "Publiez uniquement les contenus que vous \u00EAtes autoris\u00E9 \u00E0 partager. Ne publiez pas de donn\u00E9es personnelles d\u2019autrui, de harc\u00E8lement ou de spam. Identifiez clairement les spoilers. Le statut de visionnage est autod\u00E9clar\u00E9. Les avis peuvent \u00EAtre signal\u00E9s et masqu\u00E9s par les mod\u00E9rateurs.",
+          "Les avis affichés sont publiés sur leurs plateformes d’origine. Leurs traductions automatiques sont identifiées et peuvent comporter des erreurs. Consultez les originaux et signalez un problème de contenu à l’éditeur du site via son adresse de contact.",
         ),
       },
       {
@@ -159,7 +159,7 @@ export default function InfoPage({ page }: { page: string }) {
   }, [content]);
   return (
     <div className="container page prose">
-      <div className="eyebrow">{tr("ANISCOPE / TRANSPARENCE")}</div>
+      <div className="eyebrow">{tr("ANIWORTH / TRANSPARENCE")}</div>
       <h1>
         {content?.title ||
           tr("Des sources identifi\u00E9es. Des limites explicites.")}
@@ -235,12 +235,9 @@ export default function InfoPage({ page }: { page: string }) {
             ))
           )}
           <section className="panel">
-            <h2>{tr("Communaut\u00E9 et intelligence artificielle")}</h2>
+            <h2>{tr("État de l’IA et des traductions")}</h2>
             <p>
-              {tr(
-                status.data?.community.reason ||
-                  tr("\u00C9tat non disponible."),
-              )}
+              {tr("Les comptes et favoris sont désactivés dans cette version.")}
             </p>
             <p>
               {tr("IA :") + " "}
@@ -248,6 +245,12 @@ export default function InfoPage({ page }: { page: string }) {
                 ? tr("configur\u00E9e")
                 : tr("d\u00E9sactiv\u00E9e")}
               .
+            </p>
+            <p>
+              {tr("Traduction des contenus :")}{" "}
+              {config.data?.translationEnabled
+                ? tr("configurée")
+                : tr("désactivée")}
             </p>
             <p>
               {tr(
@@ -269,7 +272,7 @@ export default function InfoPage({ page }: { page: string }) {
       )}
       <p className="small muted">
         {tr(
-          "Les requêtes et messages de l’interface sont traduits. Les contenus des sources conservent leur langue d’origine.",
+          "Les traductions automatiques conservent les liens des avis originaux. Elles ne constituent pas des avis rédigés par des auteurs arabophones.",
         )}
       </p>
       <p className="small muted">

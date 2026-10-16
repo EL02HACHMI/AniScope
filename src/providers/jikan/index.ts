@@ -188,8 +188,9 @@ export function createPublicMALProvider(options: {
           z.object({ data: z.array(genre) }),
           await request("genres/anime"),
         );
+        const requestedGenre = i.genre === "Thriller" ? "Suspense" : i.genre;
         const match = list.data.find(
-          (g) => g.name.toLowerCase() === i.genre!.toLowerCase(),
+          (g) => g.name.toLowerCase() === requestedGenre.toLowerCase(),
         );
         if (!match)
           throw new AppError(
@@ -227,6 +228,15 @@ export function createPublicMALProvider(options: {
         await request(`anime/${id}`),
       );
       return mapJikan(d.data, name);
+    },
+    async genres() {
+      const list = validateRemote(
+        z.object({ data: z.array(genre) }),
+        await request("genres/anime"),
+      );
+      return list.data
+        .map((row) => row.name)
+        .filter((name) => !["Hentai", "Erotica"].includes(name));
     },
     async distribution(id) {
       const d = validateRemote(

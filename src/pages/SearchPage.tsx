@@ -23,17 +23,12 @@ export default function SearchPage({
   const page = Number(params.get("page") || 1);
   const query = new URLSearchParams(params);
   query.set("limit", "18");
-  const special = config.data?.authEnabled ? params.get("mode") : null;
   query.delete("mode");
   const result = useAPI<
     SearchResult & {
       criteria?: string;
     }
-  >(
-    special
-      ? "/discover/community?mode=" + encodeURIComponent(special)
-      : "/search?" + query,
-  );
+  >("/search?" + query);
   const change = (key: string, value: string) => {
     const p = new URLSearchParams(params);
     if (value) p.set(key, value);
@@ -47,7 +42,7 @@ export default function SearchPage({
       : tr("Recherche : {0} \u2014 AniWorth", [params.get("q") || "anime"]);
   }, [discover, params, language]);
   useEffect(() => {
-    if (config.data && !config.data.authEnabled && params.has("mode")) {
+    if (params.has("mode")) {
       const next = new URLSearchParams(params);
       next.delete("mode");
       next.delete("page");
@@ -76,23 +71,6 @@ export default function SearchPage({
       </p>
       <SearchBox />
       <div className="filters">
-        {discover && config.data?.authEnabled && (
-          <label>
-            {tr("Perspective") + " "}
-            <select
-              value={special || ""}
-              onChange={(e) => change("mode", e.target.value)}
-            >
-              <option value="">{tr("Catalogue des sources")}</option>
-              <option value="underrated">
-                {tr("Bien not\u00E9s, peu d\u2019avis locaux")}
-              </option>
-              <option value="controversial">
-                {tr("Avis contrast\u00E9s (20+ avis)")}
-              </option>
-            </select>
-          </label>
-        )}
         <label>
           {tr("Genre") + " "}
           <select
@@ -101,7 +79,12 @@ export default function SearchPage({
             onChange={(e) => change("genre", e.target.value)}
           >
             <option value="">{tr("Tous les genres")}</option>
-            {config.data?.genres.map((g) => (
+            {[
+              ...new Set([
+                ...(config.data?.genres || []),
+                ...(params.get("genre") ? [params.get("genre")!] : []),
+              ]),
+            ].map((g) => (
               <option key={g} value={g}>
                 {tr(g)}
               </option>

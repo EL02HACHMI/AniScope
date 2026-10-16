@@ -1,0 +1,36 @@
+# Free preview. Choose a paid always-on compute plan in Render for sustained SEO.
+services:
+  - type: web
+    name: aniworth
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run build && npm run seo:prepare
+    startCommand: npm start
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: 24
+      - key: HOST
+        value: 0.0.0.0
+      - key: CATALOG_ONLY
+        value: "true"
+      - key: AUTH_ENABLED
+        value: "false"
+      - key: DATABASE_URL
+        value: ""
+      - key: AI_PROVIDER
+        value: openai-compatible
+      - key: AI_MODEL
+        value: gpt-6-luna
+      - key: TRANSLATION_MODEL
+        value: gpt-6-luna
+      - key: TRANSLATION_DAILY_LIMIT
+        value: "20"
+      - key: AI_API_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false

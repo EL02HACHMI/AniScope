@@ -43,9 +43,7 @@ export function AffinityPanel({
       <div className="eyebrow">{tr("POUR VOUS")}</div>
       <h2 id="affinity-title">{tr("Est-ce que cet anime peut me plaire ?")}</h2>
       <p className="muted">
-        {tr(
-          "Un indice d’affinité selon vos goûts et les avis disponibles, avec les explications de l’IA.",
-        )}
+        {tr("Vos goûts et les avis disponibles, rapprochés par l’IA.")}
       </p>
       <form
         onSubmit={(e) => {
@@ -74,12 +72,8 @@ export function AffinityPanel({
         />
         <small className="muted">
           {local
-            ? tr(
-                "Décrivez vos goûts (10 à 800 caractères). Le modèle IA local compare les textes sur ce serveur, sans envoyer vos goûts à un fournisseur externe ni les enregistrer dans votre compte.",
-              )
-            : tr(
-                "Décrivez ce que vous aimez et ce que vous évitez (10 à 800 caractères). Ces goûts sont envoyés au fournisseur IA configuré pour cette analyse, sans être enregistrés dans votre compte.",
-              )}
+            ? tr("10 à 800 caractères · analyse sur ce serveur.")
+            : tr("10 à 800 caractères · transmis au service IA configuré.")}
         </small>
         <button
           className="button primary"
@@ -104,7 +98,14 @@ export function AffinityPanel({
               <strong>{result.percentage.toLocaleString(intlLocale())}%</strong>
               <span>{tr("d’affinité estimée")}</span>
             </div>
-            <p>{result.explanation}</p>
+            {local ? (
+              <details className="original-copy">
+                <summary>{tr("Comment cet indice est-il calculé ?")}</summary>
+                <p>{result.explanation}</p>
+              </details>
+            ) : (
+              <p>{result.explanation}</p>
+            )}
             {(
               [
                 [tr("Ce qui pourrait vous plaire"), result.reasons],
@@ -160,7 +161,6 @@ export function AffinityPanel({
               )}
             </p>
             <small className="muted">
-              {result.model} ·{" "}
               {new Date(result.analyzedAt).toLocaleString(intlLocale())}
             </small>
           </div>
@@ -168,7 +168,7 @@ export function AffinityPanel({
       </div>
       <p className="muted affinity-disclaimer">
         {tr(
-          "Ce pourcentage est un indice subjectif, pas une probabilité mesurée que vous regarderez ou aimerez l’anime. Les avis disponibles peuvent être peu représentatifs.",
+          "Indice subjectif, sans garantie de visionnage ou de satisfaction.",
         )}
       </p>
     </section>

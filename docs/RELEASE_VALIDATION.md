@@ -1,3 +1,5 @@
+> Historique de la version avec comptes. La nouvelle édition publique retire les comptes/favoris et ajoute les traductions/SEO. Voir [PUBLICATION_GUIDE.md](PUBLICATION_GUIDE.md) et [PUBLIC_UPDATE_STATUS.md](PUBLIC_UPDATE_STATUS.md).
+
 # Validation de livraison — 16 octobre 2026
 
 Ce rapport décrit la version courante et remplace les conclusions de disponibilité des audits historiques. Les anciens fichiers restent des traces datées ; leurs résultats de panne ne décrivent pas le fournisseur désormais utilisé.

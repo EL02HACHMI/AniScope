@@ -1,4 +1,6 @@
 import { estimateAffinity } from "./affinity.js";
+import { localizedContent, translationConfigured } from "./translation.js";
+import { rememberAnime } from "./seo-index.js";
 import { affinityRequestSchema } from "../src/shared/affinity.js";
 import { recommendations } from "./recommendations.js";
 import { communityDiscovery } from "./discovery.js";
@@ -47,7 +49,7 @@ export async function reviewPage(key: string, page: number) {
   }
   let community: Review[] = [];
   let communityNext = false;
-  if (env.AUTH_ENABLED) {
+  if (env.AUTH_ENABLED && !env.CATALOG_ONLY) {
     const rows = await db.userReview.findMany({
       where: { animeId: key, hidden: false },
       include: { user: { select: { name: true } } },
@@ -188,7 +190,7 @@ export async function buildApp() {
     timestamp: new Date().toISOString(),
   }));
   app.get("/health/ready", async (_req, reply) => {
-    if (env.DATABASE_URL) {
+    if (env.DATABASE_URL && !env.CATALOG_ONLY) {
       try {
         await db.$queryRaw`SELECT 1`;
       } catch {
@@ -197,17 +199,38 @@ export async function buildApp() {
     }
     return {
       status: "ready",
-      database: env.DATABASE_URL ? "connected" : "not_configured",
+      database: env.CATALOG_ONLY
+        ? "not_required"
+        : env.DATABASE_URL
+          ? "connected"
+          : "not_configured",
     };
   });
   await app.register(
     async (api) => {
+      api.addHook("onRequest", async (req) => {
+        if (
+          env.CATALOG_ONLY &&
+          /^\/api\/v1\/(auth|watchlist|preferences|community|moderation)(?:\/|$)/.test(
+            req.url.split("?")[0],
+          )
+        )
+          throw new AppError(
+            410,
+            "Les comptes et favoris sont désactivés dans cette version.",
+            "FEATURE_REMOVED",
+          );
+      });
       api.get("/config", async () => ({
-        authEnabled: env.AUTH_ENABLED,
+        authEnabled: env.AUTH_ENABLED && !env.CATALOG_ONLY,
         aiEnabled: aiConfigured(),
         aiProvider: env.AI_PROVIDER,
+        translationEnabled: translationConfigured(),
         contactEmail: env.CONTACT_EMAIL,
-        genres: [
+        genres: (await providers
+          .find((provider) => provider.status().enabled && provider.genres)
+          ?.genres?.()
+          .catch(() => undefined)) || [
           "Action",
           "Adventure",
           "Comedy",
@@ -226,21 +249,23 @@ export async function buildApp() {
       api.get("/providers/status", async () => ({
         providers: providers.map((p) => p.status()),
         community: {
-          enabled: env.AUTH_ENABLED,
-          reason: env.AUTH_ENABLED
-            ? "PostgreSQL et comptes activés."
-            : "PostgreSQL et authentification à configurer.",
+          enabled: env.AUTH_ENABLED && !env.CATALOG_ONLY,
+          reason:
+            env.AUTH_ENABLED && !env.CATALOG_ONLY
+              ? "PostgreSQL et comptes activés."
+              : "PostgreSQL et authentification à configurer.",
         },
         ai: { enabled: aiConfigured() },
       }));
-      api.get("/discover/community", async (req) =>
-        communityDiscovery(
-          z
-            .enum(["controversial", "underrated"])
-            .default("controversial")
-            .parse((req.query as { mode?: string }).mode),
-        ),
-      );
+      if (!env.CATALOG_ONLY)
+        api.get("/discover/community", async (req) =>
+          communityDiscovery(
+            z
+              .enum(["controversial", "underrated"])
+              .default("controversial")
+              .parse((req.query as { mode?: string }).mode),
+          ),
+        );
       api.get(
         "/search",
         {
@@ -261,8 +286,52 @@ export async function buildApp() {
         },
         async (req) => search(searchSchema.parse(req.query)),
       );
-      api.get("/anime/:id", async (req) =>
-        detail((req.params as { id: string }).id),
+      api.get("/anime/:id", async (req) => {
+        const anime = await detail((req.params as { id: string }).id);
+        await rememberAnime(anime, ["en"]).catch(() =>
+          app.log.warn(
+            { code: "SEO_INDEX_UNAVAILABLE" },
+            "Index SEO indisponible",
+          ),
+        );
+        return anime;
+      });
+      api.get(
+        "/anime/:id/localization",
+        {
+          config: { rateLimit: { max: 30, timeWindow: "1 hour" } },
+        },
+        async (req) => {
+          const key = (req.params as { id: string }).id;
+          const query = z
+            .object({
+              lang: z.enum(["fr", "en", "ar"]).default("fr"),
+              page: pageSchema,
+            })
+            .parse(req.query);
+          const [anime, reviews] = await Promise.all([
+            detail(key),
+            reviewPage(key, query.page),
+          ]);
+          const content = await localizedContent(
+            anime,
+            reviews.items,
+            query.lang,
+            true,
+          );
+          if (content.status === "translated" && query.page === 1)
+            await rememberAnime(
+              anime,
+              [query.lang],
+              content.translatedAt,
+            ).catch(() =>
+              app.log.warn(
+                { code: "SEO_INDEX_UNAVAILABLE" },
+                "Index SEO indisponible",
+              ),
+            );
+          return content;
+        },
       );
       api.get("/anime/:id/scores", async (req) => ({
         items: (await detail((req.params as { id: string }).id)).scores,
@@ -348,7 +417,21 @@ export async function buildApp() {
             detail(key),
             reviewPage(key, 1),
           ]);
-          return estimateAffinity(anime, reviews.items, input);
+          const localized = await localizedContent(
+            anime,
+            reviews.items,
+            input.language,
+            true,
+          );
+          const texts = new Map(localized.reviews.map((r) => [r.id, r.text]));
+          return estimateAffinity(
+            { ...anime, synopsis: localized.synopsis },
+            reviews.items.map((r) => ({
+              ...r,
+              text: texts.get(r.id) || r.text,
+            })),
+            input,
+          );
         },
       );
       api.get("/anime/:id/summary", async (req) => {
@@ -357,10 +440,22 @@ export async function buildApp() {
         const language = z
           .object({ lang: z.enum(["fr", "en", "ar"]).default("fr") })
           .parse(req.query).lang;
-        const analysis = await analyze(key, result.items, language);
+        const anime = await detail(key);
+        const localized = await localizedContent(
+          anime,
+          result.items,
+          language,
+          true,
+        );
+        const texts = new Map(localized.reviews.map((r) => [r.id, r.text]));
+        const analysis = await analyze(
+          key,
+          result.items.map((r) => ({ ...r, text: texts.get(r.id) || r.text })),
+          language,
+        );
         const classified = result.items.map((r) => {
           const c = analysis.classifications.find((c) => c.reviewId === r.id);
-          return c
+          return c && r.sentimentOrigin !== "source"
             ? {
                 ...r,
                 sentiment: c.sentiment,
@@ -380,7 +475,27 @@ export async function buildApp() {
       api.get("/anime/:id/recommendations", async (req) =>
         recommendations((req.params as { id: string }).id),
       );
-      await communityRoutes(api);
+      if (!env.CATALOG_ONLY) await communityRoutes(api);
+      else {
+        const removed = async () => {
+          throw new AppError(
+            410,
+            "Les comptes et favoris sont désactivés dans cette version.",
+            "FEATURE_REMOVED",
+          );
+        };
+        for (const prefix of [
+          "/auth",
+          "/watchlist",
+          "/preferences",
+          "/community",
+          "/moderation",
+          "/discover/community",
+        ]) {
+          api.all(prefix, removed);
+          api.all(prefix + "/*", removed);
+        }
+      }
     },
     { prefix: "/api/v1" },
   );

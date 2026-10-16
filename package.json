@@ -7,18 +7,21 @@
     "dev": "tsx scripts/dev.ts",
     "dev:check": "tsx scripts/check-local-runtime.ts",
     "ai:prepare": "tsx scripts/preload-local-ai.ts",
+    "seo:prepare": "tsx scripts/prepare-seo.ts",
     "build": "tsc --noEmit && vite build && tsc -p tsconfig.server.json",
     "start": "node dist/server/server/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:offline": "tsx scripts/test-offline-browser.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "retention": "tsx scripts/retention.ts",
     "test:db": "tsx scripts/test-database.ts",
-    "test:production": "tsx scripts/smoke-production.ts"
+    "test:production": "tsx scripts/smoke-production.ts",
+    "test:html": "tsx scripts/check-rendered-html.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

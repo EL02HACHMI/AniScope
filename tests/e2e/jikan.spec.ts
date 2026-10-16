@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { anime } from "../fixtures";
 test("Jikan fixture travels from search to detail with explicit MAL provenance and histogram", async ({
   page,
@@ -81,7 +81,9 @@ test("Jikan fixture travels from search to detail with explicit MAL provenance a
   await page
     .getByText("Données du graphique (MyAnimeList via Jikan)", { exact: true })
     .click();
-  await expect(page.getByText("8/10 : 30", { exact: false })).toBeVisible();
+  await expect(
+    page.locator("#charts table tr").filter({ hasText: "8/10" }),
+  ).toContainText("30");
   await expect(
     page.getByRole("img", {
       name: "Histogramme des notes MyAnimeList via Jikan, source distincte des avis écrits",

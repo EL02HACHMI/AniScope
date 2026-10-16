@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { anime, review } from "../fixtures";
 test("language switch translates loaded pages immediately and persists through navigation and reload", async ({
   page,
@@ -18,7 +18,7 @@ test("language switch translates loaded pages immediately and persists through n
   await page
     .getByRole("combobox", { name: "Language", exact: true })
     .selectOption("ar");
-  await expect(page).toHaveURL(/about$/);
+  await expect(page).toHaveURL(/about\?lang=ar$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "منظور آخر للأنمي.",
@@ -77,52 +77,16 @@ test("Arabic mobile navigation and canonical genre filters remain usable without
     "اكتشف عالمك القادم.",
   );
 });
-test("English and Arabic account forms translate labels without changing submitted field values", async ({
+test("public edition redirects retired accounts and exposes no favourites", async ({
   page,
 }) => {
-  // Explicit UI-only fixtures: no live account or database success is claimed.
-  await page.route("**/api/v1/config", (route) =>
-    route.fulfill({
-      json: {
-        authEnabled: true,
-        aiEnabled: false,
-        contactEmail: "",
-        genres: [],
-      },
-    }),
-  );
-  await page.route("**/api/v1/auth/me", (route) =>
-    route.fulfill({
-      status: 401,
-      json: {
-        error: { code: "UNAUTHENTICATED", message: "Connexion requise." },
-      },
-    }),
-  );
   await page.goto("/account?lang=en");
-  await expect(page.getByText("Email address", { exact: true })).toBeVisible();
-  await page
-    .getByRole("button", { name: "Create an account", exact: true })
-    .click();
-  await expect(page.getByText("Public name", { exact: true })).toBeVisible();
-  await page
-    .locator('input[autocomplete="nickname"]')
-    .fill("TEST FIXTURE NAME");
-  await page
-    .getByRole("combobox", { name: "Language", exact: true })
-    .selectOption("ar");
-  await page.getByRole("button", { name: "إنشاء حساب", exact: true }).click();
-  await expect(page.getByText("الاسم العلني", { exact: true })).toBeVisible();
-  await expect(page.locator('input[autocomplete="nickname"]')).toHaveValue(
-    "TEST FIXTURE NAME",
-  );
-  await expect(page.locator('input[type="email"]')).toBeVisible();
-  await expect(page.locator('input[type="password"]')).toHaveAttribute(
-    "minlength",
-    "12",
-  );
+  await expect(page).toHaveURL(/\/(?:\?lang=en)?$/);
+  await expect(page.locator('a[href="/account"]')).toHaveCount(0);
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.getByRole("search")).toBeVisible();
 });
-test("Arabic detail keeps original review text and requests an Arabic AI analysis", async ({
+test("Arabic translated reviews retain their original and request Arabic AI analysis", async ({
   page,
 }) => {
   let requestedLanguage: string | null = null;
@@ -151,6 +115,18 @@ test("Arabic detail keeps original review text and requests an Arabic AI analysi
         },
       });
     }
+    if (url.pathname.endsWith("/localization"))
+      return route.fulfill({
+        json: {
+          language: "ar",
+          status: "translated",
+          title: anime.title,
+          synopsis: "ملخص اختبار مترجم للأنمي",
+          reviews: [{ id: review.id, text: "رأي اختباري مترجم إلى العربية" }],
+          model: "TEST FIXTURE TRANSLATOR",
+          translatedAt: "2026-10-16T00:00:00Z",
+        },
+      });
     const json = url.pathname.endsWith("/reviews")
       ? {
           items: [review],
@@ -173,6 +149,11 @@ test("Arabic detail keeps original review text and requests an Arabic AI analysi
   });
   await page.goto("/anime/anilist:1?lang=ar");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(anime.title);
+  await expect(
+    page.getByText("رأي اختباري مترجم إلى العربية", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("ترجمة آلية", { exact: true })).toBeVisible();
+  await page.getByText("عرض الرأي الأصلي", { exact: true }).click();
   await expect(page.getByText(review.text!, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "تحليل الآراء", exact: true }).click();
   await expect(page.getByRole("alert")).toContainText("العينة غير كافية");

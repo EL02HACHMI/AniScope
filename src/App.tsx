@@ -3,11 +3,18 @@ import { t, useLocale } from "./i18n";
 import { LanguageSelector } from "./LanguageSelector";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { Empty, Loading, SearchBox } from "./components";
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));
-const AccountPage = lazy(() => import("./pages/AccountPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
 class ErrorBoundary extends Component<
   {
@@ -60,7 +67,30 @@ export function Home() {
 }
 function Shell() {
   const selectedLocale = useLocale();
+  const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (selectedLocale !== "fr" && params.get("lang") !== selectedLocale) {
+      params.set("lang", selectedLocale);
+      navigate(
+        { pathname: location.pathname, search: params.toString() },
+        { replace: true },
+      );
+    }
+    const canonical = new URL(location.pathname, window.location.origin);
+    if (selectedLocale !== "fr")
+      canonical.searchParams.set("lang", selectedLocale);
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.append(link);
+    }
+    link.href = canonical.href;
+  }, [location.pathname, location.search, selectedLocale, navigate]);
+  useEffect(() => {
+    if (location.pathname.startsWith("/anime/")) return;
     const description = tr(
       "Explorez les avis du public, découvrez des notes sourcées et trouvez votre prochain anime.",
     );
@@ -72,7 +102,7 @@ function Shell() {
     document
       .querySelector('meta[property="og:description"]')
       ?.setAttribute("content", description);
-  }, [selectedLocale]);
+  }, [selectedLocale, location.pathname]);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.inputMode = "pointer";
@@ -90,7 +120,6 @@ function Shell() {
     };
   }, []);
   const [menu, setMenu] = useState(false);
-  const location = useLocation();
   const isHome = location.pathname === "/";
   useEffect(() => {
     setMenu(false);
@@ -121,9 +150,6 @@ function Shell() {
           </nav>
           <div className="header-actions">
             <LanguageSelector />
-            <NavLink className="watchlist-link" to="/account">
-              <span>{tr("Ma liste")}</span>
-            </NavLink>
             <button
               className="mobile-toggle"
               aria-label={menu ? tr("Fermer le menu") : tr("Ouvrir le menu")}
@@ -138,7 +164,6 @@ function Shell() {
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
             <Link to="/">{tr("Accueil")}</Link>
             <Link to="/discover">{tr("Explorer")}</Link>
-            <Link to="/account">{tr("Ma liste")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
           </nav>
         )}
@@ -157,7 +182,7 @@ function Shell() {
               <Route path="/search" element={<SearchPage />} />
               <Route path="/discover" element={<SearchPage discover />} />
               <Route path="/anime/:id" element={<DetailPage />} />
-              <Route path="/account" element={<AccountPage />} />
+              <Route path="/account" element={<Navigate to="/" replace />} />
               {["about", "privacy", "terms", "sources", "methodology"].map(
                 (p) => (
                   <Route

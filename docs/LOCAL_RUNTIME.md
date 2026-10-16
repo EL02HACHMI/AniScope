@@ -1,3 +1,5 @@
+> Historique de la version avec comptes. La nouvelle édition publique retire les comptes/favoris et ajoute les traductions/SEO. Voir [PUBLICATION_GUIDE.md](PUBLICATION_GUIDE.md) et [PUBLIC_UPDATE_STATUS.md](PUBLIC_UPDATE_STATUS.md).
+
 # Développement local persistant
 
 `npm run dev` prépare automatiquement la base PostgreSQL locale, applique les migrations Prisma, puis démarre l’API et Vite. Aucune installation de PostgreSQL, clé API ou donnée de démonstration n’est nécessaire pour créer un compte, conserver sa liste et publier ses propres avis.

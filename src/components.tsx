@@ -141,34 +141,40 @@ export function AnimeCard({ anime: a }: { anime: Anime }) {
         ) : (
           <div className="poster-empty">{a.title.slice(0, 1)}</div>
         )}
-        <span className="poster-format">{tr(a.format)}</span>
-      </div>
-      <div className="card-meta">
-        <span>{a.year || tr("Ann\u00E9e non pr\u00E9cis\u00E9e")}</span>
-        <span>{tr(a.genres[0] || "Anime")}</span>
-      </div>
-      <h3>{a.title}</h3>
-      <div className="card-score">
-        {a.scores.length ? (
-          <>
-            <b>{a.scores[0].value}</b>
-            <span>
-              /{a.scores[0].scale} ·{" "}
-              {a.scores[0].provider === "anilist"
-                ? "AniList"
-                : a.scores[0].provider === "tenrai"
-                  ? "MAL · Tenrai"
-                  : a.scores[0].provider === "jikan"
-                    ? "MAL · Jikan"
-                    : a.scores[0].provider === "community"
-                      ? "AniWorth"
-                      : "MAL"}
-            </span>
-          </>
-        ) : (
-          <span>{tr("Note non disponible")}</span>
+        {a.format !== "UNKNOWN" && (
+          <span className="poster-format">{tr(a.format)}</span>
         )}
       </div>
+      {(a.year || a.genres[0]) && (
+        <div className="card-meta">
+          {a.year && <span>{a.year}</span>}
+          {a.genres[0] && <span>{tr(a.genres[0])}</span>}
+        </div>
+      )}
+      <h3>{a.title}</h3>
+      {!!a.scores.length && (
+        <div className="card-score">
+          {a.scores.length ? (
+            <>
+              <b>{a.scores[0].value}</b>
+              <span>
+                /{a.scores[0].scale} ·{" "}
+                {a.scores[0].provider === "anilist"
+                  ? "AniList"
+                  : a.scores[0].provider === "tenrai"
+                    ? "MAL · Tenrai"
+                    : a.scores[0].provider === "jikan"
+                      ? "MAL · Jikan"
+                      : a.scores[0].provider === "community"
+                        ? "AniWorth"
+                        : "MAL"}
+              </span>
+            </>
+          ) : (
+            <span>{tr("Note non disponible")}</span>
+          )}
+        </div>
+      )}
     </Link>
   );
 }

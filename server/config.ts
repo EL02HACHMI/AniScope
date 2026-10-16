@@ -15,6 +15,10 @@ export const env = z
     CORS_ORIGIN: z.string().default("http://localhost:5173"),
     DATABASE_URL: z.string().optional(),
     AUTH_ENABLED: bool,
+    CATALOG_ONLY: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((x) => x === "true"),
     SESSION_SECRET: z.string().default(""),
     ADMIN_EMAILS: z.string().default(""),
     ANILIST_ENABLED: bool,
@@ -46,6 +50,17 @@ export const env = z
     AI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
     AI_API_KEY: z.string().default(""),
     AI_MODEL: z.string().default(""),
+    TRANSLATION_ENABLED: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((x) => x === "true"),
+    TRANSLATION_MODEL: z.string().default("gpt-6-luna"),
+    TRANSLATION_DAILY_LIMIT: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(500)
+      .default(20),
     AI_MIN_REVIEWS: z.coerce.number().min(3).default(5),
     AI_MAX_REVIEWS: z.coerce.number().min(3).max(30).default(20),
     AI_DAILY_LIMIT: z.coerce.number().min(1).max(1000).default(30),

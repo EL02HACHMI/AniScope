@@ -1,3 +1,5 @@
+> Historique de la version avec comptes. La nouvelle édition publique retire les comptes/favoris et ajoute les traductions/SEO. Voir [PUBLICATION_GUIDE.md](PUBLICATION_GUIDE.md) et [PUBLIC_UPDATE_STATUS.md](PUBLIC_UPDATE_STATUS.md).
+
 # Contrat REST AniWorth v1
 
 Base `/api/v1`. Documentation OpenAPI interactive `/api/docs/` et JSON `/api/docs/json`. Toutes les écritures nécessitent `Origin` strictement égal à CORS_ORIGIN et un corps JSON lorsqu’un corps est requis. Les sessions utilisent le cookie HttpOnly `session` ; ne pas le placer dans localStorage. Réponses d’erreur : `{ "error": { "code": "INVALID_INPUT", "message": "…" } }`.

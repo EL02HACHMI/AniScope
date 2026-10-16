@@ -31,16 +31,17 @@ function configure(value: unknown = output) {
   env.AI_PROVIDER = "openai-compatible";
   env.AI_MODEL = "affinity-test";
   env.AI_API_KEY = "test-only-key";
-  const mock = vi
-    .fn()
-    .mockImplementation(
-      async () =>
-        new Response(
-          JSON.stringify({
-            choices: [{ message: { content: JSON.stringify(value) } }],
-          }),
-        ),
-    );
+  const mock = vi.fn().mockImplementation(
+    async () =>
+      new Response(
+        JSON.stringify({
+          status: "completed",
+          output: [
+            { content: [{ type: "output_text", text: JSON.stringify(value) }] },
+          ],
+        }),
+      ),
+  );
   vi.stubGlobal("fetch", mock);
   return mock;
 }
@@ -51,17 +52,15 @@ it("grounds personal affinity in supplied reviews and passes tastes and language
   expect(result.sampleSize).toBe(5);
   expect(result.evidence.map((r) => r.id)).toEqual([sample[0].id]);
   const body = JSON.parse(mock.mock.calls[0][1].body);
-  expect(body.messages[0].content).toContain("anglais");
-  expect(body.messages[0].content).toContain("pas une probabilité calibrée");
-  expect(JSON.parse(body.messages[1].content).preferences).toBe(
-    input.preferences,
-  );
+  expect(body.instructions).toContain("anglais");
+  expect(body.instructions).toContain("pas une probabilité calibrée");
+  expect(JSON.parse(body.input).preferences).toBe(input.preferences);
   await estimateAffinity(anime, sample, {
     language: "ar",
     preferences: "I prefer slower adventures with complex characters.",
   });
   expect(mock).toHaveBeenCalledTimes(2);
-  expect(JSON.parse(mock.mock.calls[1][1].body).messages[0].content).toContain(
+  expect(JSON.parse(mock.mock.calls[1][1].body).instructions).toContain(
     "arabe",
   );
 });

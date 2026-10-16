@@ -1248,9 +1248,13 @@ footer {
   color: #111;
   padding: 12px;
   z-index: 200;
+  opacity: 0;
+  pointer-events: none;
 }
 .skip-link:focus {
   top: 10px;
+  opacity: 1;
+  pointer-events: auto;
 }
 @keyframes spin {
   to {
@@ -2065,4 +2069,318 @@ html[lang="ar"] :is(h1, h2, h3) {
 .ai-panel small,
 .affinity-result small {
   overflow-wrap: anywhere;
+}
+
+/* Public catalogue: restrained, readable detail pages and consistent native selects. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  padding-block: 10px;
+  padding-inline: 14px 38px;
+  border-color: #3b3c47;
+  border-radius: 10px;
+  background-color: #171923;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23ff9a75' stroke-width='1.7'%3E%3Cpath d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+  background-size: 20px;
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+html[dir="rtl"] select {
+  background-position: left 10px center;
+}
+select:hover {
+  border-color: var(--accent);
+}
+select option {
+  background: #171923;
+  color: #f3f4f7;
+}
+.language-selector select {
+  min-width: 112px;
+  font-weight: 600;
+}
+.anime-page {
+  padding-bottom: 30px;
+}
+.anime-page .detail-content {
+  padding-top: 26px;
+}
+.detail-back-link {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+.anime-page .detail-hero {
+  gap: 34px;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+}
+.anime-page .detail-poster img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 16px;
+}
+.anime-page h1 {
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.15;
+  margin-block: 12px;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.anime-page .detail-story .eyebrow {
+  color: var(--accent-soft);
+}
+.anime-page .anime-introduction {
+  margin-block: 22px 12px;
+}
+.anime-page .anime-introduction h2 {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.anime-page .synopsis {
+  color: #c5c7d0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.translation-status,
+.translation-label {
+  color: #a9a6b3;
+  font-size: 11px;
+  margin-block: 10px;
+}
+.original-copy {
+  margin-block: 12px;
+  font-size: 12px;
+  color: #a8aab8;
+}
+.original-copy summary {
+  cursor: pointer;
+}
+.original-copy p {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.detail-facts {
+  display: flex;
+  gap: 14px;
+  margin-block: 32px 24px;
+}
+.detail-facts .score-panel,
+.fact-panel {
+  flex: 1;
+  background: #15171f;
+  border: 1px solid #292b35;
+  border-radius: 14px;
+  padding: 20px 24px;
+}
+.detail-facts .score-panel strong,
+.fact-panel > strong {
+  font-size: 36px;
+  color: var(--accent-soft);
+}
+.fact-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+}
+.fact-panel span {
+  font-size: 14px;
+}
+.fact-panel small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.fact-context {
+  flex: 1.8;
+}
+.fact-context span {
+  font-size: 17px;
+  font-weight: 700;
+}
+.fact-context p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.detail-nav {
+  display: flex;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+  overflow-x: auto;
+}
+.detail-nav a {
+  font-size: 13px;
+  white-space: nowrap;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #171923;
+}
+.detail-nav a:hover {
+  background: #38241c;
+  color: #ff9a75;
+}
+.detail-section {
+  margin-block: 38px;
+  scroll-margin-top: 24px;
+}
+.anime-page .panel {
+  border-radius: 14px;
+}
+.anime-page .graph-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.anime-page .graph-grid h2 {
+  font-size: 19px;
+}
+.anime-page .graph-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 12px;
+}
+.anime-page .graph-grid th,
+.anime-page .graph-grid td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+}
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.anime-page .review {
+  margin: 0;
+  padding: 24px;
+}
+.anime-page .review-head {
+  align-items: start;
+  gap: 10px;
+}
+.anime-page .review-head small {
+  font-size: 10px;
+  line-height: 1.6;
+  margin-top: 4px;
+  color: var(--muted);
+}
+.anime-page .review-text {
+  font-size: 13px;
+  line-height: 1.85;
+  margin-block: 16px;
+}
+.anime-page .review-reading {
+  max-height: 340px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #6b493a #171923;
+  padding-inline-end: 8px;
+}
+.anime-page .review-footer {
+  margin-block: 16px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.anime-page .review-footer a {
+  margin-inline-start: auto;
+  color: var(--accent-soft);
+}
+.anime-page .section-toolbar {
+  align-items: end;
+}
+.anime-page .section-toolbar label {
+  min-width: 180px;
+}
+.anime-page .ai-panel {
+  margin-block: 32px;
+}
+.anime-page .themes-grid:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  .anime-page .detail-hero {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 18px;
+  }
+  .anime-page .detail-story {
+    display: contents;
+  }
+  .anime-page .detail-story > .eyebrow {
+    grid-column: 2;
+    align-self: end;
+    font-size: 10px;
+  }
+  .anime-page .detail-poster {
+    grid-row: 1/4;
+  }
+  .anime-page .detail-story > h1 {
+    grid-column: 2;
+    font-size: 26px;
+    margin: 0;
+  }
+  .anime-page .alternate-titles {
+    grid-column: 2;
+    font-size: 10px;
+    margin: 0;
+  }
+  .anime-page
+    .detail-story
+    > :is(
+      .tags,
+      .anime-introduction,
+      .translation-status,
+      .original-copy,
+      .text-link
+    ) {
+    grid-column: 1/-1;
+  }
+  .detail-facts {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .detail-facts .score-panel,
+  .fact-panel {
+    padding: 16px;
+    min-width: 130px;
+  }
+  .fact-context {
+    flex-basis: 100%;
+  }
+  .reviews-grid {
+    grid-template-columns: 1fr;
+  }
+  .anime-page .graph-grid {
+    grid-template-columns: 1fr;
+  }
+  .anime-page .review {
+    padding: 20px;
+  }
+  .anime-page .review-reading {
+    max-height: none;
+    overflow: visible;
+  }
+  .detail-nav {
+    gap: 7px;
+  }
+  .detail-nav a {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+  .anime-page .section-toolbar label {
+    min-width: 0;
+    flex: 1;
+  }
 }

@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { anime, review } from "../fixtures";
 
 test("source recommendation categories render without AI and keep their provenance in Arabic", async ({
@@ -91,9 +91,7 @@ test("source recommendation categories render without AI and keep their provenan
     .selectOption("negative");
   await expect(page.locator("section.review")).toHaveCount(1);
   await expect(page.locator(".review-footer")).toContainText("Non recommandé");
-  await page
-    .getByRole("combobox", { name: "Langue" })
-    .selectOption("ar");
+  await page.getByRole("combobox", { name: "Langue" }).selectOption("ar");
   await expect(
     page.getByRole("heading", { name: "توصيات أصحاب المراجعات" }),
   ).toBeVisible();

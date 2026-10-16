@@ -5,7 +5,8 @@ import fastifyStatic from "@fastify/static";
 import { buildApp } from "./app.js";
 import { env } from "./config.js";
 import { db } from "./db.js";
-const app = await buildApp();
+import { animeSEO, escapeHTML, languageURL, seoEntries } from "./seo.js";
+export const app = await buildApp();
 const root = resolve("dist/client");
 const xml = (x: string) =>
   x.replace(
@@ -26,13 +27,27 @@ app.get("/robots.txt", async (_req, reply) =>
       `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /account\nDisallow: /search\nSitemap: ${env.PUBLIC_URL}/sitemap.xml`,
     ),
 );
-app.get("/sitemap.xml", async (_req, reply) =>
-  reply
+app.get("/sitemap.xml", async (_req, reply) => {
+  const entries = await seoEntries();
+  const urls = ["/", "/discover", "/about", "/sources", "/methodology"].flatMap(
+    (path) =>
+      (["fr", "en", "ar"] as const).map((language) =>
+        languageURL(env.PUBLIC_URL, path, language),
+      ),
+  );
+  urls.push(
+    ...entries.flatMap((entry) =>
+      entry.languages.map((language) =>
+        languageURL(env.PUBLIC_URL, "/anime/" + entry.id, language),
+      ),
+    ),
+  );
+  return reply
     .type("application/xml")
     .send(
-      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", "/discover", "/about", "/sources", "/methodology"].map((p) => `<url><loc>${xml(env.PUBLIC_URL + p)}</loc></url>`).join("")}</urlset>`,
-    ),
-);
+      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set(urls)].map((url) => `<url><loc>${xml(url)}</loc></url>`).join("")}</urlset>`,
+    );
+});
 if (existsSync(root)) {
   await app.register(fastifyStatic, { root, wildcard: false, index: false });
   app.setNotFoundHandler(async (req, reply) => {
@@ -52,6 +67,67 @@ if (existsSync(root)) {
     const pageUrl =
       env.PUBLIC_URL + path + (language === "fr" ? "" : "?lang=" + language);
     reply.header("Content-Language", language);
+    if (
+      /^\/anime\/(anilist|myanimelist|jikan|tenrai):[1-9]\d{0,8}$/.test(path)
+    ) {
+      try {
+        const page = await animeSEO(path.slice(7), language, env.PUBLIC_URL);
+        const entry = (await seoEntries()).find(
+          (entry) => "/anime/" + entry.id === path,
+        );
+        const languages = entry?.languages || [];
+        const alternates = languages
+          .map(
+            (code) =>
+              `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`,
+          )
+          .join("");
+        html = html
+          .replace(
+            '<html lang="fr">',
+            `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
+          )
+          .replace(
+            /<title>.*?<\/title>/,
+            `<title>${escapeHTML(page.title)}</title>`,
+          )
+          .replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/,
+            `<meta name="description" content="${escapeHTML(page.description)}"/>`,
+          )
+          .replace(
+            '<div id="root"></div>',
+            `<div id="root">${page.html}</div>${page.bootstrap}`,
+          )
+          .replace(
+            "</head>",
+            `${page.head}${alternates}<link rel="canonical" href="${xml(page.canonical)}"/><meta property="og:title" content="${escapeHTML(page.title)}"/><meta property="og:description" content="${escapeHTML(page.description)}"/><meta property="og:url" content="${xml(page.canonical)}"/>${page.image ? `<meta property="og:image" content="${xml(page.image)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/>${!page.indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
+          );
+        return reply
+          .header("Cache-Control", "public, max-age=60, s-maxage=300")
+          .type("text/html")
+          .send(html);
+      } catch (error) {
+        const status =
+          error &&
+          typeof error === "object" &&
+          "statusCode" in error &&
+          error.statusCode === 404
+            ? 404
+            : 503;
+        return reply
+          .code(status)
+          .header("Retry-After", "60")
+          .header("X-Robots-Tag", "noindex")
+          .type("text/html")
+          .send(
+            html.replace(
+              '<div id="root"></div>',
+              `<div id="root"><main><h1>AniWorth</h1><p>${local("Données temporairement indisponibles. Réessayez dans un instant.")}</p></main></div>`,
+            ),
+          );
+      }
+    }
     const titles: Record<string, string> = {
       "/": local("AniWorth — Cet anime vaut-il votre temps ?"),
       "/discover": local("Explorer les anime — AniWorth"),
@@ -60,7 +136,6 @@ if (existsSync(root)) {
       "/methodology": local("Méthodologie IA") + " — AniWorth",
       "/privacy": local("Politique de confidentialité") + " — AniWorth",
       "/terms": local("Conditions d’utilisation") + " — AniWorth",
-      "/account": local("Ma liste et mon compte — AniWorth"),
     };
     const title = titles[path] || "AniWorth";
     const indexable = [
@@ -112,8 +187,9 @@ if (existsSync(root)) {
     return reply.type("text/html").send(html);
   });
 }
-await app.listen({ port: env.PORT, host: env.HOST });
-for (const signal of ["SIGINT", "SIGTERM"])
+if (env.NODE_ENV !== "test")
+  await app.listen({ port: env.PORT, host: env.HOST });
+for (const signal of env.NODE_ENV === "test" ? [] : ["SIGINT", "SIGTERM"])
   process.on(signal, async () => {
     await app.close();
     await db.$disconnect();

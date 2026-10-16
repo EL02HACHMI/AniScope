@@ -10,7 +10,17 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
   });
 
 try {
-  const database = await prepareDevelopmentDatabase();
+  const database =
+    process.env.AUTH_ENABLED === "true"
+      ? await prepareDevelopmentDatabase()
+      : {
+          environment: {
+            ...process.env,
+            AUTH_ENABLED: "false",
+            DATABASE_URL: "",
+          },
+          stop: async () => {},
+        };
   stopDatabase = database.stop;
   if (
     (database.environment.AI_PROVIDER || "local") === "local" &&

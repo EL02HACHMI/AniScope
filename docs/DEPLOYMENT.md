@@ -1,3 +1,5 @@
+> Historique de la version avec comptes. La nouvelle édition publique retire les comptes/favoris et ajoute les traductions/SEO. Voir [PUBLICATION_GUIDE.md](PUBLICATION_GUIDE.md) et [PUBLIC_UPDATE_STATUS.md](PUBLIC_UPDATE_STATUS.md).
+
 # Déploiement
 
 Architecture : un service Node 24 sert Fastify et les assets Vite ; PostgreSQL 17 séparé. Le frontend utilise le même domaine que l’API. Les secrets ne portent jamais le préfixe VITE_.

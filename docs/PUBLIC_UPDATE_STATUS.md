@@ -1,0 +1,28 @@
+# État de la nouvelle édition publique
+
+Mise à jour du 16 octobre 2026, après le commit public `f59bd22`. Ce rapport concerne le retrait des comptes/favoris, la nouvelle fiche, les traductions et le SEO. Les validations de l’ancienne édition restent des preuves historiques distinctes.
+
+## Réalisé dans le code
+
+- Navigation, formulaires de compte, favoris et publication d’avis retirés de l’interface ; `/account` redirige vers l’accueil. Les anciens endpoints privés répondent 410 en mode public (`CATALOG_ONLY=true`). Les données locales existantes ne sont pas supprimées.
+- Démarrage public sans PostgreSQL, permettant un hébergement Node moins coûteux.
+- Fiche simplifiée : introduction, score sourcé, deux graphiques distincts, avis accessibles progressivement, affinité et suggestions. Menus natifs harmonisés, avec alignement RTL et focus clavier préservé.
+- Les genres du filtre viennent du fournisseur actif lorsqu’il les expose ; une taxonomie de secours sert en cas de panne. Une sélection issue d’un lien de genre reste visible dans le menu.
+- Traductions OpenAI via Responses, avec validation Zod et contrôle des identifiants et genres. Les chiffres des graphiques restent issus de la source. Originaux accessibles et badge de traduction ; aucune traduction n’est présentée comme un avis rédigé par un arabophone.
+- Cache des traductions et compteur quotidien stockés dans `.local/`, exclus de Git. Limite de vingt nouveaux appels par jour, concurrence bornée ; purge des fichiers expirés avec `retention`.
+- HTML de fiche côté serveur, données initiales pour le client, canonical/hreflang, Open Graph, données structurées sans faux AggregateRating, sitemap alimenté par un catalogue réel. Les variantes non traduites ne sont pas déclarées indexables ; l’index de langues expire avec les traductions.
+- Configurations Render et VPS/Caddy préparées ; [guide complet](PUBLICATION_GUIDE.md) avec tarifs sourcés et étapes à réaliser par l’exploitant.
+
+## Séparation des vérifications
+
+1. **Tests locaux** : 54 réussis et 6 tests PostgreSQL historiques explicitement ignorés sans base de test. Schémas, données sources, références IA, traduction, absence de clé dans les réponses, retrait des endpoints et HTML SEO couverts.
+2. **Navigateur hors réseau** : 14 parcours réussis sur Chromium et le vrai build local, avec toutes les requêtes interceptées. Ils couvrent les traductions arabes sur fixtures identifiées, l’original accessible, le RTL/mobile, les menus, l’absence de comptes et la stabilité des graphiques après analyse IA.
+3. **Lint, TypeScript, build** : vérifiés localement. `test:html` vérifie aussi les routes Fastify par injection HTTP sans socket : vrai HTML de fiche sur fixtures, contenu avant JavaScript, canonical/langue/JSON-LD, 404 réelle, noindex pour arabe non traduit, robots/sitemap et readiness. Cela ne constitue pas un test d’hébergement distant.
+4. **Réseau réel de cette mise à jour** : contrôle additionnel du serveur et de Hunter × Hunter non exécuté, car la revue automatique d’approbation d’exécution a échoué sur un quota. La traduction réelle OpenAI, sa qualité sur plusieurs titres, le build Docker et le déploiement distant restent à vérifier.
+5. **Preuves réseau antérieures** : le catalogue Tenrai, vingt avis Attack on Titan, les graphiques et l’IA sémantique locale ont déjà été récupérés en réel ; voir les fichiers LIVE_* et l’ancien rapport. Ils ne prouvent pas la traduction OpenAI ajoutée ici.
+
+Une vraie clé trouvée dans `.env.example` a été déplacée dans `.env` ignoré par Git. Elle n’était pas dans le dernier commit publié au moment du contrôle. Aucune valeur de clé ne doit figurer dans un rapport, une capture ou un commit.
+
+## Avant une ouverture au public
+
+Choisir et configurer l’hébergement et le domaine ; fournir les coordonnées de l’éditeur et les autorisations de contenu ; valider les traductions réelles avec le budget du projet OpenAI ; vérifier la version déployée et ses en-têtes/cache ; soumettre le sitemap à Google/Bing. Aucun classement n’est garanti. La dernière étape reste une vraie validation en ligne, distincte des fixtures.

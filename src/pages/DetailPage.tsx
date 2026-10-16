@@ -1,10 +1,6 @@
-import { ReviewActivityChart } from "../ReviewActivityChart";
-import { AnimeIntroduction } from "../AnimeIntroduction";
-import { AffinityPanel } from "../AffinityPanel";
-import { tr, intlLocale, locale, useLocale } from "../i18n";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   BarChart,
   Bar,
@@ -16,243 +12,111 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { api, useAPI } from "../api";
-import type { Config } from "../api";
+import { api, useAPI, type Config } from "../api";
+import { tr, intlLocale, useLocale } from "../i18n";
+import { AnimeGrid, Loading, Notice, Pager } from "../components";
+import { AnimeIntroduction } from "../AnimeIntroduction";
+import { AffinityPanel } from "../AffinityPanel";
 import type { Anime, Review } from "../shared/types";
+import type { LocalizedContent } from "../shared/localization";
 import type { Analysis } from "../../server/ai";
-import type { statistics } from "../shared/analytics";
-import {
-  AnimeGrid,
-  Loading,
-  Notice,
-  Pager,
-  SectionHeading,
-} from "../components";
-type Stats = ReturnType<typeof statistics> & {
-  distribution: {
-    score: number;
-    count: number;
-  }[];
-  coverage: string;
-  distributionSource?: string | null;
+
+interface Stats {
+  sampleSize: number;
+  classified: number;
+  counts: Record<string, number>;
   classificationOrigins?: { source: number; ai: number };
+  distribution: { score: number; count: number }[];
+  distributionSource?: string;
   warnings?: string[];
-};
-type Summary = Analysis & {
-  statistics: Stats;
-  reviews: Review[];
-};
-const getSentimentNames = (sourceCategories = false) => ({
-  positive: sourceCategories ? tr("Recommandés") : tr("Positifs"),
-  mixed: sourceCategories ? tr("Avis partagés") : tr("Mitig\u00E9s"),
-  negative: sourceCategories ? tr("Non recommandés") : tr("N\u00E9gatifs"),
-  unclassified: tr("Non class\u00E9s"),
-});
-const sourceCategoryLabel = (label: string) => {
-  if (label === "Recommended") return tr("Recommandé");
-  if (label === "Mixed Feelings") return tr("Avis partagé");
-  if (label === "Not Recommended") return tr("Non recommandé");
-  return label;
-};
-function date(s: string | null) {
-  return s ? new Date(s).toLocaleDateString(intlLocale()) : tr("Date inconnue");
 }
-function Report({ id }: { id: string }) {
-  const [open, set] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (open) dialogRef.current?.showModal();
-  }, [open]);
-  const [reason, setReason] = useState("");
-  const mutation = useMutation({
-    mutationFn: () =>
-      api("/community/reviews/" + id.replace("community:", "") + "/report", {
-        method: "POST",
-        body: JSON.stringify({ reason }),
-      }),
-    onSuccess: () => set(false),
-  });
-  return (
-    <>
-      <button className="text-link" onClick={() => set(true)}>
-        {tr("Signaler") + " "}
-      </button>
-      {open && (
-        <dialog
-          ref={dialogRef}
-          onCancel={() => set(false)}
-          aria-label={tr("Signaler cet avis")}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") set(false);
-          }}
-        >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              mutation.mutate();
-            }}
-          >
-            <h3>{tr("Signaler un avis")}</h3>
-            <label>
-              {tr("Motif") + " "}
-              <textarea
-                required
-                minLength={10}
-                maxLength={1000}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                autoFocus
-              />
-            </label>
-            <div className="flex">
-              <button type="button" onClick={() => set(false)}>
-                {tr("Annuler") + " "}
-              </button>
-              <button className="button" disabled={mutation.isPending}>
-                {tr("Envoyer") + " "}
-              </button>
-            </div>
-            {mutation.isError && (
-              <Notice error>{mutation.error.message}</Notice>
-            )}
-          </form>
-        </dialog>
-      )}
-      {mutation.isSuccess && (
-        <small role="status">{tr("Signalement enregistr\u00E9.")}</small>
-      )}
-    </>
-  );
-}
-function ReviewEditor({ animeId }: { animeId: string }) {
-  const client = useQueryClient();
-  const [rating, setRating] = useState(7);
-  const [text, setText] = useState("");
-  const [viewingStatus, setStatus] = useState("watching");
-  const mutation = useMutation({
-    mutationFn: () =>
-      api("/community/reviews", {
-        method: "POST",
-        body: JSON.stringify({ animeId, rating, text, viewingStatus }),
-      }),
-    onSuccess: () => {
-      setText("");
-      void client.invalidateQueries({
-        queryKey: [
-          `/anime/${animeId}/reviews?page=1&sentiment=all&sort=recent`,
-        ],
-      });
-    },
-  });
-  return (
-    <form
-      className="panel review-editor"
-      onSubmit={(e) => {
-        e.preventDefault();
-        mutation.mutate();
-      }}
-    >
-      <h3>{tr("Votre perspective compte")}</h3>
-      <p>
-        {tr(
-          "Votre statut de visionnage est une d\u00E9claration personnelle, sans v\u00E9rification ind\u00E9pendante.",
-        ) + " "}
-      </p>
-      <div className="flex">
-        <label>
-          {tr("Votre note /10") + " "}
-          <input
-            type="number"
-            value={rating}
-            min={1}
-            max={10}
-            onChange={(e) => setRating(Number(e.target.value))}
-            required
-          />
-        </label>
-        <label>
-          {tr("Votre statut") + " "}
-          <select
-            value={viewingStatus}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="planned">{tr("\u00C0 voir")}</option>
-            <option value="watching">{tr("En cours")}</option>
-            <option value="completed">
-              {tr("Termin\u00E9 (d\u00E9clar\u00E9)")}
-            </option>
-            <option value="dropped">{tr("Abandonn\u00E9")}</option>
-          </select>
-        </label>
-      </div>
-      <label>
-        {tr("Votre avis") + " "}
-        <textarea
-          minLength={30}
-          maxLength={8000}
-          required
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder={tr(
-            "D\u00E9crivez votre exp\u00E9rience sans r\u00E9v\u00E9ler de spoilers\u2026",
-          )}
-        />
-      </label>
-      <button className="button" disabled={mutation.isPending}>
-        {tr("Publier mon avis") + " "}
-      </button>
-      {mutation.isError && <Notice error>{mutation.error.message}</Notice>}
-      {mutation.isSuccess && <Notice>{tr("Avis publi\u00E9.")}</Notice>}
-    </form>
-  );
-}
+type ReviewPage = { items: Review[]; hasNextPage: boolean; warnings: string[] };
+const number = (value: number) => value.toLocaleString(intlLocale());
+const date = (value: string | null) =>
+  value
+    ? new Date(value).toLocaleDateString(intlLocale())
+    : tr("Date inconnue");
+const source = (value: string) =>
+  value === "anilist"
+    ? "AniList"
+    : value === "community"
+      ? "AniWorth"
+      : value === "myanimelist"
+        ? "MyAnimeList"
+        : value === "tenrai"
+          ? tr("MyAnimeList via Tenrai")
+          : tr("MyAnimeList via Jikan");
+const category = (value: string) =>
+  ({
+    positive: tr("Recommandé"),
+    mixed: tr("Avis partagé"),
+    negative: tr("Non recommandé"),
+    unclassified: tr("Non classés"),
+  })[value] || value;
+
 export default function DetailPage() {
   const language = useLocale();
   const { id = "" } = useParams();
-  const anime = useAPI<
-    Anime & {
-      warnings: string[];
-    }
-  >(`/anime/${id}`);
-  const config = useAPI<Config>("/config");
-  const me = useAPI<{
-    id: string;
-  }>("/auth/me", config.data?.authEnabled === true);
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("recent");
-  const reviews = useAPI<{
-    items: Review[];
-    hasNextPage: boolean;
-    coverage: string;
-    warnings: string[];
-  }>(
+  const [reviewLimit, setReviewLimit] = useState(6);
+  useEffect(() => {
+    setReviewLimit(6);
+  }, [id, page, filter]);
+  const anime = useAPI<Anime & { warnings: string[] }>(`/anime/${id}`);
+  const config = useAPI<Config>("/config");
+  const reviews = useAPI<ReviewPage>(
     `/anime/${id}/reviews?page=${page}&sentiment=all&sort=${sort}`,
     !!anime.data,
   );
   const stats = useAPI<Stats>(`/anime/${id}/statistics`, !!anime.data);
-  const recommendations = useAPI<{
-    items: {
-      anime: Anime;
-      reason: string;
-    }[];
-  }>(`/anime/${id}/recommendations`, !!anime.data);
+  const recommendations = useAPI<{ items: { anime: Anime; reason: string }[] }>(
+    `/anime/${id}/recommendations`,
+    !!anime.data,
+  );
+  const translated = useAPI<LocalizedContent>(
+    `/anime/${id}/localization?lang=${language}&page=${page}`,
+    !!anime.data &&
+      !!reviews.data &&
+      (language !== "en" || !!config.data?.translationEnabled),
+  );
   const summary = useMutation({
-    mutationFn: () => api<Summary>(`/anime/${id}/summary?lang=${locale}`),
-  });
-  const save = useMutation({
-    mutationFn: () => api(`/watchlist/${id}`, { method: "PUT" }),
+    mutationFn: () =>
+      api<Analysis & { reviews: Review[] }>(
+        `/anime/${id}/summary?lang=${language}`,
+      ),
   });
   useEffect(() => {
     setPage(1);
+    setFilter("all");
     summary.reset();
-  }, [id, language]);
+  }, [id]);
   useEffect(() => {
-    if (anime.data)
-      document.title = tr("{0} : notes et avis \u2014 AniWorth", [
-        anime.data.title,
-      ]);
-  }, [anime.data, language]);
+    summary.reset();
+  }, [language]);
+  useEffect(() => {
+    if (!anime.data) return;
+    const title = tr("{0} : avis, notes et anime similaires — AniWorth", [
+      translated.data?.status === "translated"
+        ? translated.data.title
+        : anime.data.title,
+    ]);
+    document.title = title;
+    const description = tr(
+      "Faut-il regarder {0} ? Découvrez son histoire, les notes du public, des avis sourcés et des anime similaires sur AniWorth.",
+      [anime.data.title],
+    );
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", description);
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute("content", title);
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute("content", description);
+  }, [anime.data, translated.data, language]);
   if (anime.isLoading)
     return (
       <div className="container page">
@@ -265,385 +129,487 @@ export default function DetailPage() {
         <Notice error>
           {anime.error?.message || tr("Anime introuvable.")}
         </Notice>
-        <Link to="/discover">{tr("Explorer d\u2019autres titres")}</Link>
+        <Link to="/discover">{tr("Explorer d’autres titres")}</Link>
       </div>
     );
   const a = anime.data;
-  const distributionName =
-    stats.data?.distributionSource === "jikan"
-      ? tr("MyAnimeList via Jikan")
-      : stats.data?.distributionSource === "tenrai"
-        ? tr("MyAnimeList via Tenrai")
-        : stats.data?.distributionSource === "myanimelist"
-          ? "MyAnimeList"
-          : "AniList";
-  const sentiment = summary.data?.statistics || stats.data;
-  const origins = sentiment?.classificationOrigins;
-  const sourceCount =
-    origins?.source ??
-    reviews.data?.items.filter(
-      (review) =>
-        review.sentimentOrigin === "source" &&
-        review.sentiment !== "unclassified",
-    ).length ??
-    0;
-  const aiCount =
-    origins?.ai ??
-    reviews.data?.items.filter(
-      (review) =>
-        review.sentiment !== "unclassified" &&
-        (review.sentimentOrigin === "ai" ||
-          (!!review.model && review.sentimentOrigin !== "source")),
-    ).length ??
-    0;
-  const sourceCategories = sourceCount > 0 && aiCount === 0;
-  const sentimentNames = getSentimentNames(sourceCategories);
-  const rows = Object.entries(sentimentNames)
-    .filter(([k]) => k !== "unclassified")
-    .map(([key, name]) => ({
-      name,
-      value: sentiment?.counts[key as "positive"] || 0,
-    }));
-  let displayed = reviews.data?.items || [];
-  if (summary.data) {
-    displayed = displayed.map(
-      (r) => summary.data!.reviews.find((x) => x.id === r.id) || r,
-    );
-  }
-  if (filter !== "all")
-    displayed = displayed.filter((r) => r.sentiment === filter);
+  const localized = translated.data?.status === "translated";
+  const displayedAnime = localized
+    ? {
+        ...a,
+        title: translated.data!.title,
+        synopsis: translated.data!.synopsis,
+      }
+    : a;
+  const score = a.scores[0];
+  const distribution = stats.data?.distribution || [];
+  const voteCount = distribution.reduce((total, row) => total + row.count, 0);
+  const distributionSource = source(
+    stats.data?.distributionSource || score?.provider || "tenrai",
+  );
+  const sourceCategories =
+    (stats.data?.classificationOrigins?.source || 0) > 0 &&
+    !(stats.data?.classificationOrigins?.ai || 0);
+  const names = {
+    positive: tr("Recommandés"),
+    mixed: tr("Avis partagés"),
+    negative: tr("Non recommandés"),
+  };
+  const rows = Object.entries(names).map(([key, name]) => ({
+    name,
+    value: stats.data?.counts[key] || 0,
+  }));
+  const classified = sourceCategories
+    ? rows.reduce((total, row) => total + row.value, 0)
+    : 0;
+  const displayed = (reviews.data?.items || []).filter(
+    (r) => filter === "all" || r.sentiment === filter,
+  );
+  const format =
+    (
+      {
+        TV: tr("Série TV"),
+        MOVIE: tr("Film"),
+        TV_SHORT: tr("Série courte"),
+      } as Record<string, string>
+    )[a.format] || a.format;
+  const status =
+    (
+      {
+        FINISHED: tr("Terminé"),
+        RELEASING: tr("En cours"),
+        NOT_YET_RELEASED: tr("À venir"),
+      } as Record<string, string>
+    )[a.status] || tr(a.status);
   return (
-    <article>
+    <article className="anime-page">
       <div className="detail-backdrop">
         {a.banner && <img src={a.banner} alt="" />}
       </div>
       <div className="container detail-content">
-        <Link to="/discover" className="text-link">
-          {tr("Explorer les anime") + " "}
+        <Link to="/discover" className="detail-back-link">
+          {tr("Explorer les anime")}
         </Link>
-        <div className="detail-hero">
+        <section className="detail-hero" id="overview">
           <div className="detail-poster">
             {a.poster ? (
-              <img src={a.poster} alt={tr("Affiche de {0}", [a.title])} />
+              <img
+                src={a.poster}
+                alt={tr("Affiche de {0}", [a.title])}
+                width="240"
+                height="350"
+                fetchPriority="high"
+              />
             ) : (
-              <div className="poster-empty">{a.title.slice(0, 1)}</div>
+              <div className="poster-empty">{a.title[0]}</div>
             )}
           </div>
-          <div>
+          <div className="detail-story">
             <div className="eyebrow">
-              {tr(a.format)} <span>·</span>{" "}
-              {a.year || tr("Ann\u00E9e inconnue")} <span>·</span>{" "}
-              {tr(a.status)}
+              {format} · {a.year || tr("Année inconnue")} · {status}
             </div>
-            <h1 dir="auto">{a.title}</h1>
+            <h1 dir="auto">{displayedAnime.title}</h1>
             <p className="alternate-titles" dir="auto">
               {a.titles
-                .filter((t) => t !== a.title)
-                .slice(0, 4)
+                .filter((t) => t !== displayedAnime.title)
+                .slice(0, 3)
                 .join(" · ")}
             </p>
             <div className="tags">
-              {a.genres.map((g) => (
-                <Link key={g} to={"/discover?genre=" + encodeURIComponent(g)}>
-                  {tr(g)}
+              {a.genres.map((genre) => (
+                <Link
+                  key={genre}
+                  to={"/discover?genre=" + encodeURIComponent(genre)}
+                >
+                  {localized
+                    ? translated.data?.genres?.find((row) => row.name === genre)
+                        ?.label || tr(genre)
+                    : tr(genre)}
                 </Link>
               ))}
             </div>
-            <AnimeIntroduction anime={a} />
-            <div className="flex">
-              <a
-                className="button secondary"
-                href={a.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {tr("Fiche originale") + " "}
-              </a>
-              {me.data ? (
-                <button
-                  className="button"
-                  disabled={save.isPending}
-                  onClick={() => save.mutate()}
-                >
-                  {save.isSuccess
-                    ? tr("Ajout\u00E9 \u00E0 votre liste")
-                    : tr("Ajouter \u00E0 ma liste")}
-                </button>
-              ) : (
-                <Link className="button" to="/account">
-                  {tr("Sauvegarder") + " "}
-                </Link>
-              )}
+            <AnimeIntroduction anime={displayedAnime} />
+            <div className="translation-status" role="status">
+              {localized
+                ? tr(
+                    "Traduction automatique · texte original accessible ci-dessous",
+                  )
+                : translated.isFetching
+                  ? tr("Traduction en cours…")
+                  : language !== "en"
+                    ? tr(
+                        "Texte original · traduction indisponible pour le moment",
+                      )
+                    : tr("Texte original de la source")}
             </div>
-            {save.isError && <Notice error>{save.error.message}</Notice>}
+            {localized && (
+              <details className="original-copy">
+                <summary>{tr("Voir le synopsis original")}</summary>
+                <p dir="auto">{a.synopsis}</p>
+              </details>
+            )}
+            <a
+              href={a.url}
+              target="_blank"
+              rel="noreferrer"
+              className="text-link"
+            >
+              {tr("Fiche originale")}
+            </a>
           </div>
-        </div>
+        </section>
         {a.warnings?.map((w) => (
           <Notice key={w}>{w}</Notice>
         ))}
-        <div className="scores-row">
-          {a.scores.length ? (
-            a.scores.map((s) => (
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="score-panel"
-                key={s.provider}
-              >
-                <div className="eyebrow">
-                  {s.provider === "anilist"
-                    ? "ANILIST"
-                    : s.provider === "jikan"
-                      ? tr("MyAnimeList via Jikan")
-                      : s.provider === "tenrai"
-                        ? tr("MyAnimeList via Tenrai")
-                        : "MYANIMELIST"}{" "}
-                </div>
-                <div>
-                  <strong>{s.value}</strong>
-                  <span>/{s.scale}</span>
-                </div>
-                <small>
-                  {s.votes !== null
-                    ? tr("{0} notes", [s.votes.toLocaleString(intlLocale())])
-                    : tr("Nombre de votes non fourni")}
-                </small>
-              </a>
-            ))
-          ) : (
-            <Notice>{tr("Aucune note source disponible.")}</Notice>
-          )}
-          <div className="score-explanation">
-            <h3>{tr("Chaque source, sa perspective.")}</h3>
+        {translated.isError && <Notice>{translated.error.message}</Notice>}
+        <div className="detail-facts">
+          {a.scores.map((s) => (
+            <a
+              key={s.provider}
+              href={s.url}
+              target="_blank"
+              rel="noreferrer"
+              className="score-panel"
+            >
+              <div className="eyebrow">{source(s.provider)}</div>
+              <div>
+                <strong>{s.value}</strong>
+                <span>/{s.scale}</span>
+              </div>
+              <small>
+                {s.votes != null
+                  ? tr("{0} notes", [number(s.votes)])
+                  : tr("Nombre de votes non fourni")}
+              </small>
+            </a>
+          ))}
+          <div className="fact-panel">
+            <strong>{number(stats.data?.sampleSize || 0)}</strong>
+            <span>{tr("avis dans l’échantillon")}</span>
+            <small>{tr("Première page disponible")}</small>
+          </div>
+          <div className="fact-panel fact-context">
+            <span>{tr("Faut-il regarder cet anime ?")}</span>
             <p>
               {tr(
-                "Les notes restent s\u00E9par\u00E9es : \u00E9chelles, populations et m\u00E9thodes peuvent diff\u00E9rer. Aucun score combin\u00E9 implicite.",
-              ) + " "}
+                "Lisez les avis, comparez les notes et estimez votre affinité selon vos goûts.",
+              )}
             </p>
-            <small>
-              {tr("M\u00E9tadonn\u00E9es consult\u00E9es le") + " "}
-              {date(a.updatedAt)}
-            </small>
           </div>
         </div>
-        <SectionHeading
-          eyebrow={tr("LES AVIS EN GRAPHIQUES")}
-          title={tr("L’avis des gens sur {0}", [a.title])}
-        />
-        <div className="analysis-grid">
-          <section className="panel">
-            <div className="eyebrow">{tr("R\u00C9PARTITION DES NOTES")}</div>
-            <h2>{tr("Les nuances derri\u00E8re la moyenne")}</h2>
-            {stats.isLoading ? (
-              <Loading />
-            ) : stats.data?.distribution.length &&
-              stats.data.distribution.reduce((s, x) => s + x.count, 0) >= 20 ? (
-              <>
-                <div
-                  className="chart"
-                  role="img"
-                  aria-label={tr(
-                    "Histogramme des notes {0}, source distincte des avis écrits",
-                    [distributionName],
-                  )}
-                >
-                  <ResponsiveContainer width="100%" height={230}>
-                    <BarChart data={stats.data.distribution}>
-                      <XAxis dataKey="score" stroke="#969ba7" />
-                      <YAxis stroke="#969ba7" allowDecimals={false} />
-                      <Tooltip
-                        contentStyle={{
-                          background: "#191c24",
-                          border: "1px solid #343945",
-                        }}
-                      />
-                      <Bar
-                        isAnimationActive={false}
-                        dataKey="count"
-                        name={tr("Nombre de notes")}
-                        fill="#ff6b35"
-                        radius={[4, 4, 0, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+        <nav className="detail-nav" aria-label={tr("Sur cette fiche")}>
+          <a href="#opinions">{tr("Avis")}</a>
+          <a href="#charts">{tr("Notes et graphiques")}</a>
+          <a href="#for-you">{tr("Pour vous")}</a>
+          <a href="#similar">{tr("Anime similaires")}</a>
+        </nav>
+        <section id="charts" className="detail-section">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">{tr("LES AVIS EN GRAPHIQUES")}</div>
+              <h2>{tr("L’avis des gens sur {0}", [a.title])}</h2>
+            </div>
+          </div>
+          <div className="graph-grid">
+            <section className="panel">
+              <div className="eyebrow">{tr("RÉPARTITION DES NOTES")}</div>
+              <h2>{tr("Les nuances derrière la moyenne")}</h2>
+              {voteCount >= 20 ? (
+                <>
+                  <div
+                    className="chart"
+                    role="img"
+                    aria-label={tr(
+                      "Histogramme des notes {0}, source distincte des avis écrits",
+                      [distributionSource],
+                    )}
+                  >
+                    <ResponsiveContainer width="100%" height={230}>
+                      <BarChart data={distribution}>
+                        <XAxis dataKey="score" stroke="#9296a4" />
+                        <YAxis
+                          width={60}
+                          stroke="#9296a4"
+                          tickFormatter={(value) =>
+                            Intl.NumberFormat(intlLocale(), {
+                              notation: "compact",
+                            }).format(value)
+                          }
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            background: "#191c24",
+                            border: "1px solid #343945",
+                          }}
+                          formatter={(value) => number(Number(value))}
+                        />
+                        <Bar
+                          isAnimationActive={false}
+                          dataKey="count"
+                          name={tr("Nombre de notes")}
+                          fill="#ff6b35"
+                          radius={[4, 4, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <p className="small muted">
+                    {tr(
+                      "{0} notes fournies par {1}, distinctes des avis écrits.",
+                      [number(voteCount), distributionSource],
+                    )}
+                  </p>
+                  <details>
+                    <summary>
+                      {tr("Données du graphique ({0})", [distributionSource])}
+                    </summary>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>{tr("Note")}</th>
+                          <th>{tr("Nombre de notes")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {distribution.map((row) => (
+                          <tr key={row.score}>
+                            <td>{row.score}/10</td>
+                            <td>{number(row.count)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </details>
+                </>
+              ) : (
                 <p className="muted">
                   {tr(
-                    "{0} notes fournies par {1}, distinctes des avis écrits.",
-                    [
-                      stats.data.distribution.reduce(
-                        (total, row) => total + row.count,
-                        0,
-                      ),
-                      distributionName,
-                    ],
+                    "Pas assez de données source pour afficher une distribution fiable.",
                   )}
                 </p>
-                <details>
-                  <summary>
-                    {tr("Données du graphique ({0})", [distributionName])}
-                  </summary>
-                  <ul>
-                    {stats.data.distribution.map((x) => (
-                      <li key={x.score}>
-                        {x.score}/10 : {x.count}
-                        {tr("notes") + " "}
-                      </li>
+              )}
+            </section>
+            <section className="panel">
+              <div className="eyebrow">{tr("RÉPARTITION DES AVIS")}</div>
+              <h2>{tr("Les recommandations des auteurs")}</h2>
+              {classified > 0 ? (
+                <>
+                  <div
+                    className="chart sentiment-chart"
+                    role="img"
+                    aria-label={tr(
+                      "Répartition des catégories de recommandation publiées à la source",
+                    )}
+                  >
+                    <ResponsiveContainer width="100%" height={195}>
+                      <PieChart>
+                        <Pie
+                          data={rows}
+                          dataKey="value"
+                          innerRadius={55}
+                          outerRadius={82}
+                          isAnimationActive={false}
+                        >
+                          {rows.map((row, index) => (
+                            <Cell
+                              key={row.name}
+                              fill={["#ff6b35", "#e6c36c", "#ee8c88"][index]}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip contentStyle={{ background: "#191c24" }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="sentiment-legend">
+                    {rows.map((row, index) => (
+                      <span key={row.name}>
+                        <i
+                          aria-hidden="true"
+                          style={{
+                            background: ["#ff6b35", "#e6c36c", "#ee8c88"][
+                              index
+                            ],
+                          }}
+                        />
+                        {row.name} : {number(row.value)} (
+                        {Math.round((row.value / classified) * 100)} %)
+                      </span>
                     ))}
-                  </ul>
-                </details>
-              </>
-            ) : (
-              <p className="muted">
-                {tr(
-                  "La source ne fournit pas une distribution exploitable d\u2019au moins 20 notes. Une moyenne seule ne permet pas de construire un histogramme.",
-                ) + " "}
-              </p>
-            )}
-            {stats.isError && <Notice error>{stats.error.message}</Notice>}
-            {stats.data?.warnings?.map((warning) => (
-              <Notice key={warning}>{warning}</Notice>
-            ))}
-          </section>
-          <section className="panel">
-            <div className="eyebrow">{tr("RÉPARTITION DES AVIS")}</div>
-            <h2>
-              {sourceCategories
-                ? tr("Les recommandations des auteurs")
-                : tr("Ce que dit l\u2019\u00E9chantillon")}
-            </h2>
-            {sentiment?.classified ? (
-              <>
-                <div
-                  className="chart sentiment-chart"
-                  role="img"
-                  aria-label={
-                    sourceCategories
-                      ? tr(
-                          "Répartition des catégories de recommandation publiées à la source",
-                        )
-                      : tr(
-                          "Répartition des avis positifs, mitigés et négatifs parmi les avis classés",
-                        )
-                  }
-                >
-                  <ResponsiveContainer width="100%" height={180}>
-                    <PieChart>
-                      <Pie
-                        isAnimationActive={false}
-                        data={rows}
-                        dataKey="value"
-                        innerRadius={50}
-                        outerRadius={75}
-                      >
-                        {rows.map((_, i) => (
-                          <Cell
-                            key={i}
-                            fill={["#ff6b35", "#e6c36c", "#ee8c88"][i]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip contentStyle={{ background: "#191c24" }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="sentiment-legend">
-                  {rows.map((r) => (
-                    <span key={r.name}>
-                      <i
-                        aria-hidden="true"
-                        style={{
-                          background: ["#ff6b35", "#e6c36c", "#ee8c88"][
-                            rows.indexOf(r)
-                          ],
-                        }}
-                      />
-                      {r.name} : {r.value} (
-                      {((r.value / sentiment.classified) * 100).toFixed(0)} %)
-                    </span>
-                  ))}
-                </div>
-                <p className="small muted">
-                  {sourceCategories
-                    ? tr(
-                        "Catégories publiées par les auteurs à la source, sans analyse IA ni déduction à partir de la note.",
-                      )
-                    : sourceCount > 0 && aiCount > 0
-                      ? tr(
-                          "Cet échantillon réunit des catégories de la source et des classifications IA. L’origine est indiquée sur chaque avis.",
-                        )
-                      : summary.data || aiCount > 0
-                        ? tr(
-                            "Classifications produites par l’IA sur les textes des avis, distinctes des notes du public.",
-                          )
-                        : tr(
-                            "L’origine des catégories est indiquée sur les avis disponibles.",
-                          )}
-                </p>
-              </>
-            ) : (
-              <p className="muted">
-                {tr(
-                  "Aucune catégorie d’avis disponible dans cet échantillon. Les catégories de la source ou une analyse IA peuvent alimenter ce graphique ; une note seule ne suffit pas.",
-                ) + " "}
-              </p>
-            )}
-            {!!sentiment?.sampleSize && (
-              <div className="review-coverage">
-                <label htmlFor="review-coverage">
-                  {tr("Couverture : {0} avis classés sur {1}", [
-                    sentiment.classified,
-                    sentiment.sampleSize,
-                  ])}
-                </label>
-                <progress
-                  id="review-coverage"
-                  max={sentiment.sampleSize}
-                  value={sentiment.classified}
-                />
-                <span>
-                  {tr("{0} avis non encore classés", [
-                    sentiment.counts.unclassified,
-                  ])}
-                </span>
-              </div>
-            )}
-            <small>
-              {sentiment?.classified || 0} {tr("avis class\u00E9s sur")}{" "}
-              {sentiment?.sampleSize || 0}{" "}
-              {tr(
-                "avis accessibles dans la page analys\u00E9e. R\u00E9sultats limit\u00E9s \u00E0 cet \u00E9chantillon.",
-              ) + " "}
-            </small>
-            {sentiment?.controversy !== null &&
-              sentiment?.controversy !== undefined && (
-                <p>
-                  {tr("Dispersion des avis not\u00E9s :") + " "}
-                  {sentiment.controversy.toFixed(0)}
-                  /100 ({sentiment.ratedSample}
-                  {tr("avis).") + " "}
+                  </div>
+                  <p className="small muted">
+                    {tr(
+                      "Catégories publiées par les auteurs à la source, sans analyse IA ni déduction à partir de la note.",
+                    )}
+                  </p>
+                  <p className="small muted">
+                    {tr("Couverture : {0} avis classés sur {1}", [
+                      classified,
+                      stats.data?.sampleSize || 0,
+                    ])}
+                  </p>
+                </>
+              ) : (
+                <p className="muted">
+                  {tr(
+                    "Aucune catégorie d’avis disponible dans cet échantillon. Les catégories de la source ou une analyse IA peuvent alimenter ce graphique ; une note seule ne suffit pas.",
+                  )}
                 </p>
               )}
-          </section>
-        </div>
-        <ReviewActivityChart
-          reviews={reviews.data?.items || []}
-          loading={reviews.isLoading}
-          error={reviews.isError ? reviews.error.message : undefined}
-        />
-        <AffinityPanel
-          key={`${id}:${language}`}
-          id={id!}
-          enabled={!!config.data?.aiEnabled}
-          local={config.data?.aiProvider === "local"}
-        />
+              <small>
+                {tr(
+                  "Les statistiques d’avis portent sur la première page, pas sur tous les spectateurs.",
+                )}
+              </small>
+            </section>
+          </div>
+          {stats.isError && <Notice error>{stats.error.message}</Notice>}
+          {stats.data?.warnings?.map((w) => (
+            <Notice key={w}>{w}</Notice>
+          ))}
+        </section>
+        <section id="opinions" className="detail-section">
+          <div className="section-heading">
+            <div>
+              <div className="eyebrow">{tr("DES PERSPECTIVES HUMAINES")}</div>
+              <h2>{tr("Les avis du public")}</h2>
+            </div>
+          </div>
+          <div className="section-toolbar">
+            <label>
+              {tr("Sentiment")}
+              <select
+                aria-label={tr("Filtrer les avis par sentiment")}
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+              >
+                <option value="all">{tr("Tous les avis")}</option>
+                {Object.entries(names).map(([value, name]) => (
+                  <option value={value} key={value}>
+                    {name}
+                  </option>
+                ))}
+                <option value="unclassified">{tr("Non classés")}</option>
+              </select>
+            </label>
+            <label>
+              {tr("Trier")}
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+              >
+                <option value="recent">{tr("Les plus récents")}</option>
+                <option value="highest">{tr("Les mieux notés")}</option>
+                <option value="lowest">{tr("Les moins bien notés")}</option>
+              </select>
+            </label>
+          </div>
+          <p className="small muted">
+            {tr("Filtres et tri appliqués à la page d’avis affichée.")}
+          </p>
+          {reviews.isLoading ? (
+            <Loading />
+          ) : reviews.isError ? (
+            <Notice error>{reviews.error.message}</Notice>
+          ) : displayed.length ? (
+            <div className="reviews-grid">
+              {displayed.slice(0, reviewLimit).map((review) => {
+                const translatedReview =
+                  localized &&
+                  translated.data?.reviews.find((row) => row.id === review.id);
+                const text = translatedReview
+                  ? translatedReview.text
+                  : review.text;
+                return (
+                  <section
+                    className="panel review"
+                    id={"review-" + review.id}
+                    key={review.id}
+                  >
+                    <div className="review-head">
+                      <div>
+                        <b>{review.author || tr("Auteur non fourni")}</b>
+                        <small>
+                          {source(review.provider)} · {date(review.publishedAt)}
+                        </small>
+                      </div>
+                      <span className="review-rating">
+                        {review.rating != null
+                          ? `${review.rating}/${review.scale}`
+                          : tr("Sans note")}
+                      </span>
+                    </div>
+                    <div className="review-reading">
+                      <p className="review-text" dir="auto">
+                        {text ||
+                          tr(
+                            "Texte non disponible avec les autorisations actuelles.",
+                          )}
+                      </p>
+                    </div>
+                    {translatedReview && (
+                      <>
+                        <small className="translation-label">
+                          {tr("Traduction automatique")}
+                        </small>
+                        <details className="original-copy">
+                          <summary>{tr("Voir l’avis original")}</summary>
+                          <p dir="auto" className="review-text">
+                            {review.text}
+                          </p>
+                        </details>
+                      </>
+                    )}
+                    <div className="review-footer">
+                      <span>
+                        {review.sentimentOrigin === "source"
+                          ? tr("Catégorie à la source : {0}", [
+                              category(review.sentiment),
+                            ])
+                          : category(review.sentiment)}
+                      </span>
+                      {review.url && (
+                        <a href={review.url} target="_blank" rel="noreferrer">
+                          {tr("Lire à la source")}
+                        </a>
+                      )}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          ) : (
+            <Notice>{tr("Aucun avis pour ce filtre sur cette page.")}</Notice>
+          )}
+          {displayed.length > reviewLimit && (
+            <button
+              className="button secondary"
+              onClick={() => setReviewLimit(displayed.length)}
+            >
+              {tr("Afficher les autres avis")}
+            </button>
+          )}
+          <Pager
+            page={page}
+            next={reviews.data?.hasNextPage || false}
+            onChange={setPage}
+          />
+          {reviews.data?.warnings?.map((w) => (
+            <Notice key={w}>{w}</Notice>
+          ))}
+        </section>
+        <section id="for-you" className="detail-section">
+          <AffinityPanel
+            key={`${id}:${language}`}
+            id={id}
+            enabled={!!config.data?.aiEnabled}
+            local={config.data?.aiProvider === "local"}
+          />
+        </section>
         <section className="panel ai-panel">
           <div className="ai-heading">
             <div>
-              <div className="eyebrow">
-                {tr("LECTURE ASSIST\u00C9E PAR IA") + " "}
-              </div>
+              <div className="eyebrow">{tr("LECTURE ASSISTÉE PAR IA")}</div>
               <h2>{tr("Les avis, mis en perspective.")}</h2>
             </div>
             <button
@@ -652,234 +618,80 @@ export default function DetailPage() {
               onClick={() => summary.mutate()}
             >
               {summary.isPending
-                ? tr("Analyse en cours\u2026")
+                ? tr("Analyse en cours…")
                 : tr("Analyser les avis")}
             </button>
           </div>
-          {!config.data?.aiEnabled && (
-            <p className="muted">
-              {tr(
-                "L\u2019analyse est indisponible sans fournisseur IA configur\u00E9. Les notes, avis et recommandations restent consultables.",
-              ) + " "}
-            </p>
-          )}
           {summary.isError && <Notice error>{summary.error.message}</Notice>}
           {summary.data && (
             <>
               <p className="ai-summary">{summary.data.summary}</p>
               <div className="themes-grid">
-                {[
-                  { key: "positive", label: tr("Souvent appr\u00E9ci\u00E9") },
-                  { key: "negative", label: tr("Souvent critiqu\u00E9") },
-                  { key: "themes", label: tr("Th\u00E8mes r\u00E9currents") },
-                  {
-                    key: "disagreements",
-                    label: tr("Points de d\u00E9saccord"),
-                  },
-                ].map(({ key, label }) => (
-                  <div key={key}>
-                    <h3>{label}</h3>
-                    <ul>
-                      {summary.data![key as "positive"].map((finding, i) => (
-                        <li key={i}>
-                          {finding.text}
-                          <div className="evidence">
-                            {finding.reviewIds.map((rid) => {
-                              const r = summary.data!.reviews.find(
-                                (r) => r.id === rid,
-                              );
-                              return (
-                                <a key={rid} href={r?.url || "#review-" + rid}>
-                                  [{rid}]
+                {(
+                  [
+                    { key: "positive", label: tr("Souvent apprécié") },
+                    { key: "negative", label: tr("Souvent critiqué") },
+                    { key: "themes", label: tr("Thèmes récurrents") },
+                    { key: "disagreements", label: tr("Points de désaccord") },
+                  ] as const
+                )
+                  .filter((row) => summary.data![row.key].length)
+                  .map((row) => (
+                    <div key={row.key}>
+                      <h3>{row.label}</h3>
+                      <ul>
+                        {summary.data![row.key].map((finding, index) => (
+                          <li key={index}>
+                            {finding.text}
+                            <div className="evidence">
+                              {finding.reviewIds.map((reviewId) => (
+                                <a
+                                  key={reviewId}
+                                  href={
+                                    summary.data!.reviews.find(
+                                      (r) => r.id === reviewId,
+                                    )?.url || "#review-" + reviewId
+                                  }
+                                >
+                                  {tr("Avis source")}
                                 </a>
-                              );
-                            })}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                              ))}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
               </div>
               <small>
-                {tr("Texte g\u00E9n\u00E9r\u00E9 \u00B7") + " "}
-                {summary.data.sampleSize}
-                {tr("avis \u00B7")} {summary.data.sources.join(", ")} ·{" "}
-                {summary.data.model} · {date(summary.data.analyzedAt)}
+                {summary.data.sampleSize} {tr("avis ·")}{" "}
+                {date(summary.data.analyzedAt)}
               </small>
             </>
           )}
         </section>
-        <section className="content-section">
-          <SectionHeading
-            eyebrow={tr("DES PERSPECTIVES HUMAINES")}
-            title={tr("Les avis du public")}
-          />
-          <div className="section-toolbar">
-            <label>
-              {tr("Sentiment") + " "}
-              <select
-                aria-label={tr("Filtrer les avis par sentiment")}
-                value={filter}
-                onChange={(e) => {
-                  setFilter(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="all">{tr("Tous les avis")}</option>
-                {Object.entries(sentimentNames).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {tr("Trier") + " "}
-              <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                <option value="recent">{tr("Les plus r\u00E9cents")}</option>
-                <option value="highest">{tr("Les mieux not\u00E9s")}</option>
-                <option value="lowest">
-                  {tr("Les moins bien not\u00E9s")}
-                </option>
-              </select>
-            </label>
+        <section id="similar" className="detail-section">
+          <div className="section-heading">
+            <h2>{tr("Anime similaires")}</h2>
           </div>
-          {reviews.isLoading ? (
-            <Loading />
-          ) : reviews.isError ? (
-            <Notice error>{reviews.error.message}</Notice>
-          ) : displayed.length ? (
-            displayed.map((r) => (
-              <section
-                className="panel review"
-                id={"review-" + r.id}
-                key={r.id}
-              >
-                <div className="review-head">
-                  <div>
-                    <b>{r.author || tr("Auteur non fourni")}</b>
-                    <small>
-                      {r.provider === "community"
-                        ? tr("Communaut\u00E9 AniWorth")
-                        : r.provider}{" "}
-                      · {date(r.publishedAt)}
-                    </small>
-                  </div>
-                  <span className="review-rating">
-                    {r.rating !== null
-                      ? `${r.rating}/${r.scale}`
-                      : tr("Sans note")}
-                  </span>
-                </div>
-                {r.viewingStatus && (
-                  <small>
-                    {tr("Visionnage d\u00E9clar\u00E9 :") + " "}
-                    {tr(r.viewingStatus)}
-                    {tr("\u00B7 non v\u00E9rifi\u00E9") + " "}
-                  </small>
-                )}
-                <p className="review-text" dir="auto">
-                  {r.text ||
-                    tr(
-                      "Texte non disponible avec les autorisations actuelles.",
-                    )}
-                </p>
-                <div className="review-footer">
-                  <span>
-                    {r.sentimentOrigin === "source"
-                      ? tr("Catégorie à la source : {0}", [
-                          sourceCategoryLabel(r.sourceLabel || "") ||
-                            sentimentNames[r.sentiment],
-                        ])
-                      : sentimentNames[r.sentiment]}
-                    {(r.sentimentOrigin === "ai" ||
-                      (!!r.model && r.sentimentOrigin !== "source")) && (
-                      <> · {tr("Analyse IA")}</>
-                    )}
-                    {r.sentimentOrigin !== "source" &&
-                    r.confidence !== undefined
-                      ? tr(" \u00B7 confiance {0} % \u00B7 {1}", [
-                          (r.confidence * 100).toFixed(0),
-                          r.model,
-                        ])
-                      : ""}
-                    {r.sentimentOrigin === "ai" && r.sourceLabel && (
-                      <>
-                        {" "}
-                        ·{" "}
-                        {tr("Catégorie d’origine : {0}", [
-                          sourceCategoryLabel(r.sourceLabel),
-                        ])}
-                      </>
-                    )}
-                  </span>
-                  {r.url && (
-                    <a
-                      className="text-link"
-                      href={r.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {tr("Lire \u00E0 la source") + " "}
-                    </a>
-                  )}
-                  {r.provider === "community" && me.data && (
-                    <Report id={r.id} />
-                  )}
-                </div>
-                <small>
-                  {tr("Collect\u00E9 le") + " "}
-                  {date(r.collectedAt)}
-                </small>
-              </section>
-            ))
-          ) : (
-            <Notice>
-              {tr(
-                "Aucun avis accessible pour cette s\u00E9lection. Aucun texte n\u2019est collect\u00E9 depuis les pages web des fournisseurs.",
-              ) + " "}
-            </Notice>
-          )}
-          <p className="small muted">
-            {tr(reviews.data?.coverage || "")}
-            {tr(
-              "Filtres et tri sur la page reçue. Les catégories de la source et les analyses IA sont identifiées séparément sur chaque avis.",
-            ) + " "}
-          </p>
-          {reviews.data?.warnings.map((w) => (
-            <Notice key={w}>{w}</Notice>
-          ))}
-          <Pager
-            page={page}
-            next={reviews.data?.hasNextPage || false}
-            onChange={setPage}
-          />
-          {me.data && <ReviewEditor animeId={id} />}
-        </section>
-        <section className="content-section">
-          <SectionHeading
-            eyebrow={tr("PROLONGEZ L\u2019EXPLORATION")}
-            title={tr("Dans le m\u00EAme esprit")}
-          />
           {recommendations.isLoading ? (
             <Loading cards />
           ) : recommendations.isError ? (
             <Notice error>{recommendations.error.message}</Notice>
           ) : recommendations.data?.items.length ? (
             <>
-              <p className="small muted">
-                {tr(recommendations.data.items[0].reason)}
-              </p>
               <AnimeGrid
-                items={recommendations.data.items.map((x) => x.anime)}
+                items={recommendations.data.items.map((row) => row.anime)}
               />
+              <p className="small muted">
+                {tr(
+                  "Suggestions de la source ou rapprochements par genres communs. Aucun historique personnel n’est utilisé.",
+                )}
+              </p>
             </>
           ) : (
             <Notice>
-              {tr(
-                "Aucune recommandation fournie par la source pour ce titre.",
-              ) + " "}
+              {tr("Aucune recommandation disponible pour le moment.")}
             </Notice>
           )}
         </section>

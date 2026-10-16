@@ -1,0 +1,146 @@
+import { strict as assert } from "node:assert";
+Object.assign(process.env, {
+  NODE_ENV: "test",
+  AUTH_ENABLED: "false",
+  CATALOG_ONLY: "true",
+  DATABASE_URL: "",
+  PUBLIC_URL: "https://aniworth.example.invalid",
+  CORS_ORIGIN: "https://aniworth.example.invalid",
+  AI_PROVIDER: "disabled",
+  TRANSLATION_ENABLED: "false",
+});
+// All provider methods are fixtures; any accidental HTTP request is a test failure.
+globalThis.fetch = async () => {
+  throw new Error("Unexpected network request in offline HTML check");
+};
+const { providers } = await import("../server/catalog.js");
+const { AppError } = await import("../server/lib.js");
+const provider = providers.find((row) => row.name === "tenrai")!;
+const anime = {
+  id: "tenrai:99999991",
+  malId: 99999991,
+  title: "TEST FIXTURE — server HTML",
+  titles: ["TEST FIXTURE — server HTML"],
+  poster: "https://example.invalid/poster.jpg",
+  banner: null,
+  synopsis:
+    "TEST FIXTURE — This server-rendered synopsis must be readable before JavaScript. ".repeat(
+      4,
+    ),
+  genres: ["Action"],
+  year: 2026,
+  format: "TV",
+  status: "FINISHED",
+  scores: [
+    {
+      provider: "tenrai" as const,
+      value: 8,
+      scale: 10,
+      votes: 70,
+      url: "https://myanimelist.net/anime/99999991",
+    },
+  ],
+  popularity: 1,
+  url: "https://myanimelist.net/anime/99999991",
+  updatedAt: new Date().toISOString(),
+  distribution: [],
+};
+provider.detail = async (id) => {
+  if (id !== 99999991) throw new AppError(404, "TEST FIXTURE not found");
+  return anime;
+};
+provider.reviews = async () => ({
+  items: [
+    {
+      id: "tenrai:99999992",
+      externalId: "99999992",
+      provider: "tenrai",
+      animeId: anime.id,
+      author: "TEST FIXTURE AUTHOR",
+      rating: 8,
+      scale: 10,
+      publishedAt: "2026-10-16T00:00:00Z",
+      collectedAt: new Date().toISOString(),
+      url: "https://myanimelist.net/reviews.php?id=99999992",
+      text: "TEST FIXTURE — This real-shaped review is visible in server HTML without JavaScript.",
+      sentiment: "positive",
+      sentimentOrigin: "source",
+      sourceLabel: "Recommended",
+    },
+  ],
+  hasNextPage: false,
+});
+provider.distribution = async () => [{ score: 8, count: 70 }];
+provider.recommendations = async () =>
+  Array.from({ length: 6 }, (_, i) => ({
+    ...anime,
+    id: `tenrai:${99999980 + i}`,
+  }));
+const { app } = await import("../server/index.js");
+try {
+  const page = await app.inject({
+    url: "/anime/tenrai:99999991?lang=en",
+    headers: { accept: "text/html" },
+  });
+  assert.equal(page.statusCode, 200);
+  assert.equal(page.headers["content-language"], "en");
+  assert(page.body.includes(anime.synopsis));
+  assert(page.body.includes("This real-shaped review is visible"));
+  assert(page.body.includes('id="aniworth-data"'));
+  assert(page.body.includes('"@type":"TVSeries"'));
+  assert(
+    page.body.includes(
+      'rel="canonical" href="https://aniworth.example.invalid/anime/tenrai:99999991?lang=en"',
+    ),
+  );
+  assert(!page.body.includes('name="robots" content="noindex'));
+  assert(!page.body.includes("AI_API_KEY"));
+  console.log(
+    "PASS server-rendered anime, source review, canonical, language, JSON-LD and client bootstrap",
+  );
+  const arabic = await app.inject({
+    url: "/anime/tenrai:99999991?lang=ar",
+    headers: { accept: "text/html" },
+  });
+  assert.equal(arabic.statusCode, 200);
+  assert(arabic.body.includes('dir="rtl"'));
+  assert(arabic.body.includes('name="robots" content="noindex,follow"'));
+  console.log("PASS untranslated Arabic variant remains noindex");
+  const absent = await app.inject({
+    url: "/anime/tenrai:99999993?lang=en",
+    headers: { accept: "text/html" },
+  });
+  assert.equal(absent.statusCode, 404);
+  assert.equal(absent.headers["x-robots-tag"], "noindex");
+  console.log("PASS missing anime is a true HTTP 404");
+  for (const path of [
+    "/api/v1/auth/me",
+    "/api/v1/watchlist",
+    "/api/v1/discover/community",
+  ])
+    assert.equal((await app.inject(path)).statusCode, 410);
+  console.log(
+    "PASS retired account and community routes are absent from the public edition",
+  );
+  for (const path of [
+    "/",
+    "/discover",
+    "/api/docs/json",
+    "/sitemap.xml",
+    "/robots.txt",
+    "/health/ready",
+  ]) {
+    const response = await app.inject({
+      url: path,
+      headers: { accept: "text/html" },
+    });
+    assert.equal(response.statusCode, 200, path);
+  }
+  console.log(
+    "PASS built frontend routes, documentation, sitemap, robots and readiness without sockets",
+  );
+} finally {
+  await app.close();
+  const { db } = await import("../server/db.js");
+  await db.$disconnect();
+}

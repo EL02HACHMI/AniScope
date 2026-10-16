@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import english from "./locales/en.json";
 import arabic from "./locales/ar.json";
+import genreLabels from "./locales/genre-labels.json";
 export const locales = ["fr", "en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 export const localeNames: Record<Locale, string> = {
@@ -125,7 +126,36 @@ export function tr(message: string, values?: unknown[]): string {
       }
     }
   }
-  const translated = locale === "fr" ? key : dictionaries[locale][key] || key;
+  const frenchLabels: Record<string, string> = {
+    Adventure: "Aventure",
+    Comedy: "Comédie",
+    Drama: "Drame",
+    Fantasy: "Fantastique",
+    Horror: "Horreur",
+    Mystery: "Mystère",
+    "Sci-Fi": "Science-fiction",
+    "Slice of Life": "Tranche de vie",
+    Sports: "Sport",
+    Supernatural: "Surnaturel",
+    "Award Winning": "Primé",
+    MOVIE: "Film",
+    TV_SHORT: "Série courte",
+    SPECIAL: "Épisode spécial",
+    MUSIC: "Clip musical",
+    FINISHED: "Terminé",
+    RELEASING: "En cours",
+    NOT_YET_RELEASED: "À venir",
+  };
+  const genre = genreLabels[key as keyof typeof genreLabels];
+  const translated = genre
+    ? locale === "fr"
+      ? genre[0]
+      : locale === "ar"
+        ? genre[1]
+        : key
+    : locale === "fr"
+      ? frenchLabels[key] || key
+      : dictionaries[locale][key] || key;
   return argumentsToUse
     ? translated.replace(/\{(\d+)\}/g, (match, index) =>
         String(argumentsToUse![Number(index)] ?? match),

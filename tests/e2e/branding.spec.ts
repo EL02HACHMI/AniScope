@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 
 test("orange identity, local fonts, pointer focus and keyboard focus work in three languages", async ({
   page,
@@ -52,6 +52,10 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in thr
     "Changa, Sora, Tahoma, sans-serif",
   );
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".language-selector select")).toHaveCSS(
+    "appearance",
+    "none",
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,

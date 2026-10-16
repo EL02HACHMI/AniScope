@@ -77,6 +77,7 @@ export interface Provider {
   status(): ProviderStatus;
   search(input: SearchInput): Promise<SearchResult>;
   detail(id: number): Promise<Anime>;
+  genres?(): Promise<string[]>;
   reviews(
     id: number,
     page: number,

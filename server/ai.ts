@@ -1,4 +1,5 @@
 import { analyzeLocally, localAIAvailable } from "./local-ai.js";
+import { openAIJSON } from "./openai-json.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { Review } from "../src/shared/types.js";
@@ -56,6 +57,7 @@ export function classifyCompleted(
   const stored = completed.get(animeId);
   if (!stored) return reviews;
   return reviews.map((r) => {
+    if (r.sentimentOrigin === "source") return r;
     const c = stored.analysis.classifications.find((x) => x.reviewId === r.id);
     if (!c || stored.fingerprints[r.id] !== fingerprint(r.text)) return r;
     return {
@@ -259,6 +261,8 @@ export async function requestAI(
     ];
     const base = env.AI_BASE_URL.replace(/\/$/, "");
     const ollama = env.AI_PROVIDER === "ollama";
+    if (!ollama && base === "https://api.openai.com/v1")
+      return await openAIJSON(system, data, env.AI_MODEL, 5000);
     const response = await fetch(
       base + (ollama ? "/api/chat" : "/chat/completions"),
       {

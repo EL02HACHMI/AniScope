@@ -7,6 +7,27 @@ const app = await buildApp();
 beforeAll(async () => app.ready());
 afterAll(async () => app.close());
 describe("public API and graceful configuration", () => {
+  it("removes account, favourites and community endpoints from the public edition", async () => {
+    const previous = env.CATALOG_ONLY;
+    env.CATALOG_ONLY = true;
+    try {
+      expect((await app.inject("/api/v1/config")).json().authEnabled).toBe(
+        false,
+      );
+      for (const path of [
+        "/auth/me",
+        "/watchlist",
+        "/community/reviews/mine",
+        "/moderation/reports",
+      ]) {
+        const response = await app.inject("/api/v1" + path);
+        expect(response.statusCode).toBe(410);
+        expect(response.json().error.code).toBe("FEATURE_REMOVED");
+      }
+    } finally {
+      env.CATALOG_ONLY = previous;
+    }
+  });
   it("responds to health and provider status", async () => {
     expect((await app.inject("/health")).statusCode).toBe(200);
     expect((await app.inject("/health/ready")).statusCode).toBe(200);

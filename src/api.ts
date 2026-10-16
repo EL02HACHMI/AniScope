@@ -36,6 +36,7 @@ export function useAPI<T>(path: string, enabled = true) {
     enabled,
     staleTime: 60000,
     retry: (count, error) =>
+      !path.includes("/localization") &&
       error instanceof ApiError &&
       error.status >= 500 &&
       count < 1 &&
@@ -51,6 +52,7 @@ export interface Config {
   authEnabled: boolean;
   aiEnabled: boolean;
   aiProvider?: "local" | "disabled" | "openai-compatible" | "ollama";
+  translationEnabled?: boolean;
   contactEmail: string;
   genres: string[];
 }

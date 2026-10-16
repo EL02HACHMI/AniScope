@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { anime, review } from "../fixtures";
 test("personal affinity explains its percentage, cites evidence and clears stale estimates", async ({
   page,

@@ -21,13 +21,11 @@ export function LanguageSelector() {
           if (!isLocale(next)) return;
           setLocale(next);
           const params = new URLSearchParams(location.search);
-          if (params.has("lang")) {
-            params.set("lang", next);
-            navigate(
-              { pathname: location.pathname, search: params.toString() },
-              { replace: true },
-            );
-          }
+          params.set("lang", next);
+          navigate(
+            { pathname: location.pathname, search: params.toString() },
+            { replace: true },
+          );
         }}
       >
         {locales.map((language) => (

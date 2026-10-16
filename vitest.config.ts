@@ -10,6 +10,8 @@ export default defineConfig({
       JIKAN_ENABLED: "false",
       TENRAI_ENABLED: "false",
       AUTH_ENABLED: "false",
+      CATALOG_ONLY: "false",
+      TRANSLATION_ENABLED: "false",
       AI_PROVIDER: "disabled",
     },
     testTimeout: 20000,

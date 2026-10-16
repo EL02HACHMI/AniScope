@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./harness";
 import { anime, review } from "../fixtures";
 test("deterministic fixture journey: search, authentic-source presentation, charts, AI disabled, recommendations", async ({
   page,
