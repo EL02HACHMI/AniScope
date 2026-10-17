@@ -3,7 +3,7 @@ import { api } from "./api";
 import { Notice } from "./components";
 import { tr, locale, intlLocale } from "./i18n";
 import type { AffinityResult } from "./shared/affinity";
-import { PremiumLock } from "./PremiumLock";
+import { PremiumGate } from "./PremiumGate";
 export function AffinityPanel({
   id,
   enabled,
@@ -42,7 +42,7 @@ export function AffinityPanel({
   }
   return (
     <section
-      className={"panel affinity-panel" + (premiumUnlocked ? "" : " premium-locked")}
+      className="panel affinity-panel"
       aria-labelledby="affinity-title"
     >
       <div className="eyebrow">{tr("POUR VOUS")}</div>
@@ -50,7 +50,7 @@ export function AffinityPanel({
       <p className="muted">
         {tr("Vos goûts et les avis disponibles, rapprochés par l’IA.")}
       </p>
-      {!premiumUnlocked && <PremiumLock />}
+      <div className={!premiumUnlocked ? "premium-gate-closed" : undefined}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -169,6 +169,12 @@ export function AffinityPanel({
           "Indice subjectif, sans garantie de visionnage ou de satisfaction.",
         )}
       </p>
+      </div>
+      {!premiumUnlocked && (
+        <PremiumGate label={tr("Estimer mon affinité (Premium)")}>
+          <p className="small muted">{tr("Débloquer plus tard avec Premium.")}</p>
+        </PremiumGate>
+      )}
     </section>
   );
 }

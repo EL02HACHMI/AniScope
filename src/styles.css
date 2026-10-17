@@ -1377,18 +1377,31 @@ footer {
   justify-content: flex-end;
   gap: 8px;
 }
-.premium-locked {
-  position: relative;
-  overflow: hidden;
+/* Le contenu Premium est masqué (et non plus flouté) tant que
+   l'utilisateur ne demande pas à le voir. */
+.premium-gate-closed {
+  display: none;
 }
-.premium-locked > :not(.editorial-intro):not(.premium-lock):not(.eyebrow),
-.premium-locked > form,
-.premium-locked > div[aria-busy],
-.premium-locked > .affinity-disclaimer {
-  filter: blur(7px);
-  opacity: 0.48;
-  user-select: none;
-  pointer-events: none;
+.premium-gate {
+  margin-top: 16px;
+}
+.premium-gate-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.premium-gate-body {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  background: #171a2299;
+}
+.premium-gate-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
 }
 .premium-lock {
   position: absolute;

@@ -79,14 +79,14 @@ export function generateVerdict(
             : "⚖️",
     title:
       classified.length === 0
-        ? "WAITING FOR AUDIENCE EVIDENCE"
+        ? "Avis insuffisants"
         : kind === "MUST_WATCH"
-          ? "YES, WATCH IT"
+          ? "À regarder"
           : kind === "WORTH_WATCHING"
-            ? "WORTH YOUR TIME"
+            ? "Ça vaut le coup"
             : kind === "SKIP"
-              ? "NOT RECOMMENDED"
-              : "TRY IT WITH RESERVATIONS",
+              ? "Passer"
+              : "À essayer prudemment",
     reason,
     warning,
     confidence: consensus,
