@@ -109,10 +109,18 @@ export async function buildApp() {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          "https://www.googletagmanager.com",
+          "'sha256-dwXUMTZFILBc1TmVK/Gg3mPAH9vBDqhDQ2Y7SG31cYE='",
+        ],
         styleSrc: ["'self'", "'unsafe-inline'"],
         imgSrc: ["'self'", "https:", "data:"],
-        connectSrc: ["'self'"],
+        connectSrc: [
+          "'self'",
+          "https://www.google-analytics.com",
+          "https://www.googletagmanager.com",
+        ],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
       },
