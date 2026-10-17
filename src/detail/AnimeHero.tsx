@@ -5,6 +5,8 @@ import { tr, intlLocale } from "../i18n";
 import { AnimeIntroduction } from "../AnimeIntroduction";
 import { number, source } from "./format";
 import type { Anime } from "../shared/types";
+import type { Review } from "../shared/types";
+import { generateVerdict } from "../shared/verdict";
 import type { LocalizedContent } from "../shared/localization";
 
 export function AnimeHero({
@@ -12,11 +14,13 @@ export function AnimeHero({
   localized,
   translating,
   language,
+  reviews = [],
 }: {
   anime: Anime;
   localized?: LocalizedContent;
   translating: boolean;
   language: string;
+  reviews?: Review[];
 }) {
   const [backdropFailed, setBackdropFailed] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
@@ -42,6 +46,7 @@ export function AnimeHero({
       NOT_YET_RELEASED: tr("À venir"),
     } as Record<string, string>
   )[a.status];
+  const verdict = generateVerdict(a, reviews);
   return (
     <section
       className="cinema-hero"
@@ -159,6 +164,24 @@ export function AnimeHero({
                 </span>
               )}
             </div>
+            <section className={`verdict-card verdict-${verdict.kind}`} aria-labelledby="verdict-title">
+              <div className="verdict-card-heading">
+                <span className="verdict-icon" aria-hidden="true">{verdict.icon}</span>
+                <div>
+                  <div className="eyebrow">{tr("THE ANIWORTH VERDICT")}</div>
+                  <h2 id="verdict-title">{tr(verdict.title)}</h2>
+                </div>
+              </div>
+              <p>{tr(verdict.reason)}</p>
+              {verdict.warning && <p className="verdict-warning">⚠️ {tr(verdict.warning)}</p>}
+              <div className="verdict-facts">
+                {verdict.score !== null && <span>{number(verdict.score)}/10</span>}
+                {verdict.votes !== null && <span>{number(verdict.votes, 0)} {tr("votes")}</span>}
+                {verdict.confidence !== null && (
+                  <span>{number(verdict.confidence * 100, 0)}% {tr("review consensus")}</span>
+                )}
+              </div>
+            </section>
             <AnimeIntroduction
               anime={
                 translated ? { ...a, title, synopsis: localized.synopsis } : a

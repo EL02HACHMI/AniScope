@@ -71,7 +71,7 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 }
 .cinema-page .detail-hero {
   display: grid;
-  grid-template-columns: 218px minmax(0, 1fr);
+  grid-template-columns: 300px minmax(0, 1fr);
   align-items: start;
   gap: 46px;
   margin: 0;
@@ -157,6 +157,56 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   gap: 20px 28px;
   padding-bottom: 20px;
   border-bottom: 1px solid #ffffff13;
+}
+.verdict-card {
+  max-width: 720px;
+  margin: 24px 0 26px;
+  padding: 18px 20px;
+  border: 1px solid #ffffff20;
+  border-inline-start: 4px solid #f0b34f;
+  border-radius: 10px;
+  background: #f0b34f12;
+}
+.verdict-card.verdict-MUST_WATCH {
+  border-inline-start-color: #10b981;
+  background: #10b9811a;
+}
+.verdict-card.verdict-WORTH_WATCHING {
+  border-inline-start-color: #3b82f6;
+  background: #3b82f612;
+}
+.verdict-card.verdict-SKIP {
+  border-inline-start-color: #ef4444;
+  background: #ef444412;
+}
+.verdict-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.verdict-icon {
+  font-size: 28px;
+}
+.verdict-card h2 {
+  color: #f5f1ea;
+  font-size: clamp(20px, 2.4vw, 30px);
+}
+.verdict-card > p {
+  margin: 12px 0 0;
+  color: #f5f1ea;
+  max-width: 64ch;
+}
+.verdict-card .verdict-warning {
+  color: #f5c35a;
+  font-size: 13px;
+}
+.verdict-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 14px;
+  color: #c8bfb8;
+  font-size: 11px;
 }
 .cinema-page .score-panel {
   display: flex;
@@ -1021,7 +1071,7 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
 }
 @media (max-width: 1000px) {
   .cinema-page .detail-hero {
-    grid-template-columns: 180px minmax(0, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: 30px;
   }
   .similar-grid {

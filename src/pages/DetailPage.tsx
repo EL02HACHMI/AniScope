@@ -128,6 +128,7 @@ export default function DetailPage() {
         localized={translated.data}
         translating={translated.isFetching}
         language={language}
+        reviews={reviews.data?.items}
       />
       <div className="container detail-content">
         <nav className="detail-nav" aria-label={tr("Sur cette fiche")}>
