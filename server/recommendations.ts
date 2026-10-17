@@ -42,7 +42,12 @@ export async function recommendations(key: string) {
           if (shared.length)
             picks.push({
               anime,
-              reason: `Genres en commun : ${shared.join(", ")}. Similarité de métadonnées, sans personnalisation.`,
+              reason:
+                shared.length === 1
+                  ? `A similar ${shared[0].toLowerCase()} experience, based on shared catalogue genres.`
+                  : `A similar experience built around ${shared
+                      .map((genre) => genre.toLowerCase())
+                      .join(", ")}, based on shared catalogue genres.`,
             });
         }
         warnings.push(...similar.warnings);

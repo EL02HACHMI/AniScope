@@ -2,31 +2,59 @@ import { tr } from "./i18n";
 import type { Anime } from "./shared/types";
 import type { ReactNode } from "react";
 
-export function renderSynopsis(value: string): ReactNode {
-  const parts = value.split(
-    /(?:!\[[^\]]*]\(https?:\/\/[^)\s]+\)|\[[^\]]+]\(https?:\/\/[^)\s]+\))/g,
+const markdownToken =
+  /(\[!\[([\s\S]*?)\]\((https?:\/\/[^)\s]+)\)\]\((https?:\/\/[^)\s]+)\)|!\[([\s\S]*?)\]\((https?:\/\/[^)\s]+)\)|\[([\s\S]*?)\]\((https?:\/\/[^)\s]+)\))/g;
+
+function renderMarkdownToken(token: string, key: number): ReactNode {
+  const linkedImage = token.match(
+    /^\[!\[([\s\S]*?)\]\((https?:\/\/[^)\s]+)\)\]\((https?:\/\/[^)\s]+)\)$/,
   );
-  return parts.map((part, index) => {
-    const image = part.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/);
-    if (image)
-      return (
+  if (linkedImage)
+    return (
+      <a key={key} href={linkedImage[3]} target="_blank" rel="noreferrer">
         <img
-          key={index}
           className="synopsis-inline-image"
-          src={image[2]}
-          alt={image[1]}
+          src={linkedImage[2]}
+          alt={linkedImage[1]}
           loading="lazy"
         />
-      );
-    const link = part.match(/^\[([^\]]+)]\((https?:\/\/[^)\s]+)\)$/);
-    if (link)
-      return (
-        <a key={index} href={link[2]} target="_blank" rel="noreferrer">
-          {link[1]}
-        </a>
-      );
-    return part;
-  });
+      </a>
+    );
+  const image = token.match(
+    /^!\[([\s\S]*?)\]\((https?:\/\/[^)\s]+)\)$/,
+  );
+  if (image)
+    return (
+      <img
+        key={key}
+        className="synopsis-inline-image"
+        src={image[2]}
+        alt={image[1]}
+        loading="lazy"
+      />
+    );
+  const link = token.match(/^\[([\s\S]*?)\]\((https?:\/\/[^)\s]+)\)$/);
+  if (link)
+    return (
+      <a key={key} href={link[2]} target="_blank" rel="noreferrer">
+        {link[1]}
+      </a>
+    );
+  return token;
+}
+
+export function renderSynopsis(value: string): ReactNode {
+  const rendered: ReactNode[] = [];
+  let cursor = 0;
+  let match: RegExpExecArray | null;
+  markdownToken.lastIndex = 0;
+  while ((match = markdownToken.exec(value))) {
+    if (match.index > cursor) rendered.push(value.slice(cursor, match.index));
+    rendered.push(renderMarkdownToken(match[0], rendered.length));
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < value.length) rendered.push(value.slice(cursor));
+  return rendered.length ? rendered : value;
 }
 
 export function AnimeIntroduction({

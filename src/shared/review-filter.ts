@@ -1,4 +1,4 @@
-import type { Review, Sentiment } from "./types";
+import type { Review, Sentiment } from "./types.js";
 
 const sentiments: Sentiment[] = ["positive", "mixed", "negative"];
 

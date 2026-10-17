@@ -108,7 +108,15 @@ export function SearchBox({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => go("/anime/" + a.id)}
               >
-                {a.poster && <img src={a.poster} alt="" />}
+                {a.poster && (
+                  <img
+                    src={a.poster}
+                    alt={tr("Affiche de {0}", [a.title])}
+                    width="48"
+                    height="68"
+                    loading="lazy"
+                  />
+                )}
                 <span>
                   {a.title}
                   <small>
@@ -129,14 +137,22 @@ export function SearchBox({
   );
 }
 export function AnimeCard({ anime: a }: { anime: Anime }) {
+  const score = a.scores[0];
   return (
-    <Link to={"/anime/" + a.id} className="anime-card">
+    <Link
+      to={"/anime/" + a.id}
+      className="anime-card"
+      aria-label={tr("Voir les détails de {0}", [a.title])}
+    >
       <div className="poster">
         {a.poster ? (
           <img
             src={a.poster}
             alt={tr("Affiche de {0}", [a.title])}
+            width="300"
+            height="428"
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="poster-empty">{a.title.slice(0, 1)}</div>
@@ -144,6 +160,11 @@ export function AnimeCard({ anime: a }: { anime: Anime }) {
         {a.format !== "UNKNOWN" && (
           <span className="poster-format">{tr(a.format)}</span>
         )}
+        <span className="anime-card-tooltip">
+          {a.episodes ? tr("{0} épisodes", [a.episodes]) : tr("Épisodes non fournis")}
+          {score && ` · ${score.value}/${score.scale}`}
+          <span>{tr("Voir les détails")}</span>
+        </span>
       </div>
       {(a.year || a.genres[0]) && (
         <div className="card-meta">
@@ -208,6 +229,18 @@ export function Loading({ cards = false }: { cards?: boolean }) {
           {tr("Chargement des donn\u00E9es\u2026") + " "}
         </>
       )}
+    </div>
+  );
+}
+export function SkeletonCard() {
+  return <div className="skeleton skeleton-card" aria-hidden="true" />;
+}
+export function ReviewSkeleton() {
+  return (
+    <div className="reviews-grid" aria-hidden="true">
+      {Array.from({ length: 3 }, (_, i) => (
+        <div className="skeleton skeleton-review" key={i} />
+      ))}
     </div>
   );
 }

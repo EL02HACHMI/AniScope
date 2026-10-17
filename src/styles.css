@@ -28,6 +28,39 @@
   color-scheme: dark;
   accent-color: var(--accent);
 }
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #20232d;
+    background: #f5f6f8;
+    --muted: #5d6472;
+    --border: #d8dce5;
+    --surface: #ffffff;
+    color-scheme: light;
+  }
+  body,
+  header,
+  footer {
+    background: #f5f6f8;
+    color: #20232d;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    background: #ffffff;
+    color: #20232d;
+    border-color: #cbd1dc;
+  }
+  .panel,
+  .consent-notice {
+    background: #ffffff;
+    color: #20232d;
+  }
+  .poster,
+  .skeleton {
+    background-color: #e7eaf0;
+  }
+}
 * {
   box-sizing: border-box;
 }
@@ -638,6 +671,30 @@ header {
 }
 .anime-card:hover .poster img {
   transform: scale(1.04);
+}
+.anime-card-tooltip {
+  position: absolute;
+  inset: auto 9px 9px;
+  z-index: 2;
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 6px;
+  background: #10131ce8;
+  color: #f3f4f7;
+  font-size: 10px;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 0.18s, transform 0.18s;
+}
+.anime-card-tooltip > span {
+  color: #ffc1a9;
+  font-weight: 700;
+}
+.anime-card:hover .anime-card-tooltip,
+.anime-card:focus-visible .anime-card-tooltip {
+  opacity: 1;
+  transform: translateY(0);
 }
 .poster:after {
   content: "";
@@ -1295,6 +1352,30 @@ footer {
 .skeleton-card {
   aspect-ratio: 2/3.6;
   border-radius: 10px;
+}
+.skeleton-review {
+  min-height: 240px;
+  border-radius: 10px;
+}
+.consent-notice {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  max-width: 420px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #171a22;
+  box-shadow: 0 12px 36px #0008;
+}
+.consent-notice p {
+  margin: 0 0 12px;
+}
+.consent-notice > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 .loading {
   padding: 50px;

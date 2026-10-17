@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { MessageSquare, SlidersHorizontal } from "lucide-react";
 import { useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
-import { AnimeCard, Loading, Notice, Pager } from "../components";
+import { AnimeCard, Loading, Notice, Pager, ReviewSkeleton } from "../components";
 import { AffinityPanel } from "../AffinityPanel";
 import { EditorialAnalysis } from "../EditorialAnalysis";
 import { AnimeHero } from "../detail/AnimeHero";
@@ -218,7 +218,7 @@ export default function DetailPage() {
             {tr("Filtres et tri appliqués à la page d’avis affichée.")}
           </p>
           {reviews.isLoading ? (
-            <Loading />
+            <ReviewSkeleton />
           ) : reviews.isError ? (
             <Notice error>{reviews.error.message}</Notice>
           ) : displayed.length ? (

@@ -5,6 +5,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { AnimeCard, Empty } from "../src/components";
+import { renderSynopsis } from "../src/AnimeIntroduction";
 import { anime } from "./fixtures";
 afterEach(cleanup);
 it("renders source-specific rating and accessible title link", () => {
@@ -24,4 +25,26 @@ it("offers configuration help when no authentic data is available", () => {
     </MemoryRouter>,
   );
   expect(screen.getByRole("link")).toHaveAttribute("href", "/sources");
+});
+it("renders linked Markdown images instead of exposing the source syntax", () => {
+  render(
+    <>
+      {renderSynopsis(
+        "Read this [![Poster for [Oshi No Ko] Season 3](https://cdn.example/poster.webp)](https://example.com)",
+      )}
+    </>,
+  );
+  expect(screen.getByRole("img")).toHaveAttribute(
+    "src",
+    "https://cdn.example/poster.webp",
+  );
+  expect(screen.getByRole("img")).toHaveAttribute(
+    "alt",
+    "Poster for [Oshi No Ko] Season 3",
+  );
+  expect(screen.getByRole("link")).toHaveAttribute(
+    "href",
+    "https://example.com",
+  );
+  expect(screen.queryByText(/\[!\[/)).not.toBeInTheDocument();
 });

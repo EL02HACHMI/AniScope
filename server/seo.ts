@@ -237,6 +237,7 @@ export function renderAnimeSEO(
           description: content.synopsis,
           sameAs: anime.url,
           genre: anime.genres,
+          datePublished: anime.year ? `${anime.year}-01-01` : undefined,
           ...(rating
             ? {
                 aggregateRating: {

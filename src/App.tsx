@@ -47,6 +47,44 @@ class ErrorBoundary extends Component<
     );
   }
 }
+function ConsentNotice() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    setVisible(localStorage.getItem("aniworth.analytics-consent") === null);
+  }, []);
+  if (!visible) return null;
+  return (
+    <aside
+      className="consent-notice"
+      role="dialog"
+      aria-label={tr("Confidentialité")}
+    >
+      <p>
+        {tr("AniWorth n’utilise les cookies de mesure qu’avec votre accord.")}
+      </p>
+      <div>
+        <button
+          className="button secondary"
+          onClick={() => {
+            localStorage.setItem("aniworth.analytics-consent", "denied");
+            setVisible(false);
+          }}
+        >
+          {tr("Refuser")}
+        </button>
+        <button
+          className="button primary"
+          onClick={() => {
+            localStorage.setItem("aniworth.analytics-consent", "accepted");
+            setVisible(false);
+          }}
+        >
+          {tr("Accepter")}
+        </button>
+      </div>
+    </aside>
+  );
+}
 export function Home() {
   const language = useLocale();
   useEffect(() => {
@@ -253,10 +291,21 @@ function Shell() {
               </span>
               <Link to="/sources">{tr("\u00C9tat des services") + " "}</Link>
               <span>{tr("Fait pour les curieux.")}</span>
+              <span>
+                {tr("Données fournies par MyAnimeList via Tenrai.")}{" "}
+                <a
+                  href="https://myanimelist.net"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  MyAnimeList
+                </a>
+              </span>
             </div>
           </div>
         </footer>
       )}
+      <ConsentNotice />
     </div>
   );
 }

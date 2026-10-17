@@ -84,12 +84,16 @@ export function AnimeHero({
               {[
                 format,
                 a.year ? (
-                  <span key="year">
+                  <Link
+                    key="year"
+                    to={`/discover?year=${a.year}`}
+                    onClick={(event) => event.stopPropagation()}
+                  >
                     {a.year.toLocaleString(intlLocale(), { useGrouping: false })}
                     {a.year > new Date().getFullYear() && (
                       <span className="upcoming-badge">{tr("Upcoming")}</span>
                     )}
-                  </span>
+                  </Link>
                 ) : null,
                 status,
               ]
