@@ -406,6 +406,7 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   scrollbar-width: none;
 }
 .cinema-page .detail-nav a {
+  min-height: 40px;
   padding: 8px 0;
   background: transparent;
   border-radius: 0;
@@ -1238,7 +1239,7 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
     padding-block: 12px;
   }
   .cinema-page .detail-nav a {
-    min-height: 36px;
+    min-height: 40px;
     display: flex;
     align-items: center;
   }
