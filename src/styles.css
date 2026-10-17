@@ -2744,12 +2744,15 @@ select option {
 }
 .detail-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 16px;
-  overflow-x: auto;
 }
 .detail-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   font-size: 13px;
   white-space: nowrap;
   padding: 10px 16px;
