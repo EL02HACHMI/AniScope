@@ -36,13 +36,13 @@ const messages = {
     "هل يستحق هذا الأنمي وقتك؟",
   ],
   lead: [
-    "Un verdict nuancé, des attentes claires et les avis pour les étayer.",
-    "A nuanced verdict, clear expectations, and the reviews behind them.",
+    "Un jugement clair : regarde-le, passe ton chemin, ou sache exactement à quoi t’attendre.",
+    "A clear judgment: watch it, skip it, or know exactly what you are getting into.",
     "حكم متوازن وتوقعات واضحة وآراء تستند إليها القراءة.",
   ],
   showDetails: [
-    "Pourquoi ce verdict ?",
-    "Why this verdict?",
+    "Voir l’analyse complète",
+    "See the full analysis",
     "لماذا هذا الحكم؟",
   ],
   hideDetails: [

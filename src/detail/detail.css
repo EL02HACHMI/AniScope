@@ -208,6 +208,34 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   color: #c8bfb8;
   font-size: 11px;
 }
+.watch-guide-reasons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #ffffff16;
+}
+.watch-guide-reasons h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #ffab91;
+}
+.watch-guide-reasons ul { margin: 0; padding-inline-start: 18px; }
+.watch-guide-reasons li + li { margin-top: 12px; }
+.watch-guide-reasons li p { margin: 0; line-height: 1.65; font-size: 13px; }
+.watch-guide-evidence { margin-top: 6px; font-size: 11px; }
+.watch-guide-evidence summary, .watch-guide-method summary { cursor: pointer; color: #c8a48d; }
+.watch-guide-evidence div { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 7px 0; }
+.watch-guide-evidence small { color: #aaa8b1; }
+.verdict-card .watch-guide-fit { padding-top: 14px; font-size: 13px; }
+.verdict-card .watch-guide-fit strong { color: #ffab91; }
+.verdict-card .watch-guide-scope { font-size: 11px; line-height: 1.6; color: #aaa8b1; }
+.watch-guide-method { margin-top: 10px; font-size: 11px; line-height: 1.65; }
+.watch-guide-method small { color: #aaa8b1; }
+@media (max-width: 650px) {
+  .watch-guide-reasons { grid-template-columns: 1fr; gap: 18px; }
+}
 .cinema-page .score-panel {
   display: flex;
   flex: none;

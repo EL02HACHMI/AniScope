@@ -1,10 +1,6 @@
 import type { Anime, Review } from "./types.js";
 
-export type VerdictKind =
-  | "MUST_WATCH"
-  | "WORTH_WATCHING"
-  | "MIXED"
-  | "SKIP";
+export type VerdictKind = "MUST_WATCH" | "WORTH_WATCHING" | "MIXED" | "SKIP";
 
 export interface AnimeVerdict {
   kind: VerdictKind;
@@ -48,25 +44,24 @@ export function generateVerdict(
     score.votes! >= 100000
   )
     kind = "MUST_WATCH";
-  else if (
-    hasEvidence &&
-    normalizedScore >= 7.5 &&
-    consensus! >= 0.6
-  )
+  else if (hasEvidence && normalizedScore >= 7.5 && consensus! >= 0.6)
     kind = "WORTH_WATCHING";
-  else if (normalizedScore !== null && normalizedScore < 6)
-    kind = "SKIP";
+  else if (normalizedScore !== null && normalizedScore < 6) kind = "SKIP";
 
   const reason =
     classified.length === 0
       ? "Not enough classified reviews are available for a reliable verdict yet."
       : kind === "MUST_WATCH"
-        ? "A highly rated title with a strong positive review consensus."
+        ? "This is a great anime: the audience consistently praises it and it deserves a place on your watchlist."
         : kind === "WORTH_WATCHING"
-          ? "A solid choice if its genres and premise match what you want to watch."
+          ? "Watch it: the audience response is clearly positive, even if this is not a flawless masterpiece."
           : kind === "SKIP"
-            ? "The available audience signals are currently below the catalogue average."
-            : "The available audience perspectives are mixed, so the right fit depends on your preferences.";
+            ? "Skip it: the available audience response is too weak to justify your time."
+            : consensus! >= 0.75
+              ? "Most classified reviews recommend it: watch it unless you actively dislike its core genre."
+              : consensus! <= 0.35
+                ? "The audience is mostly critical. Skip it unless its premise is exactly what you want."
+                : "Do not call this a must-watch: the audience is split, and it has not earned an unconditional recommendation.";
   const warning =
     anime.episodes != null && anime.episodes >= 100
       ? "A long commitment: make sure you are ready for a substantial watch."
@@ -83,13 +78,15 @@ export function generateVerdict(
             ? "❌"
             : "⚖️",
     title:
-      kind === "MUST_WATCH"
-        ? "YES, WATCH IT"
-        : kind === "WORTH_WATCHING"
-          ? "WORTH YOUR TIME"
-          : kind === "SKIP"
-            ? "NOT RECOMMENDED"
-            : "MIXED REACTIONS",
+      classified.length === 0
+        ? "WAITING FOR AUDIENCE EVIDENCE"
+        : kind === "MUST_WATCH"
+          ? "YES, WATCH IT"
+          : kind === "WORTH_WATCHING"
+            ? "WORTH YOUR TIME"
+            : kind === "SKIP"
+              ? "NOT RECOMMENDED"
+              : "TRY IT WITH RESERVATIONS",
     reason,
     warning,
     confidence: consensus,

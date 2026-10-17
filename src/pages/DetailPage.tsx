@@ -37,6 +37,11 @@ export default function DetailPage() {
     `/anime/${id}/reviews?page=${page}&sentiment=all&sort=${sort}`,
     !!anime.data,
   );
+  // The headline verdict always describes page one, independently of reader filters.
+  const verdictReviews = useAPI<ReviewPage>(
+    `/anime/${id}/reviews?page=1&sentiment=all&sort=recent`,
+    !!anime.data,
+  );
   const stats = useAPI<AudienceStats>(`/anime/${id}/statistics`, !!anime.data);
   const recommendations = useAPI<{
     items: { anime: Anime; reason: string }[];
@@ -128,7 +133,7 @@ export default function DetailPage() {
         localized={translated.data}
         translating={translated.isFetching}
         language={language}
-        reviews={reviews.data?.items}
+        reviews={verdictReviews.data?.items}
       />
       <div className="container detail-content">
         <nav className="detail-nav" aria-label={tr("Sur cette fiche")}>

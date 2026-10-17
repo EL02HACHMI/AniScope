@@ -24,6 +24,8 @@ import { deduplicate, statistics } from "../src/shared/analytics.js";
 import { analyze, aiConfigured, classifyCompleted } from "./ai.js";
 import { searchFromMemory } from "./memory-search.js";
 import { memorySearchRequestSchema } from "../src/shared/memory-search.js";
+import { watchGuideRequestSchema } from "../src/shared/watch-guide.js";
+import { buildWatchGuide } from "./watch-guide.js";
 import type { Review } from "../src/shared/types.js";
 import { balancedReviews } from "../src/shared/review-filter.js";
 export const searchSchema = z.object({
@@ -459,6 +461,18 @@ export async function buildApp() {
             })),
             input,
           );
+        },
+      );
+      api.post(
+        "/anime/:id/watch-guide",
+        { config: { rateLimit: { max: 30, timeWindow: "1 hour" } } },
+        async (req) => {
+          const input = watchGuideRequestSchema.parse(req.body || {});
+          const key = (req.params as { id: string }).id;
+          const [anime, reviews] = await Promise.all([detail(key), reviewPage(key, 1)]);
+          if (!reviews.items.length && reviews.warnings.length)
+            throw new AppError(503, "Audience reviews are temporarily unavailable.", "SOURCE_REVIEWS_UNAVAILABLE");
+          return buildWatchGuide(anime, reviews.items, input);
         },
       );
       api.post(

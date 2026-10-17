@@ -54,6 +54,12 @@ Sans AUTH_ENABLED ou base configurée, ces routes répondent 503 COMMUNITY_DISAB
 
 GET `/health` : processus vivant. GET `/health/ready` : disponibilité PostgreSQL si DATABASE_URL est renseigné, 503 en cas d’échec. Les erreurs fournisseur n’empêchent pas la découverte auprès des autres sources autorisées. Aucun endpoint ne renvoie de secret ni le contenu brut d’un message d’erreur PostgreSQL.
 
+## Explication publique du verdict
+
+`POST /anime/:id/watch-guide` accepte `{language:"en", hideSpoilers:true}`. Cette lecture gratuite apparaît automatiquement sur la fiche et porte toujours sur la première page d’avis, indépendamment du tri/pagination des avis affichés. Elle retourne une explication, les raisons de regarder, les réserves, les goûts concernés et les identifiants/liens des avis cités. Les avis explicitement marqués comme spoilers ou annonçant eux-mêmes des spoilers sont exclus ; aucun extrait brut n’est affiché par cette fonctionnalité.
+
+`mode` distingue `generated` (synthèse du fournisseur textuel configuré), `themes` (analyse déterministe des aspects qualifiés dans les textes) et `insufficient` (moins de trois avis utilisables). Le mode thématique ne nécessite ni clé ni téléchargement du modèle local et n’est pas présenté comme une rédaction IA. Une panne/quota IA conserve les thèmes effectivement détectés avec `aiUnavailable`, sans retry automatique. Une panne de source renvoie 503 `SOURCE_REVIEWS_UNAVAILABLE`. Les résultats sont mutualisés et mis en cache mémoire 30 minutes ; les appels génératifs respectent le budget IA existant. Aucune préférence personnelle n’est transmise pour cette lecture publique.
+
 ## Affinité personnelle
 
 `POST /anime/:id/affinity` : `preferences` (10–800 caractères), `language` (fr/en/ar). Renvoie un indice subjectif 0–100, explication, raisons/réserves et références vérifiées. Sans compte, budget IA partagé, 10 requêtes/heure/IP. Voir [AFFINITY.md](AFFINITY.md). En développement seulement, localhost et 127.0.0.1 sont acceptés au port de CORS_ORIGIN.

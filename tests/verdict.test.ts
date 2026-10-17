@@ -44,4 +44,16 @@ describe("generateVerdict", () => {
     expect(result.kind).toBe("MUST_WATCH");
     expect(result.confidence).toBe(0.75);
   });
+
+  it("does not claim disagreement merely because a score threshold is not reached", () => {
+    const result = generateVerdict(
+      {
+        ...anime,
+        scores: [{ ...anime.scores[0], value: 7, scale: 10, votes: 1000 }],
+      },
+      [makeReview("positive", "one"), makeReview("positive", "two")],
+    );
+    expect(result.reason).toContain("Most classified reviews");
+    expect(result.reason).not.toContain("perspectives are mixed");
+  });
 });

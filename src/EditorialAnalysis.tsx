@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { api, ApiError } from "./api";
 import { useLocale, intlLocale } from "./i18n";
@@ -10,58 +9,15 @@ import { PremiumLock } from "./PremiumLock";
 
 function Argument({
   argument,
-  result,
   copy,
 }: {
   argument: EditorialArgument | null;
-  result: EditorialResult;
   copy: EditorialCopy;
 }) {
   if (!argument) return <p className="editorial-missing">{copy("missing")}</p>;
-  const evidence = argument.reviewIds
-    .map((id) => result.evidence.find((review) => review.id === id))
-    .filter((row) => !!row);
   return (
     <div className="editorial-argument">
       <p dir="auto">{argument.text}</p>
-      <details className="editorial-evidence evidence">
-        <summary>
-          {copy("deepen")} <ArrowUpRight size={12} aria-hidden="true" />
-        </summary>
-        <p className="small muted">
-          {evidence.length === 1
-            ? copy("isolated")
-            : `${evidence.length.toLocaleString(intlLocale())} ${copy("quoted")}`}
-        </p>
-        {evidence.map((review) => (
-          <figure key={review.id}>
-            <blockquote dir="auto">
-              {review.excerpt}
-              {review.truncated && <span aria-label="…">…</span>}
-            </blockquote>
-            <figcaption>
-              {copy("original")} · {review.author || copy("unknownAuthor")} ·{" "}
-              {review.provider}
-              {review.url && (
-                <>
-                  {" "}
-                  ·{" "}
-                  <a href={review.url} target="_blank" rel="noreferrer">
-                    {copy("sourceLink")}
-                  </a>
-                </>
-              )}
-            </figcaption>
-            {review.context &&
-              review.context.length > review.excerpt.length && (
-                <details className="editorial-context">
-                  <summary>{copy("context")}</summary>
-                  <p dir="auto">{review.context}</p>
-                </details>
-              )}
-          </figure>
-        ))}
-      </details>
     </div>
   );
 }
@@ -140,7 +96,7 @@ export function EditorialAnalysis({
     }
   }
   const arg = (value: EditorialArgument | null) => (
-    <Argument argument={value} result={result!} copy={copy} />
+    <Argument argument={value} copy={copy} />
   );
   const sections =
     result?.mode === "generated"
@@ -311,12 +267,7 @@ export function EditorialAnalysis({
                         <h4>{copy(profile)}</h4>
                         {result.profiles[profile].length ? (
                           result.profiles[profile].map((row, index) => (
-                            <Argument
-                              key={index}
-                              argument={row}
-                              result={result}
-                              copy={copy}
-                            />
+                            <Argument key={index} argument={row} copy={copy} />
                           ))
                         ) : (
                           <p className="editorial-missing">{copy("missing")}</p>

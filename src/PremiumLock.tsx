@@ -11,7 +11,7 @@ export function PremiumLock() {
         <strong>{tr("Une analyse plus personnelle arrive bientôt")}</strong>
         <p>
           {tr(
-            "Débloquez le verdict AniWorth et votre affinité personnalisée dès que Premium sera disponible.",
+            "Explore deeper audience analysis and your personal affinity when Premium becomes available.",
           )}
         </p>
       </div>
