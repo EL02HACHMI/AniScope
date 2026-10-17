@@ -249,7 +249,9 @@ export default function InfoPage({ page }: { page: string }) {
                       ? "Tenrai"
                       : p.name === "jikan"
                         ? "Jikan"
-                        : "MyAnimeList"}{" "}
+                          : p.name === "kitsu"
+                            ? "Kitsu"
+                          : "MyAnimeList"}{" "}
                   <span
                     className={"status-badge " + (p.available ? "online" : "")}
                   >
@@ -285,6 +287,8 @@ export default function InfoPage({ page }: { page: string }) {
                         ? "https://api.tenrai.org/documentation"
                         : p.name === "jikan"
                           ? "https://docs.api.jikan.moe/"
+                          : p.name === "kitsu"
+                            ? "https://kitsu.docs.apiary.io/"
                           : "https://myanimelist.net/apiconfig/references/api/v2"
                   }
                   target="_blank"

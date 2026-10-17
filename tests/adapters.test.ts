@@ -3,7 +3,12 @@ import { mapAniList } from "../src/providers/anilist/index";
 import { mapMAL, myanimelist } from "../src/providers/myanimelist/index";
 import { anilist } from "../src/providers/anilist/index";
 import { Remote } from "../server/lib";
-afterEach(() => vi.unstubAllGlobals());
+import { env } from "../server/config";
+const originalEnv = { ...env };
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Object.assign(env, originalEnv);
+});
 describe("provider contracts", () => {
   it("maps AniList fields without inventing vote counts or author data", () => {
     const a = mapAniList({
@@ -30,6 +35,9 @@ describe("provider contracts", () => {
   it("never fabricates missing ratings", () =>
     expect(mapMAL({ id: 1, title: "Fixture" }).scores).toEqual([]));
   it("MAL written reviews are unsupported and AniList text requires permission", async () => {
+    env.ANILIST_ENABLED = false;
+    env.ANILIST_PERMISSION_CONFIRMED = false;
+    env.EXTERNAL_REVIEW_TEXT_ALLOWED = false;
     expect((await myanimelist.reviews(1, 1)).items).toEqual([]);
     expect((await anilist.reviews(1, 1)).items).toEqual([]);
   });

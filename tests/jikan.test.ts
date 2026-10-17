@@ -23,6 +23,11 @@ const fixture = {
 };
 function mockAPI(handler: (url: URL) => unknown) {
   env.JIKAN_ENABLED = true;
+  env.ANILIST_ENABLED = false;
+  env.ANILIST_PERMISSION_CONFIRMED = false;
+  env.EXTERNAL_REVIEW_TEXT_ALLOWED = false;
+  env.KITSU_ENABLED = false;
+  env.TENRAI_ENABLED = false;
   const mock = vi.fn(
     async (url: string) =>
       new Response(JSON.stringify(handler(new URL(url))), {

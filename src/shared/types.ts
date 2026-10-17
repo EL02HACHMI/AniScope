@@ -1,5 +1,5 @@
 export type Source =
-  "anilist" | "myanimelist" | "jikan" | "tenrai" | "community";
+  "anilist" | "myanimelist" | "jikan" | "tenrai" | "kitsu" | "community";
 export type Sentiment = "positive" | "mixed" | "negative" | "unclassified";
 export interface Score {
   provider: Source;
@@ -112,4 +112,5 @@ export interface Provider {
   ): Promise<{ items: Review[]; hasNextPage: boolean }>;
   distribution?(id: number): Promise<{ score: number; count: number }[]>;
   recommendations(id: number): Promise<Anime[]>;
+  match?(anime: Anime): Promise<Anime | null>;
 }

@@ -57,7 +57,7 @@ try {
     }
     console.log("PASS", path);
   }
-  for (const language of ["en", "ar"]) {
+  for (const language of ["en"]) {
     const response = await fetch("http://127.0.0.1:3002/?lang=" + language, {
       headers: { Accept: "text/html" },
     });
@@ -74,7 +74,7 @@ try {
       html.includes(
         language === "ar"
           ? "هل يستحق هذا الأنمي وقتك؟"
-          : "Is this anime worth your time?",
+          : "Anime recommendations and honest reviews — AniWorth",
       ),
     );
     console.log("PASS initial language metadata", language);

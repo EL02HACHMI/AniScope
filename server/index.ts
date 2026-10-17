@@ -67,7 +67,7 @@ if (existsSync(root)) {
         "/terms",
         "/memory-search",
       ].includes(requestPath) ||
-      /^\/anime\/(anilist|myanimelist|jikan|tenrai):[1-9]\d{0,8}$/.test(
+      /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(
         requestPath,
       );
     if (
@@ -82,7 +82,7 @@ if (existsSync(root)) {
     const pageUrl = env.PUBLIC_URL + path;
     reply.header("Content-Language", language);
     if (
-      /^\/anime\/(anilist|myanimelist|jikan|tenrai):[1-9]\d{0,8}$/.test(path)
+      /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(path)
     ) {
       try {
         const page = await animeSEO(path.slice(7), language, env.PUBLIC_URL);
@@ -192,7 +192,7 @@ if (existsSync(root)) {
     const known =
       path in titles ||
       ["/search", "/account", "/privacy", "/legal", "/terms", "/contact"].includes(path) ||
-      /^\/anime\/(anilist|myanimelist|jikan|tenrai):[1-9]\d{0,8}$/.test(path);
+      /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(path);
     if (!known) reply.code(404);
     const structuredData =
       path === "/"

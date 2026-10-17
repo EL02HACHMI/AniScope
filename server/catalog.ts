@@ -2,11 +2,12 @@ import { tenrai } from "../src/providers/tenrai/index.js";
 import { jikan } from "../src/providers/jikan/index.js";
 import { anilist } from "../src/providers/anilist/index.js";
 import { myanimelist } from "../src/providers/myanimelist/index.js";
+import { kitsu } from "../src/providers/kitsu/index.js";
 import type { Provider, SearchInput, Anime } from "../src/shared/types.js";
 import { AppError } from "./lib.js";
-export const providers: Provider[] = [anilist, myanimelist, jikan, tenrai];
+export const providers: Provider[] = [anilist, jikan, kitsu, myanimelist, tenrai];
 export function parseId(id: string) {
-  const match = /^(anilist|myanimelist|jikan|tenrai):([1-9]\d{0,8})$/.exec(id);
+  const match = /^(anilist|myanimelist|jikan|tenrai|kitsu):([1-9]\d{0,8})$/.exec(id);
   if (!match)
     throw new AppError(400, "Identifiant anime invalide.", "INVALID_INPUT");
   return {
@@ -107,6 +108,24 @@ export async function detail(key: string) {
       anime.scores.push(...mal.scores);
     } catch {
       warnings.push("Note MyAnimeList temporairement indisponible.");
+    }
+  }
+  const kitsuMatch = kitsu.match;
+  if (provider.name !== "kitsu" && kitsu.status().enabled && kitsuMatch) {
+    try {
+      const crossRating = await kitsuMatch(anime);
+      if (crossRating) {
+        anime.scores.push(
+          ...crossRating.scores.filter(
+            (score) =>
+              !anime.scores.some(
+                (existing) => existing.provider === score.provider,
+              ),
+          ),
+        );
+      }
+    } catch {
+      warnings.push("Note Kitsu temporairement indisponible.");
     }
   }
   return { ...anime, warnings };

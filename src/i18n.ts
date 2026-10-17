@@ -70,7 +70,7 @@ const patterns = Object.keys(english)
   }));
 export function tr(message: string, values?: unknown[]): string {
   const providerError =
-    !values && message.match(/^(anilist|myanimelist|jikan|tenrai) : (.+)$/s);
+    !values && message.match(/^(anilist|myanimelist|jikan|tenrai|kitsu) : (.+)$/s);
   if (providerError)
     return (
       {
@@ -78,7 +78,15 @@ export function tr(message: string, values?: unknown[]): string {
         myanimelist: "MyAnimeList",
         jikan: "Jikan",
         tenrai: "Tenrai",
-      }[providerError[1] as "anilist" | "myanimelist" | "jikan" | "tenrai"] +
+        kitsu: "Kitsu",
+      }[
+        providerError[1] as
+          | "anilist"
+          | "myanimelist"
+          | "jikan"
+          | "tenrai"
+          | "kitsu"
+      ] +
       " : " +
       tr(providerError[2])
     );

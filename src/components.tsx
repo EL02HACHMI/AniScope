@@ -192,7 +192,9 @@ export function AnimeCard({ anime: a }: { anime: Anime }) {
                       ? "MAL · Jikan"
                       : a.scores[0].provider === "community"
                         ? "AniWorth"
-                        : "MAL"}
+                          : a.scores[0].provider === "kitsu"
+                            ? "Kitsu"
+                          : "MAL"}
               </span>
             </>
           ) : (

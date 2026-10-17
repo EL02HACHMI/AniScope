@@ -14,6 +14,8 @@ export const source = (value: string) =>
         ? "MyAnimeList"
         : value === "tenrai"
           ? tr("MyAnimeList via Tenrai")
+          : value === "kitsu"
+            ? "Kitsu"
           : tr("MyAnimeList via Jikan");
 export const category = (value: string) =>
   ({

@@ -31,6 +31,8 @@ export const env = z
     MAL_CLIENT_ID: z.string().default(""),
     JIKAN_ENABLED: bool,
     JIKAN_MIN_INTERVAL_MS: z.coerce.number().min(1100).default(1100),
+    KITSU_ENABLED: bool,
+    KITSU_MIN_INTERVAL_MS: z.coerce.number().min(250).default(500),
     TENRAI_ENABLED: z
       .enum(["true", "false"])
       .default("true")

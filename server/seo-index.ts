@@ -6,7 +6,7 @@ import type { ContentLanguage } from "../src/shared/localization.js";
 import { env } from "./config.js";
 const indexPath = resolve(".local", "seo", "index.json");
 const entry = z.object({
-  id: z.string().regex(/^(tenrai|jikan|anilist|myanimelist):[1-9]\d{0,8}$/),
+  id: z.string().regex(/^(tenrai|jikan|anilist|myanimelist|kitsu):[1-9]\d{0,8}$/),
   title: z.string(),
   updatedAt: z.string().datetime(),
   languages: z.array(z.enum(["fr", "en", "ar"])),

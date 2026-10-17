@@ -18,6 +18,26 @@ services:
         value: "false"
       - key: DATABASE_URL
         value: ""
+      - key: ANILIST_ENABLED
+        value: "true"
+      - key: ANILIST_PERMISSION_CONFIRMED
+        value: "true"
+      - key: EXTERNAL_REVIEW_TEXT_ALLOWED
+        value: "true"
+      - key: JIKAN_ENABLED
+        value: "true"
+      - key: JIKAN_MIN_INTERVAL_MS
+        value: "1100"
+      - key: KITSU_ENABLED
+        value: "true"
+      - key: KITSU_MIN_INTERVAL_MS
+        value: "500"
+      - key: TENRAI_ENABLED
+        value: "true"
+      - key: TENRAI_REVIEWS_ENABLED
+        value: "true"
+      - key: TENRAI_MIN_INTERVAL_MS
+        value: "600"
       - key: AI_PROVIDER
         value: openai-compatible
       - key: AI_MODEL
