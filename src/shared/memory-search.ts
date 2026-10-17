@@ -1,0 +1,25 @@
+import { z } from "zod";
+import type { Anime } from "./types.js";
+
+export const memorySearchRequestSchema = z
+  .object({
+    description: z.string().trim().min(10).max(800),
+    language: z.literal("en").default("en"),
+  })
+  .strict();
+export type MemorySearchRequest = z.infer<typeof memorySearchRequestSchema>;
+
+export interface MemorySearchResult extends Anime {
+  match: string;
+  similarity: number;
+}
+
+export interface MemorySearchResponse {
+  items: MemorySearchResult[];
+  method: "local-semantic" | "catalogue-keyword";
+  status: "matches" | "uncertain" | "no-match";
+  confidence: "high" | "moderate" | "low";
+  catalogueSize: number;
+  collectedAt: string;
+  warning?: string;
+}

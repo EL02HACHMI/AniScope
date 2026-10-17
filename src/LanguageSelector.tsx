@@ -33,7 +33,7 @@ export function LanguageSelector() {
             key={language}
             value={language}
             lang={language}
-            dir={language === "ar" ? "rtl" : "ltr"}
+            dir="ltr"
           >
             {localeNames[language]}
           </option>

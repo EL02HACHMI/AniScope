@@ -154,12 +154,6 @@ export function AffinityPanel({
                   </div>
                 ),
             )}
-            <p className="muted">
-              {tr(
-                "Basé sur {0} avis exploitables, issus de la première page disponible.",
-                [result.sampleSize],
-              )}
-            </p>
             <small className="muted">
               {new Date(result.analyzedAt).toLocaleString(intlLocale())}
             </small>

@@ -135,7 +135,7 @@ export async function analyze(
   if (sample.length < env.AI_MIN_REVIEWS)
     throw new AppError(
       422,
-      `Échantillon insuffisant : ${sample.length}/${env.AI_MIN_REVIEWS} avis exploitables. Un avis n’est pas une preuve de visionnage.`,
+      "Échantillon d’avis insuffisant pour produire une analyse fiable.",
       "INSUFFICIENT_SAMPLE",
     );
   if (env.AI_PROVIDER === "local") {
@@ -292,12 +292,25 @@ export async function requestAI(
         signal: AbortSignal.timeout(30000),
       },
     );
-    if (!response.ok)
+    if (!response.ok) {
+      if (response.status === 401 || response.status === 403)
+        throw new AppError(
+          502,
+          "Le fournisseur IA a refusé l’authentification ou l’autorisation.",
+          "AI_AUTH",
+        );
+      if (response.status === 429)
+        throw new AppError(
+          429,
+          "Le quota ou le crédit du fournisseur IA est épuisé.",
+          "AI_QUOTA",
+        );
       throw new AppError(
         502,
         `Fournisseur IA : HTTP ${response.status}.`,
         "AI_PROVIDER_ERROR",
       );
+    }
     const payload = await response.json();
     return JSON.parse(
       ollama ? payload.message.content : payload.choices[0].message.content,

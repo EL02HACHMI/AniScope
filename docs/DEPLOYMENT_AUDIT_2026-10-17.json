@@ -1,0 +1,1045 @@
+{
+  "schemaVersion": 1,
+  "auditDate": "2026-10-17",
+  "timezone": "Europe/Paris",
+  "generatedAt": "2026-10-17T06:25:47.454Z",
+  "verdict": "BLOCKED",
+  "scope": "Non-regression and deployment readiness, no application features or fixes",
+  "git": {
+    "capturedAt": "2026-10-17T06:15:54.302Z",
+    "head": "1580e1450d2475fd67a724408048ae4184e10083",
+    "trackedChanged": 38,
+    "untracked": 12,
+    "files": [
+      {
+        "path": "README.md",
+        "tracked": true,
+        "exists": true,
+        "sha256": "6f3e7304d63babba40d8eea4aba5656712a011d5e3746a7be091eb4192bb5e6e"
+      },
+      {
+        "path": "docs/API.md",
+        "tracked": true,
+        "exists": true,
+        "sha256": "483026bdaeb9b1bcd4b00c350d53bc81437dc6b140394b04e0a2610d7640ac56"
+      },
+      {
+        "path": "scripts/check-rendered-html.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "9ee5661606a4005012ab06309bf7fe1c82d379d834b87a34399e3759283e417b"
+      },
+      {
+        "path": "server/affinity.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "7547f5332e39a6df643b449f3b0b3a252ce06554e0a38368ae31d36b98ade1a3"
+      },
+      {
+        "path": "server/ai.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "77d05f143c23e60da5238a421e5c7cb9b2e3d71072ac45e9d87c40f0deb8bbc7"
+      },
+      {
+        "path": "server/app.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "9dcc2f9df4749cfa0830016eb0fd2bb06c5e16ccdf76c7fe521b6c94a86e724f"
+      },
+      {
+        "path": "server/catalog.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "210b281b4ec16d0291b538e7450745bac375b129f82b45bf87e942f678f38c78"
+      },
+      {
+        "path": "server/config.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "4f61f44b8976b52103bbce82986bb0210a38c26b18b4c6583e1993c1f67d0a69"
+      },
+      {
+        "path": "server/editorial.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "aa8b3c12114c9d468a711cd2315deb9feaad3754dec10e2c5aabba952316aabd"
+      },
+      {
+        "path": "server/index.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "a852d92596c64ad0966593411ceb781ca07d401213edd18901612a7663be1c14"
+      },
+      {
+        "path": "server/local-ai.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "1d2f3c71db7bed494986491450783f7e03d9e8e13ed23af5512c6632c703e002"
+      },
+      {
+        "path": "server/localization.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "f5a08153f9fe5f075d07794600271033fce37592e98e50ca4b9b3e8361332b3d"
+      },
+      {
+        "path": "server/memory-search.ts",
+        "tracked": false,
+        "exists": true,
+        "sha256": "d1d512994c2f3c478ba5db48d87e3cbf3bc2b8bb09656a54a0500bfd4f845511"
+      },
+      {
+        "path": "server/openai-json.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "9db86efcf9928b50b76e11d42e328e2d9727fdc60e1c365d152fdc4011365861"
+      },
+      {
+        "path": "src/AffinityPanel.tsx",
+        "tracked": true,
+        "exists": true,
+        "sha256": "d222305add7c9346bc9552293720343dfc158ba777a8d5238cad2f6583adf01a"
+      },
+      {
+        "path": "src/AnimeIntroduction.tsx",
+        "tracked": true,
+        "exists": true,
+        "sha256": "9134901a2439ba13ff98fb79a088098d620f73cdaa3ba6a875239ab092a3b1b5"
+      },
+      {
+        "path": "src/App.tsx",
+        "tracked": true,
+        "exists": true,
+        "sha256": "efb707ebc23691b9479d0047eb53a89ae0b34879eac55cf773492e3adc44af30"
+      },
+      {
+        "path": "src/EditorialAnalysis.tsx",
+        "tracked": true,
+        "exists": true,
+        "sha256": "22f25b25c80cb491b0c7a302c01eaf35da00de09a2bf3845c76a8ca07d0bb694"
+      },
+      {
+        "path": "src/HomeDiscovery.tsx",
+        "tracked": false,
+        "exists": true,
+        "sha256": "082f05e9406afbdca46d3b8451ec408fa0e114cb0cb466716d3d9814cb49d664"
+      },
+      {
+        "path": "src/LanguageSelector.tsx",
+        "tracked": true,
+        "exists": true,
+        "sha256": "c84a8e3b6513a76aa7c19ee7324d0ce4ca035f1e1c62ece9da8f7526525022f0"
+      },
+      {
+        "path": "src/components.tsx",
+        "tracked": true,
+        "exists": true,
+        "sha256": "142233c549880b48e4134d62aee8395eef4669e39c3eacd981688a7e872158a9"
+      },
+      {
+        "path": "src/detail/AnimeHero.tsx",
+        "tracked": false,
+        "exists": true,
+        "sha256": "aede787215672eef1873d01a247b9868a2c36221b7e2cb582ffde6a7965f5104"
+      },
+      {
+        "path": "src/detail/AudienceCharts.tsx",
+        "tracked": false,
+        "exists": true,
+        "sha256": "137e5206ddd9d6dd64313221fbbb974e9ff06f54b2e0eb7d70806c0e260c8189"
+      },
+      {
+        "path": "src/detail/ReviewCard.tsx",
+        "tracked": false,
+        "exists": true,
+        "sha256": "c096b13370a0b24c9a24b650a305de010dc48fd56a2f5ef31607d32a323cf55b"
+      },
+      {
+        "path": "src/detail/detail.css",
+        "tracked": false,
+        "exists": true,
+        "sha256": "7caf442d1241a40868d6a8d679439499b4735de301b9024f1e886e33c5037452"
+      },
+      {
+        "path": "src/detail/format.ts",
+        "tracked": false,
+        "exists": true,
+        "sha256": "fe65c92269fa1a1ba030f9acf30502fd0f14fea7f7a9bb814756f4c03ca0293f"
+      },
+      {
+        "path": "src/editorial-copy.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "7aa14f6e22228eb66f2c7ae26945c3b8406bca5220005f837df5dd6f8ee59750"
+      },
+      {
+        "path": "src/i18n.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "8d42b2ce922c62895eb43f5164325b458f8bc636cf513a04e2847c380f8777f6"
+      },
+      {
+        "path": "src/locales/ar.json",
+        "tracked": true,
+        "exists": true,
+        "sha256": "5c9784fd1309b9e5bd47a5a661854cb5d441fd5c8c54fcaa8ab62fcc16de9943"
+      },
+      {
+        "path": "src/locales/en.json",
+        "tracked": true,
+        "exists": true,
+        "sha256": "cbd11deda935ff20b28061615bba65ac1034ff0642a74fd3d02219e52cd9885c"
+      },
+      {
+        "path": "src/pages/DetailPage.tsx",
+        "tracked": true,
+        "exists": true,
+        "sha256": "db9922b56d2c17b28ccdf12cf4ecb0fa00f9c4474a3d9e8b8ea1715fbe06832e"
+      },
+      {
+        "path": "src/pages/MemorySearchPage.tsx",
+        "tracked": false,
+        "exists": true,
+        "sha256": "80af576970e6f35995a3421382ea7dc299eeec8bbc1b020eee21f498c480dfca"
+      },
+      {
+        "path": "src/providers/anilist/index.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "4d3cf291e86c31fced2fc9a54d435446d1a52782054155244d016bd43c0a3bf6"
+      },
+      {
+        "path": "src/providers/jikan/index.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "0fcf7ee2cda7a6d26a6a9d77857323c4048e5439806fc40f2a5ec860c1c96e8a"
+      },
+      {
+        "path": "src/providers/myanimelist/index.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "1c5931bfd8a31fddf41e5fb3550771d5f10de4ec658a49c941d362cddc804f77"
+      },
+      {
+        "path": "src/shared/editorial.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "fab4e2e31fa14ac1846ec6f65d6e10e1695a99e994c36a7f9d5d44b5ab0be7bb"
+      },
+      {
+        "path": "src/shared/memory-search.ts",
+        "tracked": false,
+        "exists": true,
+        "sha256": "7fac0136ddc6842bb7f7fb4908349cf53abc52ae7cddd7b708b79789e0fc7b68"
+      },
+      {
+        "path": "src/shared/types.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "4ae5168c18bc224cc722f8ebcae1d519756baaae10ad0907b973d137cac767b3"
+      },
+      {
+        "path": "src/styles.css",
+        "tracked": true,
+        "exists": true,
+        "sha256": "ba2d6e8753174af76e299481e4ffc1ec7225c94de08ac1fb4afc6ed8a942c596"
+      },
+      {
+        "path": "tests/api.test.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "d1a80c228403449e48ace6982684b2b2367e04eb5ce8f13dd581a555671baafa"
+      },
+      {
+        "path": "tests/e2e/ai.spec.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "92e0790e28567a1a8696ff2ddc952f59ad30bd48b472d191f3cf8d71d1fdc61d"
+      },
+      {
+        "path": "tests/e2e/detail-redesign.spec.ts",
+        "tracked": false,
+        "exists": true,
+        "sha256": "8e3ca9517525ebeb9c29ee64e5e22c4a707a527903230cd46360819112d7bda4"
+      },
+      {
+        "path": "tests/e2e/editorial.spec.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "adc2efde29767b8dc751a8fdcf757f17cbf9ff60824652766978996c77f2b1c5"
+      },
+      {
+        "path": "tests/e2e/home-background.spec.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "195ff0c53af61438c0c7ffd96b0c9702438f03480814a58ee72797c98dd5b997"
+      },
+      {
+        "path": "tests/e2e/languages.spec.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "92db4f41fc7d43dd376e6b8e95a57eb5bb0807d8bc305d70b12efe7dc9f9f969"
+      },
+      {
+        "path": "tests/e2e/memory-search.spec.ts",
+        "tracked": false,
+        "exists": true,
+        "sha256": "4b6ce1caa80e586424e2310f071642328c87e0ffbbbc147428b54a88308239d3"
+      },
+      {
+        "path": "tests/e2e/source-categories.spec.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "bda82ec4d8403b1301b3c4a7e14d18e86d45fef02ccdce03935d600ddb75a9b6"
+      },
+      {
+        "path": "tests/i18n.test.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "e5915f98c81b3235cee9e76ddf3c777c02726964b5b35c7e77f70a81d36c7beb"
+      },
+      {
+        "path": "tests/localization.test.ts",
+        "tracked": true,
+        "exists": true,
+        "sha256": "0498bf7074fe618330c41d4fc8f694467d33d6fc3d163be5f9067a82aa3ab72a"
+      },
+      {
+        "path": "tests/memory-search.test.ts",
+        "tracked": false,
+        "exists": true,
+        "sha256": "4f686c3dc31423df9b8397550e875f27b55fc88027d3b931cef7b10930e752ca"
+      }
+    ],
+    "trackedDiffStat": "README.md                           |   6 +-\n docs/API.md                         |   1 +\n scripts/check-rendered-html.ts      |  10 +-\n server/affinity.ts                  |   2 +-\n server/ai.ts                        |  17 +-\n server/app.ts                       |  24 ++\n server/catalog.ts                   |  19 ++\n server/config.ts                    |   2 +-\n server/editorial.ts                 |   6 +-\n server/index.ts                     |  11 +-\n server/local-ai.ts                  |  25 +-\n server/localization.ts              |  14 +-\n server/openai-json.ts               |  24 +-\n src/AffinityPanel.tsx               |   6 -\n src/AnimeIntroduction.tsx           |  12 +-\n src/App.tsx                         |  31 +-\n src/EditorialAnalysis.tsx           | 284 +++++++++-------\n src/LanguageSelector.tsx            |   2 +-\n src/components.tsx                  |  14 +-\n src/editorial-copy.ts               |  37 ++-\n src/i18n.ts                         |  44 +--\n src/locales/ar.json                 |  69 +++-\n src/locales/en.json                 |  75 ++++-\n src/pages/DetailPage.tsx            | 641 +++++++++---------------------------\n src/providers/anilist/index.ts      |   7 +\n src/providers/jikan/index.ts        |   8 +\n src/providers/myanimelist/index.ts  |   7 +\n src/shared/editorial.ts             |   4 +\n src/shared/types.ts                 |  24 ++\n src/styles.css                      | 279 ++++++++++++++++\n tests/api.test.ts                   |  21 ++\n tests/e2e/ai.spec.ts                |   2 +-\n tests/e2e/editorial.spec.ts         |  44 +--\n tests/e2e/home-background.spec.ts   |  54 ++-\n tests/e2e/languages.spec.ts         | 165 ++--------\n tests/e2e/source-categories.spec.ts |  20 +-\n tests/i18n.test.ts                  |  35 +-\n tests/localization.test.ts          |   8 +-\n 38 files changed, 1134 insertions(+), 920 deletions(-)",
+    "integrity": {
+      "checkedAt": "2026-10-17T06:25:47.179Z",
+      "headUnchanged": true,
+      "stagedDiffEmpty": true,
+      "filesChecked": 50,
+      "changedDuringAudit": [],
+      "unexpectedNewPaths": [],
+      "auditDocuments": [
+        "docs/DEPLOYMENT_AUDIT_2026-10-17.json",
+        "docs/DEPLOYMENT_AUDIT_2026-10-17.md"
+      ],
+      "applicationUnchanged": true
+    }
+  },
+  "tests": [
+    {
+      "id": "typecheck",
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "mode": "static TypeScript",
+      "status": "passed",
+      "exitCode": 0,
+      "log": ".local/audit-2026-10-17/typecheck.log"
+    },
+    {
+      "id": "lint",
+      "command": "node node_modules/eslint/bin/eslint.js .",
+      "mode": "static ESLint",
+      "status": "passed",
+      "exitCode": 0,
+      "log": ".local/audit-2026-10-17/lint.log"
+    },
+    {
+      "id": "unit",
+      "command": "node node_modules/vitest/vitest.mjs run",
+      "mode": "unit and injected API, fixtures/mocks, no PostgreSQL",
+      "status": "passed",
+      "passed": 67,
+      "skipped": 6,
+      "log": ".local/audit-2026-10-17/unit.log"
+    },
+    {
+      "id": "database",
+      "command": "npm run test:db",
+      "mode": "real temporary PostgreSQL on loopback:55432, real migration; upstream providers/AI mocked",
+      "status": "passed",
+      "passed": 73,
+      "skipped": 0,
+      "migrationsApplied": 1,
+      "log": ".local/audit-2026-10-17/database.log"
+    },
+    {
+      "id": "build",
+      "command": "npm run build",
+      "mode": "actual production client/server compilation, not remote deployment build",
+      "status": "passed",
+      "log": ".local/audit-2026-10-17/build.log"
+    },
+    {
+      "id": "html",
+      "command": "npm run test:html",
+      "mode": "built frontend and Fastify injection; fixture data, no socket/upstream network",
+      "status": "passed",
+      "log": ".local/audit-2026-10-17/html.log"
+    },
+    {
+      "id": "e2eOffline",
+      "command": "npm run test:e2e:offline",
+      "mode": "real Chromium, all HTTP intercepted, deterministic fixtures",
+      "status": "failed",
+      "passed": 9,
+      "failed": 12,
+      "total": 21,
+      "exitCode": 1,
+      "log": ".local/audit-2026-10-17/e2e.log"
+    },
+    {
+      "id": "errorInjection",
+      "command": "node node_modules/vitest/vitest.mjs run --config .local/audit-2026-10-17/vitest.audit.config.ts",
+      "mode": "Fastify injection and mocked fetch; no upstream network",
+      "status": "failed",
+      "passed": 6,
+      "failed": 2,
+      "total": 8,
+      "exitCode": 1,
+      "log": ".local/audit-2026-10-17/errors.log"
+    },
+    {
+      "id": "productionSmoke",
+      "command": "npm run test:production",
+      "mode": "actual local HTTP sockets and production server mode, no public deployment",
+      "status": "failed",
+      "reason": "Content-Language en received for lang=ar, expected ar; subsequent Windows runner cleanup assertion",
+      "completedChecks": [
+        "/",
+        "/discover",
+        "/about",
+        "/api/docs/",
+        "/api/docs/json",
+        "/health",
+        "/health/ready",
+        "/robots.txt",
+        "/sitemap.xml",
+        "initial EN metadata"
+      ],
+      "log": ".local/audit-2026-10-17/production.log"
+    },
+    {
+      "id": "composeSyntax",
+      "command": "docker compose --env-file .env.example -f compose.public.yaml config --quiet",
+      "mode": "DOMAIN=audit.example.invalid placeholder, no build/container/TLS",
+      "status": "passed",
+      "exitCode": 0,
+      "log": ".local/audit-2026-10-17/compose.log"
+    },
+    {
+      "id": "dockerDaemon",
+      "command": "docker info",
+      "mode": "local Docker availability",
+      "status": "unavailable",
+      "reason": "dockerDesktopLinuxEngine named pipe absent",
+      "log": ".local/audit-2026-10-17/docker.log"
+    }
+  ],
+  "localConfig": {
+    "mode": "Local configuration only, not a deployed environment",
+    "nodeEnv": "development",
+    "host": "127.0.0.1",
+    "port": 3001,
+    "publicURL": "http://localhost:5173",
+    "corsOrigin": "http://localhost:5173",
+    "catalogOnly": true,
+    "authEnabled": false,
+    "hasDatabase": false,
+    "hasContact": false,
+    "aiProvider": "local",
+    "aiModel": "gpt-6-luna",
+    "hasAIKey": true,
+    "translationEnabled": true,
+    "aiDailyLimit": 30,
+    "translationDailyLimit": 20
+  },
+  "productionConfig": {
+    "checkedAt": "2026-10-17T06:20:11.704Z",
+    "timezone": "Europe/Paris",
+    "mode": "isolated production configuration module imports; no server started; no network or AI calls; no real .env loaded",
+    "aiKeyUsed": false,
+    "outputIncludesSecretValues": false,
+    "applicationModified": false,
+    "results": [
+      {
+        "id": "production_rejects_http_public_url",
+        "expectedAccepted": false,
+        "exitCode": 0,
+        "passed": true,
+        "actual": {
+          "accepted": false,
+          "error": "Production requires HTTPS PUBLIC_URL and CORS_ORIGIN"
+        }
+      },
+      {
+        "id": "production_rejects_http_cors_origin",
+        "expectedAccepted": false,
+        "exitCode": 0,
+        "passed": true,
+        "actual": {
+          "accepted": false,
+          "error": "Production requires HTTPS PUBLIC_URL and CORS_ORIGIN"
+        }
+      },
+      {
+        "id": "production_accepts_matching_https_origin_without_ai_key",
+        "expectedAccepted": true,
+        "exitCode": 0,
+        "passed": true,
+        "actual": {
+          "accepted": true,
+          "nodeEnvironment": "production",
+          "publicProtocol": "https:",
+          "corsProtocol": "https:",
+          "matchingOrigin": true,
+          "authEnabled": false,
+          "aiProvider": "disabled",
+          "aiKeyConfigured": false,
+          "translationEnabled": false
+        }
+      },
+      {
+        "id": "production_rejects_auth_without_database_or_secret",
+        "expectedAccepted": false,
+        "exitCode": 0,
+        "passed": true,
+        "actual": {
+          "accepted": false,
+          "error": "AUTH_ENABLED requires DATABASE_URL and SESSION_SECRET (32+ characters)"
+        }
+      }
+    ],
+    "passed": true
+  },
+  "errorInjection": {
+    "mode": "Fastify injection and mocked upstream; no provider network",
+    "checkedAt": "2026-10-17T06:15:57.431Z",
+    "results": [
+      {
+        "test": "openAIJSON",
+        "upstreamStatus": 429,
+        "appStatus": 429,
+        "appCode": "AI_QUOTA"
+      },
+      {
+        "test": "openAIJSON",
+        "upstreamStatus": 401,
+        "appStatus": 502,
+        "appCode": "AI_AUTH"
+      },
+      {
+        "test": "openAIJSON",
+        "upstreamStatus": 403,
+        "appStatus": 502,
+        "appCode": "AI_AUTH"
+      },
+      {
+        "test": "openAIJSON",
+        "upstreamStatus": 503,
+        "appStatus": 502,
+        "appCode": "AI_PROVIDER_ERROR"
+      },
+      {
+        "test": "incomplete-output",
+        "code": "AI_INVALID_OUTPUT"
+      },
+      {
+        "test": "public-editorial-quota",
+        "httpStatus": 429,
+        "body": {
+          "error": {
+            "code": "RATE_LIMIT",
+            "message": "Le quota ou le crédit du fournisseur IA est épuisé."
+          }
+        }
+      },
+      {
+        "test": "unavailable-vs-empty",
+        "unavailable": {
+          "status": 503,
+          "code": "SOURCE_REVIEWS_UNAVAILABLE"
+        },
+        "empty": {
+          "status": 200,
+          "mode": "insufficient",
+          "verdict": "limited",
+          "totalMinutes": null
+        }
+      },
+      {
+        "test": "forwarded-visitors",
+        "distinctForwardedVisitors": 101,
+        "proxyPeer": "10.42.0.2",
+        "lastStatus": 429,
+        "body": {
+          "error": {
+            "code": "RATE_LIMIT",
+            "message": "Rate limit exceeded, retry in 1 minute"
+          }
+        }
+      }
+    ]
+  },
+  "liveHTTPAndBrowser": {
+    "checkedAt": "2026-10-17T06:20:14.200Z",
+    "mode": "Real local HTTP and Chromium; live Tenrai data; no mocked API, no paid AI request",
+    "requests": [
+      {
+        "path": "/health/ready",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/config",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/anime/tenrai:11061",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/anime/tenrai:11061/reviews?page=1",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/anime/tenrai:11061/statistics",
+        "status": 200
+      }
+    ],
+    "health": {
+      "status": "ready",
+      "database": "not_required"
+    },
+    "config": {
+      "authEnabled": false,
+      "aiEnabled": true,
+      "aiProvider": "local",
+      "translationEnabled": true
+    },
+    "anime": {
+      "id": "tenrai:11061",
+      "title": "Hunter x Hunter",
+      "provenance": {
+        "provider": "tenrai",
+        "collectedAt": "2026-10-17T06:20:12.585Z",
+        "sourceUpdatedAt": null,
+        "sourceUpdatedAtAvailable": false
+      }
+    },
+    "sourceReviews": 20,
+    "statisticsSample": 20,
+    "provenanceUI": {
+      "scoreSourceLabel": [
+        "MyAnimeList via Tenrai"
+      ],
+      "reviewSourceLinks": 6,
+      "heroContainsCollectedLabel": false,
+      "sourceUpdatedAtAvailable": false,
+      "reviewPublicationDateVisible": true
+    },
+    "beforeAnalysis": {
+      "charts": 1,
+      "debate": 1
+    },
+    "analysisButtonLabel": "Get the verdict",
+    "editorial": {
+      "httpStatus": 200,
+      "mode": "extractive",
+      "sample": 20,
+      "model": "local:extractive"
+    },
+    "afterAnalysis": {
+      "charts": 0,
+      "debate": 0,
+      "navigationCharts": 1,
+      "explanationExpanded": "false"
+    },
+    "afterExpand": {
+      "charts": 1,
+      "debate": 1,
+      "methodContainsModel": false,
+      "methodContainsSampleCount": true
+    },
+    "quote": {
+      "visible": true,
+      "startsFromFetchedSource": true,
+      "sourceLinks": 1
+    },
+    "viewportChecks": [
+      {
+        "width": 320,
+        "fits": true
+      },
+      {
+        "width": 390,
+        "fits": true
+      },
+      {
+        "width": 768,
+        "fits": true
+      },
+      {
+        "width": 1024,
+        "fits": true
+      },
+      {
+        "width": 1440,
+        "fits": true
+      },
+      {
+        "width": 1920,
+        "fits": true
+      }
+    ],
+    "browserErrors": []
+  },
+  "directSources": {
+    "checkedAt": "2026-10-17T06:22:34.636Z",
+    "mode": "Real HTTP GET, direct public provider and local API; no mocks, no AI calls, no stored review text or authors",
+    "records": [
+      {
+        "method": "GET",
+        "url": "https://api.tenrai.org/v1/anime/11061",
+        "startedAt": "2026-10-17T06:22:30.819Z",
+        "authenticationUsed": false,
+        "httpStatus": 200,
+        "contentType": "application/json; charset=utf-8",
+        "observed": {
+          "id": 11061,
+          "title": "Hunter x Hunter (2011)",
+          "hasScore": true
+        }
+      },
+      {
+        "method": "GET",
+        "url": "https://api.tenrai.org/v1/anime/11061/reviews?page=1&spoilers=false&preliminary=false&sort=most_helpful",
+        "startedAt": "2026-10-17T06:22:32.017Z",
+        "authenticationUsed": false,
+        "httpStatus": 200,
+        "contentType": "application/json; charset=utf-8",
+        "observed": {
+          "items": 20,
+          "fields": [
+            "mal_id",
+            "url",
+            "type",
+            "reactions",
+            "date",
+            "review",
+            "score",
+            "tags",
+            "is_spoiler",
+            "is_preliminary",
+            "episodes_watched",
+            "user"
+          ],
+          "hasText": true,
+          "hasMALReviewURL": true,
+          "hasDate": true
+        }
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/api/v1/providers/status",
+        "startedAt": "2026-10-17T06:22:32.919Z",
+        "authenticationUsed": false,
+        "httpStatus": 200,
+        "contentType": "application/json; charset=utf-8",
+        "observed": {
+          "providers": [
+            {
+              "name": "anilist",
+              "enabled": false,
+              "available": false,
+              "reason": "Autorisation de catalogue/suivi à confirmer avant activation.",
+              "capabilities": [
+                "search",
+                "metadata",
+                "scores",
+                "distribution",
+                "recommendations"
+              ]
+            },
+            {
+              "name": "myanimelist",
+              "enabled": false,
+              "available": false,
+              "reason": "Identifiant développeur MAL_CLIENT_ID absent ou fournisseur désactivé.",
+              "capabilities": [
+                "search",
+                "metadata",
+                "scores",
+                "recommendations"
+              ]
+            },
+            {
+              "name": "jikan",
+              "enabled": false,
+              "available": false,
+              "reason": "Jikan est désactivé.",
+              "capabilities": [
+                "search",
+                "metadata",
+                "scores",
+                "distribution",
+                "recommendations"
+              ]
+            },
+            {
+              "name": "tenrai",
+              "enabled": true,
+              "available": true,
+              "reason": "Tenrai a répondu. Données MyAnimeList fournies par une API non officielle.",
+              "capabilities": [
+                "search",
+                "metadata",
+                "scores",
+                "distribution",
+                "recommendations",
+                "reviews"
+              ],
+              "lastSuccess": "2026-10-17T06:20:15.031Z"
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "url": "http://127.0.0.1:3001/api/v1/search?q=ATTACK%20ON%20TITAN&page=1&limit=12&sort=popular",
+        "startedAt": "2026-10-17T06:22:33.683Z",
+        "authenticationUsed": false,
+        "httpStatus": 200,
+        "contentType": "application/json; charset=utf-8",
+        "observed": {
+          "items": 12,
+          "page": 1,
+          "hasNextPage": true,
+          "titles": [
+            "Attack on Titan",
+            "Attack on Titan Season 2",
+            "Attack on Titan Season 3"
+          ]
+        }
+      }
+    ]
+  },
+  "chartVerification": {
+    "checkedAt": "2026-10-17T06:23:17.034Z",
+    "mode": "Real local HTTP statistics and browser DOM, no API interception or AI call",
+    "httpStatus": 200,
+    "table": [
+      {
+        "score": 1,
+        "count": 7557
+      },
+      {
+        "score": 2,
+        "count": 1949
+      },
+      {
+        "score": 3,
+        "count": 2642
+      },
+      {
+        "score": 4,
+        "count": 6311
+      },
+      {
+        "score": 5,
+        "count": 17088
+      },
+      {
+        "score": 6,
+        "count": 40184
+      },
+      {
+        "score": 7,
+        "count": 136560
+      },
+      {
+        "score": 8,
+        "count": 346709
+      },
+      {
+        "score": 9,
+        "count": 610031
+      },
+      {
+        "score": 10,
+        "count": 849831
+      }
+    ],
+    "apiDistribution": [
+      {
+        "score": 1,
+        "count": 7557
+      },
+      {
+        "score": 2,
+        "count": 1949
+      },
+      {
+        "score": 3,
+        "count": 2642
+      },
+      {
+        "score": 4,
+        "count": 6311
+      },
+      {
+        "score": 5,
+        "count": 17088
+      },
+      {
+        "score": 6,
+        "count": 40184
+      },
+      {
+        "score": 7,
+        "count": 136560
+      },
+      {
+        "score": 8,
+        "count": 346709
+      },
+      {
+        "score": 9,
+        "count": 610031
+      },
+      {
+        "score": 10,
+        "count": 849831
+      }
+    ],
+    "tableMatchesAPI": true,
+    "distributionTotal": 2018862,
+    "reviewSample": 20,
+    "categoryCounts": {
+      "positive": 13,
+      "mixed": 2,
+      "negative": 5,
+      "unclassified": 0
+    },
+    "classificationOrigins": {
+      "source": 20,
+      "ai": 0
+    },
+    "displayedClassifiedTotal": 20,
+    "visibleLegend": "Recommended\n: 13 (65 %)\nMixed feelings\n: 2 (10 %)\nNot recommended\n: 5 (25 %)",
+    "firstPageWarningVisible": true,
+    "sourceCategoryExplanationVisible": true
+  },
+  "cacheProvenance": {
+    "checkedAt": "2026-10-17T06:23:10.813Z",
+    "mode": "Mocked fetch, fixture catalogue, real provider mapping/cache; no network calls",
+    "mockedFetchCalls": 1,
+    "firstCollectedAt": "2026-10-17T06:23:10.750Z",
+    "secondCollectedAt": "2026-10-17T06:23:10.813Z",
+    "collectionDateChangedWithoutRefetch": true
+  },
+  "paidAIRequestsThisAudit": 0,
+  "providerPermissionsChanged": false,
+  "remoteDeploymentPerformed": false,
+  "limitations": [
+    "No Linux container image build or external HTTPS deployment",
+    "OpenAI-compatible generation not called; real current provider credit/authentication not established",
+    "Live catalogue/review checks cover selected anime and first review page, not the entire catalogue",
+    "No new Arabic review source or Anime Slayer integration enabled",
+    "Security scan is a bounded key/pattern check, not a complete security assessment"
+  ],
+  "uiErrors": {
+    "checkedAt": "2026-10-17T06:24:10.914Z",
+    "mode": "Chromium + explicit intercepted test fixtures",
+    "origin": "http://127.0.0.1:5173",
+    "providerCalls": 0,
+    "aiCalls": 0,
+    "cases": [
+      {
+        "name": "quota_actual_handler_rate_limit",
+        "responseStatus": 429,
+        "responseCode": "RATE_LIMIT",
+        "upstreamCode": "AI_QUOTA",
+        "fixtureServerMessage": "Le quota ou le crédit du fournisseur IA est épuisé.",
+        "visibleMessage": "The analysis limit has been reached. Try later; no result has been invented.",
+        "detailsMessage": null,
+        "expectedStateVerified": true,
+        "resultDisplayed": false,
+        "retryButtonEnabled": true,
+        "editorialRequests": 1,
+        "apiRequestsFulfilledByFixtures": 8,
+        "externalBlocked": 0,
+        "pageErrors": [],
+        "screenshot": "ui-errors-quota_actual_handler_rate_limit.png",
+        "note": "Actual server/app.ts error handler maps every HTTP 429 to RATE_LIMIT, including AI_QUOTA."
+      },
+      {
+        "name": "quota_client_expected_ai_quota",
+        "responseStatus": 429,
+        "responseCode": "AI_QUOTA",
+        "upstreamCode": null,
+        "fixtureServerMessage": "Le quota ou le crédit du fournisseur IA est épuisé.",
+        "visibleMessage": "The AI provider quota or credit is exhausted. No result has been invented.",
+        "detailsMessage": null,
+        "expectedStateVerified": true,
+        "resultDisplayed": false,
+        "retryButtonEnabled": true,
+        "editorialRequests": 1,
+        "apiRequestsFulfilledByFixtures": 6,
+        "externalBlocked": 0,
+        "pageErrors": [],
+        "screenshot": "ui-errors-quota_client_expected_ai_quota.png",
+        "note": "Client branch contract only; the current real HTTP 429 handler normalises this code to RATE_LIMIT."
+      },
+      {
+        "name": "source_reviews_outage",
+        "responseStatus": 503,
+        "responseCode": "SOURCE_REVIEWS_UNAVAILABLE",
+        "upstreamCode": null,
+        "fixtureServerMessage": "Les avis sources sont momentanément indisponibles.",
+        "visibleMessage": "Analysis is temporarily unavailable. Source reviews remain accessible.",
+        "detailsMessage": null,
+        "expectedStateVerified": true,
+        "resultDisplayed": false,
+        "retryButtonEnabled": true,
+        "editorialRequests": 1,
+        "apiRequestsFulfilledByFixtures": 8,
+        "externalBlocked": 0,
+        "pageErrors": [],
+        "screenshot": "ui-errors-source_reviews_outage.png",
+        "note": ""
+      },
+      {
+        "name": "insufficient_reviews_result",
+        "responseStatus": 200,
+        "responseCode": null,
+        "upstreamCode": null,
+        "fixtureServerMessage": null,
+        "visibleMessage": "Not enough evidence for a verdict",
+        "detailsMessage": "More distinct, usable reviews are needed. No consensus or recommendation is fabricated.",
+        "expectedStateVerified": true,
+        "resultDisplayed": true,
+        "retryButtonEnabled": true,
+        "editorialRequests": 1,
+        "apiRequestsFulfilledByFixtures": 8,
+        "externalBlocked": 0,
+        "pageErrors": [],
+        "screenshot": "ui-errors-insufficient_reviews_result.png",
+        "note": ""
+      }
+    ],
+    "handlerEvidence": {
+      "file": "server/app.ts",
+      "lines": [
+        181,
+        183
+      ],
+      "rule": "status === 429 ? RATE_LIMIT : AppError.code"
+    }
+  },
+  "publicationSecretScan": {
+    "publicCandidateFiles": 165,
+    "forbiddenPaths": [],
+    "credentialFindings": [],
+    "clientBundleSecretMatches": []
+  }
+}

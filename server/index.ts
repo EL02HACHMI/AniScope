@@ -31,7 +31,7 @@ app.get("/sitemap.xml", async (_req, reply) => {
   const entries = await seoEntries();
   const urls = ["/", "/discover", "/about", "/sources", "/methodology"].flatMap(
     (path) =>
-      (["fr", "en", "ar"] as const).map((language) =>
+      (["en"] as const).map((language) =>
         languageURL(env.PUBLIC_URL, path, language),
       ),
   );
@@ -64,8 +64,7 @@ if (existsSync(root)) {
     const path = req.url.split("?")[0];
     const language = requestLanguage(req.url);
     const local = (message: string) => serverMessage(message, language);
-    const pageUrl =
-      env.PUBLIC_URL + path + (language === "fr" ? "" : "?lang=" + language);
+    const pageUrl = env.PUBLIC_URL + path;
     reply.header("Content-Language", language);
     if (
       /^\/anime\/(anilist|myanimelist|jikan|tenrai):[1-9]\d{0,8}$/.test(path)
@@ -85,7 +84,7 @@ if (existsSync(root)) {
         html = html
           .replace(
             '<html lang="fr">',
-            `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
+            `<html lang="${language}" dir="ltr">`,
           )
           .replace(
             /<title>.*?<\/title>/,
@@ -151,7 +150,7 @@ if (existsSync(root)) {
     const noScript = local(
       "AniWorth présente des notes identifiées par source, des avis accessibles et des analyses limitées à leur échantillon. Aucun avis ni score n’est inventé. Activez JavaScript pour rechercher et explorer les anime.",
     );
-    const alternates = ["fr", "en", "ar"]
+    const alternates = ["en"]
       .map(
         (code) =>
           `<link rel="alternate" hreflang="${code}" href="${xml(env.PUBLIC_URL + path + (code === "fr" ? "" : "?lang=" + code))}"/>`,
@@ -169,7 +168,7 @@ if (existsSync(root)) {
     html = html
       .replace(
         '<html lang="fr">',
-        `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
+        `<html lang="${language}" dir="ltr">`,
       )
       .replace(
         /<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/,

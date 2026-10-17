@@ -1,6 +1,6 @@
 # AniWorth
 
-Recherche d’anime, avis sourcés, graphiques et affinité expliquée par IA, en français, anglais et arabe. React / Vite / TypeScript et Fastify. La version publique ne propose **ni comptes ni favoris** et ne nécessite pas de base de données.
+Recherche d’anime, recherche par souvenir, avis sourcés, graphiques et affinité expliquée par IA, en français, anglais et arabe. React / Vite / TypeScript et Fastify. La version publique ne propose **ni comptes ni favoris** et ne nécessite pas de base de données.
 
 ## Lancer
 
@@ -34,6 +34,10 @@ Redémarrer le serveur après une modification du `.env`. Le mode local calcule 
 Les vrais synopsis et extraits d’avis sont traduits dans la langue choisie, avec un badge et accès à l’original. Les identifiants et les liens restent ceux de la source ; les notes ne sont pas modifiées. Une traduction ne devient pas un avis rédigé par un auteur arabophone. Sans clé, en cas de panne ou de quota, l’original reste affiché avec un état explicite. Les résultats validés sont mis en cache sept jours ; `npm run retention` purge les fichiers expirés.
 
 Interface RTL en arabe, polices locales Sora et Changa. URL partageables : `?lang=fr`, `?lang=en`, `?lang=ar`.
+
+## Recherche par souvenir
+
+`/memory-search` permet de décrire librement une scène ou un souvenir sans connaître le titre. Le serveur récupère un ensemble réel du catalogue actif et le classe avec le modèle sémantique local multilingue lorsqu’il est disponible. Sans ce modèle, il passe explicitement à une correspondance lexicale limitée et l’indique à l’utilisateur ; aucun titre ou synopsis n’est inventé. L’API `POST /api/v1/memory-search` accepte `{description, language}` et est limitée par le rate limit général et sa limite dédiée.
 
 ## Données et graphiques
 

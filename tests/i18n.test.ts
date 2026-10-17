@@ -3,21 +3,18 @@ import { afterEach, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import ts from "typescript";
 import english from "../src/locales/en.json";
-import arabic from "../src/locales/ar.json";
 import { intlLocale, locale, setLocale, tr } from "../src/i18n";
 afterEach(() => {
-  setLocale("fr");
+  setLocale("en");
   localStorage.clear();
 });
 it("updates document language, direction and stored preference", () => {
-  setLocale("ar");
-  expect(locale).toBe("ar");
-  expect(document.documentElement.lang).toBe("ar");
-  expect(document.documentElement.dir).toBe("rtl");
-  expect(localStorage.getItem("aniscope.language")).toBe("ar");
-  expect(intlLocale()).toBe("ar");
   setLocale("en");
+  expect(locale).toBe("en");
+  expect(document.documentElement.lang).toBe("en");
   expect(document.documentElement.dir).toBe("ltr");
+  expect(localStorage.getItem("aniscope.language")).toBeNull();
+  expect(intlLocale()).toBe("en-GB");
 });
 it("translates static text, interpolation and server-authored messages", () => {
   setLocale("en");
@@ -28,24 +25,15 @@ it("translates static text, interpolation and server-authored messages", () => {
   expect(tr("Fournisseur indisponible (HTTP 503).")).toBe(
     "Provider unavailable (HTTP 503).",
   );
-  setLocale("ar");
-  expect(tr("Accueil")).toBe("الرئيسية");
-  expect(
-    tr(
-      "Genres en commun : Adventure. Similarité de métadonnées, sans personnalisation.",
-    ),
-  ).toContain("مغامرات");
 });
-it("keeps unknown content intact and supports French interpolation", () => {
+it("keeps unknown content intact and supports interpolation", () => {
   setLocale("en");
   expect(tr("TEST FIXTURE — original source content")).toBe(
     "TEST FIXTURE — original source content",
   );
-  setLocale("fr");
-  expect(tr("Bonjour {0}.", ["Test"])).toBe("Bonjour Test.");
+  expect(tr("Hello {0}.", ["Test"])).toBe("Hello Test.");
 });
-it("provides matching complete English and Arabic catalogues for every static UI translation", () => {
-  expect(Object.keys(english).sort()).toEqual(Object.keys(arabic).sort());
+it("provides a complete English catalogue for every static UI translation", () => {
   const keys = new Set(Object.keys(english));
   const missing: string[] = [];
   for (const path of [
@@ -55,6 +43,9 @@ it("provides matching complete English and Arabic catalogues for every static UI
     "src/AffinityPanel.tsx",
     "src/AnimeIntroduction.tsx",
     "src/ReviewActivityChart.tsx",
+    ...readdirSync("src/detail")
+      .filter((name) => /\.tsx?$/.test(name))
+      .map((name) => "src/detail/" + name),
     ...readdirSync("src/pages").map((name) => "src/pages/" + name),
   ]) {
     const source = ts.createSourceFile(
@@ -78,8 +69,6 @@ it("provides matching complete English and Arabic catalogues for every static UI
     visit(source);
   }
   expect(missing).toEqual([]);
-  for (const [key, value] of Object.entries(arabic)) {
+  for (const [key, value] of Object.entries(english))
     expect(value.trim(), key).not.toBe("");
-    expect(english[key as keyof typeof english].trim(), key).not.toBe("");
-  }
 });

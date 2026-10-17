@@ -92,6 +92,7 @@ export function mapJikan(
     id: `${source}:${m.mal_id}`,
     malId: m.mal_id,
     title: m.title_english || m.title,
+    japaneseTitle: m.title_japanese ?? null,
     titles: [
       ...new Set(
         [
@@ -134,6 +135,12 @@ export function mapJikan(
     popularity: m.members ?? null,
     url: `https://myanimelist.net/anime/${m.mal_id}`,
     updatedAt: new Date().toISOString(),
+    provenance: {
+      provider: source,
+      collectedAt: new Date().toISOString(),
+      sourceUpdatedAt: null,
+      sourceUpdatedAtAvailable: false,
+    },
     distribution: [],
   };
 }
@@ -292,6 +299,7 @@ export function createPublicMALProvider(options: {
           publishedAt: r.date,
           collectedAt: new Date().toISOString(),
           spoiler: r.is_spoiler,
+          textTruncated: name === "tenrai" && plain(r.review).length > 800,
           url: r.url,
           text:
             name === "tenrai"

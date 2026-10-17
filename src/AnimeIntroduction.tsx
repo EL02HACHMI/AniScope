@@ -1,7 +1,13 @@
 import { tr } from "./i18n";
 import type { Anime } from "./shared/types";
 
-export function AnimeIntroduction({ anime }: { anime: Anime }) {
+export function AnimeIntroduction({
+  anime,
+  compact = false,
+}: {
+  anime: Anime;
+  compact?: boolean;
+}) {
   const synopsis = anime.synopsis.trim();
   const paragraph = synopsis
     .split(/\n\s*\n/)[0]
@@ -9,9 +15,9 @@ export function AnimeIntroduction({ anime }: { anime: Anime }) {
     .trim();
   // Quote only the opening of the source synopsis; no invented plot details.
   const opening =
-    paragraph.length > 420
+    paragraph.length > (compact ? 260 : 420)
       ? paragraph
-          .slice(0, 420)
+          .slice(0, compact ? 260 : 420)
           .replace(/\s+\S*$/, "")
           .trimEnd() + "…"
       : paragraph;

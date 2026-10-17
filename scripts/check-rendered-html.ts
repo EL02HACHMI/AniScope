@@ -98,14 +98,14 @@ try {
   console.log(
     "PASS server-rendered anime, source review, canonical, language, JSON-LD and client bootstrap",
   );
-  const arabic = await app.inject({
+  const unsupportedLanguage = await app.inject({
     url: "/anime/tenrai:99999991?lang=ar",
     headers: { accept: "text/html" },
   });
-  assert.equal(arabic.statusCode, 200);
-  assert(arabic.body.includes('dir="rtl"'));
-  assert(arabic.body.includes('name="robots" content="noindex,follow"'));
-  console.log("PASS untranslated Arabic variant remains noindex");
+  assert.equal(unsupportedLanguage.statusCode, 200);
+  assert(unsupportedLanguage.body.includes('<html lang="en" dir="ltr">'));
+  assert(!unsupportedLanguage.body.includes('dir="rtl"'));
+  console.log("PASS unsupported language variants remain English-only");
   const absent = await app.inject({
     url: "/anime/tenrai:99999993?lang=en",
     headers: { accept: "text/html" },

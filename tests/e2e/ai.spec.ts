@@ -63,7 +63,7 @@ test("AI evidence never replaces the real source recommendation chart", async ({
   await expect(page.locator(".ai-summary")).toContainText(
     "TEST FIXTURE — Essaie-le pour ses personnages",
   );
-  await page.locator(".editorial-verdict details summary").click();
+  await page.locator(".editorial-verdict details summary").first().click();
   await expect(
     page.locator(".editorial-verdict .evidence a").first(),
   ).toHaveAttribute("href", editorialResult.evidence[0].url!);

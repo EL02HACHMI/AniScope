@@ -25,7 +25,7 @@ export async function estimateAffinity(
   if (sample.length < env.AI_MIN_REVIEWS)
     throw new AppError(
       422,
-      `Échantillon insuffisant : ${sample.length}/${env.AI_MIN_REVIEWS} avis exploitables. Un avis n’est pas une preuve de visionnage.`,
+      "Échantillon d’avis insuffisant pour produire une analyse fiable.",
       "INSUFFICIENT_SAMPLE",
     );
   if (env.AI_PROVIDER === "local") {

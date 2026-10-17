@@ -71,7 +71,10 @@ async function loadModel(download = false) {
   }
 }
 
-async function encode(texts: string[], download = false): Promise<number[][]> {
+export async function encodeTexts(
+  texts: string[],
+  download = false,
+): Promise<number[][]> {
   const values: number[][] = [];
   const missing: { index: number; text: string; key: string }[] = [];
   for (const [index, text] of texts.entries()) {
@@ -135,7 +138,7 @@ async function encode(texts: string[], download = false): Promise<number[][]> {
 
 export async function prepareLocalAI() {
   const started = Date.now();
-  const vectors = await encode(
+  const vectors = await encodeTexts(
     [
       "An action anime with complex characters.",
       "Un anime d’action avec des personnages complexes.",
@@ -164,7 +167,7 @@ function usableReviews(reviews: Review[]) {
   if (sample.length < 3)
     throw new AppError(
       422,
-      `Échantillon insuffisant : ${sample.length}/3 avis exploitables. Un avis n’est pas une preuve de visionnage.`,
+      "Échantillon d’avis insuffisant pour produire une analyse fiable.",
       "INSUFFICIENT_SAMPLE",
     );
   return sample;
@@ -226,7 +229,7 @@ export async function analyzeLocally(
 ): Promise<Analysis> {
   const sample = usableReviews(reviews);
   const items = candidates(sample);
-  const vectors = await encode(items.map((item) => item.text));
+  const vectors = await encodeTexts(items.map((item) => item.text));
   items.forEach((item, i) => (item.vector = vectors[i]));
   const centre = centroid(vectors);
   const rank = (item: Candidate) => cosine(item.vector!, centre);
@@ -249,9 +252,9 @@ export async function analyzeLocally(
       reviewIds: [item.review.id],
     }));
   const summary = {
-    fr: `Analyse locale extractive de ${sample.length} avis. Un modèle multilingue sélectionne les extraits les plus représentatifs ; les textes originaux ne sont ni traduits ni réécrits. Recommandations indiquées par la source : ${sourcePositive.length} favorables, ${sourceMixed.length} mitigées et ${sourceNegative.length} défavorables. Les autres avis ne sont pas classés. Ces catégories ne sont pas des classifications IA. Cet échantillon ne représente pas tout le public.`,
-    en: `Local extractive analysis of ${sample.length} reviews. A multilingual model selects representative excerpts; original texts are neither translated nor rewritten. Source recommendation labels: ${sourcePositive.length} positive, ${sourceMixed.length} mixed and ${sourceNegative.length} negative. Other reviews remain unclassified. These labels are not AI classifications. This sample does not represent the whole audience.`,
-    ar: `تحليل استخراجي محلي لعدد ${sample.length} من الآراء. يختار نموذج متعدد اللغات مقتطفات ممثلة، دون ترجمة النصوص الأصلية أو إعادة كتابتها. تصنيفات التوصية التي قدمها المصدر: ${sourcePositive.length} إيجابي، ${sourceMixed.length} مختلط و${sourceNegative.length} سلبي. تبقى الآراء الأخرى دون تصنيف. هذه التصنيفات ليست من إنشاء الذكاء الاصطناعي، والعينة لا تمثل الجمهور كله.`,
+    fr: `Analyse locale extractive. Un modèle multilingue sélectionne les extraits les plus représentatifs ; les textes originaux ne sont ni traduits ni réécrits. Recommandations indiquées par la source : ${sourcePositive.length} favorables, ${sourceMixed.length} mitigées et ${sourceNegative.length} défavorables. Les autres avis ne sont pas classés. Ces catégories ne sont pas des classifications IA. Cette lecture ne représente pas tout le public.`,
+    en: `Local extractive analysis. A multilingual model selects representative excerpts; original texts are neither translated nor rewritten. Source recommendation labels: ${sourcePositive.length} positive, ${sourceMixed.length} mixed and ${sourceNegative.length} negative. Other reviews remain unclassified. These labels are not AI classifications. This reading does not represent the whole audience.`,
+    ar: `تحليل استخراجي محلي. يختار نموذج متعدد اللغات مقتطفات ممثلة، دون ترجمة النصوص الأصلية أو إعادة كتابتها. تصنيفات التوصية التي قدمها المصدر: ${sourcePositive.length} إيجابي، ${sourceMixed.length} مختلط و${sourceNegative.length} سلبي. تبقى الآراء الأخرى دون تصنيف. هذه التصنيفات ليست من إنشاء الذكاء الاصطناعي، وهذه القراءة لا تمثل الجمهور كله.`,
   }[language];
   return {
     summary,
@@ -323,7 +326,7 @@ export async function estimateLocalAffinity(
     ...metadata,
     ...items.map((item) => item.text),
   ];
-  const vectors = await encode(texts);
+  const vectors = await encodeTexts(texts);
   const liked = vectors[0];
   const avoided = vectors[1];
   const metadataVectors = vectors.slice(2, 2 + metadata.length);
@@ -362,9 +365,9 @@ export async function estimateLocalAffinity(
   );
   const language = input.language;
   const explanation = {
-    fr: `Indice sémantique local, pas une probabilité de visionnage ou de satisfaction : 40 % de rapprochement avec le synopsis et les genres, 60 % avec trois extraits d'avis, puis une pénalité allant jusqu'à 35 points pour les éléments explicitement à éviter. Les explications suivent un modèle de texte et citent des extraits originaux. Le modèle peut mal comprendre les négations, l'humour ou des goûts complexes. ${preferences.likes ? "" : "Aucun goût positif détecté : le calcul part d'un repère neutre de 50 points. "}Les ${sample.length} avis analysés ne représentent pas tout le public.`,
-    en: `Local semantic index, not a probability of watching or enjoying: 40% similarity to the synopsis and genres, 60% to three review excerpts, then a penalty of up to 35 points for explicitly avoided topics. Explanations use templates and cite original excerpts. The model may misunderstand negation, humour or complex preferences. ${preferences.likes ? "" : "No positive preference detected: the calculation starts from a neutral 50-point reference. "}The ${sample.length} sampled reviews do not represent the whole audience.`,
-    ar: `مؤشر دلالي محلي وليس احتمالًا للمشاهدة أو الإعجاب: 40٪ للتشابه مع الملخص والأنواع، و60٪ مع ثلاثة مقتطفات من الآراء، ثم خصم يصل إلى 35 نقطة للمواضيع المطلوب تجنبها صراحةً. التوضيحات نصوص قالبية تستشهد بمقتطفات أصلية. قد يسيء النموذج فهم النفي أو الفكاهة أو الأذواق المعقدة. ${preferences.likes ? "" : "لم يُكتشف تفضيل إيجابي، لذا يبدأ الحساب من مرجع محايد قدره 50 نقطة. "}العينة المؤلفة من ${sample.length} آراء لا تمثل الجمهور كله.`,
+    fr: `Indice sémantique local, pas une probabilité de visionnage ou de satisfaction : 40 % de rapprochement avec le synopsis et les genres, 60 % avec des extraits d'avis, puis une pénalité allant jusqu'à 35 points pour les éléments explicitement à éviter. Les explications suivent un modèle de texte et citent des extraits originaux. Le modèle peut mal comprendre les négations, l'humour ou des goûts complexes. ${preferences.likes ? "" : "Aucun goût positif détecté : le calcul part d'un repère neutre de 50 points. "}Cette lecture ne représente pas tout le public.`,
+    en: `Local semantic index, not a probability of watching or enjoying: 40% similarity to the synopsis and genres, 60% to review excerpts, then a penalty of up to 35 points for explicitly avoided topics. Explanations use templates and cite original excerpts. The model may misunderstand negation, humour or complex preferences. ${preferences.likes ? "" : "No positive preference detected: the calculation starts from a neutral 50-point reference. "}This reading does not represent the whole audience.`,
+    ar: `مؤشر دلالي محلي وليس احتمالًا للمشاهدة أو الإعجاب: 40٪ للتشابه مع الملخص والأنواع، و60٪ مع مقتطفات من الآراء، ثم خصم يصل إلى 35 نقطة للمواضيع المطلوب تجنبها صراحةً. التوضيحات نصوص قالبية تستشهد بمقتطفات أصلية. قد يسيء النموذج فهم النفي أو الفكاهة أو الأذواق المعقدة. ${preferences.likes ? "" : "لم يُكتشف تفضيل إيجابي، لذا يبدأ الحساب من مرجع محايد قدره 50 نقطة. "}هذه القراءة لا تمثل الجمهور كله.`,
   }[language];
   const reasons = nearest.slice(0, 2).map((item) => ({
     text: `${originalExcerpt[language]} : ${excerpt(item.text)}`,

@@ -67,7 +67,7 @@ test("source recommendation categories render without AI and keep their provenan
     "MyAnimeList via Tenrai",
   );
   await expect(
-    page.getByRole("heading", { name: "Les recommandations des auteurs" }),
+    page.getByRole("heading", { name: "Recommander, nuancer, déconseiller." }),
   ).toBeVisible();
   await expect(
     page.getByRole("img", {
@@ -77,10 +77,10 @@ test("source recommendation categories render without AI and keep their provenan
   await expect(page.locator(".sentiment-legend")).toContainText(
     "Recommandés : 1 (33 %)",
   );
-  await expect(page.locator(".review-footer").first()).toContainText(
-    "Catégorie à la source : Recommandé",
+  await expect(page.locator(".review-category").first()).toContainText(
+    "Recommandé",
   );
-  await expect(page.locator(".review-footer").first()).not.toContainText(
+  await expect(page.locator(".review-category").first()).not.toContainText(
     "Analyse IA",
   );
   await expect(
@@ -89,15 +89,15 @@ test("source recommendation categories render without AI and keep their provenan
   await page
     .getByRole("combobox", { name: "Filtrer les avis par sentiment" })
     .selectOption("negative");
-  await expect(page.locator("section.review")).toHaveCount(1);
-  await expect(page.locator(".review-footer")).toContainText("Non recommandé");
+  await expect(page.locator(".review")).toHaveCount(1);
+  await expect(page.locator(".review-category")).toContainText(
+    "Non recommandé",
+  );
   await page.getByRole("combobox", { name: "Langue" }).selectOption("ar");
   await expect(
-    page.getByRole("heading", { name: "توصيات أصحاب المراجعات" }),
+    page.getByRole("heading", { name: "توصية، تحفظ، أو عدم توصية." }),
   ).toBeVisible();
-  await expect(page.locator(".review-footer")).toContainText(
-    "الفئة في المصدر: لا يوصي به",
-  );
+  await expect(page.locator(".review-category")).toContainText("لا يوصي به");
 });
 
 test("disabled community perspectives fall back to the real catalogue rather than an empty community view", async ({

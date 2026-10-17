@@ -11,6 +11,7 @@ export function mapMAL(m: any): Anime {
     id: `myanimelist:${m.id}`,
     malId: m.id,
     title: m.title,
+    japaneseTitle: m.alternative_titles?.ja || null,
     titles: [
       m.title,
       m.alternative_titles?.en,
@@ -39,6 +40,12 @@ export function mapMAL(m: any): Anime {
     popularity: m.num_list_users ?? null,
     url: `https://myanimelist.net/anime/${m.id}`,
     updatedAt: new Date().toISOString(),
+    provenance: {
+      provider: "myanimelist",
+      collectedAt: new Date().toISOString(),
+      sourceUpdatedAt: null,
+      sourceUpdatedAtAvailable: false,
+    },
     distribution: [],
   };
 }

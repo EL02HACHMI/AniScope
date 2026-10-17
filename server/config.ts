@@ -62,7 +62,7 @@ export const env = z
       .max(500)
       .default(20),
     AI_MIN_REVIEWS: z.coerce.number().min(3).default(5),
-    AI_MAX_REVIEWS: z.coerce.number().min(3).max(30).default(20),
+    AI_MAX_REVIEWS: z.coerce.number().int().min(3).max(20).default(20),
     AI_DAILY_LIMIT: z.coerce.number().min(1).max(1000).default(30),
     AI_RETENTION_DAYS: z.coerce.number().min(1).max(30).default(7),
     CONTACT_EMAIL: z.string().default(""),

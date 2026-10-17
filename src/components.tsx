@@ -1,4 +1,4 @@
-import { tr } from "./i18n";
+import { tr, intlLocale } from "./i18n";
 import { useEffect, useId, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAPI } from "./api";
@@ -147,7 +147,11 @@ export function AnimeCard({ anime: a }: { anime: Anime }) {
       </div>
       {(a.year || a.genres[0]) && (
         <div className="card-meta">
-          {a.year && <span>{a.year}</span>}
+          {a.year && (
+            <span>
+              {a.year.toLocaleString(intlLocale(), { useGrouping: false })}
+            </span>
+          )}
           {a.genres[0] && <span>{tr(a.genres[0])}</span>}
         </div>
       )}
@@ -156,9 +160,9 @@ export function AnimeCard({ anime: a }: { anime: Anime }) {
         <div className="card-score">
           {a.scores.length ? (
             <>
-              <b>{a.scores[0].value}</b>
+              <b>{a.scores[0].value.toLocaleString(intlLocale())}</b>
               <span>
-                /{a.scores[0].scale} ·{" "}
+                /{a.scores[0].scale.toLocaleString(intlLocale())} ·{" "}
                 {a.scores[0].provider === "anilist"
                   ? "AniList"
                   : a.scores[0].provider === "tenrai"
@@ -258,7 +262,7 @@ export function Pager({
       </button>
       <span>
         {tr("Page") + " "}
-        {page}
+        {page.toLocaleString(intlLocale())}
       </span>
       <button disabled={!next} onClick={() => onChange(page + 1)}>
         {tr("Suivant") + " "}

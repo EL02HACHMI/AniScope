@@ -7,12 +7,21 @@ export interface Score {
   scale: number;
   votes: number | null;
   url: string;
+  collectedAt?: string;
+}
+export interface DataProvenance {
+  provider: Source;
+  collectedAt: string;
+  sourceUpdatedAt: string | null;
+  sourceUpdatedAtAvailable: boolean;
 }
 export interface Anime {
   id: string;
   malId?: number;
   title: string;
   titles: string[];
+  japaneseTitle?: string | null;
+  nativeTitle?: string | null;
   poster: string | null;
   banner: string | null;
   synopsis: string;
@@ -26,6 +35,7 @@ export interface Anime {
   popularity: number | null;
   url: string;
   updatedAt: string;
+  provenance?: DataProvenance;
   distribution: { score: number; count: number }[];
   recommendations?: Anime[];
 }
@@ -41,6 +51,7 @@ export interface Review {
   collectedAt: string;
   url: string | null;
   text: string | null;
+  textTruncated?: boolean;
   viewingStatus?: string;
   spoiler?: boolean;
   sentiment: Sentiment;
@@ -65,6 +76,19 @@ export interface SearchResult {
   page: number;
   hasNextPage: boolean;
   warnings: string[];
+  collectedAt?: string;
+  metricProvenance?: {
+    popularity: {
+      available: boolean;
+      historical: boolean;
+      source: string | null;
+    };
+    score: {
+      available: boolean;
+      historical: boolean;
+      source: string | null;
+    };
+  };
 }
 export interface ProviderStatus {
   name: Source;

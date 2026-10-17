@@ -2,6 +2,7 @@ import { tr } from "./i18n";
 import { t, useLocale } from "./i18n";
 import { LanguageSelector } from "./LanguageSelector";
 import { HomeBackdrop } from "./HomeBackdrop";
+import { HomeDiscovery } from "./HomeDiscovery";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -17,6 +18,7 @@ import { Empty, Loading, SearchBox } from "./components";
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
+const MemorySearchPage = lazy(() => import("./pages/MemorySearchPage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -51,14 +53,20 @@ export function Home() {
     document.title = tr("AniWorth — Cet anime vaut-il votre temps ?");
   }, [language]);
   return (
-    <section className="search-screen" aria-label={tr("Rechercher un anime")}>
-      <HomeBackdrop />
-      <div className="search-shade" aria-hidden="true" />
-      <div className="search-stage">
-        <h1 className="sr-only">{tr("Rechercher un anime")}</h1>
-        <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
+    <>
+      <section className="search-screen" aria-label={tr("Rechercher un anime")}>
+        <HomeBackdrop />
+        <div className="search-shade" aria-hidden="true" />
+        <div className="search-stage">
+          <h1 className="sr-only">{tr("Rechercher un anime")}</h1>
+          <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
+          <Link className="memory-home-link" to="/memory-search">
+            {tr("Retrouver par souvenir")}
+          </Link>
       </div>
-    </section>
+      </section>
+      <HomeDiscovery />
+    </>
   );
 }
 function Shell() {
@@ -67,16 +75,14 @@ function Shell() {
   const navigate = useNavigate();
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (selectedLocale !== "fr" && params.get("lang") !== selectedLocale) {
-      params.set("lang", selectedLocale);
+    if (params.has("lang")) {
+      params.delete("lang");
       navigate(
         { pathname: location.pathname, search: params.toString() },
         { replace: true },
       );
     }
     const canonical = new URL(location.pathname, window.location.origin);
-    if (selectedLocale !== "fr")
-      canonical.searchParams.set("lang", selectedLocale);
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) {
       link = document.createElement("link");
@@ -143,6 +149,7 @@ function Shell() {
             </NavLink>
             <NavLink to="/discover">{t("discover")}</NavLink>
             <NavLink to="/methodology">{tr("Notre approche") + " "}</NavLink>
+            <NavLink to="/memory-search">{tr("Par souvenir")}</NavLink>
           </nav>
           <div className="header-actions">
             <LanguageSelector />
@@ -160,6 +167,7 @@ function Shell() {
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
             <Link to="/">{tr("Accueil")}</Link>
             <Link to="/discover">{tr("Explorer")}</Link>
+            <Link to="/memory-search">{tr("Par souvenir")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
           </nav>
         )}
@@ -177,6 +185,7 @@ function Shell() {
               <Route path="/" element={<Home />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/discover" element={<SearchPage discover />} />
+              <Route path="/memory-search" element={<MemorySearchPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
               {["about", "privacy", "terms", "sources", "methodology"].map(

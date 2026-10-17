@@ -41,11 +41,25 @@ export async function openAIJSON(
     const details = [safe(failure?.error?.code), safe(failure?.error?.param)]
       .filter(Boolean)
       .join(", ");
-    throw new AppError(
-      502,
-      `Fournisseur IA : HTTP ${response.status}${details ? ` (${details})` : ""}.`,
-      "AI_PROVIDER_ERROR",
-    );
+    const status =
+      response.status === 401 || response.status === 403
+        ? 502
+        : response.status === 429
+          ? 429
+          : 502;
+    const code =
+      response.status === 401 || response.status === 403
+        ? "AI_AUTH"
+        : response.status === 429
+          ? "AI_QUOTA"
+          : "AI_PROVIDER_ERROR";
+    const message =
+      code === "AI_AUTH"
+        ? "Le fournisseur IA a refusé l’authentification ou l’autorisation."
+        : code === "AI_QUOTA"
+          ? "Le quota ou le crédit du fournisseur IA est épuisé."
+          : `Fournisseur IA : HTTP ${response.status}${details ? ` (${details})` : ""}.`;
+    throw new AppError(status, message, code);
   }
   const body = await response.json();
   if (body.status !== "completed")

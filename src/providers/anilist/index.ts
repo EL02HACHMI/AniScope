@@ -15,6 +15,7 @@ export function mapAniList(m: any): Anime {
     id: `anilist:${m.id}`,
     malId: m.idMal || undefined,
     title: m.title.english || m.title.romaji || m.title.native,
+    nativeTitle: m.title.native || null,
     titles: [...Object.values(m.title), ...(m.synonyms || [])].filter(
       Boolean,
     ) as string[],
@@ -40,6 +41,12 @@ export function mapAniList(m: any): Anime {
     popularity: m.popularity ?? null,
     url: m.siteUrl,
     updatedAt: new Date().toISOString(),
+    provenance: {
+      provider: "anilist",
+      collectedAt: new Date().toISOString(),
+      sourceUpdatedAt: null,
+      sourceUpdatedAtAvailable: false,
+    },
     distribution: (m.stats?.scoreDistribution || []).map((x: any) => ({
       score: x.score / 10,
       count: x.amount,

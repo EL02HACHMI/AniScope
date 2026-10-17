@@ -70,20 +70,25 @@ test("editorial sections expose real fixture evidence, time, preferences and spo
   });
   await page.goto("/anime/tenrai:1?lang=fr");
   await page
-    .getByRole("button", { name: "Analyser les avis", exact: true })
+    .getByRole("button", { name: "Obtenir le verdict", exact: true })
     .click();
   await expect(page.locator("#editorial-verdict h3")).toHaveText(
     "À regarder si tu acceptes ses défauts",
   );
+  await expect(page.locator("#editorial-forWhom")).toHaveCount(0);
+  await expect(page.locator("#editorial-time")).toHaveCount(0);
+  await page.getByRole("button", { name: "Pourquoi ce verdict ?", exact: true }).click();
   await expect(page.locator("#editorial-forWhom")).toContainText(
     "Tu vas probablement aimer si",
   );
   await expect(page.locator("#editorial-time")).toContainText("4,8");
-  await page.locator(".editorial-verdict details summary").click();
+  await page.locator(".editorial-evidence summary").first().click();
   await expect(
-    page.locator(".editorial-verdict blockquote").first(),
+    page.locator(".editorial-result blockquote").first(),
   ).toHaveText(editorialReviews[0].text);
-  await expect(page.locator(".editorial-verdict a").first()).toHaveAttribute(
+  await expect(
+    page.locator('.editorial-result a[href^="https://"]').first(),
+  ).toHaveAttribute(
     "href",
     editorialReviews[0].url,
   );
@@ -98,8 +103,9 @@ test("editorial sections expose real fixture evidence, time, preferences and spo
     .getByRole("checkbox", { name: "Écarter les spoilers identifiés" })
     .uncheck();
   await page
-    .getByRole("button", { name: "Analyser les avis", exact: true })
+    .getByRole("button", { name: "Obtenir le verdict", exact: true })
     .click();
+  await page.getByRole("button", { name: "Pourquoi ce verdict ?", exact: true }).click();
   await expect(page.locator(".editorial-personalized")).toContainText(
     "Tes envies",
   );
@@ -110,12 +116,10 @@ test("editorial sections expose real fixture evidence, time, preferences and spo
   });
   expect(requests[1].preferences).toContain("personnages");
   expect(requests[1].hideSpoilers).toBe(false);
-  await page
-    .locator("#editorial")
-    .screenshot({
-      path: ".local/release/editorial-desktop-fixture.png",
-      animations: "disabled",
-    });
+  await page.locator("#editorial").screenshot({
+    path: ".local/release/editorial-desktop-fixture.png",
+    animations: "disabled",
+  });
 });
 
 test("Arabic editorial is usable on mobile and invalid AI output is translated", async ({
@@ -151,24 +155,23 @@ test("Arabic editorial is usable on mobile and invalid AI output is translated",
       : r.fulfill({ json: arabic }),
   );
   await page.goto("/anime/tenrai:1?lang=ar");
-  await page.getByRole("button", { name: "تحليل الآراء", exact: true }).click();
+  await page.getByRole("button", { name: "احصل على الحكم", exact: true }).click();
   await expect(page.locator("#editorial-verdict h3")).toHaveText(
     "شاهده إن تقبلت عيوبه",
   );
+  await expect(page.locator("#editorial-forWhom")).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page
-    .locator("#editorial")
-    .screenshot({
-      path: ".local/release/editorial-arabic-mobile-fixture.png",
-      animations: "disabled",
-    });
+  await page.locator("#editorial").screenshot({
+    path: ".local/release/editorial-arabic-mobile-fixture.png",
+    animations: "disabled",
+  });
   failing = true;
-  await page.getByRole("button", { name: "تحليل الآراء", exact: true }).click();
+  await page.getByRole("button", { name: "احصل على الحكم", exact: true }).click();
   await expect(page.locator("#editorial [role='alert']")).toContainText(
     "تعذر التحقق",
   );
@@ -206,12 +209,13 @@ test("insufficient reviews give an honest limited reading without profiles or in
   );
   await page.goto("/anime/tenrai:1?lang=en");
   await page
-    .getByRole("button", { name: "Analyse the reviews", exact: true })
+    .getByRole("button", { name: "Get the verdict", exact: true })
     .click();
   await expect(page.locator("#editorial-verdict")).toContainText(
     "Not enough evidence",
   );
   await expect(page.locator("#editorial-forWhom")).toHaveCount(0);
+  await page.getByRole("button", { name: "Why this verdict?", exact: true }).click();
   await expect(page.locator("#editorial-time")).toContainText(
     "metadata is incomplete",
   );

@@ -15,6 +15,7 @@ export function parseId(id: string) {
   };
 }
 export async function search(i: SearchInput) {
+  const collectedAt = new Date().toISOString();
   const enabled = providers.filter((p) => p.status().enabled);
   if (!enabled.length)
     return {
@@ -25,6 +26,11 @@ export async function search(i: SearchInput) {
       warnings: [
         "Aucune source autorisée n’est configurée. Consultez Sources et état du service.",
       ],
+      collectedAt,
+      metricProvenance: {
+        popularity: { available: false, historical: false, source: null },
+        score: { available: false, historical: false, source: null },
+      },
     };
   const results = await Promise.allSettled(enabled.map((p) => p.search(i)));
   const items: Anime[] = [];
@@ -72,6 +78,19 @@ export async function search(i: SearchInput) {
     availability: results.some((r) => r.status === "rejected")
       ? ("partial" as const)
       : ("available" as const),
+    collectedAt,
+    metricProvenance: {
+      popularity: {
+        available: items.some((item) => item.popularity !== null),
+        historical: false,
+        source: enabled.map((provider) => provider.name).join(", "),
+      },
+      score: {
+        available: items.some((item) => item.scores.length > 0),
+        historical: false,
+        source: enabled.map((provider) => provider.name).join(", "),
+      },
+    },
   };
 }
 export async function detail(key: string) {

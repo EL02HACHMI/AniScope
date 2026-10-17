@@ -63,6 +63,27 @@ describe("public API and graceful configuration", () => {
       ).statusCode,
     ).toBe(403);
   });
+  it("validates memory search input and never fabricates unavailable catalogue results", async () => {
+    const invalid = await app.inject({
+      method: "POST",
+      url: "/api/v1/memory-search",
+      payload: { description: "short" },
+      headers: { origin: "http://localhost:5173" },
+    });
+    expect(invalid.statusCode).toBe(400);
+    expect(invalid.json().error.code).toBe("INVALID_INPUT");
+    const unavailable = await app.inject({
+      method: "POST",
+      url: "/api/v1/memory-search",
+      payload: {
+        description: "A student discovers supernatural powers at school.",
+        language: "en",
+      },
+      headers: { origin: "http://localhost:5173" },
+    });
+    expect(unavailable.statusCode).toBe(503);
+    expect(unavailable.json().items).toBeUndefined();
+  });
   it("covers all detail endpoints with explicitly mocked provider fixtures", async () => {
     const p = providers[0];
     const mocks = [

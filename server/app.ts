@@ -22,6 +22,8 @@ import { communityRoutes } from "./community.js";
 import { communityReview } from "../src/providers/community/index.js";
 import { deduplicate, statistics } from "../src/shared/analytics.js";
 import { analyze, aiConfigured, classifyCompleted } from "./ai.js";
+import { searchFromMemory } from "./memory-search.js";
+import { memorySearchRequestSchema } from "../src/shared/memory-search.js";
 import type { Review } from "../src/shared/types.js";
 export const searchSchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -390,6 +392,20 @@ export async function buildApp() {
         }
         return {
           ...statistics(reviews.items),
+          collectedAt: new Date().toISOString(),
+          metricProvenance: {
+            reviews: {
+              source: parsed.provider.name,
+              collectedAt: new Date().toISOString(),
+              historical: false,
+              coverage: "first available page only",
+            },
+            distribution: {
+              source: distribution.length ? parsed.provider.name : null,
+              collectedAt: new Date().toISOString(),
+              historical: false,
+            },
+          },
           warnings: [
             ...reviews.warnings,
             ...(distributionWarning ? [distributionWarning] : []),
@@ -495,6 +511,14 @@ export async function buildApp() {
       });
       api.get("/anime/:id/recommendations", async (req) =>
         recommendations((req.params as { id: string }).id),
+      );
+      api.post(
+        "/memory-search",
+        { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
+        async (req) => {
+          const input = memorySearchRequestSchema.parse(req.body || {});
+          return searchFromMemory(input);
+        },
       );
       if (!env.CATALOG_ONLY) await communityRoutes(api);
       else {

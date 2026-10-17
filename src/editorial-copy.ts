@@ -1,5 +1,9 @@
 import type { Locale } from "./i18n";
 const messages = {
+  visuals: ["La réalisation visuelle", "Visual direction", "الإخراج البصري"],
+  sound: ["Le son et la musique", "Sound and music", "الصوت والموسيقى"],
+  emotion: ["L’impact émotionnel", "Emotional impact", "الأثر العاطفي"],
+  dialogue: ["Les dialogues", "Dialogue", "الحوارات"],
   serviceError: [
     "L’analyse est momentanément indisponible. Les avis sources restent accessibles.",
     "Analysis is temporarily unavailable. Source reviews remain accessible.",
@@ -9,6 +13,16 @@ const messages = {
     "La limite d’analyse est atteinte. Réessaie plus tard ; aucun résultat n’a été inventé.",
     "The analysis limit has been reached. Try later; no result has been invented.",
     "وصل التحليل إلى الحد المسموح. حاول لاحقًا؛ لم تُختلق أي نتيجة.",
+  ],
+  authError: [
+    "Le fournisseur IA refuse l’authentification ou l’autorisation. Vérifiez sa configuration côté serveur.",
+    "The AI provider rejected authentication or authorization. Check its server-side configuration.",
+    "رفض مزود الذكاء الاصطناعي المصادقة أو التفويض. تحقق من إعداداته على الخادم.",
+  ],
+  quotaError: [
+    "Le quota ou le crédit du fournisseur IA est épuisé. Aucun résultat n’a été inventé.",
+    "The AI provider quota or credit is exhausted. No result has been invented.",
+    "انتهت حصة أو رصيد مزود الذكاء الاصطناعي. لم تُختلق أي نتيجة.",
   ],
   invalidError: [
     "Les arguments reçus n’ont pas pu être validés. Aucune analyse non vérifiée n’est affichée.",
@@ -26,11 +40,25 @@ const messages = {
     "A nuanced verdict, clear expectations, and the reviews behind them.",
     "حكم متوازن وتوقعات واضحة وآراء تستند إليها القراءة.",
   ],
-  analyze: ["Analyser les avis", "Analyse the reviews", "تحليل الآراء"],
+  showDetails: [
+    "Pourquoi ce verdict ?",
+    "Why this verdict?",
+    "لماذا هذا الحكم؟",
+  ],
+  hideDetails: [
+    "Masquer la justification",
+    "Hide the explanation",
+    "إخفاء التبرير",
+  ],
+  analyze: [
+    "Obtenir le verdict",
+    "Get the verdict",
+    "احصل على الحكم",
+  ],
   loading: [
-    "Lecture des avis en cours…",
-    "Reading the reviews…",
-    "جارٍ قراءة الآراء…",
+    "Calcul du verdict en cours…",
+    "Calculating the verdict…",
+    "جارٍ حساب الحكم…",
   ],
   preferences: [
     "Tes envies du moment (facultatif)",
@@ -105,7 +133,6 @@ const messages = {
   ],
   low: ["Confiance limitée", "Limited confidence", "ثقة محدودة"],
   moderate: ["Confiance modérée", "Moderate confidence", "ثقة متوسطة"],
-  reviews: ["avis analysés", "reviews analysed", "آراء جرى تحليلها"],
   sources: ["Sources & méthode", "Sources & method", "المصادر والمنهج"],
   deepen: [
     "Approfondir cet argument",

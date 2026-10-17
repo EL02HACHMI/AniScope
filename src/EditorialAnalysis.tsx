@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { api, ApiError } from "./api";
 import { useLocale, intlLocale } from "./i18n";
 import { Notice } from "./components";
@@ -23,12 +25,12 @@ function Argument({
       <p dir="auto">{argument.text}</p>
       <details className="editorial-evidence evidence">
         <summary>
-          {copy("deepen")} <span aria-hidden="true">↗</span>
+          {copy("deepen")} <ArrowUpRight size={12} aria-hidden="true" />
         </summary>
         <p className="small muted">
           {evidence.length === 1
             ? copy("isolated")
-            : `${evidence.length.toLocaleString(intlLocale())} ${copy("quoted")} / ${result.sample.analyzed.toLocaleString(intlLocale())}`}
+            : `${evidence.length.toLocaleString(intlLocale())} ${copy("quoted")}`}
         </p>
         {evidence.map((review) => (
           <figure key={review.id}>
@@ -67,22 +69,32 @@ export function EditorialAnalysis({
   id,
   enabled,
   local,
+  audience,
 }: {
   id: string;
   enabled: boolean;
   local: boolean;
+  audience?: ReactNode;
 }) {
   const language = useLocale();
   const copy = editorialCopy(language);
   const [preferences, setPreferences] = useState("");
   const [hideSpoilers, setHideSpoilers] = useState(true);
   const [result, setResult] = useState<EditorialResult | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    [],
+  );
   function clear() {
     generation.current++;
     setResult(null);
+    setDetailsOpen(false);
     setError("");
     setPending(false);
   }
@@ -90,6 +102,7 @@ export function EditorialAnalysis({
     const current = ++generation.current;
     setPending(true);
     setResult(null);
+    setDetailsOpen(false);
     setError("");
     try {
       const value = await api<EditorialResult>(`/anime/${id}/editorial`, {
@@ -110,6 +123,10 @@ export function EditorialAnalysis({
               ? "insufficient"
               : code === "AI_BUDGET" || code === "RATE_LIMIT"
                 ? "budgetError"
+                : code === "AI_AUTH"
+                  ? "authError"
+                  : code === "AI_QUOTA"
+                    ? "quotaError"
                 : code === "AI_INVALID_EVIDENCE" || code === "AI_INVALID_OUTPUT"
                   ? "invalidError"
                   : "serviceError",
@@ -131,7 +148,7 @@ export function EditorialAnalysis({
           "experience",
           "debate",
           "time",
-          "final",
+          "sources",
         ] as const)
       : (["verdict", "time", "sources"] as const);
   return (
@@ -191,62 +208,95 @@ export function EditorialAnalysis({
       </form>
       {!enabled && <Notice>{copy("disabled")}</Notice>}
       {error && <Notice error>{error}</Notice>}
-      <div aria-live="polite" aria-busy={pending}>
+      <div aria-busy={pending}>
         {pending && (
-          <div className="editorial-loading">
+          <div className="editorial-loading" role="status">
             <span />
             {copy("loading")}
           </div>
         )}
         {result && (
           <div className="editorial-result">
-            <nav className="editorial-nav" aria-label={copy("title")}>
-              {sections?.map((section, index) => (
-                <a key={section} href={`#editorial-${section}`}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  {copy(section)}
-                </a>
-              ))}
-            </nav>
             <section
               id="editorial-verdict"
               className="editorial-verdict editorial-section"
             >
               <div className="editorial-kicker">01 / {copy("verdict")}</div>
               <h3>{copy(result.verdict)}</h3>
-              <div className="ai-summary">
-                {result.introduction ? (
-                  arg(result.introduction)
-                ) : (
-                  <p>
-                    {copy(
-                      result.mode === "extractive"
-                        ? "extractive"
-                        : "insufficient",
-                    )}
-                  </p>
-                )}
-              </div>
-              <div className="editorial-confidence">
-                <span
-                  className={`confidence-dot ${result.sample.confidence}`}
-                />
-                {copy(result.sample.confidence)}
-                <span>
-                  · {result.sample.analyzed.toLocaleString(intlLocale())}{" "}
-                  {copy("reviews")}
-                </span>
-              </div>
-              <p className="editorial-scope">{copy("scope")}</p>
+              <button
+                type="button"
+                className="editorial-details-toggle"
+                aria-expanded={detailsOpen}
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                {detailsOpen ? copy("hideDetails") : copy("showDetails")}
+              </button>
             </section>
-            {result.mode === "generated" && (
+            {detailsOpen && (
+              <>
+                <nav className="editorial-nav" aria-label={copy("title")}>
+                  {sections?.map((section, index) => (
+                    <a key={section} href={`#editorial-${section}`}>
+                      <span>{String(index + 1).padStart(2, "0")}</span>
+                      {copy(section)}
+                    </a>
+                  ))}
+                </nav>
+                <div className="editorial-detail-content">
+                  <div className="editorial-verdict-detail">
+                    <div className="ai-summary">
+                      {result.introduction ? (
+                        arg(result.introduction)
+                      ) : (
+                        <p>
+                          {copy(
+                            result.mode === "extractive"
+                              ? "extractive"
+                              : "insufficient",
+                          )}
+                        </p>
+                      )}
+                    </div>
+                    <div className="editorial-confidence">
+                      <span
+                        className={`confidence-dot ${result.sample.confidence}`}
+                      />
+                      {copy(result.sample.confidence)}
+                    </div>
+                    <p className="editorial-scope">{copy("scope")}</p>
+                    {result.mode === "generated" && (
+                      <div className="verdict-reasons">
+                        <div>
+                          <h4>{copy("watch")}</h4>
+                          {arg(result.final.watch)}
+                        </div>
+                        <div>
+                          <h4>{copy("skip")}</h4>
+                          {arg(result.final.skip)}
+                        </div>
+                      </div>
+                    )}
+                    {result.hasPreferences && result.mode === "generated" && (
+                      <div className="editorial-personalized">
+                        <h4>{copy("personalized")}</h4>
+                        {result.personalized ? (
+                          arg(result.personalized)
+                        ) : (
+                          <p>{copy("noPersonalization")}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+            {detailsOpen && result.mode === "generated" && (
               <>
                 <section
                   id="editorial-forWhom"
                   className="editorial-section editorial-profiles"
                 >
                   <header>
-                    <div className="editorial-kicker">02</div>
                     <h3>{copy("forWhom")}</h3>
                   </header>
                   <div>
@@ -276,7 +326,7 @@ export function EditorialAnalysis({
                   id="editorial-experience"
                   className="editorial-section editorial-experience"
                 >
-                  <div className="editorial-kicker">03</div>
+                  <div className="editorial-kicker">02</div>
                   <h3>{copy("experience")}</h3>
                   {result.experience.length ? (
                     result.experience.map((row, index) => (
@@ -289,58 +339,30 @@ export function EditorialAnalysis({
                     <p className="editorial-missing">{copy("missing")}</p>
                   )}
                 </section>
-                <section
-                  id="editorial-debate"
-                  className="editorial-section editorial-debates"
-                >
-                  <div className="editorial-kicker">04</div>
-                  <h3>{copy("debate")}</h3>
-                  {result.debates.length ? (
-                    result.debates.map((debate, index) => (
-                      <article key={index}>
-                        <h4>{debate.topic}</h4>
-                        <div className="editorial-debate-pair">
-                          <div>
-                            <h5>{copy("appreciation")}</h5>
-                            {arg(debate.appreciation)}
-                          </div>
-                          <div>
-                            <h5>{copy("criticism")}</h5>
-                            {arg(debate.criticism)}
-                          </div>
-                        </div>
-                        <div className="editorial-coexistence">
-                          <h5>{copy("coexistence")}</h5>
-                          {arg(debate.coexistence)}
-                        </div>
-                      </article>
-                    ))
-                  ) : (
-                    <p className="editorial-missing">{copy("missing")}</p>
-                  )}
-                </section>
               </>
             )}
-            {(result.strengths.length > 0 || result.risks.length > 0) && (
-              <div className="editorial-section editorial-balance">
-                {(["strengths", "risks"] as const).map((key) => (
-                  <section key={key}>
-                    <h3>{copy(key)}</h3>
-                    {result[key].map((row, index) => (
-                      <div key={index}>
-                        {row.importance === "major" && (
-                          <small className="editorial-importance">
-                            {copy("important")}
-                          </small>
-                        )}
-                        {arg(row)}
-                      </div>
-                    ))}
-                  </section>
-                ))}
-              </div>
-            )}
-            <section
+            {detailsOpen &&
+              result.mode !== "generated" &&
+              (result.strengths.length > 0 || result.risks.length > 0) && (
+                <div className="editorial-section editorial-balance">
+                  {(["strengths", "risks"] as const).map((key) => (
+                    <section key={key}>
+                      <h3>{copy(key)}</h3>
+                      {result[key].map((row, index) => (
+                        <div key={index}>
+                          {row.importance === "major" && (
+                            <small className="editorial-importance">
+                              {copy("important")}
+                            </small>
+                          )}
+                          {arg(row)}
+                        </div>
+                      ))}
+                    </section>
+                  ))}
+                </div>
+              )}
+            {detailsOpen && <section
               id="editorial-time"
               className="editorial-section editorial-time"
             >
@@ -406,36 +428,43 @@ export function EditorialAnalysis({
                 {arg(result.final.tradeoff)}
                 <p className="small muted">{copy("noTurning")}</p>
               </div>
-            </section>
-            {result.mode === "generated" && (
-              <section
-                id="editorial-final"
-                className="editorial-section editorial-final"
-              >
-                <div className="editorial-kicker">{copy("final")}</div>
-                <h3>{copy(result.verdict)}</h3>
-                {(["watch", "skip", "tradeoff"] as const).map((key) => (
-                  <div className="editorial-final-row" key={key}>
-                    <h4>{copy(key === "tradeoff" ? "compromise" : key)}</h4>
-                    {arg(result.final[key])}
-                  </div>
-                ))}
-                <div className="editorial-conclusion">
-                  {arg(result.final.recommendation)}
-                </div>
-                {result.hasPreferences && (
-                  <div className="editorial-personalized">
-                    <h4>{copy("personalized")}</h4>
-                    {result.personalized ? (
-                      arg(result.personalized)
-                    ) : (
-                      <p>{copy("noPersonalization")}</p>
-                    )}
-                  </div>
-                )}
-              </section>
+            </section>}
+            {detailsOpen && audience}
+            {detailsOpen && result.mode === "generated" && (
+              <>
+                <section
+                  id="editorial-debate"
+                  className="editorial-section editorial-debates"
+                >
+                  <div className="editorial-kicker">04</div>
+                  <h3>{copy("debate")}</h3>
+                  {result.debates.length ? (
+                    result.debates.map((debate, index) => (
+                      <article key={index}>
+                        <h4>{debate.topic}</h4>
+                        <div className="editorial-debate-pair">
+                          <div>
+                            <h5>{copy("appreciation")}</h5>
+                            {arg(debate.appreciation)}
+                          </div>
+                          <div>
+                            <h5>{copy("criticism")}</h5>
+                            {arg(debate.criticism)}
+                          </div>
+                        </div>
+                        <div className="editorial-coexistence">
+                          <h5>{copy("coexistence")}</h5>
+                          {arg(debate.coexistence)}
+                        </div>
+                      </article>
+                    ))
+                  ) : (
+                    <p className="editorial-missing">{copy("missing")}</p>
+                  )}
+                </section>
+              </>
             )}
-            <section id="editorial-sources" className="editorial-method">
+            {detailsOpen && <section id="editorial-sources" className="editorial-method">
               <h3>{copy("sources")}</h3>
               <p>
                 {copy(
@@ -462,10 +491,23 @@ export function EditorialAnalysis({
               <small>
                 {new Date(result.analyzedAt).toLocaleString(intlLocale())}
               </small>
-            </section>
+            </section>}
           </div>
         )}
       </div>
+      {!result && audience}
+      {(!result || detailsOpen) && result?.mode !== "generated" && (
+        <section
+          className="editorial-section editorial-debates"
+          id="editorial-debate"
+        >
+          <div className="editorial-kicker">02</div>
+          <h3>{copy("debate")}</h3>
+          <p className="editorial-missing">
+            {copy(result ? "missing" : "lead")}
+          </p>
+        </section>
+      )}
     </section>
   );
 }
