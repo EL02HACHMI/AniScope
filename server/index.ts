@@ -55,13 +55,28 @@ if (existsSync(root)) {
       return reply
         .code(404)
         .send({ error: { code: "NOT_FOUND", message: "Route introuvable." } });
+    const requestPath = req.url.split("?")[0];
+    const publicPage =
+      requestPath === "/" ||
+      [
+        "/discover",
+        "/about",
+        "/sources",
+        "/methodology",
+        "/privacy",
+        "/terms",
+        "/memory-search",
+      ].includes(requestPath) ||
+      /^\/anime\/(anilist|myanimelist|jikan|tenrai):[1-9]\d{0,8}$/.test(
+        requestPath,
+      );
     if (
-      req.url.split("?")[0].includes(".") ||
-      !req.headers.accept?.includes("text/html")
+      requestPath.includes(".") ||
+      (!req.headers.accept?.includes("text/html") && !publicPage)
     )
       return reply.code(404).send("Not found");
     let html = readFileSync(resolve(root, "index.html"), "utf8");
-    const path = req.url.split("?")[0];
+    const path = requestPath;
     const language = requestLanguage(req.url);
     const local = (message: string) => serverMessage(message, language);
     const pageUrl = env.PUBLIC_URL + path;
