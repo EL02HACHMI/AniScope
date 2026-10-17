@@ -149,6 +149,8 @@ if (existsSync(root)) {
       "/sources": "Anime data sources and service status — AniWorth",
       "/methodology": "How AniWorth evaluates anime — Methodology",
       "/privacy": "Privacy policy — AniWorth",
+      "/legal": "Legal notices — AniWorth",
+      "/contact": "Contact AniWorth",
       "/terms": "Terms of use — AniWorth",
     };
     const title = titles[path] || "AniWorth";
@@ -171,6 +173,8 @@ if (existsSync(root)) {
       "/methodology":
         "Learn how AniWorth combines catalogue data and audience reviews without presenting estimates as real history.",
       "/privacy": "Read the AniWorth privacy policy.",
+      "/legal": "Read the AniWorth legal notices.",
+      "/contact": "Contact AniWorth with a question, suggestion or issue.",
       "/terms": "Read the AniWorth terms of use.",
     };
     const description =
@@ -187,7 +191,7 @@ if (existsSync(root)) {
       .join("");
     const known =
       path in titles ||
-      ["/search", "/account", "/privacy", "/terms"].includes(path) ||
+      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact"].includes(path) ||
       /^\/anime\/(anilist|myanimelist|jikan|tenrai):[1-9]\d{0,8}$/.test(path);
     if (!known) reply.code(404);
     const structuredData =

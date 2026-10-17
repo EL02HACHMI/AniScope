@@ -6,6 +6,7 @@ import { useLocale, intlLocale } from "./i18n";
 import { Notice } from "./components";
 import { editorialCopy, type EditorialCopy } from "./editorial-copy";
 import type { EditorialArgument, EditorialResult } from "./shared/editorial";
+import { PremiumLock } from "./PremiumLock";
 
 function Argument({
   argument,
@@ -76,6 +77,7 @@ export function EditorialAnalysis({
   local: boolean;
   audience?: ReactNode;
 }) {
+  const premiumUnlocked = false;
   const language = useLocale();
   const copy = editorialCopy(language);
   const [preferences, setPreferences] = useState("");
@@ -153,7 +155,7 @@ export function EditorialAnalysis({
       : (["verdict", "time", "sources"] as const);
   return (
     <section
-      className="editorial"
+      className={"editorial" + (premiumUnlocked ? "" : " premium-locked")}
       id="editorial"
       aria-labelledby="editorial-title"
     >
@@ -162,11 +164,12 @@ export function EditorialAnalysis({
         <h2 id="editorial-title">{copy("title")}</h2>
         <p>{copy("lead")}</p>
       </div>
+      {!premiumUnlocked && <PremiumLock />}
       <form
         className="editorial-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (enabled && !pending) void analyze();
+          if (premiumUnlocked && enabled && !pending) void analyze();
         }}
       >
         <label htmlFor="editorial-preferences">{copy("preferences")}</label>
@@ -199,7 +202,7 @@ export function EditorialAnalysis({
           <button
             type="submit"
             className="button"
-            disabled={pending || !enabled}
+            disabled={premiumUnlocked === false || pending || !enabled}
           >
             {pending ? copy("loading") : copy("analyze")}
           </button>

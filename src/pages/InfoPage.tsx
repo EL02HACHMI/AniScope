@@ -5,6 +5,11 @@ import { useAPI } from "../api";
 import type { Config } from "../api";
 import type { ProviderStatus } from "../shared/types";
 import { Loading, Notice } from "../components";
+const policyUpdatedAt = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(new Date());
 const getCopy = (): Record<
   string,
   {
@@ -81,27 +86,84 @@ const getCopy = (): Record<
     ),
     sections: [
       {
+        title: tr("Mise à jour"),
+        text: tr(
+          "Dernière mise à jour : {0}. AniWorth s’engage à protéger votre vie privée et à traiter uniquement les données nécessaires à ses finalités.",
+          [policyUpdatedAt],
+        ),
+      },
+      {
         title: tr("Donn\u00E9es trait\u00E9es"),
         text: tr(
-          "Ce site ne propose actuellement ni comptes ni favoris. Les avis affichés proviennent de sources externes identifiées. Les goûts saisis pour l’affinité ne sont pas enregistrés dans un compte.",
+          "Formulaire de contact : nom, adresse email, sujet et message. Si un compte est activé ultérieurement : email et préférences. Données techniques et analytiques : pages consultées, durée, appareil et localisation approximative, uniquement après consentement pour Google Analytics 4.",
         ),
       },
       {
-        title: tr("Sources et sous-traitants"),
+        title: tr("Finalités, bases légales et conservation"),
         text: tr(
-          "AI_PROVIDER=local compare les textes sur ce serveur. Les modes externes et la traduction OpenAI transmettent les extraits nécessaires à l’endpoint configuré. Les traductions sont conservées sept jours pour limiter les appels ; les textes originaux ne sont pas archivés par cette fonctionnalité.",
+          "Les demandes de contact servent à répondre et assurer le support, sur la base du consentement (article 6.1.a du RGPD), pendant 12 mois après le dernier contact. Google Analytics sert à mesurer l’audience et améliorer le site, sur la base choisie dans le bandeau de consentement, pendant 14 mois selon le paramétrage du service.",
         ),
       },
       {
-        title: tr("Conservation et droits"),
+        title: tr("Partage des données"),
         text: tr(
-          "Les réponses des sources restent dans des caches mémoire bornés. Les traductions expirent après sept jours et leur purge doit être planifiée. Les représentations sémantiques locales des goûts expirent après dix minutes. L’exploitant doit préciser la conservation des journaux et sauvegardes et les modalités d’exercice des droits.",
+          "AniWorth ne vend jamais vos données personnelles. Elles peuvent être transmises à Google LLC pour Analytics, à Amazon lorsque vous cliquez sur un lien affilié et à l’hébergeur ou aux prestataires techniques nécessaires au service. Ces tiers appliquent leurs propres politiques et obligations.",
         ),
       },
       {
-        title: tr("Contact et validation"),
+        title: tr("Vos droits"),
         text: tr(
-          "Configurez CONTACT_EMAIL avec une adresse r\u00E9elle avant publication. Compl\u00E9tez le responsable de traitement, l\u2019h\u00E9bergement, les transferts \u00E9ventuels, la base l\u00E9gale et les voies de recours applicables. Aucun suivi publicitaire n\u2019est int\u00E9gr\u00E9.",
+          "Vous pouvez demander l’accès, la rectification, l’effacement, la limitation du traitement, la portabilité ou vous opposer au traitement. Écrivez à contact@aniworth.com ; une réponse est apportée au plus tard sous 30 jours, sauf prolongation légalement justifiée.",
+        ),
+      },
+      {
+        title: tr("Cookies et sécurité"),
+        text: tr(
+          "Les cookies strictement nécessaires et les préférences peuvent être utilisés sans consentement lorsqu’ils sont indispensables. Les cookies analytiques Google Analytics sont bloqués tant que vous n’avez pas accepté. AniWorth met en œuvre des mesures raisonnables contre l’accès non autorisé, la modification, la divulgation et la destruction ; aucun système connecté n’est toutefois infaillible.",
+        ),
+      },
+      {
+        title: tr("Modifications et contact"),
+        text: tr(
+          "Cette politique peut être modifiée ; la date de mise à jour sera publiée sur cette page. Contact : contact@aniworth.com. Adresse postale du responsable : [À COMPLÉTER PAR LE PROPRIÉTAIRE].",
+        ),
+      },
+    ],
+  },
+  legal: {
+    title: tr("Mentions légales"),
+    intro: tr(
+      "Les champs entre crochets doivent être complétés et vérifiés par le propriétaire avant la mise en production.",
+    ),
+    sections: [
+      {
+        title: tr("Éditeur du site"),
+        text: tr(
+          "Nom / raison sociale : [À COMPLÉTER]. Statut juridique : [À COMPLÉTER]. Adresse postale : [À COMPLÉTER]. Email : contact@aniworth.com. SIRET : [À COMPLÉTER]. Ces informations sont obligatoires et doivent être validées par l’exploitant.",
+        ),
+      },
+      {
+        title: tr("Hébergeur"),
+        text: tr(
+          "Nom de l’hébergeur : [À COMPLÉTER : Vercel, AWS, OVH ou autre]. Adresse : [À COMPLÉTER]. Téléphone : [À COMPLÉTER].",
+        ),
+      },
+      {
+        title: tr("Propriété intellectuelle et données sources"),
+        text: tr(
+          "Les textes d’analyse originaux, verdicts et éléments d’interface AniWorth sont la propriété exclusive d’AniWorth, sous réserve des droits de leurs auteurs. Les titres, synopsis, notes, affiches et autres données d’anime sont fournis par MyAnimeList via Tenrai et restent la propriété de leurs détenteurs respectifs. AniWorth les utilise dans le cadre d’un service d’agrégation et de recommandation. Toute reproduction non autorisée du contenu original est interdite.",
+        ),
+      },
+      {
+        title: tr("Limitation de responsabilité"),
+        text: tr(
+          "AniWorth ne garantit pas une disponibilité continue ni l’absence de bugs, d’inexactitudes ou d’intrusions frauduleuses. Les informations, avis et analyses sont fournis à titre informatif ; l’utilisateur conserve la responsabilité de ses décisions.",
+        ),
+      },
+      {
+        title: tr("Droit applicable"),
+        text: tr(
+          "Les présentes mentions légales sont soumises au droit français. Sous réserve des règles impératives applicables, les tribunaux français sont seuls compétents en cas de litige.",
         ),
       },
     ],

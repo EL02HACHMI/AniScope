@@ -3,6 +3,7 @@ import { api } from "./api";
 import { Notice } from "./components";
 import { tr, locale, intlLocale } from "./i18n";
 import type { AffinityResult } from "./shared/affinity";
+import { PremiumLock } from "./PremiumLock";
 export function AffinityPanel({
   id,
   enabled,
@@ -12,6 +13,7 @@ export function AffinityPanel({
   enabled: boolean;
   local?: boolean;
 }) {
+  const premiumUnlocked = false;
   const [preferences, setPreferences] = useState("");
   const [result, setResult] = useState<AffinityResult | null>(null);
   const [error, setError] = useState("");
@@ -39,16 +41,20 @@ export function AffinityPanel({
     }
   }
   return (
-    <section className="panel affinity-panel" aria-labelledby="affinity-title">
+    <section
+      className={"panel affinity-panel" + (premiumUnlocked ? "" : " premium-locked")}
+      aria-labelledby="affinity-title"
+    >
       <div className="eyebrow">{tr("POUR VOUS")}</div>
       <h2 id="affinity-title">{tr("Est-ce que cet anime peut me plaire ?")}</h2>
       <p className="muted">
         {tr("Vos goûts et les avis disponibles, rapprochés par l’IA.")}
       </p>
+      {!premiumUnlocked && <PremiumLock />}
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (enabled && !pending && preferences.trim().length >= 10)
+          if (premiumUnlocked && enabled && !pending && preferences.trim().length >= 10)
             void submit();
         }}
       >
@@ -78,7 +84,7 @@ export function AffinityPanel({
         <button
           className="button primary"
           type="submit"
-          disabled={!enabled || pending || preferences.trim().length < 10}
+          disabled={!premiumUnlocked || !enabled || pending || preferences.trim().length < 10}
         >
           {pending ? tr("Analyse en cours…") : tr("Estimer mon affinité")}
         </button>

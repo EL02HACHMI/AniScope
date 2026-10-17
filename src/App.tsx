@@ -19,6 +19,7 @@ const SearchPage = lazy(() => import("./pages/SearchPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
 const MemorySearchPage = lazy(() => import("./pages/MemorySearchPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -50,7 +51,7 @@ class ErrorBoundary extends Component<
 function ConsentNotice() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    setVisible(localStorage.getItem("aniworth.analytics-consent") === null);
+    setVisible(localStorage.getItem("cookie-consent") === null);
   }, []);
   if (!visible) return null;
   return (
@@ -66,7 +67,7 @@ function ConsentNotice() {
         <button
           className="button secondary"
           onClick={() => {
-            localStorage.setItem("aniworth.analytics-consent", "denied");
+            localStorage.setItem("cookie-consent", "denied");
             setVisible(false);
           }}
         >
@@ -75,7 +76,7 @@ function ConsentNotice() {
         <button
           className="button primary"
           onClick={() => {
-            localStorage.setItem("aniworth.analytics-consent", "accepted");
+            localStorage.setItem("cookie-consent", "accepted");
             setVisible(false);
           }}
         >
@@ -224,9 +225,10 @@ function Shell() {
               <Route path="/search" element={<SearchPage />} />
               <Route path="/discover" element={<SearchPage discover />} />
               <Route path="/memory-search" element={<MemorySearchPage />} />
+              <Route path="/contact" element={<ContactPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
-              {["about", "privacy", "terms", "sources", "methodology"].map(
+              {["about", "privacy", "legal", "terms", "sources", "methodology"].map(
                 (p) => (
                   <Route
                     key={p}
@@ -278,6 +280,8 @@ function Shell() {
               </div>
               <div className="footer-links">
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
+                <Link to="/contact">{tr("Contact")}</Link>
+                <Link to="/legal">{tr("Mentions légales")}</Link>
                 <Link to="/sources">{tr("Sources")}</Link>
                 <Link to="/methodology">{tr("M\u00E9thodologie IA")}</Link>
                 <Link to="/privacy">{tr("Confidentialit\u00E9")}</Link>
@@ -291,6 +295,11 @@ function Shell() {
               </span>
               <Link to="/sources">{tr("\u00C9tat des services") + " "}</Link>
               <span>{tr("Fait pour les curieux.")}</span>
+              <span className="amazon-disclosure">
+                {tr(
+                  "En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.",
+                )}
+              </span>
               <span>
                 {tr("Données fournies par MyAnimeList via Tenrai.")}{" "}
                 <a
