@@ -316,6 +316,7 @@ export function createPublicMALProvider(options: {
                     ? "positive"
                     : "unclassified"
               : "unclassified",
+          helpful: r.tags?.some((tag) => /helpful/i.test(tag)) || undefined,
           sentimentOrigin:
             name === "tenrai" &&
             r.tags?.some((tag) =>

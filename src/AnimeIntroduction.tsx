@@ -1,5 +1,33 @@
 import { tr } from "./i18n";
 import type { Anime } from "./shared/types";
+import type { ReactNode } from "react";
+
+export function renderSynopsis(value: string): ReactNode {
+  const parts = value.split(
+    /(?:!\[[^\]]*]\(https?:\/\/[^)\s]+\)|\[[^\]]+]\(https?:\/\/[^)\s]+\))/g,
+  );
+  return parts.map((part, index) => {
+    const image = part.match(/^!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)$/);
+    if (image)
+      return (
+        <img
+          key={index}
+          className="synopsis-inline-image"
+          src={image[2]}
+          alt={image[1]}
+          loading="lazy"
+        />
+      );
+    const link = part.match(/^\[([^\]]+)]\((https?:\/\/[^)\s]+)\)$/);
+    if (link)
+      return (
+        <a key={index} href={link[2]} target="_blank" rel="noreferrer">
+          {link[1]}
+        </a>
+      );
+    return part;
+  });
+}
 
 export function AnimeIntroduction({
   anime,
@@ -29,7 +57,7 @@ export function AnimeIntroduction({
     >
       <h2>{tr("Introduction")}</h2>
       <p className="synopsis" dir="auto">
-        {opening ||
+        {opening ? renderSynopsis(opening) :
           tr(
             "Introduction indisponible : cette source ne fournit pas de synopsis.",
           )}
@@ -43,7 +71,7 @@ export function AnimeIntroduction({
             <details key={anime.id}>
               <summary>{tr("Lire le synopsis complet")}</summary>
               <p className="synopsis" dir="auto">
-                {synopsis}
+                {renderSynopsis(synopsis)}
               </p>
             </details>
           )}

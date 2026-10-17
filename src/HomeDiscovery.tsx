@@ -6,6 +6,7 @@ import { AnimeCard, Loading, Notice } from "./components";
 import { tr, useLocale } from "./i18n";
 import type { SearchResult } from "./shared/types";
 import type { MemorySearchResponse } from "./shared/memory-search";
+import { renderSynopsis } from "./AnimeIntroduction";
 
 type RailProps = {
   title: string;
@@ -34,7 +35,7 @@ function Rail({ title, description, query, award = false }: RailProps) {
         <div className="home-rail-track" tabIndex={0} aria-label={title}>
           {result.data.items.map((anime) => (
             <div className="home-rail-card" key={anime.id}>
-              {award && <span className="home-award-badge">🏆 {tr("Primé")}</span>}
+              {award && <span className="home-award-badge">🏆 {tr("Award-Winning")}</span>}
               {award && anime.banner && (
                 <div
                   className="home-award-backdrop"
@@ -115,7 +116,7 @@ function Suggestions() {
                   </Link>
                   <div>
                     <h4><Link to={"/anime/" + item.id}>{item.title}</Link></h4>
-                    <p>{item.synopsis || tr("Synopsis non disponible.")}</p>
+                    <p>{item.synopsis ? renderSynopsis(item.synopsis) : tr("Synopsis non disponible.")}</p>
                     <small>{item.match}</small>
                   </div>
                 </article>

@@ -83,9 +83,14 @@ export function AnimeHero({
             <div className="eyebrow hero-metadata">
               {[
                 format,
-                a.year
-                  ? a.year.toLocaleString(intlLocale(), { useGrouping: false })
-                  : null,
+                a.year ? (
+                  <span key="year">
+                    {a.year.toLocaleString(intlLocale(), { useGrouping: false })}
+                    {a.year > new Date().getFullYear() && (
+                      <span className="upcoming-badge">{tr("Upcoming")}</span>
+                    )}
+                  </span>
+                ) : null,
                 status,
               ]
                 .filter(Boolean)

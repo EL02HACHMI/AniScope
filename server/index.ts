@@ -115,7 +115,7 @@ if (existsSync(root)) {
           )
           .replace(
             "</head>",
-            `${page.head}${alternates}<link rel="canonical" href="${xml(page.canonical)}"/><meta property="og:title" content="${escapeHTML(page.title)}"/><meta property="og:description" content="${escapeHTML(page.description)}"/><meta property="og:url" content="${xml(page.canonical)}"/>${page.image ? `<meta property="og:image" content="${xml(page.image)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/>${!page.indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
+            `${page.head}${alternates}<link rel="canonical" href="${xml(page.canonical)}"/><meta property="og:type" content="article"/><meta property="og:title" content="${escapeHTML(page.title)}"/><meta property="og:description" content="${escapeHTML(page.description)}"/><meta property="og:url" content="${xml(page.canonical)}"/>${page.image ? `<meta property="og:image" content="${xml(page.image)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(page.title)}"/><meta name="twitter:description" content="${escapeHTML(page.description)}"/>${page.image ? `<meta name="twitter:image" content="${xml(page.image)}"/>` : ""}${!page.indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
           );
         return reply
           .header("Cache-Control", "public, max-age=60, s-maxage=300")

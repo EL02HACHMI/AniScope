@@ -25,6 +25,7 @@ import { analyze, aiConfigured, classifyCompleted } from "./ai.js";
 import { searchFromMemory } from "./memory-search.js";
 import { memorySearchRequestSchema } from "../src/shared/memory-search.js";
 import type { Review } from "../src/shared/types.js";
+import { balancedReviews } from "../src/shared/review-filter.js";
 export const searchSchema = z.object({
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).max(100).default(1),
@@ -362,7 +363,7 @@ export async function buildApp() {
           (req.params as { id: string }).id,
           query.page,
         );
-        let items = result.items;
+        let items = balancedReviews(result.items);
         if (query.sentiment !== "all")
           items = items.filter((r) => r.sentiment === query.sentiment);
         if (query.sort !== "recent")

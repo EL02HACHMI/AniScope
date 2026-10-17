@@ -220,6 +220,27 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   color: #c2bcb6;
   margin: 0 0 10px;
 }
+
+.synopsis-inline-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border-radius: 0.5rem;
+}
+
+.upcoming-badge {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.65em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
 .cinema-page .anime-introduction > small {
   display: none;
 }

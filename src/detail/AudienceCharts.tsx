@@ -60,9 +60,6 @@ export function AudienceCharts({
           <div className="eyebrow">{tr("LES DONNÉES DU PUBLIC")}</div>
           <h2 id="audience-title">{tr("Les chiffres, avec leurs nuances.")}</h2>
         </div>
-        <span className="section-index" aria-hidden="true">
-          03
-        </span>
       </div>
       <p className="section-deck">
         {tr(

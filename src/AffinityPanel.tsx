@@ -84,11 +84,9 @@ export function AffinityPanel({
         </button>
       </form>
       {!enabled && (
-        <Notice>
-          {tr(
-            "L’IA doit être configurée pour calculer votre affinité. Aucun pourcentage n’est inventé.",
-          )}
-        </Notice>
+        <p className="empty-state muted" role="status">
+          {tr("Analyse personnalisée bientôt disponible.")}
+        </p>
       )}
       {error && <Notice error>{error}</Notice>}
       <div aria-live="polite" aria-busy={pending}>

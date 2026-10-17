@@ -12,6 +12,7 @@ import { ReviewCard } from "../detail/ReviewCard";
 import { number } from "../detail/format";
 import type { Anime, Review } from "../shared/types";
 import type { LocalizedContent } from "../shared/localization";
+import { balancedReviews } from "../shared/review-filter";
 import "../detail/detail.css";
 
 type ReviewPage = { items: Review[]; hasNextPage: boolean; warnings: string[] };
@@ -68,6 +69,23 @@ export default function DetailPage() {
     document
       .querySelector('meta[property="og:description"]')
       ?.setAttribute("content", description);
+    document
+      .querySelector('meta[property="og:type"]')
+      ?.setAttribute("content", "article");
+    if (anime.data.poster)
+      document
+        .querySelector('meta[property="og:image"]')
+        ?.setAttribute("content", anime.data.poster);
+    document
+      .querySelector('meta[name="twitter:title"]')
+      ?.setAttribute("content", title);
+    document
+      .querySelector('meta[name="twitter:description"]')
+      ?.setAttribute("content", description);
+    if (anime.data.poster)
+      document
+        .querySelector('meta[name="twitter:image"]')
+        ?.setAttribute("content", anime.data.poster);
   }, [anime.data, translated.data, language]);
   if (anime.isLoading)
     return (
@@ -91,7 +109,7 @@ export default function DetailPage() {
     mixed: tr("Avis partagés"),
     negative: tr("Non recommandés"),
   };
-  const displayed = (reviews.data?.items || []).filter(
+  const displayed = balancedReviews(reviews.data?.items || []).filter(
     (review) => filter === "all" || review.sentiment === filter,
   );
   const audience = (
@@ -147,9 +165,6 @@ export default function DetailPage() {
               <div className="eyebrow">{tr("DES PERSPECTIVES HUMAINES")}</div>
               <h2 id="reviews-title">{tr("Les avis du public")}</h2>
             </div>
-            <span className="section-index" aria-hidden="true">
-              05
-            </span>
           </div>
           <p className="section-deck">
             {tr(
@@ -244,9 +259,6 @@ export default function DetailPage() {
         </section>
         <section id="for-you" className="detail-section personal-reading">
           <div className="personal-reading-intro">
-            <span className="section-index" aria-hidden="true">
-              06
-            </span>
             <h2>{tr("Le bon anime, pour tes envies.")}</h2>
             <p>
               {tr(
@@ -267,9 +279,6 @@ export default function DetailPage() {
               <div className="eyebrow">{tr("POUR PROLONGER L’EXPÉRIENCE")}</div>
               <h2>{tr("Anime similaires")}</h2>
             </div>
-            <span className="section-index" aria-hidden="true">
-              07
-            </span>
           </div>
           {recommendations.isLoading ? (
             <Loading cards />

@@ -11,6 +11,7 @@ import type {
   ContentLanguage,
   LocalizedContent,
 } from "../src/shared/localization.js";
+import { balancedReviews } from "../src/shared/review-filter.js";
 
 export const escapeHTML = (value: unknown) =>
   String(value ?? "").replace(
@@ -178,6 +179,27 @@ export function renderAnimeSEO(
   const translations = new Map(
     content.reviews.map((row) => [row.id, row.text]),
   );
+  const rating = anime.scores.find(
+    (score) => score.votes !== null && score.votes > 0,
+  );
+  const reviewStructuredData = balancedReviews(reviews.items)
+    .slice(0, 10)
+    .map((review) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: review.author || "Anonymous" },
+      reviewBody: translations.get(review.id) || review.text || undefined,
+      datePublished: review.publishedAt || undefined,
+      url: review.url || undefined,
+      reviewRating:
+        review.rating !== null
+          ? {
+              "@type": "Rating",
+              ratingValue: review.rating,
+              bestRating: review.scale,
+              worstRating: 1,
+            }
+          : undefined,
+    }));
   const html = `<main class="container page seo-anime" lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><a href="${e(languageURL(origin, "/", language))}">AniWorth</a><h1>${e(content.title)}</h1>${anime.poster ? `<img src="${e(anime.poster)}" alt="${e(anime.title)}" width="200" height="300"/>` : ""}<section><h2>${c.intro}</h2><p>${e(content.synopsis)}</p></section><section><h2>${c.ratings}</h2>${anime.scores.map((score) => `<p>MyAnimeList${score.provider === "tenrai" ? " / Tenrai" : ""} : ${score.value}/${score.scale}${score.votes !== null ? ` · ${e(score.votes)}` : ""}</p>`).join("")}<table><tbody>${stats.distribution.map((row) => `<tr><th>${row.score}/10</th><td>${row.count}</td></tr>`).join("")}</tbody></table></section><section><h2>${c.reviews}</h2><p>${reviews.items.length} · ${c.sample}</p>${content.status === "translated" ? `<p>${c.translated}</p>` : ""}${reviews.items.map((review: Review) => `<article><h3>${e(review.author || "MyAnimeList")}</h3><p>${e(translations.get(review.id) || review.text)}</p>${review.url ? `<a href="${e(review.url)}" rel="noreferrer">${c.original}</a>` : ""}</article>`).join("")}</section><section><h2>${c.similar}</h2><ul>${snapshot.recommendations.items.map((row) => `<li><a href="${e(languageURL(origin, "/anime/" + row.anime.id, language))}">${e(row.anime.title)}</a></li>`).join("")}</ul></section></main>`;
   const bootstrap = {
     [`/anime/${anime.id}`]: anime,
@@ -215,6 +237,20 @@ export function renderAnimeSEO(
           description: content.synopsis,
           sameAs: anime.url,
           genre: anime.genres,
+          ...(rating
+            ? {
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: rating.value,
+                  bestRating: rating.scale,
+                  worstRating: 1,
+                  ratingCount: rating.votes,
+                },
+              }
+            : {}),
+          ...(reviewStructuredData.length
+            ? { review: reviewStructuredData }
+            : {}),
         },
       },
       {

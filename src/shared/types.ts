@@ -58,6 +58,7 @@ export interface Review {
   sentimentOrigin?: "source" | "ai";
   sourceLabel?: string;
   confidence?: number;
+  helpful?: boolean;
   model?: string;
   analyzedAt?: string;
 }
