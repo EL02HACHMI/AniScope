@@ -182,7 +182,34 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 .verdict-card-heading {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
+}
+.verdict-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  border: 1px solid #ffffff2b;
+  background: transparent;
+  color: #c8bfb8;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.verdict-toggle:hover {
+  color: #f5f1ea;
+  border-color: #ffffff45;
+}
+.verdict-toggle-icon {
+  transition: transform 0.2s ease;
+}
+.verdict-toggle-icon.open {
+  transform: rotate(180deg);
+}
+#verdict-details {
+  margin-top: 4px;
 }
 .verdict-icon {
   font-size: 28px;
@@ -191,10 +218,15 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   color: #f5f1ea;
   font-size: clamp(20px, 2.4vw, 30px);
 }
-.verdict-card > p {
+.verdict-card > p,
+.verdict-card .watch-guide-summary {
   margin: 12px 0 0;
   color: #f5f1ea;
   max-width: 64ch;
+}
+.watch-guide-summary {
+  font-size: 13px;
+  line-height: 1.65;
 }
 .verdict-card .verdict-warning {
   color: #f5c35a;

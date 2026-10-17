@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { MessageSquare, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, MessageSquare, SlidersHorizontal } from "lucide-react";
 import { useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
 import { AnimeCard, Loading, Notice, Pager, ReviewSkeleton } from "../components";
@@ -23,6 +23,7 @@ export default function DetailPage() {
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("recent");
   const [reviewLimit, setReviewLimit] = useState(6);
+  const [showReviews, setShowReviews] = useState(false);
   useEffect(() => {
     setReviewLimit(6);
   }, [id, page, filter]);
@@ -35,7 +36,7 @@ export default function DetailPage() {
   const config = useAPI<Config>("/config");
   const reviews = useAPI<ReviewPage>(
     `/anime/${id}/reviews?page=${page}&sentiment=all&sort=${sort}`,
-    !!anime.data,
+    !!anime.data && showReviews,
   );
   // The headline verdict always describes page one, independently of reader filters.
   const verdictReviews = useAPI<ReviewPage>(
@@ -49,7 +50,8 @@ export default function DetailPage() {
   }>(`/anime/${id}/recommendations`, !!anime.data);
   const translated = useAPI<LocalizedContent>(
     `/anime/${id}/localization?lang=${language}&page=${page}`,
-    !!anime.data &&
+    showReviews &&
+      !!anime.data &&
       !!reviews.data &&
       (language !== "en" || !!config.data?.translationEnabled),
   );
@@ -137,9 +139,7 @@ export default function DetailPage() {
       />
       <div className="container detail-content">
         <nav className="detail-nav" aria-label={tr("Sur cette fiche")}>
-          <a href="#editorial">{tr("Le regard AniWorth")}</a>
-          <a href="#charts">{tr("Notes et graphiques")}</a>
-          <a href="#editorial-debate">{tr("Les désaccords")}</a>
+          <a href="#verdict">{tr("Verdict")}</a>
           <a href="#opinions">{tr("Avis")}</a>
           <a href="#for-you">{tr("Pour vous")}</a>
           <a href="#similar">{tr("Anime similaires")}</a>
@@ -172,11 +172,17 @@ export default function DetailPage() {
               <h2 id="reviews-title">{tr("Les avis du public")}</h2>
             </div>
           </div>
-          <p className="section-deck">
-            {tr(
-              "Des regards personnels, parfois opposés. Lis leurs arguments avant de te faire ton avis.",
-            )}
-          </p>
+          {!showReviews ? (
+            <button
+              type="button"
+              className="button secondary reviews-toggle"
+              onClick={() => setShowReviews(true)}
+            >
+              <MessageSquare size={16} aria-hidden="true" />
+              {tr("Lire les avis du public")}
+            </button>
+          ) : (
+            <>
           <div className="review-tools">
             <div className="review-count">
               <MessageSquare size={17} aria-hidden="true" />
@@ -218,11 +224,16 @@ export default function DetailPage() {
                   <option value="lowest">{tr("Les moins bien notés")}</option>
                 </select>
               </label>
+              <button
+                type="button"
+                className="button ghost reviews-collapse"
+                onClick={() => setShowReviews(false)}
+              >
+                <ChevronDown size={15} aria-hidden="true" />
+                {tr("Masquer les avis")}
+              </button>
             </div>
           </div>
-          <p className="small muted review-filter-scope">
-            {tr("Filtres et tri appliqués à la page d’avis affichée.")}
-          </p>
           {reviews.isLoading ? (
             <ReviewSkeleton />
           ) : reviews.isError ? (
@@ -262,6 +273,8 @@ export default function DetailPage() {
           {reviews.data?.warnings?.map((warning) => (
             <Notice key={warning}>{warning}</Notice>
           ))}
+            </>
+          )}
         </section>
         <section id="for-you" className="detail-section personal-reading">
           <div className="personal-reading-intro">

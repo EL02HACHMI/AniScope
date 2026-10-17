@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { api, ApiError } from "./api";
-import { useLocale, intlLocale } from "./i18n";
+import { useLocale, intlLocale, tr } from "./i18n";
 import { Notice } from "./components";
 import { editorialCopy, type EditorialCopy } from "./editorial-copy";
+import { PremiumGate } from "./PremiumGate";
 import type { EditorialArgument, EditorialResult } from "./shared/editorial";
-import { PremiumLock } from "./PremiumLock";
 
 function Argument({
   argument,
@@ -111,7 +111,7 @@ export function EditorialAnalysis({
       : (["verdict", "time", "sources"] as const);
   return (
     <section
-      className={"editorial" + (premiumUnlocked ? "" : " premium-locked")}
+      className="editorial"
       id="editorial"
       aria-labelledby="editorial-title"
     >
@@ -120,7 +120,7 @@ export function EditorialAnalysis({
         <h2 id="editorial-title">{copy("title")}</h2>
         <p>{copy("lead")}</p>
       </div>
-      {!premiumUnlocked && <PremiumLock />}
+      <div className={!premiumUnlocked ? "premium-gate-closed" : undefined}>
       <form
         className="editorial-form"
         onSubmit={(event) => {
@@ -449,6 +449,12 @@ export function EditorialAnalysis({
           </div>
         )}
       </div>
+      </div>
+      {!premiumUnlocked && (
+        <PremiumGate label={tr("Voir l’analyse Premium")}>
+          <p className="small muted">{tr("Débloquer plus tard avec Premium.")}</p>
+        </PremiumGate>
+      )}
       {!result && audience}
       {(!result || detailsOpen) && result?.mode !== "generated" && (
         <section

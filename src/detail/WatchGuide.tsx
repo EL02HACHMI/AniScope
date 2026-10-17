@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronDown } from "lucide-react";
 import { api } from "../api";
 import { tr } from "../i18n";
 import { number, source } from "./format";
@@ -17,6 +19,7 @@ export function WatchGuide({
   language: string;
   verdict: AnimeVerdict;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const guide = useQuery({
     queryKey: ["watch-guide", id, language],
     queryFn: async ({ signal }) => {
@@ -38,6 +41,7 @@ export function WatchGuide({
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+    enabled: expanded,
   });
   const result = guide.data;
   const current = result?.verdict || verdict;
@@ -50,9 +54,7 @@ export function WatchGuide({
         <p>{tr(point.text)}</p>
         {links.length > 0 && (
           <details className="watch-guide-evidence">
-            <summary>
-              {tr("Source reviews")} · {point.reviewIds.length}
-            </summary>
+            <summary>{tr("Sources")}</summary>
             <div>
               {links.map((r, index) => (
                 <a key={r!.id} href={r!.url!} target="_blank" rel="noreferrer">
@@ -72,98 +74,33 @@ export function WatchGuide({
   }
   return (
     <section
-      className={`verdict-card verdict-${current.kind}`}
+      id="verdict"
+      className={`verdict-card verdict-${current.kind}${expanded ? " verdict-expanded" : ""}`}
       aria-labelledby="verdict-title"
-      aria-busy={guide.isPending}
+      aria-busy={expanded && guide.isPending}
     >
       <div className="verdict-card-heading">
         <div>
-          <div className="eyebrow">
-            {tr("THE ANIWORTH VERDICT")} · {tr("Spoiler-free")}
-          </div>
-          <h2 id="verdict-title">{tr(current.title)}</h2>
+          <div className="eyebrow">{tr("Verdict AniWorth")} · {tr("Sans spoiler")}</div>
+          <h2 id="verdict-title">
+            {current.icon} {tr(current.title)}
+          </h2>
         </div>
+        <button
+          type="button"
+          className="verdict-toggle"
+          aria-expanded={expanded}
+          aria-controls="verdict-details"
+          onClick={() => setExpanded((open) => !open)}
+        >
+          {expanded ? tr("Masquer les détails") : tr("Voir les détails")}
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className={expanded ? "verdict-toggle-icon open" : "verdict-toggle-icon"}
+          />
+        </button>
       </div>
-      {guide.isPending ? (
-        <p role="status">{tr("Reading the audience's arguments…")}</p>
-      ) : result?.summary ? (
-        <p className="watch-guide-summary">{tr(result.summary.text)}</p>
-      ) : (
-        <p>
-          {guide.isError
-            ? tr(
-                "The audience explanation is temporarily unavailable. Ratings alone cannot explain whether you will enjoy this anime.",
-              )
-            : tr(
-                "The available excerpts do not provide enough specific, spoiler-free reasons to explain a recommendation yet.",
-              )}
-        </p>
-      )}
-      {result && (
-        <>
-          {(result.watch.length > 0 || result.cautions.length > 0) && (
-            <div className="watch-guide-reasons">
-              {result.watch.length > 0 && (
-                <div>
-                  <h3>{tr("Why give it a try")}</h3>
-                  <ul>{result.watch.map(argument)}</ul>
-                </div>
-              )}
-              {result.cautions.length > 0 && (
-                <div>
-                  <h3>{tr("What could put you off")}</h3>
-                  <ul>{result.cautions.map(argument)}</ul>
-                </div>
-              )}
-            </div>
-          )}
-          {result.fit && (
-            <p className="watch-guide-fit">
-              <strong>{tr("A good fit if…")}</strong> {tr(result.fit.text)}
-            </p>
-          )}
-          <p className="watch-guide-scope">
-            {tr(
-              "Based on {0} distinct reviews from the first available page, not the entire audience.",
-              [number(result.sampleSize, 0)],
-            )}{" "}
-            {result.excludedSpoilers > 0 &&
-              tr("{0} reviews containing spoiler warnings were excluded.", [
-                number(result.excludedSpoilers, 0),
-              ])}
-          </p>
-          <details className="watch-guide-method">
-            <summary>{tr("How this explanation was produced")}</summary>
-            <p>
-              {result.mode === "generated"
-                ? tr(
-                    "AI synthesis of the cited review texts. Opinions are attributed to this sample.",
-                  )
-                : result.mode === "insufficient"
-                  ? tr(
-                      "Too few usable reviews for a dependable recommendation. Only supported themes are shown.",
-                    )
-                  : tr(
-                      "Automatic theme analysis of the review texts, without generative AI. Only supported viewing qualities are shown.",
-                    )}
-            </p>
-            {result.aiUnavailable && (
-              <p>
-                {tr(
-                  "AI writing is temporarily unavailable; the explanation above uses the review themes instead.",
-                )}
-              </p>
-            )}
-            <small>
-              {result.model} ·{" "}
-              {new Date(result.analyzedAt).toLocaleString("en-GB")}
-            </small>
-          </details>
-        </>
-      )}
-      {current.warning && (
-        <p className="verdict-warning">{tr(current.warning)}</p>
-      )}
       <div className="verdict-facts">
         {current.score !== null && <span>{number(current.score)}/10</span>}
         {current.votes !== null && (
@@ -173,11 +110,89 @@ export function WatchGuide({
         )}
         {current.confidence !== null && (
           <span>
-            {number(current.confidence * 100, 0)}%{" "}
-            {tr("positive recommendations in this sample")}
+            {number(current.confidence * 100, 0)}% {tr("d’avis positifs")}
           </span>
         )}
       </div>
+      {expanded && (
+        <div id="verdict-details">
+          {guide.isPending ? (
+            <p role="status">{tr("Lecture des avis du public…")}</p>
+          ) : result?.summary ? (
+            <p className="watch-guide-summary">{tr(result.summary.text)}</p>
+          ) : (
+            <p>
+              {guide.isError
+                ? tr(
+                    "L’explication du public est temporairement indisponible.",
+                  )
+                : tr(
+                    "Les extraits disponibles ne fournissent pas encore de raisons assez précises.",
+                  )}
+            </p>
+          )}
+          {result && (
+            <>
+              {(result.watch.length > 0 || result.cautions.length > 0) && (
+                <div className="watch-guide-reasons">
+                  {result.watch.length > 0 && (
+                    <div>
+                      <h3>{tr("Points forts")}</h3>
+                      <ul>{result.watch.map(argument)}</ul>
+                    </div>
+                  )}
+                  {result.cautions.length > 0 && (
+                    <div>
+                      <h3>{tr("Points faibles")}</h3>
+                      <ul>{result.cautions.map(argument)}</ul>
+                    </div>
+                  )}
+                </div>
+              )}
+              {result.fit && (
+                <p className="watch-guide-fit">
+                  <strong>{tr("À regarder si…")}</strong> {tr(result.fit.text)}
+                </p>
+              )}
+              <p className="watch-guide-scope small muted">
+                {tr("Basé sur un échantillon de {0} avis.", [
+                  number(result.sampleSize, 0),
+                ])}
+              </p>
+              <details className="watch-guide-method">
+                <summary>{tr("Méthodologie")}</summary>
+                <p>
+                  {result.mode === "generated"
+                    ? tr(
+                        "Synthèse IA des textes d’avis cités. Les opinions sont attribuées à cet échantillon.",
+                      )
+                    : result.mode === "insufficient"
+                      ? tr(
+                          "Trop peu d’avis exploitables pour une recommandation fiable. Seuls les thèmes confirmés sont affichés.",
+                        )
+                      : tr(
+                          "Analyse automatique des thèmes d’avis, sans IA générative.",
+                        )}
+                </p>
+                {result.aiUnavailable && (
+                  <p>
+                    {tr(
+                      "La rédaction IA est temporairement indisponible ; l’explication ci-dessus s’appuie sur les thèmes des avis.",
+                    )}
+                  </p>
+                )}
+                <small>
+                  {result.model} ·{" "}
+                  {new Date(result.analyzedAt).toLocaleString("en-GB")}
+                </small>
+              </details>
+            </>
+          )}
+          {current.warning && (
+            <p className="verdict-warning">{tr(current.warning)}</p>
+          )}
+        </div>
+      )}
     </section>
   );
 }
