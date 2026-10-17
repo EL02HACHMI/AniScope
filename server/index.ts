@@ -153,7 +153,7 @@ if (existsSync(root)) {
     const alternates = ["en"]
       .map(
         (code) =>
-          `<link rel="alternate" hreflang="${code}" href="${xml(env.PUBLIC_URL + path + (code === "fr" ? "" : "?lang=" + code))}"/>`,
+          `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, "en"))}"/>`,
       )
       .join("");
     const known =
@@ -176,7 +176,7 @@ if (existsSync(root)) {
       )
       .replace(
         '<div id="root"></div>',
-        `<div id="root"></div><noscript><main><h1>${xml(title)}</h1><p>${xml(noScript)}</p><a href="/sources?lang=${language}">${local("Sources")}</a> · <a href="/methodology?lang=${language}">${local("Méthodologie IA")}</a></main></noscript>`,
+        `<div id="root"></div><noscript><main><h1>${xml(title)}</h1><p>${xml(noScript)}</p><a href="/sources">${local("Sources")}</a> · <a href="/methodology">${local("Méthodologie IA")}</a></main></noscript>`,
       )
       .replace(/<title>.*?<\/title>/, `<title>${xml(title)}</title>`)
       .replace(

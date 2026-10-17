@@ -73,11 +73,8 @@ export async function animeSnapshot(key: string): Promise<Snapshot> {
 export const languageURL = (
   origin: string,
   path: string,
-  language: ContentLanguage,
-) =>
-  origin.replace(/\/$/, "") +
-  path +
-  (language === "fr" ? "" : "?lang=" + language);
+  _language: ContentLanguage,
+) => origin.replace(/\/$/, "") + path;
 const copy = {
   fr: {
     title: (title: string) =>

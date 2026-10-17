@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { escapeHTML, renderAnimeSEO } from "../server/seo";
+import { escapeHTML, languageURL, renderAnimeSEO } from "../server/seo";
 import { statistics } from "../src/shared/analytics";
 import { anime, review } from "./fixtures";
 function snapshot() {
@@ -44,7 +44,17 @@ it("renders real source content in HTML and safe JSON without relying on JavaScr
   expect(page.head).toContain('"@type":"TVSeries"');
   expect(page.head).not.toContain("AggregateRating");
   expect(page.bootstrap).not.toContain("<script>alert");
-  expect(page.canonical).toContain("?lang=en");
+  expect(page.canonical).toBe(
+    "https://aniworth.example.invalid/anime/tenrai:1",
+  );
+});
+it("uses one canonical URL for the English-only public site", () => {
+  expect(languageURL("https://aniworth.example.invalid/", "/", "en")).toBe(
+    "https://aniworth.example.invalid/",
+  );
+  expect(
+    languageURL("https://aniworth.example.invalid", "/discover", "en"),
+  ).not.toContain("?lang=");
 });
 it("does not index an untranslated language variant or a thin page", () => {
   const page = renderAnimeSEO(
