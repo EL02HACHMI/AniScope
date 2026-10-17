@@ -128,13 +128,13 @@ if (existsSync(root)) {
       }
     }
     const titles: Record<string, string> = {
-      "/": local("AniWorth — Cet anime vaut-il votre temps ?"),
-      "/discover": local("Explorer les anime — AniWorth"),
-      "/about": local("À propos") + " — AniWorth",
-      "/sources": local("Sources et état du service") + " — AniWorth",
-      "/methodology": local("Méthodologie IA") + " — AniWorth",
-      "/privacy": local("Politique de confidentialité") + " — AniWorth",
-      "/terms": local("Conditions d’utilisation") + " — AniWorth",
+      "/": "Anime recommendations and honest reviews — AniWorth",
+      "/discover": "Discover anime by genre, story and rating — AniWorth",
+      "/about": "About AniWorth — Anime recommendations with context",
+      "/sources": "Anime data sources and service status — AniWorth",
+      "/methodology": "How AniWorth evaluates anime — Methodology",
+      "/privacy": "Privacy policy — AniWorth",
+      "/terms": "Terms of use — AniWorth",
     };
     const title = titles[path] || "AniWorth";
     const indexable = [
@@ -144,9 +144,23 @@ if (existsSync(root)) {
       "/sources",
       "/methodology",
     ].includes(path);
-    const description = local(
-      "Explorez les avis du public, découvrez des notes sourcées et trouvez votre prochain anime.",
-    );
+    const descriptions: Record<string, string> = {
+      "/":
+        "Find your next anime with sourced ratings, real audience reviews and clear context before you decide what to watch.",
+      "/discover":
+        "Search anime by title, genre, story and rating, then compare sourced audience perspectives on AniWorth.",
+      "/about":
+        "AniWorth helps you decide whether an anime is worth your time using transparent sources and audience context.",
+      "/sources":
+        "See where AniWorth anime ratings, reviews and catalogue information come from, including current data limits.",
+      "/methodology":
+        "Learn how AniWorth combines catalogue data and audience reviews without presenting estimates as real history.",
+      "/privacy": "Read the AniWorth privacy policy.",
+      "/terms": "Read the AniWorth terms of use.",
+    };
+    const description =
+      descriptions[path] ||
+      "Explore anime recommendations, sourced ratings and audience reviews on AniWorth.";
     const noScript = local(
       "AniWorth présente des notes identifiées par source, des avis accessibles et des analyses limitées à leur échantillon. Aucun avis ni score n’est inventé. Activez JavaScript pour rechercher et explorer les anime.",
     );
@@ -163,7 +177,7 @@ if (existsSync(root)) {
     if (!known) reply.code(404);
     const structuredData =
       path === "/"
-        ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "AniWorth", url: pageUrl, inLanguage: language }).replace(/</g, "\\u003c")}</script>`
+        ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "AniWorth", url: pageUrl, inLanguage: language, potentialAction: { "@type": "SearchAction", target: `${env.PUBLIC_URL}/discover?q={search_term_string}`, "query-input": "required name=search_term_string" } }).replace(/</g, "\\u003c")}</script>`
         : "";
     html = html
       .replace(

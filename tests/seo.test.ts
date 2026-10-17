@@ -42,10 +42,13 @@ it("renders real source content in HTML and safe JSON without relying on JavaScr
   expect(page.html).toContain(review.text!);
   expect(page.html).toContain("&lt;script&gt;");
   expect(page.head).toContain('"@type":"TVSeries"');
+  expect(page.title).toContain("Sci-Fi anime series review");
+  expect(page.description).toContain("Should you watch");
+  expect(page.head).toContain("anime recommendations");
   expect(page.head).not.toContain("AggregateRating");
   expect(page.bootstrap).not.toContain("<script>alert");
   expect(page.canonical).toBe(
-    "https://aniworth.example.invalid/anime/tenrai:1",
+    "https://aniworth.example.invalid/anime/anilist:1",
   );
 });
 it("uses one canonical URL for the English-only public site", () => {

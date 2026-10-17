@@ -150,6 +150,25 @@ export function renderAnimeSEO(
   const language = content.language,
     c = copy[language],
     e = escapeHTML;
+  const genres = anime.genres.filter(Boolean).slice(0, 2);
+  const genrePhrase =
+    genres.length === 2
+      ? `${genres[0]} and ${genres[1]}`
+      : (genres[0] || "story-driven");
+  const formatPhrase =
+    anime.format === "MOVIE"
+      ? "anime movie"
+      : anime.format === "TV" || anime.format === "TV_SHORT"
+        ? "anime series"
+        : "anime";
+  const seoTitle =
+    language === "en"
+      ? `${content.title}: ${genrePhrase} ${formatPhrase} review — AniWorth`
+      : c.title(content.title);
+  const seoDescription =
+    language === "en"
+      ? `Should you watch ${content.title}? Explore its ${genrePhrase.toLowerCase()} story, audience ratings, sourced anime reviews and similar titles before you decide.`
+      : c.description(content.title);
   const path = "/anime/" + anime.id,
     canonical = languageURL(origin, path, language);
   const indexable =
@@ -174,9 +193,15 @@ export function renderAnimeSEO(
         "@type": "WebPage",
         "@id": canonical,
         url: canonical,
-        name: c.title(content.title),
-        description: c.description(content.title),
+        name: seoTitle,
+        description: seoDescription,
         inLanguage: language,
+        keywords: [
+          `${content.title} review`,
+          `should I watch ${content.title}`,
+          `${genrePhrase} anime`,
+          "anime recommendations",
+        ],
         mainEntity: {
           "@type":
             anime.format === "MOVIE"
@@ -213,8 +238,8 @@ export function renderAnimeSEO(
   };
   // No AggregateRating/Review rich-result claims for republished third-party ratings.
   return {
-    title: c.title(content.title),
-    description: c.description(content.title),
+    title: seoTitle,
+    description: seoDescription,
     canonical,
     indexable,
     html,
