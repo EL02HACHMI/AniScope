@@ -131,7 +131,7 @@ export function tr(message: string, values?: unknown[]): string {
     "Slice of Life": "Tranche de vie",
     Sports: "Sport",
     Supernatural: "Surnaturel",
-    "Award Winning": "Primé",
+    "Award Winning": "Award-Winning",
     MOVIE: "Film",
     TV_SHORT: "Série courte",
     SPECIAL: "Épisode spécial",

@@ -65,10 +65,11 @@ it("deduplicates by text and links, excludes identified spoilers and preserves u
   const result = prepareEditorialSample(sample, true);
   expect(result.reviews.map((r) => r.id)).toEqual([
     editorialReviews[0].id,
+    editorialReviews[2].id,
     editorialReviews[3].id,
   ]);
   expect(result.duplicates).toBe(2);
-  expect(result.excludedSpoilers).toBe(1);
+  expect(result.excludedSpoilers).toBe(0);
   expect(prepareEditorialSample(sample, false).reviews).toHaveLength(3);
 });
 it("only computes time from observed complete duration fields", () => {

@@ -81,7 +81,7 @@ function Suggestions() {
   }
   return (
     <section className="home-discovery-tool" aria-labelledby="home-suggestions-title">
-      <div className="eyebrow">{tr("VOTRE PROCHAINE HISTOIRE")}</div>
+      <div className="eyebrow">{tr("YOUR NEXT STORY")}</div>
       <h2 id="home-suggestions-title">{tr("Décrivez l’anime que vous voulez voir")}</h2>
       <p>{tr("Écrivez une ambiance, des genres ou une histoire : AniWorth vous propose des pistes avec leur synopsis.")}</p>
       <form className="home-prompt-form" onSubmit={submit}>

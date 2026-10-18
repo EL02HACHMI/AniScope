@@ -1209,6 +1209,31 @@ header {
   font-size: 13px;
   line-height: 1.9;
 }
+.live-activity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #31c48d66;
+  border-radius: 0.7rem;
+  color: #b8f5d9;
+  background: #0d8a5b1c;
+  font-size: 0.82rem;
+}
+.live-activity-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #31c48d;
+  box-shadow: 0 0 0 0.2rem #31c48d33;
+}
+.live-activity small {
+  flex-basis: 100%;
+  color: #9dc7b2;
+}
+
 .review-footer {
   display: flex;
   gap: 20px;

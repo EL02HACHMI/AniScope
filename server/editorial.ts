@@ -8,7 +8,11 @@ import {
   type Verdict,
 } from "../src/shared/editorial.js";
 import type { Anime, Review } from "../src/shared/types.js";
-import { arbitrateReviews, type ArbitrationResult } from "../src/shared/arbitration.js";
+import {
+  arbitrateReviews,
+  extractPositionedClaims,
+  type ArbitrationResult,
+} from "../src/shared/arbitration.js";
 import { aiConfigured, requestAI } from "./ai.js";
 import { analyzeLocally } from "./local-ai.js";
 import { env } from "./config.js";
@@ -34,16 +38,12 @@ const emptyDraft = (): EditorialDraft => ({
 
 export function prepareEditorialSample(
   reviews: Review[],
-  hideSpoilers: boolean,
+  _hideSpoilers: boolean,
 ) {
   const seen = new Set<string>();
-  let duplicates = 0,
-    excludedSpoilers = 0;
+  let duplicates = 0;
+  const excludedSpoilers = 0;
   const unique = reviews.filter((review) => {
-    if (hideSpoilers && review.spoiler === true) {
-      excludedSpoilers++;
-      return false;
-    }
     if (!review.text || review.text.trim().length < 30) return false;
     const keys = [
       "id:" + review.id,
@@ -226,6 +226,25 @@ export async function analyzeEditorial(
   const prepared = prepareEditorialSample(reviews, input.hideSpoilers);
   const sample = prepared.reviews;
   const arbitration = arbitrateReviews(anime, sample);
+  const safeText = (review: Review) => {
+    if (!input.hideSpoilers) return review.text || "";
+    const safeClaims = extractPositionedClaims(review, anime).filter(
+      (claim) => claim.visibleByDefault && !claim.evaluatesExternalSegment,
+    );
+    if (review.spoiler === true || safeClaims.length > 0)
+      return safeClaims.map((claim) => claim.causalArgument).join(" ");
+    return review.text || "";
+  };
+  const analysisSample = sample
+    .map((review) => ({ ...review, text: safeText(review) }))
+    .filter((review) => review.text.trim().length >= 30);
+  prepared.excludedSpoilers = sample.reduce(
+    (count, review) =>
+      count +
+      extractPositionedClaims(review, anime).filter((claim) => claim.spoiler)
+        .length,
+    0,
+  );
   const counts = { positive: 0, mixed: 0, negative: 0, unclassified: 0 };
   sample.forEach(
     (review) =>
@@ -321,7 +340,7 @@ export async function analyzeEditorial(
           "AI_DISABLED",
         );
       if (local) {
-        const extraction = await analyzeLocally(sample, input.language);
+        const extraction = await analyzeLocally(analysisSample, input.language);
         const localLabels = {
           fr: {
             positive:
@@ -367,7 +386,7 @@ export async function analyzeEditorial(
             sampleScope:
               "First fetched review page, not a representative population; excerpts may be truncated.",
             arbitration,
-            reviews: sample.map((r) => ({
+            reviews: analysisSample.map((r) => ({
               id: r.id,
               text: r.text!.slice(0, 1800),
               source: r.provider,
@@ -418,9 +437,8 @@ export async function analyzeEditorial(
         rating: r.rating,
         scale: r.scale,
         publishedAt: r.publishedAt,
-        excerpt: r.text!.slice(0, 320),
-        context: r.text!.slice(0, 1800),
-        truncated: r.text!.length > 320,
+        excerpt: safeText(r).slice(0, 320),
+        truncated: safeText(r).length > 320,
         spoiler: r.spoiler ?? null,
       })),
     };

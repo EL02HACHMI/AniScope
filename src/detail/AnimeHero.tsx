@@ -165,6 +165,29 @@ export function AnimeHero({
                 </span>
               )}
             </div>
+            {a.liveActivity && (
+              <div className="live-activity" role="status">
+                <span className="live-activity-dot" aria-hidden="true" />
+                <strong>{tr("Live AniList")}</strong>
+                {a.liveActivity.nextEpisode != null
+                  ? tr("Épisode {0} prévu le {1}", [
+                      number(a.liveActivity.nextEpisode, 0),
+                      new Date(a.liveActivity.airingAt || "").toLocaleString(
+                        intlLocale(),
+                        { dateStyle: "medium", timeStyle: "short" },
+                      ),
+                    ])
+                  : tr("Diffusion en cours")}
+                <small>
+                  {tr("Activité de diffusion · mise à jour {0}", [
+                    new Date(a.liveActivity.collectedAt).toLocaleTimeString(
+                      intlLocale(),
+                      { hour: "2-digit", minute: "2-digit" },
+                    ),
+                  ])}
+                </small>
+              </div>
+            )}
             <WatchGuide key={a.id+language} id={a.id} language={language} verdict={verdict} />
             <AnimeIntroduction
               anime={
