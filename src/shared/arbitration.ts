@@ -19,11 +19,19 @@ export type ClaimPolarity =
 
 export interface PositionedClaim {
   reviewId: string;
+  publishedAnimeId: string;
+  evaluatedAnimeId: string | null;
   axis: ArbitrationAxis;
   polarity: ClaimPolarity;
   causalArgument: string;
   segment: ArbitrationSegment;
   strength: "strong" | "weak";
+  spoiler: boolean;
+  visibleByDefault: boolean;
+  evaluatesExternalSegment: boolean;
+  objectRelevance: number;
+  subjectivityPenalty: number;
+  freshnessFactor: number;
   weight: number;
 }
 
@@ -56,15 +64,15 @@ const axisTerms: Record<ArbitrationAxis, RegExp> = {
   story: /\b(story|plot|writing|narrative|storytelling|intrigue|histoire|scénario|récit|écriture)\b/iu,
   animation: /\b(animation|visuals?|art(?:work|style)?|drawings?|sakuga|visuels?)\b/iu,
   audio: /\b(audio|sound|music|ost|soundtrack|voice acting|voices?|musique|son|doublage)\b/iu,
-  characters: /\b(character|cast|development|protagonist|relationships?|personnages?|relations?)\b/iu,
+  characters: /\b(characters?|cast|development|protagonist|relationships?|personnages?|relations?)\b/iu,
   pacing: /\b(pacing|slow|fast|rhythm|tempo|dragging|rythme|lent(?:eur)?|rapide)\b/iu,
-  themes: /\b(theme|thematic|meaning|message|themes?|thèmes?|symbolism)\b/iu,
+  themes: /\b(theme|thematic|meaning|message|themes?|thèmes?|symbolism|racism|racial|class|war story|waifu[- ]?bait)\b/iu,
   CG: /\b(cg|cgi|3d|computer graphics|computer-generated)\b/iu,
 };
 const positiveWords =
-  /\b(great|excellent|amazing|strong|brilliant|compelling|beautiful|best|works|effective|masterpiece|excellent|réussi|magnifique|captivant|fort|brillant|chef-d'œuvre)\b/iu;
+  /\b(great|excellent|amazing|strong|brilliant|compelling|beautiful|best|works|effective|masterpiece|love|deep|réussi|magnifique|captivant|fort|brillant|chef-d'œuvre|profond)\b/iu;
 const negativeWords =
-  /\b(weak|bad|poor|terrible|boring|predictable|messy|fails?|ruined|disappointing|waste|faible|mauvais|ennuyeux|prévisible|raté|décevant|gâché)\b/iu;
+  /\b(weak|bad|poor|terrible|boring|predictable|messy|fails?|ruined|disappointing|waste|bland|shallow|illogical|abysmal|paper[- ]thin|faible|mauvais|ennuyeux|prévisible|raté|décevant|gâché|superficiel)\b/iu;
 const concessionWords = /\b(but|however|although|though|yet|mais|cependant|pourtant|malgré)\b/iu;
 
 function segmentFor(text: string): ArbitrationSegment {
@@ -74,6 +82,43 @@ function segmentFor(text: string): ArbitrationSegment {
     return "S1";
   if (/\b(film|movie|long[- ]?métrage)\b/iu.test(text)) return "film";
   return "global";
+}
+
+function segmentsFor(text: string): ArbitrationSegment[] {
+  const mentionsBoth = /\b(part|partie|season|saison)\s*(1|i|one|un|une)\b[\s\S]{0,120}\b(part|partie|season|saison)\s*(2|ii|two|deux)\b/iu.test(text) ||
+    /\b(part|partie|season|saison)\s*(2|ii|two|deux)\b[\s\S]{0,120}\b(part|partie|season|saison)\s*(1|i|one|un|une)\b/iu.test(text);
+  const explicitScoreForBoth =
+    /\b(part|partie|season|saison)\s*(1|i|one|un|une)\b[\s\S]{0,40}\b\d{1,2}\/10\b[\s\S]{0,100}\b(part|partie|season|saison)\s*(2|ii|two|deux)\b[\s\S]{0,40}\b\d{1,2}\/10\b/iu.test(text);
+  if (mentionsBoth && !explicitScoreForBoth && /\b(unlike|contrary|compared|same as|than|from|contrairement|comparé)\b/iu.test(text))
+    return ["S2"];
+  const segments = new Set<ArbitrationSegment>();
+  if (/\b(part|partie|season|saison|cour|cours?)\s*(1|i|one|un|une)\b|\b(first|premi(?:ère|ere))\s+(part|season|saison)\b/iu.test(text))
+    segments.add("S1");
+  if (/\b(part|partie|season|saison|cour|cours?)\s*(2|ii|two|deux)\b|\b(second|deuxième)\s+(part|season|saison)\b/iu.test(text))
+    segments.add("S2");
+  if (/\b(film|movie|long[- ]?métrage)\b/iu.test(text)) segments.add("film");
+  return segments.size ? [...segments] : [segmentFor(text)];
+}
+
+function isSpoiler(text: string) {
+  return /\b(spoiler|major spoiler|ending|finale|dies|death|reveals?|turns out|identity|meets?|met|rencontre|meurt|révèle|fin)\b/iu.test(text);
+}
+
+function objectRelevance(text: string) {
+  const external = text.match(/\b(eromanga|ousama|demon slayer|naruto|other anime|another show|autre anime)\b/giu)?.length || 0;
+  const sentences = text.split(/(?<=[.!?])\s+/u).filter(Boolean);
+  const externalSentences = sentences.filter((sentence) =>
+    /\b(eromanga|ousama|demon slayer|naruto|other anime|another show|autre anime)\b/iu.test(sentence),
+  ).length;
+  if (externalSentences >= 2 || (sentences.length > 0 && externalSentences / sentences.length >= 0.3))
+    return 0.5;
+  return external ? 0.75 : 1;
+}
+
+function subjectivityPenalty(text: string) {
+  return /\b(for a reason unique to myself|no one shares my issue|only i|just my personal|je suis probablement le seul|probl[eè]me personnel)\b/iu.test(text)
+    ? 0.5
+    : 1;
 }
 
 function intensity(review: Review, sentence: string) {
@@ -95,8 +140,10 @@ function polarity(
     sentence
       .split(/\b(?:but|however|although|though|yet|mais|cependant|pourtant)\b/iu)
       .find((part) => axisTerms[axis].test(part)) || sentence;
-  const positive = positiveWords.test(axisContext) || review.sentiment === "positive";
-  const negative = negativeWords.test(axisContext) || review.sentiment === "negative";
+  const lexicalPositive = positiveWords.test(axisContext);
+  const lexicalNegative = negativeWords.test(axisContext);
+  const positive = lexicalPositive || (!lexicalNegative && review.sentiment === "positive");
+  const negative = lexicalNegative || (!lexicalPositive && review.sentiment === "negative");
   if (positive && negative) {
     if (negativeWords.test(axisContext) && !positiveWords.test(axisContext))
       return "negative-but-conceded";
@@ -113,11 +160,13 @@ function polarity(
   return concessionWords.test(sentence) ? "negative-but-conceded" : "negative";
 }
 
-function reviewWeight(review: Review, anime: Anime, median: number | null) {
+function reviewWeight(review: Review, anime: Anime, median: number | null, text = review.text || "") {
   const utility = Math.max(1, review.helpfulVotes ?? (review.helpful ? 2 : 1));
   const score = review.rating != null && review.scale > 0 ? (review.rating / review.scale) * 10 : null;
   const alignment = score == null || median == null ? 0.75 : Math.max(0.25, 1 - Math.abs(score - median) / 10);
-  return utility * alignment;
+  const length = Math.min(1.5, Math.max(0.75, text.length / 400));
+  const density = Math.min(1.5, 0.75 + (text.match(/\b(because|car|parce que|but|mais|however|cependant)\b/giu)?.length || 0) * 0.15);
+  return utility * alignment * length * density * objectRelevance(text) * subjectivityPenalty(text);
 }
 
 function median(values: number[]) {
@@ -140,34 +189,79 @@ export function extractPositionedClaims(review: Review, anime: Anime): Positione
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence.length >= 18);
   const medianScore = voterMedian(anime);
+  const reviewRelevance = objectRelevance(review.text);
+  const reviewSubjectivity = subjectivityPenalty(review.text);
   return sentences.flatMap((sentence) => {
     const axes = ARBITRATION_AXES.filter((axis) => axisTerms[axis].test(sentence));
     if (!axes.length) return [];
-    return axes.map((axis) => ({
-      reviewId: review.id,
-      axis,
-      polarity: polarity(review, sentence, axis),
-      causalArgument: sentence.slice(0, 500),
-      segment: segmentFor(sentence),
-      strength: intensity(review, sentence),
-      weight: reviewWeight(review, anime, medianScore),
-    }));
+    const segments = segmentsFor(sentence);
+    return axes.flatMap((axis) =>
+      segments.map((segment) => {
+        const spoiler = isSpoiler(sentence);
+        return {
+          reviewId: review.id,
+          publishedAnimeId: review.animeId,
+          evaluatedAnimeId: review.evaluatedAnimeId ?? null,
+          axis,
+          polarity: polarity(review, sentence, axis),
+          causalArgument: sentence.slice(0, 500),
+          segment,
+          strength: intensity(review, sentence),
+          spoiler,
+          visibleByDefault: !spoiler,
+          evaluatesExternalSegment:
+            review.evaluatedAnimeId != null &&
+            review.evaluatedAnimeId !== review.animeId,
+          objectRelevance: reviewRelevance,
+          subjectivityPenalty: reviewSubjectivity,
+          freshnessFactor: 1,
+          weight: reviewWeight(review, anime, medianScore),
+        };
+      }),
+    );
   });
 }
 
 export function arbitrateReviews(anime: Anime, reviews: Review[]): ArbitrationResult {
   const medianVoterScore = voterMedian(anime);
   const claims = reviews.flatMap((review) => extractPositionedClaims(review, anime));
-  const keys = new Set([...claims.map((claim) => `${claim.axis}:${claim.segment}`)]);
+  const visibleClaims = claims.filter(
+    (claim) => claim.visibleByDefault && !claim.evaluatesExternalSegment,
+  );
+  const claimsByCell = new Map<string, PositionedClaim[]>();
+  for (const claim of visibleClaims) {
+    const key = `${claim.axis}:${claim.segment}`;
+    const rows = claimsByCell.get(key) || [];
+    rows.push(claim);
+    claimsByCell.set(key, rows);
+  }
+  for (const rows of claimsByCell.values()) {
+    const dates = rows.map((claim) => {
+      const review = reviews.find((item) => item.id === claim.reviewId);
+      return review?.publishedAt ? Date.parse(review.publishedAt) : NaN;
+    }).filter(Number.isFinite);
+    const oldest = dates.length ? Math.min(...dates) : 0;
+    const newest = dates.length ? Math.max(...dates) : 0;
+    for (const claim of rows) {
+      const date = reviews.find((review) => review.id === claim.reviewId)?.publishedAt;
+      const timestamp = date ? Date.parse(date) : NaN;
+      claim.freshnessFactor =
+        Number.isFinite(timestamp) && newest > oldest
+          ? 0.85 + ((timestamp - oldest) / (newest - oldest)) * 0.15
+          : 1;
+      claim.weight *= claim.freshnessFactor;
+    }
+  }
+  const keys = new Set([...visibleClaims.map((claim) => `${claim.axis}:${claim.segment}`)]);
   const cells: ArbitrationCell[] = [...keys].map((key) => {
     const [axis, segment] = key.split(":") as [ArbitrationAxis, ArbitrationSegment];
-    const rows = claims.filter((claim) => claim.axis === axis && claim.segment === segment);
+    const rows = visibleClaims.filter((claim) => claim.axis === axis && claim.segment === segment);
     const positiveIntensity = rows
       .filter((claim) => claim.polarity.startsWith("positive"))
-      .reduce((sum, claim) => sum + claim.weight * (claim.strength === "strong" ? 2 : 1), 0);
+      .reduce((sum, claim) => sum + claim.weight * (claim.polarity === "positive-but-minimized" ? 0.35 : 1) * (claim.strength === "strong" ? 2 : 1), 0);
     const negativeIntensity = rows
       .filter((claim) => claim.polarity.startsWith("negative"))
-      .reduce((sum, claim) => sum + claim.weight * (claim.strength === "strong" ? 2 : 1), 0);
+      .reduce((sum, claim) => sum + claim.weight * (claim.polarity === "negative-but-conceded" ? 0.35 : 1) * (claim.strength === "strong" ? 2 : 1), 0);
     const status: ArbitrationCell["status"] =
       positiveIntensity > 0 && negativeIntensity > 0
         ? "DIVISIVE"

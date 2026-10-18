@@ -128,7 +128,6 @@ export interface EditorialResult extends EditorialDraft {
     "id" | "author" | "provider" | "url" | "rating" | "scale" | "publishedAt"
   > & {
     excerpt: string;
-    context?: string;
     truncated: boolean;
     spoiler: boolean | null;
   })[];

@@ -46,6 +46,9 @@ export const env = z
     PROVIDER_TIMEOUT_MS: z.coerce.number().min(100).max(30000).default(12000),
     ANILIST_MIN_INTERVAL_MS: z.coerce.number().min(2100).default(2100),
     MAL_MIN_INTERVAL_MS: z.coerce.number().min(1000).default(1200),
+    CACHE_TTL_AGGREGATES_SECONDS: z.coerce.number().int().min(3600).default(86400),
+    CACHE_TTL_REVIEWS_SECONDS: z.coerce.number().int().min(3600).default(3600),
+    CACHE_TTL_LIVE_SECONDS: z.coerce.number().int().min(60).default(300),
     AI_PROVIDER: z
       .enum(["disabled", "local", "openai-compatible", "ollama"])
       .default("local"),

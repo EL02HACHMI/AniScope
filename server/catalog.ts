@@ -98,6 +98,15 @@ export async function detail(key: string) {
   const { provider, id } = parseId(key);
   const anime = await provider.detail(id);
   const warnings: string[] = [];
+  if (provider.name === "anilist" && anime.scores.length === 0 && anime.malId) {
+    try {
+      const fallback = await jikan.detail(anime.malId);
+      anime.scores.push(...fallback.scores);
+      if (!anime.distribution.length) anime.distribution = fallback.distribution;
+    } catch {
+      warnings.push("Note de secours Jikan temporairement indisponible.");
+    }
+  }
   if (
     provider.name === "anilist" &&
     anime.malId &&

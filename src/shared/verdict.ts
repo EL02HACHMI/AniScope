@@ -29,14 +29,22 @@ export function generateVerdict(
       review.sentiment === "negative",
   );
   const arbitration = arbitrateReviews(anime, reviews);
-  const positiveReviews = classified.filter(
-    (review) => review.sentiment === "positive",
-  ).length;
-  const consensus = classified.length
-    ? positiveReviews / classified.length
-    : null;
+  const totalDistributionVotes = anime.distribution.reduce(
+    (sum, row) => sum + Math.max(0, row.count),
+    0,
+  );
+  const consensus =
+    totalDistributionVotes > 0
+      ? anime.distribution
+          .filter((row) => row.score >= 7)
+          .reduce((sum, row) => sum + Math.max(0, row.count), 0) /
+        totalDistributionVotes
+      : null;
   const hasEvidence =
-    normalizedScore !== null && score?.votes != null && classified.length > 0;
+    normalizedScore !== null &&
+    score?.votes != null &&
+    consensus !== null &&
+    classified.length > 0;
 
   let kind: VerdictKind = arbitration.divisiveCells.length ? "MIXED" : "MIXED";
   if (
@@ -50,7 +58,7 @@ export function generateVerdict(
     score.votes! >= 100000
   )
     kind = "MUST_WATCH";
-  else if (hasEvidence && normalizedScore >= 7.5 && consensus! >= 0.6)
+  else if (hasEvidence && normalizedScore >= 7.5 && consensus! >= 0.5)
     kind = "WORTH_WATCHING";
   else if (normalizedScore !== null && normalizedScore < 6) kind = "SKIP";
 
@@ -72,9 +80,9 @@ export function generateVerdict(
           ? "Watch it: the audience response is clearly positive, even if this is not a flawless masterpiece."
           : kind === "SKIP"
             ? "Skip it: the available audience response is too weak to justify your time."
-            : consensus! >= 0.75
+            : consensus !== null && consensus >= 0.75
               ? "Most classified reviews recommend it: watch it unless you actively dislike its core genre."
-              : consensus! <= 0.35
+              : consensus !== null && consensus <= 0.35
                 ? "The audience is mostly critical. Skip it unless its premise is exactly what you want."
                 : "Do not call this a must-watch: the audience is split, and it has not earned an unconditional recommendation.";
   const warning =
@@ -108,7 +116,7 @@ export function generateVerdict(
               : "À essayer prudemment",
     reason,
     warning,
-    confidence: consensus,
+    confidence: classified.length > 0 ? consensus : null,
     score: normalizedScore,
     votes: score?.votes ?? null,
   };

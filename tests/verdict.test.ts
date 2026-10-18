@@ -42,7 +42,7 @@ describe("generateVerdict", () => {
       ],
     );
     expect(result.kind).toBe("MUST_WATCH");
-    expect(result.confidence).toBe(0.75);
+    expect(result.confidence).toBe(1);
   });
 
   it("does not claim disagreement merely because a score threshold is not reached", () => {

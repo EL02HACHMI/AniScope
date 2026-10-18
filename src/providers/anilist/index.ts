@@ -6,8 +6,8 @@ import type {
   SearchInput,
 } from "../../shared/types.js";
 import { env } from "../../../server/config.js";
-import { AppError, cached, plain, Remote } from "../../../server/lib.js";
-const fields = `id idMal title { romaji english native } synonyms coverImage { large } bannerImage description(asHtml:false) genres seasonYear format status averageScore popularity siteUrl stats { scoreDistribution { score amount } }`;
+import { AppError, cachedFor, plain, Remote } from "../../../server/lib.js";
+const fields = `id idMal title { romaji english native } synonyms coverImage { large } bannerImage description(asHtml:false) genres seasonYear format status averageScore meanScore popularity episodes siteUrl nextAiringEpisode { airingAt timeUntilAiring episode } stats { scoreDistribution { score amount } }`;
 const remote = new Remote(env.ANILIST_MIN_INTERVAL_MS);
 export function mapAniList(m: any): Anime {
   m = validateRemote(aniListAnimeSchema, m);
@@ -51,6 +51,16 @@ export function mapAniList(m: any): Anime {
       score: x.score / 10,
       count: x.amount,
     })),
+    liveActivity: m.nextAiringEpisode
+      ? {
+          provider: "anilist",
+          status: m.status || "UNKNOWN",
+          nextEpisode: m.nextAiringEpisode.episode,
+          airingAt: new Date(m.nextAiringEpisode.airingAt * 1000).toISOString(),
+          timeUntilAiring: m.nextAiringEpisode.timeUntilAiring,
+          collectedAt: new Date().toISOString(),
+        }
+      : undefined,
   };
 }
 async function query(q: string, variables: Record<string, unknown>) {
@@ -60,7 +70,10 @@ async function query(q: string, variables: Record<string, unknown>) {
       "AniList attend une autorisation adaptée à ce service.",
       "PROVIDER_DISABLED",
     );
-  return cached(`anilist:${q}:${JSON.stringify(variables)}`, () =>
+  return cachedFor(
+    `anilist:${q}:${JSON.stringify(variables)}`,
+    q.includes("nextAiringEpisode") ? env.CACHE_TTL_LIVE_SECONDS * 1000 : env.CACHE_TTL_AGGREGATES_SECONDS * 1000,
+    () =>
     remote.json("https://graphql.anilist.co", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -129,7 +142,7 @@ export const anilist: Provider = {
     if (!env.EXTERNAL_REVIEW_TEXT_ALLOWED)
       return { items: [], hasNextPage: false };
     const d = await query(
-      `query($id:Int,$page:Int){Media(id:$id,type:ANIME){reviews(page:$page,perPage:20,sort:CREATED_AT_DESC){pageInfo{hasNextPage}nodes{id user{name}score createdAt siteUrl body(asHtml:false)}}}}`,
+      `query($id:Int,$page:Int){Media(id:$id,type:ANIME){reviews(page:$page,perPage:20,sort:CREATED_AT_DESC){pageInfo{hasNextPage}nodes{id user{name}score rating ratingAmount createdAt siteUrl summary body(asHtml:false)}}}}`,
       { id, page },
     );
     return {
@@ -147,6 +160,8 @@ export const anilist: Provider = {
         collectedAt: new Date().toISOString(),
         url: r.siteUrl,
         text: r.body || null,
+        summary: r.summary || null,
+        helpfulVotes: r.ratingAmount ?? undefined,
         sentiment: "unclassified",
       })),
       hasNextPage: !!d.data.Media?.reviews.pageInfo.hasNextPage,

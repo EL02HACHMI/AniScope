@@ -6,7 +6,7 @@ import type {
   SearchInput,
 } from "../../shared/types.js";
 import { env } from "../../../server/config.js";
-import { AppError, cached, plain, Remote } from "../../../server/lib.js";
+import { AppError, cachedFor, plain, Remote } from "../../../server/lib.js";
 import { validateRemote } from "../validation.js";
 const httpsUrl = z
   .string()
@@ -71,6 +71,11 @@ const jikanReview = z.object({
   is_spoiler: z.boolean().optional(),
   is_preliminary: z.boolean().optional(),
   tags: z.array(z.string()).optional(),
+  reactions: z.object({
+    nice: z.number().int().nonnegative().optional(),
+    love_it: z.number().int().nonnegative().optional(),
+    funny: z.number().int().nonnegative().optional(),
+  }).optional(),
 });
 const scores = z
   .array(
@@ -160,7 +165,10 @@ export function createPublicMALProvider(options: {
       throw new AppError(503, `${label} est désactivé.`, "PROVIDER_DISABLED");
     const url = new URL(options.baseURL + "/" + path);
     url.search = new URLSearchParams(params).toString();
-    return cached(`${name}:${url}`, () =>
+    const layerTtl = path.includes("/reviews")
+      ? env.CACHE_TTL_REVIEWS_SECONDS
+      : env.CACHE_TTL_AGGREGATES_SECONDS;
+    return cachedFor(`${name}:${url}`, layerTtl * 1000, () =>
       remote.json(url.toString(), { headers: { Accept: "application/json" } }),
     );
   }
@@ -317,6 +325,19 @@ export function createPublicMALProvider(options: {
                     : "unclassified"
               : "unclassified",
           helpful: r.tags?.some((tag) => /helpful/i.test(tag)) || undefined,
+          helpfulVotes:
+            (r.reactions?.nice || 0) +
+            (r.reactions?.love_it || 0) +
+            (r.reactions?.funny || 0),
+          utility: {
+            nice: r.reactions?.nice || 0,
+            loveIt: r.reactions?.love_it || 0,
+            funny: r.reactions?.funny || 0,
+            total:
+              (r.reactions?.nice || 0) +
+              (r.reactions?.love_it || 0) +
+              (r.reactions?.funny || 0),
+          },
           sentimentOrigin:
             name === "tenrai" &&
             r.tags?.some((tag) =>

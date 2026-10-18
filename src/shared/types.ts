@@ -37,6 +37,14 @@ export interface Anime {
   updatedAt: string;
   provenance?: DataProvenance;
   distribution: { score: number; count: number }[];
+  liveActivity?: {
+    provider: "anilist";
+    status: string;
+    nextEpisode: number | null;
+    airingAt: string | null;
+    timeUntilAiring: number | null;
+    collectedAt: string;
+  };
   recommendations?: Anime[];
 }
 export interface Review {
@@ -44,6 +52,7 @@ export interface Review {
   provider: Source;
   externalId: string;
   animeId: string;
+  evaluatedAnimeId?: string | null;
   author: string | null;
   rating: number | null;
   scale: number;
@@ -60,6 +69,9 @@ export interface Review {
   confidence?: number;
   helpful?: boolean;
   helpfulVotes?: number;
+  summary?: string | null;
+  utility?: { nice: number; loveIt: number; funny: number; total: number };
+  segment?: "S1" | "S2" | "film" | "global";
   model?: string;
   analyzedAt?: string;
 }

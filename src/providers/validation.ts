@@ -16,6 +16,18 @@ export const aniListAnimeSchema = z
       })
       .refine((t) => !!(t.english || t.romaji || t.native)),
     averageScore: z.number().min(0).max(100).nullable().optional(),
+    meanScore: z.number().min(0).max(100).nullable().optional(),
+    popularity: z.number().int().nonnegative().nullable().optional(),
+    episodes: z.number().int().nonnegative().nullable().optional(),
+    status: optionalText,
+    nextAiringEpisode: z
+      .object({
+        airingAt: z.number().int().positive(),
+        timeUntilAiring: z.number().int().nonnegative(),
+        episode: z.number().int().positive(),
+      })
+      .nullable()
+      .optional(),
     stats: z
       .object({
         scoreDistribution: z

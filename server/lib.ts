@@ -32,20 +32,33 @@ export class Cache<T> {
     this.entries.clear();
   }
 }
-const cache = new Cache<unknown>(env.CACHE_TTL_SECONDS * 1000);
+const ttlCaches = new Map<number, Cache<unknown>>();
 const pending = new Map<string, Promise<unknown>>();
 export async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
-  const hit = cache.get(key);
+  return cachedFor(key, env.CACHE_TTL_SECONDS * 1000, fn);
+}
+export async function cachedFor<T>(
+  key: string,
+  ttl: number,
+  fn: () => Promise<T>,
+): Promise<T> {
+  let scopedCache = ttlCaches.get(ttl);
+  if (!scopedCache) {
+    scopedCache = new Cache<unknown>(ttl, 300);
+    ttlCaches.set(ttl, scopedCache);
+  }
+  const scopedKey = `${ttl}:${key}`;
+  const hit = scopedCache.get(scopedKey);
   if (hit !== undefined) return hit as T;
-  const flight = pending.get(key);
+  const flight = pending.get(scopedKey);
   if (flight) return flight as Promise<T>;
   const p = fn()
     .then((value) => {
-      cache.set(key, value);
+      scopedCache!.set(scopedKey, value);
       return value;
     })
-    .finally(() => pending.delete(key));
-  pending.set(key, p);
+    .finally(() => pending.delete(scopedKey));
+  pending.set(scopedKey, p);
   return p;
 }
 export class Remote {

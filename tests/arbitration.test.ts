@@ -48,4 +48,43 @@ describe("review arbitration", () => {
     const result = arbitrateReviews(anime, reviews);
     expect(result.divisiveCells).toHaveLength(0);
   });
+
+  it("keeps claim-level evidence and exposes all three Eighty Six fractures", () => {
+    const reviews = [
+      review("438327", "Part 2 has excellent characters and beautiful animation, but the story may be lacking, bland and shallow.", "positive", 8),
+      review("491338", "Part 2 has weak characters and disappointing story, while the music is beautiful but does not hit the same as Part 1 thanks to lackluster storytelling.", "negative", 3),
+      review("438336", "Part 1 is 10/10 and Part 2 is 10/10 for the story. LENA AND NOUZEN MET in the story.", "positive", 10),
+      review("438290", "The characters are paper-thin and the CG is abysmal; unlike Eromanga, Ousama and Demon Slayer, this war story is waifu-bait.", "negative", 3),
+      review("438340", "I love that they pointed out racism and the deep messages about class.", "positive", 9),
+    ];
+    const result = arbitrateReviews(
+      { ...anime, id: "tenrai:37210", distribution: [{ score: 8, count: 392085 }] },
+      reviews,
+    );
+    expect(result.divisiveCells).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ axis: "story", segment: "S2" }),
+        expect.objectContaining({ axis: "characters", segment: "S2" }),
+        expect.objectContaining({ axis: "themes", segment: "global" }),
+      ]),
+    );
+    const claims438336 = result.claims.filter((claim) => claim.reviewId.endsWith("438336"));
+    expect(claims438336.some((claim) => claim.axis === "story" && claim.segment === "S1" && !claim.spoiler)).toBe(true);
+    expect(claims438336.some((claim) => claim.axis === "story" && claim.segment === "S2" && !claim.spoiler)).toBe(true);
+    expect(claims438336.some((claim) => claim.spoiler)).toBe(true);
+    expect(result.claims.find((claim) => claim.reviewId.endsWith("438290"))?.objectRelevance).toBe(0.5);
+    expect(generateVerdict(
+      { ...anime, id: "tenrai:37210", scores: [{ ...anime.scores[0], value: 9, scale: 10, votes: 392085 }], distribution: [{ score: 8, count: 392085 }] },
+      reviews,
+    ).title).toBe("⚖️ ANIME QUI DIVISE");
+  });
+
+  it("keeps an evaluated external segment for provenance without counting it on the source fiche", () => {
+    const external = review("external", "Part 2 has excellent story and characters.", "positive", 9);
+    external.evaluatedAnimeId = "anilist:other";
+    const result = arbitrateReviews(anime, [external]);
+    expect(result.claims.every((claim) => claim.evaluatedAnimeId === "anilist:other")).toBe(true);
+    expect(result.claims.every((claim) => claim.evaluatesExternalSegment)).toBe(true);
+    expect(result.cells).toHaveLength(0);
+  });
 });
