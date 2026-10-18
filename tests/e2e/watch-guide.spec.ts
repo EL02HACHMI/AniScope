@@ -90,13 +90,10 @@ for (const state of ["success", "quota", "outage"] as const) {
       await expect(card.locator(".watch-guide-reasons")).toHaveCount(0);
     } else {
       await expect(card).toContainText(explanation.summary!.text);
-      await expect(card).toContainText("Why give it a try");
-      await expect(card).toContainText("What could put you off");
-      await expect(card).toContainText("8 distinct reviews");
-      await card.locator(".watch-guide-evidence summary").first().click();
-      await expect(
-        card.locator(".watch-guide-evidence a").first(),
-      ).toHaveAttribute("href", review.url!);
+      await expect(card.locator(".watch-guide-evidence")).toHaveCount(0);
+      await card.locator(".verdict-toggle").click();
+      await expect(card).toContainText("Strengths");
+      await expect(card).toContainText("Weaknesses");
       if (state === "quota") {
         await card.locator(".watch-guide-method summary").click();
         await expect(card).toContainText(
@@ -104,6 +101,7 @@ for (const state of ["success", "quota", "outage"] as const) {
         );
       }
     }
+    await page.getByRole("button",{name:"Read audience reviews",exact:true}).click();
     await page.locator(".pager").getByRole("button", { name: "Next" }).click();
     await expect(page.locator(".pager")).toContainText("Page 2");
     expect(calls).toBe(1);

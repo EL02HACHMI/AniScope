@@ -8,6 +8,7 @@ export default defineConfig({
       ANILIST_ENABLED: "false",
       MAL_ENABLED: "false",
       JIKAN_ENABLED: "false",
+      KITSU_ENABLED: "false",
       TENRAI_ENABLED: "false",
       AUTH_ENABLED: "false",
       CATALOG_ONLY: "false",

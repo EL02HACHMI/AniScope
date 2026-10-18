@@ -1,0 +1,133 @@
+{
+  "date": "2026-10-18",
+  "baseCommit": "69578bc773daa19b96ceee8f9ae433d300462e21",
+  "scope": [
+    "home roulette",
+    "direct spoiler-free editorial tone"
+  ],
+  "checks": {
+    "typecheck": "passed",
+    "lint": "passed",
+    "productionBuild": "passed",
+    "unit": {
+      "passed": 123,
+      "skippedDatabase": 6,
+      "network": "mocked"
+    },
+    "chromium": {
+      "passed": 7,
+      "network": "mocked",
+      "normalAnimation": true,
+      "reducedMotion": true
+    },
+    "liveCatalogue": {
+      "checkedAt": "2026-10-18T08:24:03.598Z",
+      "mode": "Real local HTTP and Chromium with current source; live Tenrai catalogue; no API interception, auth or paid AI",
+      "httpStatus": 200,
+      "candidates": [
+        {
+          "id": "tenrai:38524",
+          "title": "Attack on Titan Season 3 Part 2",
+          "genres": [
+            "Action",
+            "Drama",
+            "Suspense"
+          ],
+          "episodes": 10,
+          "score": 9.05
+        },
+        {
+          "id": "tenrai:15417",
+          "title": "Gintama: Enchousen",
+          "genres": [
+            "Action",
+            "Comedy",
+            "Sci-Fi"
+          ],
+          "episodes": 13,
+          "score": 9.02
+        },
+        {
+          "id": "tenrai:60636",
+          "title": "Bleach: Thousand-Year Blood War - The Calamity",
+          "genres": [
+            "Action",
+            "Adventure",
+            "Supernatural"
+          ],
+          "episodes": 10,
+          "score": 9
+        },
+        {
+          "id": "tenrai:34096",
+          "title": "Gintama Season 5",
+          "genres": [
+            "Action",
+            "Comedy",
+            "Sci-Fi"
+          ],
+          "episodes": 12,
+          "score": 8.98
+        },
+        {
+          "id": "tenrai:41467",
+          "title": "Bleach: Thousand-Year Blood War",
+          "genres": [
+            "Action",
+            "Adventure",
+            "Supernatural"
+          ],
+          "episodes": 13,
+          "score": 8.97
+        },
+        {
+          "id": "tenrai:37491",
+          "title": "Gintama. Silver Soul Arc - Second Half War",
+          "genres": [
+            "Action",
+            "Comedy",
+            "Sci-Fi"
+          ],
+          "episodes": 14,
+          "score": 8.88
+        },
+        {
+          "id": "tenrai:40682",
+          "title": "Kingdom Season 3",
+          "genres": [
+            "Action"
+          ],
+          "episodes": 26,
+          "score": 8.85
+        },
+        {
+          "id": "tenrai:49387",
+          "title": "Vinland Saga Season 2",
+          "genres": [
+            "Action",
+            "Adventure",
+            "Drama"
+          ],
+          "episodes": 24,
+          "score": 8.83
+        }
+      ],
+      "considered": 24,
+      "partial": false,
+      "winner": "Bleach: Thousand-Year Blood War",
+      "winnerLink": "/anime/tenrai:41467",
+      "winnerInCandidates": true,
+      "mobileFits": true,
+      "browserErrors": []
+    }
+  },
+  "authAdded": false,
+  "watchedHistoryAdded": false,
+  "guestPreferences": "local device only",
+  "randomSelection": "uniform crypto.getRandomValues; animation points to selected candidate",
+  "limits": [
+    "Shortlist from fetched catalogue pages, not exhaustive search of every anime",
+    "No production deployment performed",
+    "Future authentication/watch history still needs integration"
+  ]
+}

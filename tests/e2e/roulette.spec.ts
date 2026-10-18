@@ -1,0 +1,163 @@
+import { test, expect } from "./harness";
+import { anime } from "../fixtures";
+
+const contenders = Array.from({ length: 8 }, (_, index) => ({
+  ...anime,
+  id: `tenrai:${index + 100}`,
+  malId: index + 100,
+  title: `TEST PICK ${index + 1}`,
+  genres: ["Action"],
+  episodes: 12,
+}));
+async function start(page: import("@playwright/test").Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Find my next anime" }).click();
+  const dialog = page.locator(".roulette-dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Action", exact: true }).click();
+  await dialog.getByRole("button", { name: "Continue", exact: true }).click();
+  await dialog.getByRole("button", { name: "Series", exact: true }).click();
+  await dialog
+    .getByRole("button", { name: "Up to 26 episodes", exact: true })
+    .click();
+  await dialog.getByRole("button", { name: "Continue", exact: true }).click();
+  await dialog.getByRole("button", { name: "The highest rated" }).click();
+  return dialog;
+}
+test("mobile quiz uses real response candidates, reduced motion, remembered tastes and rerolls", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    Object.defineProperty(window.crypto, "getRandomValues", {
+      value: (array: Uint32Array) => {
+        array.fill(0);
+        return array;
+      },
+    }),
+  );
+  const requests: unknown[] = [];
+  await page.route("**/api/v1/roulette", (route) => {
+    requests.push(route.request().postDataJSON());
+    return route.fulfill({
+      json: { items: contenders, considered: 48, partial: false },
+    });
+  });
+  const dialog = await start(page);
+  await dialog.screenshot({
+    path: ".local/review-decision/roulette-quiz-mobile.png",
+    animations: "disabled",
+  });
+  await dialog.getByRole("button", { name: "Let fate choose" }).click();
+  await expect(dialog.locator(".roulette-winner h3")).toHaveText("TEST PICK 1");
+  await dialog.screenshot({
+    path: ".local/review-decision/roulette-result-mobile.png",
+    animations: "disabled",
+  });
+  expect(requests).toEqual([
+    {
+      genres: ["Action"],
+      format: "series",
+      length: "short",
+      priority: "score",
+      excludeIds: [],
+    },
+  ]);
+  await expect(
+    dialog.getByRole("link", { name: "Is it worth my time?" }),
+  ).toHaveAttribute("href", "/anime/tenrai:100");
+  await dialog.getByRole("button", { name: "Give me another pick" }).click();
+  await expect(dialog.locator(".roulette-winner h3")).toHaveText("TEST PICK 2");
+  expect(requests).toHaveLength(1);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await dialog.getByRole("button", { name: "Close anime roulette" }).click();
+  await page.getByRole("button", { name: "Find my next anime" }).click();
+  await page.getByRole("button", { name: "Change my taste" }).click();
+  await expect(
+    page.getByRole("button", { name: "Action", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+test("desktop wheel rotates then lands on the exact selected segment", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window.crypto, "getRandomValues", {
+      value: (array: Uint32Array) => {
+        array.fill(0);
+        return array;
+      },
+    }),
+  );
+  await page.route("**/api/v1/roulette", (route) =>
+    route.fulfill({
+      json: { items: contenders, considered: 48, partial: false },
+    }),
+  );
+  const dialog = await start(page);
+  await dialog.screenshot({
+    path: ".local/review-decision/roulette-quiz-desktop.png",
+    animations: "disabled",
+  });
+  await dialog.getByRole("button", { name: "Let fate choose" }).click();
+  await expect(dialog.locator(".roulette-wheel-frame")).toHaveClass(
+    /is-spinning/,
+  );
+  const before = await dialog
+    .locator(".roulette-disk")
+    .evaluate((el) => getComputedStyle(el).transform);
+  await page.waitForTimeout(350);
+  const after = await dialog
+    .locator(".roulette-disk")
+    .evaluate((el) => getComputedStyle(el).transform);
+  expect(after).not.toBe(before);
+  await expect(dialog.locator(".roulette-winner h3")).toHaveText(
+    "TEST PICK 1",
+    { timeout: 8000 },
+  );
+  const degrees = await dialog
+    .locator(".roulette-disk")
+    .evaluate((el) =>
+      Number(
+        (el as HTMLElement).style.transform.match(
+          /rotate\(([-\d.]+)deg\)/,
+        )?.[1],
+      ),
+    );
+  expect(degrees % 360).toBeCloseTo(337.5, 2);
+  await dialog.getByRole("button", { name: "Close anime roulette" }).click();
+});
+for (const state of ["empty", "failure"] as const) {
+  test(`roulette handles ${state} without drawing an invented winner`, async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/roulette", (route) =>
+      state === "empty"
+        ? route.fulfill({ json: { items: [], considered: 0, partial: false } })
+        : route.fulfill({
+            status: 503,
+            json: {
+              error: {
+                code: "ROULETTE_UNAVAILABLE",
+                message: "Catalogue fixture unavailable",
+              },
+            },
+          }),
+    );
+    const dialog = await start(page);
+    await dialog.getByRole("button", { name: "Let fate choose" }).click();
+    await expect(dialog.locator("h2")).toHaveText(
+      state === "empty"
+        ? "Let's widen the possibilities."
+        : "The catalogue needs a moment.",
+    );
+    await expect(dialog.locator(".roulette-winner")).toHaveCount(0);
+    await expect(
+      dialog.getByRole("button", { name: "Adjust my choices" }),
+    ).toBeEnabled();
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+  });
+}

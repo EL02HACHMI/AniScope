@@ -26,6 +26,8 @@ import { analyze, aiConfigured, classifyCompleted } from "./ai.js";
 import { searchFromMemory } from "./memory-search.js";
 import { memorySearchRequestSchema } from "../src/shared/memory-search.js";
 import { watchGuideRequestSchema } from "../src/shared/watch-guide.js";
+import { rouletteRequestSchema } from "../src/shared/roulette.js";
+import { rouletteSelection } from "./roulette.js";
 import { buildWatchGuide } from "./watch-guide.js";
 import type { Review } from "../src/shared/types.js";
 import { balancedReviews } from "../src/shared/review-filter.js";
@@ -591,6 +593,11 @@ export async function buildApp() {
           const input = memorySearchRequestSchema.parse(req.body || {});
           return searchFromMemory(input);
         },
+      );
+      api.post(
+        "/roulette",
+        { config: { rateLimit: { max: 12, timeWindow: "1 hour" } } },
+        async (req) => rouletteSelection(rouletteRequestSchema.parse(req.body || {})),
       );
       if (!env.CATALOG_ONLY) await communityRoutes(api);
       else {

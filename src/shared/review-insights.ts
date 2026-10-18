@@ -183,7 +183,9 @@ function cues(clause: string): Cue[] {
         };
       }),
   );
-  for (const cue of clause.matchAll(/\b(?:pacing|pace|rhythm)\s+(?:is|was|feels?|seems?)\s+(?:(?:quite|really|rather)\s+)?off\b/g)) {
+  for (const cue of clause.matchAll(
+    /\b(?:pacing|pace|rhythm)\s+(?:is|was|feels?|seems?)\s+(?:(?:quite|really|rather)\s+)?off\b/g,
+  )) {
     const start = cue.index! + cue[0].length - 3;
     found.push({ start, end: start + 3, polarity: -1, qualifier: "off" });
   }
@@ -216,28 +218,38 @@ function clauses(text: string): string[] {
       /\b(?:but|however|yet|whereas|although|though|despite|while)\b/,
     );
     for (const block of contrast) {
-    const piecesByComma = block.split(",");
-    for (let index = 0; index < piecesByComma.length; index++) {
-      let part = piecesByComma[index];
-      if (index > 0 && mentions(piecesByComma[index - 1]).some((mention) => mention.aspect === "pacing") && !mentions(part).length && /\b(?:rushed|hurried|dragging)\b/.test(part) && /\b(?:beginning|opening|middle|end|arc|half|progression|episodes?)\b/.test(part))
-        part = "pacing " + part;
-      if (instruction.test(part) || reported.test(part)) continue;
-      const pieces = part.split(/\s+and\s+/);
-      let current = "";
-      for (const piece of pieces) {
+      const piecesByComma = block.split(",");
+      for (let index = 0; index < piecesByComma.length; index++) {
+        let part = piecesByComma[index];
         if (
-          current &&
-          mentions(current).length &&
-          cues(current).length &&
-          mentions(piece).length &&
-          cues(piece).length
-        ) {
-          output.push(current);
-          current = piece;
-        } else current += (current ? " and " : "") + piece;
+          index > 0 &&
+          mentions(piecesByComma[index - 1]).some(
+            (mention) => mention.aspect === "pacing",
+          ) &&
+          !mentions(part).length &&
+          /\b(?:rushed|hurried|dragging)\b/.test(part) &&
+          /\b(?:beginning|opening|middle|end|arc|half|progression|episodes?)\b/.test(
+            part,
+          )
+        )
+          part = "pacing " + part;
+        if (instruction.test(part) || reported.test(part)) continue;
+        const pieces = part.split(/\s+and\s+/);
+        let current = "";
+        for (const piece of pieces) {
+          if (
+            current &&
+            mentions(current).length &&
+            cues(current).length &&
+            mentions(piece).length &&
+            cues(piece).length
+          ) {
+            output.push(current);
+            current = piece;
+          } else current += (current ? " and " : "") + piece;
+        }
+        if (current.trim()) output.push(current);
       }
-      if (current.trim()) output.push(current);
-    }
     }
   }
   return output;
@@ -276,7 +288,13 @@ function specificQuality(aspect: Aspect, cue: Cue): string | null {
     return "uneven";
   if (aspect === "premise" && /^(?:interesting|intriguing)$/.test(value))
     return "intriguing";
-  if ((aspect === "animation" || aspect === "music") && /^(?:done|executed|produced|handled|animated|composed)\s+(?:(?:very|extremely|particularly|quite|really)\s+)?well$/.test(value)) return "well executed";
+  if (
+    (aspect === "animation" || aspect === "music") &&
+    /^(?:done|executed|produced|handled|animated|composed)\s+(?:(?:very|extremely|particularly|quite|really)\s+)?well$/.test(
+      value,
+    )
+  )
+    return "well executed";
   // Only controlled evaluative words from the lexicon can reach a template.
   if (
     /^(?:beautiful|stunning|gorgeous|detailed|fluid|smooth|catchy|memorable|engaging|compelling|creative|original|boring|dull|messy|confusing|repetitive|predictable|unoriginal|unconvincing|forced|contrived|stiff|cheap|well written|poorly written|well choreographed)$/.test(
@@ -413,23 +431,23 @@ export function reviewInsights(reviews: Review[]): ReviewInsights {
   const reservations = ranked("negative");
   const strengths = favorable.map((aspect) => ({
     text: aspect.qualities.length
-      ? `${aspect.label[0].toUpperCase() + aspect.label.slice(1)} is described as ${aspect.qualities.join(" or ")} in the sampled reviews.`
-      : `${aspect.ids.length === 1 ? "One sampled review responds" : "Several sampled reviews respond"} positively to ${aspect.label}.`,
+      ? `${aspect.label[0].toUpperCase() + aspect.label.slice(1)} is ${aspect.qualities.join(" and ")}.`
+      : `${aspect.label[0].toUpperCase() + aspect.label.slice(1)} is one of its strengths.`,
     reviewIds: aspect.ids,
   }));
   const risks = reservations.map((aspect) => ({
     text: aspect.qualities.length
-      ? `${aspect.label[0].toUpperCase() + aspect.label.slice(1)} is described as ${aspect.qualities.join(" or ")} in the sampled reviews.`
-      : `${aspect.ids.length === 1 ? "One sampled review expresses" : "Several sampled reviews express"} reservations about ${aspect.label}.`,
+      ? `${aspect.label[0].toUpperCase() + aspect.label.slice(1)} is ${aspect.qualities.join(" and ")}.`
+      : `${aspect.label[0].toUpperCase() + aspect.label.slice(1)} holds it back.`,
     reviewIds: aspect.ids,
   }));
   let fit: string | null = null;
   if (favorable.length && reservations.length)
-    fit = `May suit viewers who value ${join(favorable.slice(0, 2).map((aspect) => aspect.label))}, while the cited reservations about ${join(reservations.slice(0, 2).map((aspect) => aspect.label))} deserve attention. These are sampled opinions, not a guarantee of enjoyment.`;
+    fit = `Watch it for ${join(favorable.slice(0, 2).map((aspect) => aspect.label))}. Expect weaknesses in ${join(reservations.slice(0, 2).map((aspect) => aspect.label))}.`;
   else if (favorable.length)
-    fit = `May suit viewers who value ${join(favorable.slice(0, 2).map((aspect) => aspect.label))}, according to the sampled comments. Other aspects are not established by this evidence.`;
+    fit = `Watch it for ${join(favorable.slice(0, 2).map((aspect) => aspect.label))}.`;
   else if (reservations.length)
-    fit = `Viewers sensitive to ${join(reservations.slice(0, 2).map((aspect) => aspect.label))} may want to read the cited reservations before deciding. These comments do not describe every viewer's experience.`;
+    fit = `Skip it if you expect more from ${join(reservations.slice(0, 2).map((aspect) => aspect.label))}.`;
   return {
     sampleSize: safe.length,
     excludedSpoilers: reviews.filter(containsSpoilers).length,

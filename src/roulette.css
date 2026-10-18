@@ -1,0 +1,749 @@
+.roulette-teaser {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  margin-top: 40px;
+  margin-bottom: 30px;
+  padding: 30px 36px;
+  border: 1px solid #ffab9133;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 3% 50%, #ff70481d, transparent 55%), #14131b;
+  position: relative;
+  overflow: hidden;
+}
+.roulette-teaser-art {
+  width: 82px;
+  height: 82px;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.roulette-orbit {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffab9166;
+  border-radius: 50%;
+  transform: rotate(-25deg);
+}
+.roulette-orbit::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid #ffffff1a;
+  border-radius: 50%;
+}
+.roulette-orbit span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffab91;
+}
+.roulette-orbit span:nth-child(1) {
+  left: 50%;
+  top: -3px;
+}
+.roulette-orbit span:nth-child(2) {
+  left: 50%;
+  bottom: -3px;
+}
+.roulette-orbit span:nth-child(3) {
+  top: 50%;
+  left: -3px;
+}
+.roulette-orbit span:nth-child(4) {
+  top: 50%;
+  right: -3px;
+}
+.roulette-teaser-core {
+  font-size: 24px;
+  letter-spacing: -4px;
+  font-weight: 800;
+  color: #fff4e7;
+  padding-inline-end: 4px;
+}
+.roulette-teaser-core span {
+  color: #ff7048;
+}
+.roulette-teaser-copy {
+  flex: 1;
+}
+.roulette-teaser-copy .eyebrow {
+  color: #ffab91;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+.roulette-teaser-copy h2 {
+  font-size: clamp(22px, 2.7vw, 32px);
+  margin: 7px 0;
+  color: #fff4e7;
+  letter-spacing: -0.04em;
+}
+.roulette-teaser-copy p {
+  font-size: 13px;
+  color: #b7adba;
+  margin: 0;
+}
+.roulette-launch,
+.roulette-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #ff7048;
+  color: #160f0d;
+  font-weight: 700;
+  padding: 15px 20px;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+  text-decoration: none;
+}
+.roulette-launch:hover,
+.roulette-primary:hover {
+  background: #ff946c;
+  transform: translateY(-1px);
+}
+.roulette-primary:disabled {
+  opacity: 0.35;
+  cursor: default;
+  transform: none;
+}
+.roulette-dialog,
+.roulette-dialog[open] {
+  padding: 0;
+  border: 1px solid #ffffff21;
+  border-radius: 22px;
+  width: min(1080px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  background: #16141d;
+  color: #f7f0e9;
+  box-shadow: 0 30px 140px #000a;
+  overflow: auto;
+  inset: 0;
+  margin: auto;
+  transform: none;
+  max-width: 1080px;
+  height: fit-content;
+}
+.roulette-dialog:not([open]) {
+  display: none;
+}
+.roulette-dialog::backdrop {
+  background: #05050bd9;
+  backdrop-filter: blur(12px);
+}
+.roulette-shell {
+  display: grid;
+  grid-template-columns: 1.02fr 1fr;
+  min-height: 650px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 21px;
+}
+.roulette-close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 5;
+  background: #ffffff0a;
+  color: #ddd2e1;
+  border: 1px solid #ffffff15;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.roulette-close:hover {
+  background: #ffffff1a;
+}
+.roulette-stage {
+  background:
+    radial-gradient(ellipse at 50% 43%, #7c466a44, transparent 65%),
+    linear-gradient(150deg, #15121f, #100f18 80%);
+  padding: 35px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  border-inline-end: 1px solid #ffffff0c;
+}
+.roulette-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  background-image: radial-gradient(#e6beae 0.7px, transparent 0.7px);
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+.roulette-brand {
+  width: 100%;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  z-index: 1;
+}
+.roulette-brand span {
+  font-size: 9px;
+  color: #af99ac;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  margin-inline-start: 10px;
+}
+.roulette-wheel-frame {
+  width: min(100%, 430px);
+  aspect-ratio: 1;
+  position: relative;
+  margin: 35px 0 10px;
+  isolation: isolate;
+}
+.roulette-wheel-glow {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 70px #e5785922,
+    0 0 130px #8c52892a;
+  transition: box-shadow 1s;
+}
+.is-spinning .roulette-wheel-glow {
+  box-shadow:
+    0 0 80px #ff8d7044,
+    0 0 150px #b06c9b44;
+}
+.roulette-ticks {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    #e7b89d99 0deg 1deg,
+    transparent 1deg 9deg
+  );
+  mask: radial-gradient(transparent 67%, #000 67%, #000 68%, transparent 69%);
+}
+.roulette-disk {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 6px solid #b9886f;
+  box-shadow:
+    inset 0 0 0 2px #ffd5b7,
+    0 12px 35px #0008;
+  transition: transform var(--spin-duration, 5200ms)
+    cubic-bezier(0.12, 0.8, 0.12, 1);
+  will-change: transform;
+  overflow: hidden;
+}
+.roulette-disk svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.roulette-pointer {
+  position: absolute;
+  top: 1%;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 40px;
+  background: linear-gradient(130deg, #fff3cf, #ff9865);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  z-index: 3;
+  filter: drop-shadow(0 3px 5px #0008);
+}
+.roulette-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 92px;
+  height: 92px;
+  border: 4px solid #c19177;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #382b36, #19151f 70%);
+  color: #ffe4c9;
+  box-shadow: 0 3px 20px #0008;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  z-index: 2;
+}
+.roulette-hub span {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+}
+.roulette-hub:disabled {
+  cursor: default;
+  color: #e9c3ae;
+  opacity: 1;
+}
+.roulette-hub:enabled:hover {
+  background: #4d333e;
+}
+.has-winner .roulette-hub {
+  box-shadow: 0 0 30px #ff946c55;
+}
+.roulette-stage-caption {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: #c4acbd;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1;
+  text-align: center;
+}
+.roulette-status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffab91;
+  box-shadow: 0 0 8px #ffab91;
+  flex: none;
+}
+.roulette-stage-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+  text-align: center;
+  color: #9e839d;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  line-height: 2;
+  z-index: 1;
+}
+.roulette-stage-bottom strong {
+  font-weight: 500;
+  color: #c7b3c8;
+}
+.roulette-panel {
+  padding: 65px 38px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.roulette-panel .eyebrow {
+  color: #deaa8e;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+}
+.roulette-panel h2 {
+  font-size: clamp(27px, 3vw, 38px);
+  line-height: 1.13;
+  letter-spacing: -0.045em;
+  margin: 12px 0 13px;
+  max-width: 360px;
+  color: #fff5eb;
+}
+.roulette-question-help,
+.roulette-await > p,
+.roulette-empty > p {
+  font-size: 12px;
+  color: #b3a7b9;
+  line-height: 1.7;
+  margin-bottom: 23px;
+}
+.roulette-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 26px;
+}
+.roulette-progress span {
+  height: 3px;
+  flex: 1;
+  background: #ffffff0d;
+  border-radius: 3px;
+}
+.roulette-progress .active {
+  background: #ff875f;
+}
+.roulette-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  min-height: 150px;
+  align-content: flex-start;
+}
+.roulette-genres button,
+.roulette-choice-row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #ffffff19;
+  border-radius: 8px;
+  background: #ffffff03;
+  padding: 11px 13px;
+  color: #d9cddd;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.roulette-genres button:hover,
+.roulette-choice-row button:hover {
+  border-color: #ffab9180;
+}
+.roulette-genres button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.roulette-genres button[aria-pressed="true"],
+.roulette-choice-row button[aria-pressed="true"] {
+  background: #ff704817;
+  color: #ffbb9d;
+  border-color: #ff946cbb;
+}
+.roulette-quiz-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.roulette-back,
+.roulette-again,
+.roulette-change {
+  background: none;
+  border: 0;
+  color: #cdb9cc;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 12px;
+  padding: 10px 0;
+}
+.roulette-genre-count {
+  font-size: 11px;
+  color: #947c94;
+}
+.roulette-guest-note {
+  font-size: 10px;
+  color: #968799;
+  line-height: 1.65;
+  margin: 22px 0 0;
+}
+.roulette-options {
+  margin-bottom: 20px;
+}
+.roulette-option-label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #b39cae;
+  margin-bottom: 9px;
+}
+.roulette-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 22px;
+}
+.roulette-choice-row button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.roulette-priorities {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 25px;
+}
+.roulette-priorities button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: start;
+  padding: 18px 16px;
+  border: 1px solid #ffffff17;
+  border-radius: 10px;
+  background: #ffffff03;
+  color: #e4d7e2;
+  cursor: pointer;
+}
+.roulette-priorities button[aria-pressed="true"] {
+  background: #ff704811;
+  border-color: #ee997276;
+}
+.roulette-priorities strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.roulette-priorities small {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  color: #a998ad;
+  line-height: 1.6;
+}
+.roulette-radio {
+  width: 17px;
+  height: 17px;
+  border: 1px solid #b99caf;
+  border-radius: 50%;
+  flex: none;
+}
+.roulette-priorities [aria-pressed="true"] .roulette-radio {
+  border: 5px solid #ff946c;
+}
+.roulette-await-index {
+  font-size: 70px;
+  letter-spacing: -0.08em;
+  color: #62445d;
+  font-weight: 300;
+  line-height: 1;
+}
+.roulette-contenders {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+.roulette-contenders > span {
+  display: flex;
+  gap: 13px;
+  font-size: 10px;
+  color: #9a7f94;
+}
+.roulette-contenders b {
+  font-weight: 400;
+  color: #cfbdce;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roulette-result {
+  animation: roulette-result-in 0.5s ease-out;
+}
+.roulette-winner {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin: 26px 0;
+}
+.roulette-winner-poster {
+  width: 95px;
+  height: 140px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #2e2334;
+  flex: none;
+  box-shadow: 0 8px 25px #0005;
+}
+.roulette-winner-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.roulette-winner-poster > span {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: #e8b599;
+}
+.roulette-winner-label {
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: #d69d80;
+}
+.roulette-winner h3 {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin: 9px 0;
+  color: #fff1e5;
+  overflow-wrap: anywhere;
+}
+.roulette-winner p {
+  font-size: 10px;
+  color: #b5a0b7;
+  line-height: 1.7;
+  margin-bottom: 10px;
+}
+.roulette-winner small {
+  font-size: 10px;
+  color: #b49caa;
+}
+.roulette-result > .roulette-primary {
+  width: 100%;
+}
+.roulette-again {
+  width: 100%;
+  margin-top: 10px;
+  color: #e5bc9e;
+}
+.roulette-change {
+  width: 100%;
+  font-size: 10px;
+  color: #a891a7;
+  padding: 3px;
+}
+.roulette-empty h2 {
+  max-width: 340px;
+}
+.roulette-empty > .roulette-primary {
+  margin-top: 10px;
+}
+.roulette-dialog button:focus-visible,
+.roulette-dialog a:focus-visible,
+.roulette-launch:focus-visible {
+  outline: 2px solid #ffd3a7;
+  outline-offset: 4px;
+}
+@keyframes roulette-result-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 800px) {
+  .roulette-teaser {
+    margin-inline: 20px;
+    width: calc(100% - 40px);
+    gap: 20px;
+    padding: 25px;
+  }
+  .roulette-teaser-art {
+    width: 60px;
+    height: 60px;
+  }
+  .roulette-shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .roulette-stage {
+    border-inline-end: 0;
+    border-bottom: 1px solid #ffffff0c;
+    padding: 23px 22px 17px;
+  }
+  .roulette-wheel-frame {
+    width: 280px;
+    margin: 14px 0 8px;
+  }
+  .roulette-stage-bottom {
+    display: none;
+  }
+  .roulette-panel {
+    padding: 30px 28px;
+  }
+  .roulette-panel h2 {
+    max-width: 100%;
+    font-size: 31px;
+  }
+  .roulette-genres {
+    min-height: 0;
+  }
+  .roulette-close {
+    background: #1b1726bb;
+  }
+  .roulette-hub {
+    width: 75px;
+    height: 75px;
+  }
+  .roulette-brand {
+    font-size: 11px;
+  }
+  .roulette-teaser-copy h2 {
+    font-size: 25px;
+  }
+  .roulette-teaser .roulette-launch {
+    flex: none;
+    font-size: 11px;
+    padding: 13px;
+  }
+  .roulette-progress {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 570px) {
+  .roulette-teaser {
+    flex-wrap: wrap;
+    padding: 22px;
+    gap: 16px;
+  }
+  .roulette-teaser-art {
+    width: 52px;
+    height: 52px;
+  }
+  .roulette-teaser-copy {
+    flex-basis: calc(100% - 75px);
+  }
+  .roulette-teaser-copy h2 {
+    font-size: 23px;
+  }
+  .roulette-teaser-copy p {
+    font-size: 11px;
+    line-height: 1.6;
+  }
+  .roulette-launch {
+    width: 100%;
+    margin-top: 5px;
+  }
+  .roulette-dialog,
+  .roulette-dialog[open] {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    border-radius: 17px;
+  }
+  .roulette-shell {
+    border-radius: 16px;
+  }
+  .roulette-stage {
+    padding-top: 22px;
+  }
+  .roulette-wheel-frame {
+    width: 245px;
+  }
+  .roulette-panel {
+    padding: 25px 23px 27px;
+  }
+  .roulette-panel h2 {
+    font-size: 28px;
+  }
+  .roulette-brand span {
+    font-size: 8px;
+  }
+  .roulette-stage-caption {
+    font-size: 9px;
+  }
+  .roulette-winner-poster {
+    width: 80px;
+    height: 120px;
+  }
+  .roulette-winner h3 {
+    font-size: 20px;
+  }
+  .roulette-genres button {
+    padding: 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roulette-result {
+    animation: none;
+  }
+  .roulette-disk {
+    transition-duration: 180ms;
+  }
+  .roulette-launch,
+  .roulette-primary {
+    transition: none;
+  }
+}

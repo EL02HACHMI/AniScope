@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { api } from "../api";
 import { tr } from "../i18n";
-import { number, source } from "./format";
+import { number } from "./format";
 import type {
   WatchGuideArgument,
   WatchGuideResult,
@@ -41,34 +41,13 @@ export function WatchGuide({
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    enabled: expanded,
   });
   const result = guide.data;
   const current = result?.verdict || verdict;
   function argument(point: WatchGuideArgument) {
-    const links = point.reviewIds
-      .map((id) => result?.sources.find((r) => r.id === id))
-      .filter((r) => r?.url);
     return (
       <li key={point.text}>
         <p>{tr(point.text)}</p>
-        {links.length > 0 && (
-          <details className="watch-guide-evidence">
-            <summary>{tr("Sources")}</summary>
-            <div>
-              {links.map((r, index) => (
-                <a key={r!.id} href={r!.url!} target="_blank" rel="noreferrer">
-                  {source(r!.provider)} · {index + 1}
-                </a>
-              ))}
-            </div>
-            <small>
-              {tr(
-                "Original reviews may contain spoilers. Links open the source website.",
-              )}
-            </small>
-          </details>
-        )}
       </li>
     );
   }
@@ -77,11 +56,13 @@ export function WatchGuide({
       id="verdict"
       className={`verdict-card verdict-${current.kind}${expanded ? " verdict-expanded" : ""}`}
       aria-labelledby="verdict-title"
-      aria-busy={expanded && guide.isPending}
+      aria-busy={guide.isPending}
     >
       <div className="verdict-card-heading">
         <div>
-          <div className="eyebrow">{tr("Verdict AniWorth")} · {tr("Sans spoiler")}</div>
+          <div className="eyebrow">
+            {tr("Verdict AniWorth")} · {tr("Sans spoiler")}
+          </div>
           <h2 id="verdict-title">
             {current.icon} {tr(current.title)}
           </h2>
@@ -97,10 +78,25 @@ export function WatchGuide({
           <ChevronDown
             size={16}
             aria-hidden="true"
-            className={expanded ? "verdict-toggle-icon open" : "verdict-toggle-icon"}
+            className={
+              expanded ? "verdict-toggle-icon open" : "verdict-toggle-icon"
+            }
           />
         </button>
       </div>
+      {guide.isPending ? (
+        <p role="status">{tr("Lecture des avis du public…")}</p>
+      ) : result?.summary ? (
+        <p className="watch-guide-summary">{tr(result.summary.text)}</p>
+      ) : (
+        <p>
+          {guide.isError
+            ? tr("L’explication du public est temporairement indisponible.")
+            : tr(
+                "Les extraits disponibles ne fournissent pas encore de raisons assez précises.",
+              )}
+        </p>
+      )}
       <div className="verdict-facts">
         {current.score !== null && <span>{number(current.score)}/10</span>}
         {current.votes !== null && (
@@ -116,21 +112,6 @@ export function WatchGuide({
       </div>
       {expanded && (
         <div id="verdict-details">
-          {guide.isPending ? (
-            <p role="status">{tr("Lecture des avis du public…")}</p>
-          ) : result?.summary ? (
-            <p className="watch-guide-summary">{tr(result.summary.text)}</p>
-          ) : (
-            <p>
-              {guide.isError
-                ? tr(
-                    "L’explication du public est temporairement indisponible.",
-                  )
-                : tr(
-                    "Les extraits disponibles ne fournissent pas encore de raisons assez précises.",
-                  )}
-            </p>
-          )}
           {result && (
             <>
               {(result.watch.length > 0 || result.cautions.length > 0) && (
@@ -149,7 +130,7 @@ export function WatchGuide({
                   )}
                 </div>
               )}
-              {result.fit && (
+              {result.fit && current.kind !== "SKIP" && (
                 <p className="watch-guide-fit">
                   <strong>{tr("À regarder si…")}</strong> {tr(result.fit.text)}
                 </p>

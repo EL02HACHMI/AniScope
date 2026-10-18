@@ -60,6 +60,14 @@ GET `/health` : processus vivant. GET `/health/ready` : disponibilité PostgreSQ
 
 `mode` distingue `generated` (synthèse du fournisseur textuel configuré), `themes` (analyse déterministe des aspects qualifiés dans les textes) et `insufficient` (moins de trois avis utilisables). Le mode thématique ne nécessite ni clé ni téléchargement du modèle local et n’est pas présenté comme une rédaction IA. Une panne/quota IA conserve les thèmes effectivement détectés avec `aiUnavailable`, sans retry automatique. Une panne de source renvoie 503 `SOURCE_REVIEWS_UNAVAILABLE`. Les résultats sont mutualisés et mis en cache mémoire 30 minutes ; les appels génératifs respectent le budget IA existant. Aucune préférence personnelle n’est transmise pour cette lecture publique.
 
+## Roulette de découverte
+
+`POST /roulette` accepte `{genres:["Action","Fantasy"],format:"series",length:"short",priority:"score",excludeIds:[]}`. Un à trois genres, en correspondance **OU** ; formats `any/series/movie`, durée `any/short/long` (26 épisodes maximum pour `short`, films admis), priorité `popular/score`. Les titres pas encore diffusés, les doublons et les identifiants exclus sont retirés. Le classement utilise la popularité observée ou la note primaire normalisée, sans fabriquer de score.
+
+Réponse : `{items:Anime[],considered,priority,collectedAt,partial}` avec au plus huit candidats issus d’un nombre borné de pages du catalogue. Ce lot ne représente pas tous les anime existants. Le tirage est uniforme côté navigateur, parmi les candidats non encore tirés pendant la session ; le secteur atteint par l’animation correspond au même gagnant. Une liste vide ou une panne ne produit aucun gagnant de remplacement. Le cache est de 90 secondes ; la route est limitée à 12 requêtes/heure/IP.
+
+Les préférences de genre/format/durée/priorité sont mémorisées sur l’appareil ; les tirages ne marquent pas les anime comme vus. L’authentification et l’historique de visionnage ne sont pas ajoutés par cette fonctionnalité. L’entrée `excludeIds` permettra de raccorder ultérieurement les exclusions issues d’un historique autorisé.
+
 ## Affinité personnelle
 
 `POST /anime/:id/affinity` : `preferences` (10–800 caractères), `language` (fr/en/ar). Renvoie un indice subjectif 0–100, explication, raisons/réserves et références vérifiées. Sans compte, budget IA partagé, 10 requêtes/heure/IP. Voir [AFFINITY.md](AFFINITY.md). En développement seulement, localhost et 127.0.0.1 sont acceptés au port de CORS_ORIGIN.

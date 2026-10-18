@@ -43,14 +43,15 @@ describe("reviewInsights", () => {
     expect(textOf(result.strengths)).toContain("premise");
     expect(textOf(result.risks)).toContain("pacing");
     expect(textOf(result.risks)).toContain("characterization");
-    expect(textOf(result.risks)).toContain("rushed or uneven");
+    expect(textOf(result.risks)).toContain("rushed and uneven");
     expect(textOf(result.risks)).toContain("thinly developed");
     expect(textOf(result.strengths)).toContain("intriguing");
     expect(
       result.risks.find((item) => item.text.includes("pacing"))?.reviewIds,
     ).toEqual(["one", "two"]);
     expect(result.sampleSize).toBe(2);
-    expect(result.fit).toContain("sampled opinions");
+    expect(result.fit).toContain("Watch it for");
+    expect(result.fit).not.toContain("sampled opinions");
     expect(result.strengths).toHaveLength(3);
   });
 
@@ -175,9 +176,10 @@ describe("reviewInsights", () => {
       sampleSize: 3,
       excludedSpoilers: 0,
     });
-    expect(
-      reviewInsights(input).strengths[0].text.startsWith("One sampled review"),
-    ).toBe(true);
+    expect(reviewInsights(input).strengths[0].reviewIds).toEqual(["one"]);
+    expect(reviewInsights(input).strengths[0].text).not.toContain(
+      "sampled review",
+    );
     expect(input[0]).toBe(first);
   });
 
@@ -282,19 +284,31 @@ describe("reviewInsights", () => {
 
   it("captures concrete pacing reservations and qualified production praise without matching title words", () => {
     const result = reviewInsights([
-      sample("pace-topic", "The pacing is off, the beginning particularly feels rushed."),
-      sample("production", "Both the art and sound were done extremely well, but the characters are flat."),
+      sample(
+        "pace-topic",
+        "The pacing is off, the beginning particularly feels rushed.",
+      ),
+      sample(
+        "production",
+        "Both the art and sound were done extremely well, but the characters are flat.",
+      ),
       sample("writing", "The writing is inconsistent."),
       sample("title-only", "I love Sword Art Online."),
     ]);
     const pacing = result.risks.find((row) => row.text.includes("pacing"));
     expect(pacing?.text).toMatch(/uneven.*rushed|rushed.*uneven/);
     expect(pacing?.reviewIds).toEqual(["pace-topic"]);
-    expect(result.strengths.find((row) => row.text.includes("visual"))).toMatchObject({ reviewIds: ["production"] });
-    expect(result.strengths.find((row) => row.text.includes("audio"))).toMatchObject({ reviewIds: ["production"] });
+    expect(
+      result.strengths.find((row) => row.text.includes("visual")),
+    ).toMatchObject({ reviewIds: ["production"] });
+    expect(
+      result.strengths.find((row) => row.text.includes("audio")),
+    ).toMatchObject({ reviewIds: ["production"] });
     expect(textOf(result.strengths)).toContain("well executed");
     expect(textOf(result.risks)).toContain("thinly developed");
-    expect(textOf(result.risks)).toContain("storytelling is described as uneven");
-    expect(result.strengths.flatMap((row) => row.reviewIds)).not.toContain("title-only");
+    expect(textOf(result.risks)).toContain("storytelling is uneven");
+    expect(result.strengths.flatMap((row) => row.reviewIds)).not.toContain(
+      "title-only",
+    );
   });
 });

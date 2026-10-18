@@ -3,6 +3,7 @@ import { t, useLocale } from "./i18n";
 import { LanguageSelector } from "./LanguageSelector";
 import { HomeBackdrop } from "./HomeBackdrop";
 import { HomeDiscovery } from "./HomeDiscovery";
+import { AnimeRoulette } from "./AnimeRoulette";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -105,6 +106,7 @@ export function Home() {
           </Link>
       </div>
       </section>
+      <AnimeRoulette />
       <HomeDiscovery />
     </>
   );

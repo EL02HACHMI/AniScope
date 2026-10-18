@@ -18,6 +18,7 @@ export default defineConfig({
         env: {
           MAL_ENABLED: "false",
           JIKAN_ENABLED: "false",
+          KITSU_ENABLED: "false",
           TENRAI_ENABLED: "false",
           ANILIST_ENABLED: "false",
           AUTH_ENABLED: "false",
