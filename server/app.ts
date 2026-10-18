@@ -11,6 +11,7 @@ import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
+import rawBody from "fastify-raw-body";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { z, ZodError } from "zod";
@@ -28,6 +29,12 @@ import { watchGuideRequestSchema } from "../src/shared/watch-guide.js";
 import { buildWatchGuide } from "./watch-guide.js";
 import type { Review } from "../src/shared/types.js";
 import { balancedReviews } from "../src/shared/review-filter.js";
+import {
+  createDonationSession,
+  createSubscriptionSession,
+  handleStripeWebhook,
+  stripeConfigured,
+} from "./billing.js";
 export const searchSchema = z.object({
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).max(100).default(1),
@@ -96,6 +103,7 @@ export async function buildApp() {
     trustProxy: false,
   });
   await app.register(cookie);
+  await app.register(rawBody, { field: "rawBody", global: false, runFirst: true });
   const allowedOrigins = [env.CORS_ORIGIN];
   // Vite binds to 127.0.0.1; support both loopback names in development only.
   const configuredOrigin = new URL(env.CORS_ORIGIN);
@@ -147,7 +155,10 @@ export async function buildApp() {
   });
   await app.register(swaggerUI, { routePrefix: "/api/docs" });
   app.addHook("onRequest", async (req) => {
-    if (["POST", "PUT", "DELETE", "PATCH"].includes(req.method)) {
+    if (
+      ["POST", "PUT", "DELETE", "PATCH"].includes(req.method) &&
+      !req.url.startsWith("/api/v1/billing/webhook")
+    ) {
       if (!req.headers.origin || !allowedOrigins.includes(req.headers.origin))
         throw new AppError(403, "Origine non autorisée.", "INVALID_ORIGIN");
       if (
@@ -241,6 +252,7 @@ export async function buildApp() {
         aiEnabled: aiConfigured(),
         aiProvider: env.AI_PROVIDER,
         translationEnabled: translationConfigured(),
+        stripeEnabled: stripeConfigured(),
         contactEmail: env.CONTACT_EMAIL,
         genres: (await providers
           .find((provider) => provider.status().enabled && provider.genres)
@@ -261,6 +273,43 @@ export async function buildApp() {
           "Thriller",
         ],
       }));
+      api.post(
+        "/billing/donation-session",
+        { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
+        async (req, reply) => {
+          const session = await createDonationSession(req.body);
+          return reply.send({ url: session.url });
+        },
+      );
+      api.post(
+        "/billing/subscription-session",
+        { config: { rateLimit: { max: 5, timeWindow: "1 hour" } } },
+        async (req, reply) => {
+          const session = await createSubscriptionSession(req.body);
+          return reply.send({ url: session.url });
+        },
+      );
+      api.post(
+        "/billing/webhook",
+        { config: { rawBody: true } },
+        async (req, reply) => {
+          const raw = (req as typeof req & { rawBody?: Buffer }).rawBody;
+          if (!raw)
+            throw new AppError(
+              400,
+              "Corps brut du webhook indisponible.",
+              "STRIPE_RAW_BODY_MISSING",
+            );
+          return reply.send(
+            await handleStripeWebhook(
+              raw,
+              typeof req.headers["stripe-signature"] === "string"
+                ? req.headers["stripe-signature"]
+                : undefined,
+            ),
+          );
+        },
+      );
       api.get("/providers/status", async () => ({
         providers: providers.map((p) => p.status()),
         community: {

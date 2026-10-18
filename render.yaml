@@ -8,6 +8,22 @@ services:
     startCommand: npm start
     healthCheckPath: /health/ready
     envVars:
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_PUBLISHABLE_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_DONATION_PRICE_2_ID
+        sync: false
+      - key: STRIPE_DONATION_PRICE_5_ID
+        sync: false
+      - key: STRIPE_DONATION_PRICE_10_ID
+        sync: false
+      - key: STRIPE_PREMIUM_PRICE_ID
+        sync: false
+      - key: STRIPE_CURRENCY
+        value: eur
       - key: NODE_VERSION
         value: 24
       - key: HOST

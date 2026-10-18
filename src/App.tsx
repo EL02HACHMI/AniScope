@@ -20,6 +20,7 @@ const DetailPage = lazy(() => import("./pages/DetailPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
 const MemorySearchPage = lazy(() => import("./pages/MemorySearchPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
+const SupportPage = lazy(() => import("./pages/SupportPage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -226,6 +227,7 @@ function Shell() {
               <Route path="/discover" element={<SearchPage discover />} />
               <Route path="/memory-search" element={<MemorySearchPage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route path="/support" element={<SupportPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
               {["about", "privacy", "legal", "terms", "sources", "methodology"].map(
@@ -279,6 +281,7 @@ function Shell() {
                 <p>{tr("Chaque avis ouvre une nouvelle perspective.")}</p>
               </div>
               <div className="footer-links">
+                <Link to="/support">{tr("Support AniWorth")}</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>
                 <Link to="/legal">{tr("Mentions légales")}</Link>

@@ -71,6 +71,14 @@ export const env = z
     AI_DAILY_LIMIT: z.coerce.number().min(1).max(1000).default(30),
     AI_RETENTION_DAYS: z.coerce.number().min(1).max(30).default(7),
     CONTACT_EMAIL: z.string().default(""),
+    STRIPE_SECRET_KEY: z.string().default(""),
+    STRIPE_PUBLISHABLE_KEY: z.string().default(""),
+    STRIPE_WEBHOOK_SECRET: z.string().default(""),
+    STRIPE_CURRENCY: z.string().length(3).default("eur"),
+    STRIPE_DONATION_PRICE_2_ID: z.string().default(""),
+    STRIPE_DONATION_PRICE_5_ID: z.string().default(""),
+    STRIPE_DONATION_PRICE_10_ID: z.string().default(""),
+    STRIPE_PREMIUM_PRICE_ID: z.string().default(""),
   })
   .parse(process.env);
 if (env.AUTH_ENABLED && (!env.DATABASE_URL || env.SESSION_SECRET.length < 32))
