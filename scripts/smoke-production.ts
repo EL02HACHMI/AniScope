@@ -57,6 +57,12 @@ try {
     }
     console.log("PASS", path);
   }
+  const robots = await fetch("http://127.0.0.1:3002/robots.txt");
+  assert.equal(
+    await robots.text(),
+    "User-agent: *\nAllow: /\n\nSitemap: https://aniworth.com/sitemap.xml\n",
+  );
+  console.log("PASS robots.txt");
   for (const language of ["en"]) {
     const response = await fetch("http://127.0.0.1:3002/?lang=" + language, {
       headers: { Accept: "text/html" },

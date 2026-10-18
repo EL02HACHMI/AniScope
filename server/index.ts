@@ -23,9 +23,7 @@ const xml = (x: string) =>
 app.get("/robots.txt", async (_req, reply) =>
   reply
     .type("text/plain")
-    .send(
-      `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /account\nDisallow: /search\nSitemap: ${env.PUBLIC_URL}/sitemap.xml`,
-    ),
+    .send("User-agent: *\nAllow: /\n\nSitemap: https://aniworth.com/sitemap.xml\n"),
 );
 app.get("/sitemap.xml", async (_req, reply) => {
   const entries = await seoEntries();
