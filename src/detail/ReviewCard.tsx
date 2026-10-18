@@ -13,8 +13,6 @@ export function ReviewCard({
   const [expanded, setExpanded] = useState(false);
   const text = translation || review.text;
   const long = !!text && text.length > 360;
-  const preview =
-    long && !expanded ? text.slice(0, 360).replace(/\s+\S*$/, "") + "…" : text;
   const excerpt = review.textTruncated ?? /…$/.test(review.text || "");
   return (
     <article className="review panel" id={"review-" + review.id}>
@@ -55,8 +53,8 @@ export function ReviewCard({
         </small>
       </div>
       <div className="review-reading">
-        <p className="review-text" dir="auto">
-          {preview ||
+        <p className={`review-text${long && !expanded ? " clamped" : ""}`} dir="auto">
+          {text ||
             tr("Texte non disponible avec les autorisations actuelles.")}
         </p>
       </div>

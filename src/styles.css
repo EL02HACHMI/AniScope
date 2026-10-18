@@ -1391,11 +1391,14 @@ footer {
   gap: 8px;
 }
 .premium-gate-body {
-  margin-top: 14px;
   padding: 16px 18px;
   border: 1px solid #ffffff26;
   border-radius: 14px;
   background: #171a2299;
+}
+/* Le corps est caché par le conteneur .collapsible ; marge ajoutée seulement quand ouvert. */
+.premium-gate .collapsible.open {
+  margin-top: 14px;
 }
 .premium-gate-note {
   display: flex;

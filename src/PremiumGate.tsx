@@ -30,15 +30,15 @@ export function PremiumGate({
         )}
         {open ? tr("Masquer") : label}
       </button>
-      {open && (
-        <div className="premium-gate-body">
+      <div className={`collapsible${open ? " open" : ""}`} aria-hidden={!open}>
+        <div className="collapsible-inner premium-gate-body">
           {children}
           <p className="premium-gate-note small muted">
             <Sparkles size={13} aria-hidden="true" />{" "}
             {tr("Fonctionnalité Premium · bientôt disponible")}
           </p>
         </div>
-      )}
+      </div>
     </div>
   );
 }

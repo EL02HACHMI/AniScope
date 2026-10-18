@@ -163,7 +163,7 @@ export default function DetailPage() {
         />
         <section
           id="opinions"
-          className="detail-section human-reviews"
+          className={`detail-section human-reviews${showReviews ? " open" : ""}`}
           aria-labelledby="reviews-title"
         >
           <div className="section-heading">
@@ -172,7 +172,7 @@ export default function DetailPage() {
               <h2 id="reviews-title">{tr("Les avis du public")}</h2>
             </div>
           </div>
-          {!showReviews ? (
+          {!showReviews && (
             <button
               type="button"
               className="button secondary reviews-toggle"
@@ -181,8 +181,9 @@ export default function DetailPage() {
               <MessageSquare size={16} aria-hidden="true" />
               {tr("Lire les avis du public")}
             </button>
-          ) : (
-            <>
+          )}
+          <div className={`collapsible${showReviews ? " open" : ""}`} aria-hidden={!showReviews}>
+            <div className="collapsible-inner">
           <div className="review-tools">
             <div className="review-count">
               <MessageSquare size={17} aria-hidden="true" />
@@ -273,8 +274,8 @@ export default function DetailPage() {
           {reviews.data?.warnings?.map((warning) => (
             <Notice key={warning}>{warning}</Notice>
           ))}
-            </>
-          )}
+            </div>
+          </div>
         </section>
         <section id="for-you" className="detail-section personal-reading">
           <div className="personal-reading-intro">

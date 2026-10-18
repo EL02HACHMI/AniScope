@@ -114,8 +114,12 @@ export function WatchGuide({
           </span>
         )}
       </div>
-      {expanded && (
-        <div id="verdict-details">
+      <div
+        id="verdict-details"
+        className={`collapsible${expanded ? " open" : ""}`}
+        aria-hidden={!expanded}
+      >
+        <div className="collapsible-inner">
           {guide.isPending ? (
             <p role="status">{tr("Lecture des avis du public…")}</p>
           ) : result?.summary ? (
@@ -192,7 +196,7 @@ export function WatchGuide({
             <p className="verdict-warning">{tr(current.warning)}</p>
           )}
         </div>
-      )}
+      </div>
     </section>
   );
 }

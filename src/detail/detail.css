@@ -211,6 +211,9 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 #verdict-details {
   margin-top: 4px;
 }
+#verdict-details.open {
+  margin-top: 14px;
+}
 .verdict-icon {
   font-size: 28px;
 }
@@ -1402,5 +1405,106 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
   }
   .cinema-page * {
     scroll-behavior: auto;
+  }
+  /* Animations "calme éditoriale" : aucune transition/mouvement. */
+  .collapsible {
+    transition: none;
+  }
+  .review-monogram,
+  .verdict-toggle-icon {
+    transition: none;
+  }
+  .reviews-grid > *,
+  .reveal-stagger > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* === Animations "calme éditoriale" ==============================
+   Micro-interactions subtiles + dépliage fluide des sections
+   repliées (verdict, avis, Premium). Rien ne rebondit ni ne scintille.
+   ================================================================= */
+
+/* Dépliage fluide hauteur automatique (grid-rows), sans JS de mesure. */
+.collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+.collapsible.open {
+  grid-template-rows: 1fr;
+}
+.collapsible-inner {
+  overflow: hidden;
+  min-height: 0;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.22s ease 0.05s, transform 0.22s ease 0.05s;
+}
+.collapsible.open .collapsible-inner {
+  opacity: 1;
+  transform: none;
+}
+/* Empêche la tabulation et les lecteurs d'écran d'atteindre le contenu replié. */
+.collapsible[aria-hidden="true"] .collapsible-inner {
+  visibility: hidden;
+  transition: opacity 0.15s ease, transform 0.15s ease,
+    visibility 0s linear 0.15s;
+}
+.collapsible[aria-hidden="false"] .collapsible-inner {
+  visibility: visible;
+}
+
+/* Entrée échelonnée douce des cartes d'avis (uniquement quand ouvert). */
+@keyframes review-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cinema-page .reviews-grid > .review {
+  animation: review-enter 0.3s ease backwards;
+}
+.cinema-page .reviews-grid > .review:nth-child(2) { animation-delay: 0.04s; }
+.cinema-page .reviews-grid > .review:nth-child(3) { animation-delay: 0.08s; }
+.cinema-page .reviews-grid > .review:nth-child(4) { animation-delay: 0.12s; }
+.cinema-page .reviews-grid > .review:nth-child(5) { animation-delay: 0.16s; }
+.cinema-page .reviews-grid > .review:nth-child(6) { animation-delay: 0.2s; }
+
+/* Monogramme des avis : encre qui se pose au survol de la carte. */
+.review-monogram {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.cinema-page .review:hover .review-monogram {
+  transform: scale(1.06);
+}
+
+/* Effet signature : légère parallaxe du bannier de la fiche.
+   Le conteneur .detail-backdrop est en overflow:hidden, l'image est
+   survallante (112%) pour éviter tout trou pendant le glissement. */
+.cinema-page .detail-backdrop {
+  overflow: hidden;
+}
+.cinema-page .detail-backdrop img {
+  height: 112%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cinema-page .detail-backdrop img {
+      animation: backdrop-parallax linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes backdrop-parallax {
+      to {
+        transform: translateY(-8%);
+      }
+    }
   }
 }
