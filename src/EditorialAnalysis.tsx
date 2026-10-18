@@ -9,15 +9,34 @@ import type { EditorialArgument, EditorialResult } from "./shared/editorial";
 
 function Argument({
   argument,
+  result,
   copy,
 }: {
   argument: EditorialArgument | null;
+  result: EditorialResult;
   copy: EditorialCopy;
 }) {
   if (!argument) return <p className="editorial-missing">{copy("missing")}</p>;
+  const sources = argument.reviewIds
+    .map((id) => result.evidence.find((review) => review.id === id))
+    .filter((review) => review?.url);
   return (
     <div className="editorial-argument">
       <p dir="auto">{argument.text}</p>
+      {!!sources.length && (
+        <div className="editorial-claim-sources">
+          {sources.map((review, index) => (
+            <a
+              key={review!.id}
+              href={review!.url!}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {copy("sourceLink")} {index + 1}
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -96,7 +115,7 @@ export function EditorialAnalysis({
     }
   }
   const arg = (value: EditorialArgument | null) => (
-    <Argument argument={value} copy={copy} />
+    <Argument argument={value} result={result!} copy={copy} />
   );
   const sections =
     result?.mode === "generated"
@@ -267,7 +286,12 @@ export function EditorialAnalysis({
                         <h4>{copy(profile)}</h4>
                         {result.profiles[profile].length ? (
                           result.profiles[profile].map((row, index) => (
-                            <Argument key={index} argument={row} copy={copy} />
+                            <Argument
+                              key={index}
+                              argument={row}
+                              result={result}
+                              copy={copy}
+                            />
                           ))
                         ) : (
                           <p className="editorial-missing">{copy("missing")}</p>

@@ -1,4 +1,5 @@
 import type { EditorialDraft, EditorialResult } from "../src/shared/editorial";
+import { arbitrateReviews } from "../src/shared/arbitration";
 import { anime, review } from "./fixtures";
 export const editorialReviews = Array.from({ length: 12 }, (_, index) => ({
   ...review,
@@ -126,6 +127,7 @@ export const editorialResult: EditorialResult = {
     counts: { positive: 9, mixed: 0, negative: 3, unclassified: 0 },
     confidence: "moderate",
     reasons: ["single_source", "paged_sample"],
+    arbitration: arbitrateReviews(anime, editorialReviews),
   },
   time: {
     episodes: 12,

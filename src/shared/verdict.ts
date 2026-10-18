@@ -1,4 +1,5 @@
 import type { Anime, Review } from "./types.js";
+import { arbitrateReviews } from "./arbitration.js";
 
 export type VerdictKind = "MUST_WATCH" | "WORTH_WATCHING" | "MIXED" | "SKIP";
 
@@ -27,6 +28,7 @@ export function generateVerdict(
       review.sentiment === "mixed" ||
       review.sentiment === "negative",
   );
+  const arbitration = arbitrateReviews(anime, reviews);
   const positiveReviews = classified.filter(
     (review) => review.sentiment === "positive",
   ).length;
@@ -36,8 +38,12 @@ export function generateVerdict(
   const hasEvidence =
     normalizedScore !== null && score?.votes != null && classified.length > 0;
 
-  let kind: VerdictKind = "MIXED";
+  let kind: VerdictKind = arbitration.divisiveCells.length ? "MIXED" : "MIXED";
   if (
+    arbitration.divisiveCells.length
+  ) {
+    kind = "MIXED";
+  } else if (
     hasEvidence &&
     normalizedScore >= 8.5 &&
     consensus! >= 0.7 &&
@@ -51,6 +57,15 @@ export function generateVerdict(
   const reason =
     classified.length === 0
       ? "Not enough classified reviews are available for a reliable verdict yet."
+      : arbitration.divisiveCells.length
+        ? `This anime is divisive on ${arbitration.divisiveCells
+            .slice(0, 2)
+            .map((cell) =>
+              cell.segment === "S2"
+                ? `${cell.axis}: Part 2 divides viewers`
+                : `${cell.axis} (${cell.segment})`,
+            )
+            .join(" and ")}. Watch it only if those trade-offs fit you.`
       : kind === "MUST_WATCH"
         ? "This is a great anime: the audience consistently praises it and it deserves a place on your watchlist."
         : kind === "WORTH_WATCHING"
@@ -74,6 +89,8 @@ export function generateVerdict(
         ? "✅"
         : kind === "WORTH_WATCHING"
           ? "👍"
+          : arbitration.divisiveCells.length
+            ? "⚖️"
           : kind === "SKIP"
             ? "❌"
             : "⚖️",
@@ -84,6 +101,8 @@ export function generateVerdict(
           ? "À regarder"
           : kind === "WORTH_WATCHING"
             ? "Ça vaut le coup"
+            : arbitration.divisiveCells.length
+              ? "⚖️ ANIME QUI DIVISE"
             : kind === "SKIP"
               ? "Passer"
               : "À essayer prudemment",

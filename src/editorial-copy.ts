@@ -96,6 +96,11 @@ const messages = {
     "لم تُعدّ خدمة التحليل بعد. تبقى الآراء وبيانات المصادر متاحة.",
   ],
   verdict: ["Le verdict", "The verdict", "الخلاصة"],
+  divisive: [
+    "Anime qui divise",
+    "Divisive anime",
+    "أنمي يثير الانقسام",
+  ],
   priority: [
     "À regarder en priorité",
     "Move it up your watch list",

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Review } from "./types.js";
+import type { ArbitrationResult } from "./arbitration.js";
 
 export const editorialRequestSchema = z
   .object({
@@ -71,7 +72,13 @@ export const editorialDraftSchema = z
   .strict();
 export type EditorialDraft = z.infer<typeof editorialDraftSchema>;
 export type Verdict =
-  "priority" | "try" | "tradeoff" | "right_moment" | "not_priority" | "limited";
+  | "priority"
+  | "try"
+  | "tradeoff"
+  | "right_moment"
+  | "not_priority"
+  | "divisive"
+  | "limited";
 export interface EditorialResult extends EditorialDraft {
   verdict: Verdict;
   mode: "generated" | "extractive" | "insufficient";
@@ -106,6 +113,7 @@ export interface EditorialResult extends EditorialDraft {
       | "limited_method"
       | "few_authors"
     )[];
+    arbitration: ArbitrationResult;
   };
   time: {
     episodes: number | null;

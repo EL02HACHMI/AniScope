@@ -59,6 +59,7 @@ export interface Review {
   sourceLabel?: string;
   confidence?: number;
   helpful?: boolean;
+  helpfulVotes?: number;
   model?: string;
   analyzedAt?: string;
 }
