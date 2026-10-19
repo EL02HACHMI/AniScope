@@ -398,27 +398,63 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   padding-top: 0;
 }
 .cinema-page .detail-nav {
+  position: sticky;
+  top: 88px;
+  z-index: 30;
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
   margin-block: 0 34px;
-  padding-block: 18px;
+  padding-block: 10px;
   gap: 26px;
   align-items: center;
   border-bottom: 1px solid #ffffff12;
+  background: #0d0e11e6;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   scrollbar-width: none;
 }
+.cinema-page .detail-nav::-webkit-scrollbar {
+  display: none;
+}
 .cinema-page .detail-nav a {
+  position: relative;
   min-height: 40px;
   padding: 8px 0;
   background: transparent;
   border-radius: 0;
   font-size: 10px;
   color: #b0a7a2;
+  transition: color 0.2s ease;
 }
-.cinema-page .detail-nav a:first-child {
+.cinema-page .detail-nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+.cinema-page .detail-nav a.active,
+.cinema-page .detail-nav a[aria-current="true"] {
   color: #ffaf94;
+}
+.cinema-page .detail-nav a.active::after,
+.cinema-page .detail-nav a[aria-current="true"]::after {
+  transform: scaleX(1);
 }
 .cinema-page .detail-nav a:hover {
   color: #f5f1ea;
   background: transparent;
+}
+.cinema-page .detail-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 .cinema-page .section-heading {
   margin-bottom: 12px;
@@ -1154,6 +1190,10 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
 @media (max-width: 760px) {
   .cinema-hero-inner {
     padding-block: 18px 25px;
+  }
+  .cinema-page .detail-nav {
+    top: 70px;
+    gap: 16px;
   }
   .cinema-page .detail-back-link {
     margin-bottom: 24px;
