@@ -225,8 +225,11 @@ const originalExcerpt = {
 
 export async function analyzeLocally(
   reviews: Review[],
-  language: Language = "fr",
+  // Kept for API compatibility; analysis output is English-only by policy.
+  language: Language = "en",
 ): Promise<Analysis> {
+  void language;
+  language = "en";
   const sample = usableReviews(reviews);
   const items = candidates(sample);
   const vectors = await encodeTexts(items.map((item) => item.text));
@@ -363,7 +366,7 @@ export async function estimateLocalAffinity(
           0.35 * avoidance,
       ),
   );
-  const language = input.language;
+  const language = "en" as const; // English-only analysis policy.
   const explanation = {
     fr: `Indice sémantique local, pas une probabilité de visionnage ou de satisfaction : 40 % de rapprochement avec le synopsis et les genres, 60 % avec des extraits d'avis, puis une pénalité allant jusqu'à 35 points pour les éléments explicitement à éviter. Les explications suivent un modèle de texte et citent des extraits originaux. Le modèle peut mal comprendre les négations, l'humour ou des goûts complexes. ${preferences.likes ? "" : "Aucun goût positif détecté : le calcul part d'un repère neutre de 50 points. "}Cette lecture ne représente pas tout le public.`,
     en: `Local semantic index, not a probability of watching or enjoying: 40% similarity to the synopsis and genres, 60% to review excerpts, then a penalty of up to 35 points for explicitly avoided topics. Explanations use templates and cite original excerpts. The model may misunderstand negation, humour or complex preferences. ${preferences.likes ? "" : "No positive preference detected: the calculation starts from a neutral 50-point reference. "}This reading does not represent the whole audience.`,

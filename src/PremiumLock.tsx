@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { LockKeyhole, Sparkles } from "lucide-react";
 import { tr } from "./i18n";
 
@@ -8,17 +9,17 @@ export function PremiumLock() {
         <LockKeyhole size={20} />
       </span>
       <div>
-        <strong>{tr("Une analyse plus personnelle arrive bientôt")}</strong>
+        <strong>{tr("A more personal analysis is waiting for you")}</strong>
         <p>
           {tr(
-            "Explore deeper audience analysis and your personal affinity when Premium becomes available.",
+            "Premium unlocks deeper audience analysis and your personal affinity score.",
           )}
         </p>
       </div>
-      <button type="button" className="button primary" disabled>
+      <Link to="/premium" className="button primary">
         <Sparkles size={15} aria-hidden="true" />
-        {tr("Premium bientôt disponible")}
-      </button>
+        {tr("See Premium")}
+      </Link>
     </div>
   );
 }

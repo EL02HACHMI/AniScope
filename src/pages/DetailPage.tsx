@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ChevronDown, Eye, MessageSquare, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, MessageSquare, SlidersHorizontal } from "lucide-react";
 import { useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
 import { AnimeCard, Loading, Notice, Pager, ReviewSkeleton } from "../components";
@@ -267,7 +267,7 @@ export default function DetailPage() {
                 className="button ghost reviews-collapse"
                 onClick={() => setShowReviews(false)}
               >
-                <Eye size={15} aria-hidden="true" />
+                <ChevronDown size={15} aria-hidden="true" className="rotate-180" />
                 {tr("Masquer les avis")}
               </button>
             </div>

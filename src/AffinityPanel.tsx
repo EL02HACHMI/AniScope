@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "./api";
 import { Notice } from "./components";
 import { tr, locale, intlLocale } from "./i18n";
 import type { AffinityResult } from "./shared/affinity";
 import { PremiumGate } from "./PremiumGate";
+import { readPremiumUnlocked } from "./EditorialAnalysis";
 export function AffinityPanel({
   id,
   enabled,
@@ -13,7 +15,7 @@ export function AffinityPanel({
   enabled: boolean;
   local?: boolean;
 }) {
-  const premiumUnlocked = false;
+  const premiumUnlocked = readPremiumUnlocked();
   const [preferences, setPreferences] = useState("");
   const [result, setResult] = useState<AffinityResult | null>(null);
   const [error, setError] = useState("");
@@ -172,7 +174,10 @@ export function AffinityPanel({
       </div>
       {!premiumUnlocked && (
         <PremiumGate label={tr("Estimer mon affinité (Premium)")}>
-          <p className="small muted">{tr("Débloquer plus tard avec Premium.")}</p>
+          <p className="small muted">
+            {tr("Premium unlocks personalized AI verdicts.")}{" "}
+            <Link to="/premium">{tr("See Premium plans")}</Link>
+          </p>
         </PremiumGate>
       )}
     </section>
