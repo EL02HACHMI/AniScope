@@ -3484,3 +3484,127 @@ html[dir="rtl"] .editorial-kicker {
     transform: translateY(0);
   }
 }
+/* --- Premium subscription page --- */
+.premium-page .lead {
+  max-width: 640px;
+}
+.premium-offer {
+  display: grid;
+  gap: 20px;
+  margin-top: 26px;
+  padding: 26px 28px;
+  border: 1px solid #ff6b3559;
+}
+.premium-offer-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.premium-offer-header > svg {
+  color: var(--accent);
+}
+.premium-offer-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.premium-offer-header p {
+  margin: 2px 0 0;
+}
+.premium-price {
+  display: grid;
+  justify-items: end;
+  margin: 0 0 0 auto;
+  line-height: 1.2;
+}
+.premium-price strong {
+  font-size: 24px;
+  color: #fff;
+}
+.premium-features {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.premium-features li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.premium-features svg {
+  flex: 0 0 auto;
+  align-self: center;
+  color: #8db9a6;
+}
+.premium-checkout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: start;
+}
+.premium-checkout .spin {
+  animation: premium-spin 1s linear infinite;
+}
+@keyframes premium-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.premium-active {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 26px;
+  padding: 22px 26px;
+  border: 1px solid #8db9a66b;
+}
+.premium-active > svg {
+  flex: 0 0 auto;
+  color: #8db9a6;
+}
+.premium-active h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.premium-active p {
+  margin: 4px 0 0;
+}
+.premium-active .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.premium-faq {
+  margin-top: 22px;
+  padding: 22px 26px;
+}
+.premium-faq h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.premium-support-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+}
+@media (max-width: 640px) {
+  .premium-offer-header {
+    flex-wrap: wrap;
+  }
+  .premium-price {
+    justify-items: start;
+    margin-inline-start: 36px;
+  }
+  .premium-active {
+    display: grid;
+  }
+  .premium-active .button {
+    margin-inline-start: 0;
+    justify-content: center;
+  }
+}

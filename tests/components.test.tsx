@@ -48,3 +48,32 @@ it("renders linked Markdown images instead of exposing the source syntax", () =>
   );
   expect(screen.queryByText(/\[!\[/)).not.toBeInTheDocument();
 });
+it("keeps Premium gated content hidden until the visitor asks, then links to /premium", async () => {
+  const { PremiumGate } = await import("../src/PremiumGate");
+  render(
+    <MemoryRouter>
+      <PremiumGate label="Estimer mon affinité (Premium)">
+        <p>hidden premium body</p>
+      </PremiumGate>
+    </MemoryRouter>,
+  );
+  expect(screen.queryByText("hidden premium body")).not.toBeInTheDocument();
+  const toggle = screen.getByRole("button");
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  toggle.click();
+  expect(screen.getByText(/Premium unlocks personalized AI verdicts/)).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /See Premium plans/ })).toHaveAttribute(
+    "href",
+    "/premium",
+  );
+});
+it("routes the locked banner to the subscription page instead of a dead button", async () => {
+  const { PremiumLock } = await import("../src/PremiumLock");
+  render(
+    <MemoryRouter>
+      <PremiumLock />
+    </MemoryRouter>,
+  );
+  const link = screen.getByRole("link", { name: /See Premium/ });
+  expect(link).toHaveAttribute("href", "/premium");
+});

@@ -22,6 +22,7 @@ const InfoPage = lazy(() => import("./pages/InfoPage"));
 const MemorySearchPage = lazy(() => import("./pages/MemorySearchPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));
+const PremiumPage = lazy(() => import("./pages/PremiumPage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -190,6 +191,7 @@ function Shell() {
               {tr("Accueil") + " "}
             </NavLink>
             <NavLink to="/discover">{t("discover")}</NavLink>
+            <NavLink to="/premium">{tr("Premium")}</NavLink>
             <NavLink to="/methodology">{tr("Notre approche") + " "}</NavLink>
             <NavLink to="/memory-search">{tr("Par souvenir")}</NavLink>
           </nav>
@@ -209,6 +211,7 @@ function Shell() {
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
             <Link to="/">{tr("Accueil")}</Link>
             <Link to="/discover">{tr("Explorer")}</Link>
+            <Link to="/premium">{tr("Premium")}</Link>
             <Link to="/memory-search">{tr("Par souvenir")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
           </nav>
@@ -230,6 +233,7 @@ function Shell() {
               <Route path="/memory-search" element={<MemorySearchPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/support" element={<SupportPage />} />
+              <Route path="/premium" element={<PremiumPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
               {["about", "privacy", "legal", "terms", "sources", "methodology"].map(

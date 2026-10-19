@@ -45,10 +45,12 @@ function requirePrice(value: string, label: string) {
   return value;
 }
 
-function returnUrl(language: string, status: "success" | "cancel") {
-  const url = new URL("/support", env.PUBLIC_URL);
+function returnUrl(
+  path: "/support" | "/premium",
+  status: "success" | "cancel",
+) {
+  const url = new URL(path, env.PUBLIC_URL);
   url.searchParams.set("stripe", status);
-  url.searchParams.set("lang", language);
   return url.toString();
 }
 
@@ -72,8 +74,8 @@ export async function createDonationSession(body: unknown) {
   return client.checkout.sessions.create({
     mode: "payment",
     line_items: [{ price, quantity: 1 }],
-    success_url: returnUrl(input.language, "success"),
-    cancel_url: returnUrl(input.language, "cancel"),
+    success_url: returnUrl("/support", "success"),
+    cancel_url: returnUrl("/support", "cancel"),
     metadata: { kind: "donation", amount: input.amount },
     integration_identifier: `aniworth_donation_${Math.random()
       .toString(36)
@@ -87,9 +89,11 @@ export async function createSubscriptionSession(body: unknown) {
   const price = requirePrice(env.STRIPE_PREMIUM_PRICE_ID, "Premium");
   return client.checkout.sessions.create({
     mode: "subscription",
+    allow_promotion_codes: true,
+    client_reference_id: "aniworth_premium",
     line_items: [{ price, quantity: 1 }],
-    success_url: returnUrl(input.language, "success"),
-    cancel_url: returnUrl(input.language, "cancel"),
+    success_url: returnUrl("/premium", "success"),
+    cancel_url: returnUrl("/premium", "cancel"),
     metadata: { kind: "premium" },
     subscription_data: { metadata: { product: "aniworth_premium" } },
     integration_identifier: `aniworth_premium_${Math.random()

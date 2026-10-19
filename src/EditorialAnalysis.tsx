@@ -4,6 +4,7 @@ import { api, ApiError } from "./api";
 import { useLocale, intlLocale, tr } from "./i18n";
 import { Notice } from "./components";
 import { editorialCopy, type EditorialCopy } from "./editorial-copy";
+import { Link } from "react-router-dom";
 import { PremiumGate } from "./PremiumGate";
 import type { EditorialArgument, EditorialResult } from "./shared/editorial";
 
@@ -41,6 +42,20 @@ function Argument({
   );
 }
 
+/**
+ * Premium access is granted through Stripe checkout (see /premium).
+ * Until the backend exposes a verified entitlement, an active session
+ * flag set from the billing success return unlocks the AI features.
+ */
+export function readPremiumUnlocked() {
+  if (typeof window === "undefined") return false;
+  try {
+    return sessionStorage.getItem("aniworth.premium") === "active";
+  } catch {
+    return false;
+  }
+}
+
 export function EditorialAnalysis({
   id,
   enabled,
@@ -52,7 +67,7 @@ export function EditorialAnalysis({
   local: boolean;
   audience?: ReactNode;
 }) {
-  const premiumUnlocked = false;
+  const premiumUnlocked = readPremiumUnlocked();
   const language = useLocale();
   const copy = editorialCopy(language);
   const [preferences, setPreferences] = useState("");
@@ -476,7 +491,10 @@ export function EditorialAnalysis({
       </div>
       {!premiumUnlocked && (
         <PremiumGate label={tr("Voir l’analyse Premium")}>
-          <p className="small muted">{tr("Débloquer plus tard avec Premium.")}</p>
+          <p className="small muted">
+            {tr("Premium unlocks personalized AI verdicts.")}{" "}
+            <Link to="/premium">{tr("See Premium plans")}</Link>
+          </p>
         </PremiumGate>
       )}
       {!result && audience}

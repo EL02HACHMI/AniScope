@@ -43,6 +43,30 @@ describe("public API and graceful configuration", () => {
       (await app.inject("/api/v1/discover/community?mode=invalid")).statusCode,
     ).toBe(400);
     expect((await app.inject("/api/v1/config")).statusCode).toBe(200);
+    const config = (await app.inject("/api/v1/config")).json();
+    expect(config.stripeEnabled).toBe(false);
+    // Without Stripe keys the billing endpoints fail honestly (503),
+    // never fabricating a checkout session.
+    for (const path of ["/billing/subscription-session", "/billing/donation-session"]) {
+      const blocked = await app.inject({
+        method: "POST",
+        url: "/api/v1" + path,
+        payload: { language: "en" },
+        headers: { origin: "http://localhost:5173" },
+      });
+      expect(blocked.statusCode, path).toBe(503);
+      expect(blocked.json().error.code).toBe("STRIPE_NOT_CONFIGURED");
+    }
+    expect(
+      (
+        await app.inject({
+          method: "POST",
+          url: "/api/v1/billing/donation-session",
+          payload: { amount: "7", language: "en" },
+          headers: { origin: "http://localhost:5173" },
+        })
+      ).statusCode,
+    ).toBe(400);
     expect((await app.inject("/api/docs/json")).json().openapi).toBeTruthy();
     const r = await app.inject("/api/v1/search");
     expect(r.json().items).toEqual([]);

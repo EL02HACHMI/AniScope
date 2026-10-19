@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Heart, Sparkles, Database, Brain } from "lucide-react";
 import { tr, useLocale } from "../i18n";
 
@@ -95,7 +96,8 @@ export default function SupportPage() {
           <p>
             {tr(
               "Unlock deeper AI-assisted analysis when Premium access is activated.",
-            )}
+            )}{" "}
+            <Link to="/premium">{tr("See Premium plans")}</Link>
           </p>
         </div>
         <button
