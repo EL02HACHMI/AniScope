@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ChevronDown, MessageSquare, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Eye, MessageSquare, SlidersHorizontal } from "lucide-react";
 import { useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
 import { AnimeCard, Loading, Notice, Pager, ReviewSkeleton } from "../components";
@@ -16,6 +16,16 @@ import { balancedReviews } from "../shared/review-filter";
 import "../detail/detail.css";
 
 type ReviewPage = { items: Review[]; hasNextPage: boolean; warnings: string[] };
+
+const detailSections = [
+  ["verdict", "Verdict"],
+  ["editorial", "Analyse"],
+  ["charts", "Chiffres du public"],
+  ["opinions", "Avis"],
+  ["for-you", "Pour vous"],
+  ["similar", "Anime similaires"],
+] as const;
+
 export default function DetailPage() {
   const language = useLocale();
   const { id = "" } = useParams();
@@ -24,6 +34,8 @@ export default function DetailPage() {
   const [sort, setSort] = useState("recent");
   const [reviewLimit, setReviewLimit] = useState(6);
   const [showReviews, setShowReviews] = useState(false);
+  const [activeSection, setActiveSection] = useState("verdict");
+  const anime = useAPI<Anime & { warnings: string[] }>(`/anime/${id}`);
   useEffect(() => {
     setReviewLimit(6);
   }, [id, page, filter]);
@@ -32,7 +44,27 @@ export default function DetailPage() {
     setFilter("all");
     setSort("recent");
   }, [id]);
-  const anime = useAPI<Anime & { warnings: string[] }>(`/anime/${id}`);
+  // Highlight the section currently in view inside the sticky navigation.
+  useEffect(() => {
+    if (!anime.data) return;
+    const targets = detailSections
+      .map(([anchor]) => document.getElementById(anchor))
+      .filter((node): node is HTMLElement => !!node);
+    if (!targets.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (left, right) => left.boundingClientRect.top - right.boundingClientRect.top,
+          );
+        if (visible[0]) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0 },
+    );
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [anime.data, showReviews]);
   const config = useAPI<Config>("/config");
   const reviews = useAPI<ReviewPage>(
     `/anime/${id}/reviews?page=${page}&sentiment=all&sort=${sort}`,
@@ -139,10 +171,16 @@ export default function DetailPage() {
       />
       <div className="container detail-content">
         <nav className="detail-nav" aria-label={tr("Sur cette fiche")}>
-          <a href="#verdict">{tr("Verdict")}</a>
-          <a href="#opinions">{tr("Avis")}</a>
-          <a href="#for-you">{tr("Pour vous")}</a>
-          <a href="#similar">{tr("Anime similaires")}</a>
+          {detailSections.map(([anchor, label]) => (
+            <a
+              key={anchor}
+              href={`#${anchor}`}
+              className={activeSection === anchor ? "active" : undefined}
+              aria-current={activeSection === anchor ? "true" : undefined}
+            >
+              {tr(label)}
+            </a>
+          ))}
         </nav>
         {a.warnings?.map((warning) => (
           <Notice key={warning}>{warning}</Notice>
@@ -229,7 +267,7 @@ export default function DetailPage() {
                 className="button ghost reviews-collapse"
                 onClick={() => setShowReviews(false)}
               >
-                <ChevronDown size={15} aria-hidden="true" />
+                <Eye size={15} aria-hidden="true" />
                 {tr("Masquer les avis")}
               </button>
             </div>
