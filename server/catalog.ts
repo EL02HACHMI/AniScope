@@ -9,7 +9,7 @@ export const providers: Provider[] = [anilist, jikan, kitsu, myanimelist, tenrai
 export function parseId(id: string) {
   const match = /^(anilist|myanimelist|jikan|tenrai|kitsu):([1-9]\d{0,8})$/.exec(id);
   if (!match)
-    throw new AppError(400, "Identifiant anime invalide.", "INVALID_INPUT");
+    throw new AppError(400, "Invalid anime id.", "INVALID_INPUT");
   return {
     provider: providers.find((p) => p.name === match[1])!,
     id: Number(match[2]),
@@ -25,7 +25,7 @@ export async function search(i: SearchInput) {
       page: i.page,
       hasNextPage: false,
       warnings: [
-        "Aucune source autorisée n’est configurée. Consultez Sources et état du service.",
+        "No authorized source is configured. See Sources and service status.",
       ],
       collectedAt,
       metricProvenance: {

@@ -56,7 +56,7 @@ export const test = base.extend({
               community: {
                 enabled: false,
                 reason:
-                  "Les comptes et favoris sont désactivés dans cette version.",
+                  "Accounts and favorites are disabled in this version.",
               },
               ai: { enabled: false },
             },

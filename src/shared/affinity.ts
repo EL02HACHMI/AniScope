@@ -1,7 +1,13 @@
 import { z } from "zod";
 export const affinityRequestSchema = z
   .object({
-    language: z.enum(["fr", "en", "ar"]).default("fr"),
+    // English-only analysis policy: legacy clients may still send "fr"/"ar";
+    // coerce every value to "en" so generation and caching stay English.
+    language: z
+      .enum(["fr", "en", "ar"])
+      .catch("en")
+      .transform(() => "en" as const)
+      .default("en"),
     preferences: z.string().trim().min(10).max(800),
   })
   .strict();

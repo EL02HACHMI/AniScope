@@ -99,7 +99,7 @@ export function validateEvidence(
       if (!allowed.has(id))
         throw new AppError(
           502,
-          "Référence IA absente des sources.",
+          "AI reference missing from the provided sources.",
           "AI_INVALID_EVIDENCE",
         );
   const classified = new Set<string>();
@@ -107,7 +107,7 @@ export function validateEvidence(
     if (!allowed.has(c.reviewId) || classified.has(c.reviewId))
       throw new AppError(
         502,
-        "Classification IA invalide.",
+        "Invalid AI classification.",
         "AI_INVALID_EVIDENCE",
       );
     classified.add(c.reviewId);
@@ -133,7 +133,7 @@ export async function analyze(
   if (!aiConfigured())
     throw new AppError(
       503,
-      "Analyse IA désactivée : configurez un fournisseur et un modèle.",
+      "AI analysis is disabled: configure a provider and a model.",
       "AI_DISABLED",
     );
   const sample = reviews
@@ -142,7 +142,7 @@ export async function analyze(
   if (sample.length < env.AI_MIN_REVIEWS)
     throw new AppError(
       422,
-      "Échantillon d’avis insuffisant pour produire une analyse fiable.",
+      "Not enough review samples to produce a reliable analysis.",
       "INSUFFICIENT_SAMPLE",
     );
   if (env.AI_PROVIDER === "local") {
@@ -235,7 +235,7 @@ export async function analyze(
       if (e instanceof AppError) throw e;
       throw new AppError(
         502,
-        "Réponse IA invalide ou service indisponible.",
+        "Invalid AI response or service unavailable.",
         "AI_INVALID_OUTPUT",
       );
     }
@@ -253,7 +253,7 @@ export async function requestAI(
   if (!aiConfigured())
     throw new AppError(
       503,
-      "Analyse IA désactivée : configurez un fournisseur et un modèle.",
+      "AI analysis is disabled: configure a provider and a model.",
       "AI_DISABLED",
     );
   const today = new Date().toISOString().slice(0, 10);
@@ -313,13 +313,13 @@ export async function requestAI(
       if (response.status === 401 || response.status === 403)
         throw new AppError(
           502,
-          "Le fournisseur IA a refusé l’authentification ou l’autorisation.",
+          "The AI provider refused authentication or authorization.",
           "AI_AUTH",
         );
       if (response.status === 429)
         throw new AppError(
           429,
-          "Le quota ou le crédit du fournisseur IA est épuisé.",
+          "The AI provider quota or credit is exhausted.",
           "AI_QUOTA",
         );
       throw new AppError(
@@ -336,7 +336,7 @@ export async function requestAI(
     if (e instanceof AppError) throw e;
     throw new AppError(
       502,
-      "Réponse IA invalide ou service indisponible.",
+      "Invalid AI response or service unavailable.",
       "AI_INVALID_OUTPUT",
     );
   } finally {
