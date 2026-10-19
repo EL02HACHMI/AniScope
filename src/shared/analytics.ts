@@ -22,7 +22,10 @@ export function deduplicate(reviews: Review[]) {
   const seen = new Set<string>();
   return reviews.filter((r) => {
     if (!r.externalId) return true;
-    const key = r.provider + ":" + r.externalId;
+    const origin = ["jikan", "tenrai", "myanimelist"].includes(r.provider)
+      ? "myanimelist"
+      : r.provider;
+    const key = origin + ":" + r.externalId;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

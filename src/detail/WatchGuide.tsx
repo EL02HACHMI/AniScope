@@ -63,9 +63,7 @@ export function WatchGuide({
           <div className="eyebrow">
             {tr("Verdict AniWorth")} · {tr("Sans spoiler")}
           </div>
-          <h2 id="verdict-title">
-            {current.icon} {tr(current.title)}
-          </h2>
+          <h2 id="verdict-title">{tr(current.title)}</h2>
         </div>
         <button
           type="button"
@@ -106,10 +104,17 @@ export function WatchGuide({
         )}
         {current.confidence !== null && (
           <span>
-            {number(current.confidence * 100, 0)}% {tr("ratings of at least 7/10")}
+            {number(current.confidence * 100, 0)}%{" "}
+            {tr("ratings of at least 7/10")}
           </span>
         )}
       </div>
+      {result?.aiUnavailable && (
+        <p className="small muted" role="status">
+          AI writing is temporarily unavailable. This is a provisional verdict
+          from extracted review themes.
+        </p>
+      )}
       {expanded && (
         <div id="verdict-details">
           {result && (
@@ -135,13 +140,13 @@ export function WatchGuide({
                   <strong>{tr("À regarder si…")}</strong> {tr(result.fit.text)}
                 </p>
               )}
-              <p className="watch-guide-scope small muted">
-                {tr("Basé sur un échantillon de {0} avis.", [
-                  number(result.sampleSize, 0),
-                ])}
-              </p>
               <details className="watch-guide-method">
                 <summary>{tr("Méthodologie")}</summary>
+                <p className="watch-guide-scope small muted">
+                  {tr("Basé sur un échantillon de {0} avis.", [
+                    number(result.sampleSize, 0),
+                  ])}
+                </p>
                 <p>
                   {result.mode === "generated"
                     ? tr(

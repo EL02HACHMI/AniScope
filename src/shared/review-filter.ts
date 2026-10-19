@@ -2,6 +2,28 @@ import type { Review, Sentiment } from "./types.js";
 
 const sentiments: Sentiment[] = ["positive", "mixed", "negative"];
 
+/** Round-robin sources without filtering out low ratings or critical voices. */
+export function crossSourceSample(reviews: Review[], limit: number): Review[] {
+  const groups = new Map<string, Review[]>();
+  for (const review of reviews) {
+    const group = groups.get(review.provider) || [];
+    group.push(review);
+    groups.set(review.provider, group);
+  }
+  const output: Review[] = [];
+  for (let offset = 0; output.length < limit; offset++) {
+    let added = false;
+    for (const group of groups.values()) {
+      if (group[offset] && output.length < limit) {
+        output.push(group[offset]);
+        added = true;
+      }
+    }
+    if (!added) break;
+  }
+  return output;
+}
+
 export function eligibleReviews(reviews: Review[]): Review[] {
   return reviews.filter((review) => {
     const textLength = (review.text || "").replace(/\s+/g, " ").trim().length;

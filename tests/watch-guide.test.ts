@@ -47,6 +47,7 @@ const point = {
   reviewIds: ["a", "b"],
 };
 const draft = {
+  decision: "MIXED" as const,
   summary: point,
   watch: [
     {
@@ -93,6 +94,8 @@ it("shows a cited AI explanation and coalesces concurrent requests", async () =>
     buildWatchGuide(item, reviews, input),
   ]);
   expect(first.mode).toBe("generated");
+  expect(first.verdict.kind).toBe(draft.decision);
+  expect(first.verdict.reason).toBe(first.summary?.text);
   expect(first.summary).toEqual(point);
   expect(second).toEqual(first);
   expect(requestAI).toHaveBeenCalledTimes(1);

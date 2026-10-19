@@ -58,6 +58,8 @@ services:
         value: "600"
       - key: AI_PROVIDER
         value: openai-compatible
+      - key: AI_PUBLIC_VERDICTS
+        value: "true"
       - key: AI_MODEL
         value: gpt-6-luna
       - key: TRANSLATION_MODEL

@@ -72,13 +72,15 @@ async function query(q: string, variables: Record<string, unknown>) {
     );
   return cachedFor(
     `anilist:${q}:${JSON.stringify(variables)}`,
-    q.includes("nextAiringEpisode") ? env.CACHE_TTL_LIVE_SECONDS * 1000 : env.CACHE_TTL_AGGREGATES_SECONDS * 1000,
+    q.includes("nextAiringEpisode")
+      ? env.CACHE_TTL_LIVE_SECONDS * 1000
+      : env.CACHE_TTL_AGGREGATES_SECONDS * 1000,
     () =>
-    remote.json("https://graphql.anilist.co", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: q, variables }),
-    }),
+      remote.json("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, variables }),
+      }),
   );
 }
 export const anilist: Provider = {
@@ -137,6 +139,14 @@ export const anilist: Provider = {
     );
     if (!d.data.Media) throw new AppError(404, "Anime introuvable.");
     return mapAniList(d.data.Media);
+  },
+  async match(anime) {
+    if (!anime.malId) return null;
+    const d = await query(
+      `query($id:Int){Media(idMal:$id,type:ANIME,isAdult:false){${fields}}}`,
+      { id: anime.malId },
+    );
+    return d.data.Media ? mapAniList(d.data.Media) : null;
   },
   async reviews(id, page) {
     if (!env.EXTERNAL_REVIEW_TEXT_ALLOWED)

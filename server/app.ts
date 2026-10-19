@@ -30,6 +30,7 @@ import { watchGuideRequestSchema } from "../src/shared/watch-guide.js";
 import { rouletteRequestSchema } from "../src/shared/roulette.js";
 import { rouletteSelection } from "./roulette.js";
 import { buildWatchGuide } from "./watch-guide.js";
+import { externalReviews } from "./review-sources.js";
 import type { Review } from "../src/shared/types.js";
 import { balancedReviews } from "../src/shared/review-filter.js";
 import {
@@ -57,19 +58,8 @@ export const searchSchema = z.object({
 });
 const pageSchema = z.coerce.number().int().min(1).max(100).default(1);
 export async function reviewPage(key: string, page: number) {
-  const { provider, id } = parseId(key);
-  const warnings: string[] = [];
-  let external: { items: Review[]; hasNextPage: boolean } = {
-    items: [],
-    hasNextPage: false,
-  };
-  try {
-    external = await provider.reviews(id, page);
-  } catch (e) {
-    warnings.push(
-      e instanceof Error ? e.message : "Avis externes indisponibles.",
-    );
-  }
+  const external = await externalReviews(key, page);
+  const warnings = external.warnings;
   let community: Review[] = [];
   let communityNext = false;
   if (env.AUTH_ENABLED && !env.CATALOG_ONLY) {
@@ -595,7 +585,8 @@ export async function buildApp() {
             anime,
             reviews.items,
             input,
-            (await premiumAccess(req.cookies[premiumCookie])).active,
+            env.AI_PUBLIC_VERDICTS ||
+              (await premiumAccess(req.cookies[premiumCookie])).active,
           );
         },
       );

@@ -142,8 +142,12 @@ it("serves Jikan search, detail, authentic histogram and recommendations through
       { score: 8, count: 30 },
       { score: 9, count: 40 },
     ]);
-    expect(stats.json().warnings).toContain(
-      "Textes d’avis externes non activés : droits de réutilisation à confirmer.",
+    expect(stats.json().warnings).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining(
+          "Textes d’avis externes non activés : droits de réutilisation à confirmer.",
+        ),
+      ]),
     );
     const rec = await app.inject("/api/v1/anime/jikan:16498/recommendations");
     expect(rec.statusCode).toBe(200);

@@ -22,7 +22,8 @@ const argument = z
   .strict();
 export const watchGuideDraftSchema = z
   .object({
-    summary: argument,
+    decision: z.enum(["MUST_WATCH", "WORTH_WATCHING", "MIXED", "SKIP"]),
+    summary: argument.extend({ text: z.string().trim().min(12).max(1000) }),
     watch: z.array(argument).max(3),
     cautions: z.array(argument).max(3),
     fit: argument.nullable(),

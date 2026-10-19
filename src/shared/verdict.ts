@@ -1,5 +1,4 @@
 import type { Anime, Review } from "./types.js";
-import { arbitrateReviews } from "./arbitration.js";
 
 export type VerdictKind = "MUST_WATCH" | "WORTH_WATCHING" | "MIXED" | "SKIP";
 
@@ -28,7 +27,6 @@ export function generateVerdict(
       review.sentiment === "mixed" ||
       review.sentiment === "negative",
   );
-  const arbitration = arbitrateReviews(anime, reviews);
   const totalDistributionVotes = anime.distribution.reduce(
     (sum, row) => sum + Math.max(0, row.count),
     0,
@@ -46,45 +44,45 @@ export function generateVerdict(
     consensus !== null &&
     classified.length > 0;
 
-  let kind: VerdictKind = arbitration.divisiveCells.length ? "MIXED" : "MIXED";
-  if (
-    arbitration.divisiveCells.length
-  ) {
-    kind = "MIXED";
-  } else if (
+  const positive = classified.filter((r) => r.sentiment === "positive").length;
+  const negative = classified.filter((r) => r.sentiment === "negative").length;
+  const positiveShare = classified.length ? positive / classified.length : 0;
+  const negativeShare = classified.length ? negative / classified.length : 0;
+  // A disputed aspect is a caveat, not an automatic veto on the whole anime.
+  let kind: VerdictKind = "MIXED";
+  if (classified.length >= 5 && negativeShare >= 0.65) kind = "SKIP";
+  else if (
     hasEvidence &&
     normalizedScore >= 8.5 &&
     consensus! >= 0.7 &&
-    score.votes! >= 100000
+    score.votes! >= 100000 &&
+    positiveShare >= 0.7
   )
     kind = "MUST_WATCH";
-  else if (hasEvidence && normalizedScore >= 7.5 && consensus! >= 0.5)
+  else if (
+    (classified.length >= 3 && positiveShare >= 0.65) ||
+    (hasEvidence &&
+      normalizedScore >= 7.5 &&
+      consensus! >= 0.5 &&
+      negativeShare < 0.4)
+  )
     kind = "WORTH_WATCHING";
   else if (normalizedScore !== null && normalizedScore < 6) kind = "SKIP";
 
   const reason =
     classified.length === 0
       ? "Not enough classified reviews are available for a reliable verdict yet."
-      : arbitration.divisiveCells.length
-        ? `This anime is divisive on ${arbitration.divisiveCells
-            .slice(0, 2)
-            .map((cell) =>
-              cell.segment === "S2"
-                ? `${cell.axis}: Part 2 divides viewers`
-                : `${cell.axis} (${cell.segment})`,
-            )
-            .join(" and ")}. Watch it only if those trade-offs fit you.`
       : kind === "MUST_WATCH"
-        ? "This is a great anime: the audience consistently praises it and it deserves a place on your watchlist."
+        ? "Watch it. Its strengths earn it a place near the top of your watchlist."
         : kind === "WORTH_WATCHING"
-          ? "Watch it: the audience response is clearly positive, even if this is not a flawless masterpiece."
+          ? "Watch it. Its strengths outweigh its shortcomings."
           : kind === "SKIP"
-            ? "Skip it: the available audience response is too weak to justify your time."
+            ? "Skip it. Its weaknesses outweigh the reasons to keep watching."
             : consensus !== null && consensus >= 0.75
-              ? "Most classified reviews recommend it: watch it unless you actively dislike its core genre."
+              ? "Give it a try. It offers enough promise to deserve a first episode."
               : consensus !== null && consensus <= 0.35
-                ? "The audience is mostly critical. Skip it unless its premise is exactly what you want."
-                : "Do not call this a must-watch: the audience is split, and it has not earned an unconditional recommendation.";
+                ? "Leave it off your priority list. It has not earned a strong recommendation."
+                : "Try the opening episode before committing to the full series.";
   const warning =
     anime.episodes != null && anime.episodes >= 100
       ? "A long commitment: make sure you are ready for a substantial watch."
@@ -92,16 +90,7 @@ export function generateVerdict(
 
   return {
     kind,
-    icon:
-      kind === "MUST_WATCH"
-        ? "✅"
-        : kind === "WORTH_WATCHING"
-          ? "👍"
-          : arbitration.divisiveCells.length
-            ? "⚖️"
-          : kind === "SKIP"
-            ? "❌"
-            : "⚖️",
+    icon: "",
     title:
       classified.length === 0
         ? "Insufficient reviews"
@@ -109,8 +98,6 @@ export function generateVerdict(
           ? "A must-watch"
           : kind === "WORTH_WATCHING"
             ? "Worth watching"
-            : arbitration.divisiveCells.length
-              ? "DIVISIVE ANIME"
             : kind === "SKIP"
               ? "Skip it"
               : "Try with reservations",

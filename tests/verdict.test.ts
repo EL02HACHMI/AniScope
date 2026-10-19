@@ -53,7 +53,18 @@ describe("generateVerdict", () => {
       },
       [makeReview("positive", "one"), makeReview("positive", "two")],
     );
-    expect(result.reason).toContain("Most classified reviews");
+    expect(result.reason).toContain("Give it a try");
     expect(result.reason).not.toContain("perspectives are mixed");
+  });
+
+  it("keeps a strong recommendation when one disputed aspect has a minority of critics", () => {
+    const reviews = Array.from({length: 6}, (_, i) => ({
+      ...makeReview(i === 5 ? "negative" : "positive", String(i)),
+      text: i === 5 ? "The story is weak and the characters are shallow." : "The story is excellent and the characters are compelling.",
+    }));
+    const result = generateVerdict({...anime, scores:[{...anime.scores[0], value:9.1, scale:10, votes:200000}]}, reviews);
+    expect(result.kind).toBe("MUST_WATCH");
+    expect(result.title).not.toContain("DIVISIVE");
+    expect(result.icon).toBe("");
   });
 });

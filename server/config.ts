@@ -46,7 +46,11 @@ export const env = z
     PROVIDER_TIMEOUT_MS: z.coerce.number().min(100).max(30000).default(12000),
     ANILIST_MIN_INTERVAL_MS: z.coerce.number().min(2100).default(2100),
     MAL_MIN_INTERVAL_MS: z.coerce.number().min(1000).default(1200),
-    CACHE_TTL_AGGREGATES_SECONDS: z.coerce.number().int().min(3600).default(86400),
+    CACHE_TTL_AGGREGATES_SECONDS: z.coerce
+      .number()
+      .int()
+      .min(3600)
+      .default(86400),
     CACHE_TTL_REVIEWS_SECONDS: z.coerce.number().int().min(3600).default(3600),
     CACHE_TTL_LIVE_SECONDS: z.coerce.number().int().min(60).default(300),
     AI_PROVIDER: z
@@ -69,6 +73,10 @@ export const env = z
     AI_MIN_REVIEWS: z.coerce.number().min(3).default(5),
     AI_MAX_REVIEWS: z.coerce.number().int().min(3).max(20).default(20),
     AI_DAILY_LIMIT: z.coerce.number().min(1).max(1000).default(30),
+    AI_PUBLIC_VERDICTS: z
+      .enum(["true", "false"])
+      .default("true")
+      .transform((x) => x === "true"),
     AI_RETENTION_DAYS: z.coerce.number().min(1).max(30).default(7),
     CONTACT_EMAIL: z.string().default(""),
     STRIPE_SECRET_KEY: z.string().default(""),

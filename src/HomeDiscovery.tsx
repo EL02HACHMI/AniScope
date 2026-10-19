@@ -35,7 +35,7 @@ function Rail({ title, description, query, award = false }: RailProps) {
         <div className="home-rail-track" tabIndex={0} aria-label={title}>
           {result.data.items.map((anime) => (
             <div className="home-rail-card" key={anime.id}>
-              {award && <span className="home-award-badge">🏆 {tr("Award-Winning")}</span>}
+              {award && <span className="home-award-badge">{tr("Award-Winning")}</span>}
               {award && anime.banner && (
                 <div
                   className="home-award-backdrop"

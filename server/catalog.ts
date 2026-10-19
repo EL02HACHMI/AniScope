@@ -5,11 +5,17 @@ import { myanimelist } from "../src/providers/myanimelist/index.js";
 import { kitsu } from "../src/providers/kitsu/index.js";
 import type { Provider, SearchInput, Anime } from "../src/shared/types.js";
 import { AppError } from "./lib.js";
-export const providers: Provider[] = [anilist, jikan, kitsu, myanimelist, tenrai];
+export const providers: Provider[] = [
+  anilist,
+  jikan,
+  kitsu,
+  myanimelist,
+  tenrai,
+];
 export function parseId(id: string) {
-  const match = /^(anilist|myanimelist|jikan|tenrai|kitsu):([1-9]\d{0,8})$/.exec(id);
-  if (!match)
-    throw new AppError(400, "Invalid anime id.", "INVALID_INPUT");
+  const match =
+    /^(anilist|myanimelist|jikan|tenrai|kitsu):([1-9]\d{0,8})$/.exec(id);
+  if (!match) throw new AppError(400, "Invalid anime id.", "INVALID_INPUT");
   return {
     provider: providers.find((p) => p.name === match[1])!,
     id: Number(match[2]),
@@ -71,6 +77,18 @@ export async function search(i: SearchInput) {
   if (!items.length && results.every((r) => r.status === "rejected"))
     throw new AppError(503, warnings.join(" "), "ALL_PROVIDERS_UNAVAILABLE");
   if (i.sort === "title") items.sort((a, b) => a.title.localeCompare(b.title));
+  if (i.sort === "popular")
+    items.sort((a, b) => (b.popularity ?? -1) - (a.popularity ?? -1));
+  if (i.sort === "score") {
+    const rating = (anime: Anime) =>
+      anime.scores.length
+        ? anime.scores.reduce(
+            (sum, score) => sum + score.value / score.scale,
+            0,
+          ) / anime.scores.length
+        : -1;
+    items.sort((a, b) => rating(b) - rating(a));
+  }
   return {
     items,
     page: i.page,
@@ -102,7 +120,8 @@ export async function detail(key: string) {
     try {
       const fallback = await jikan.detail(anime.malId);
       anime.scores.push(...fallback.scores);
-      if (!anime.distribution.length) anime.distribution = fallback.distribution;
+      if (!anime.distribution.length)
+        anime.distribution = fallback.distribution;
     } catch {
       warnings.push("Note de secours Jikan temporairement indisponible.");
     }
