@@ -110,7 +110,7 @@ export async function handleStripeWebhook(
   if (!env.STRIPE_WEBHOOK_SECRET)
     throw new AppError(
       503,
-      "Le webhook Stripe n'est pas encore configuré.",
+      "The Stripe webhook is not configured yet.",
       "STRIPE_WEBHOOK_NOT_CONFIGURED",
     );
   if (!signature)

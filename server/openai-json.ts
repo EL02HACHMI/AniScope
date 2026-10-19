@@ -57,15 +57,15 @@ export async function openAIJSON(
       code === "AI_AUTH"
         ? "Le fournisseur IA a refusé l’authentification ou l’autorisation."
         : code === "AI_QUOTA"
-          ? "Le quota ou le crédit du fournisseur IA est épuisé."
-          : `Fournisseur IA : HTTP ${response.status}${details ? ` (${details})` : ""}.`;
+          ? "The AI provider quota or credit is exhausted."
+          : `AI provider: HTTP ${response.status}${details ? ` (${details})` : ""}.`;
     throw new AppError(status, message, code);
   }
   const body = await response.json();
   if (body.status !== "completed")
     throw new AppError(
       502,
-      "Réponse IA incomplète. Aucun texte traduit n’a été validé.",
+      "Incomplete AI response. No translated text was validated.",
       "AI_INVALID_OUTPUT",
     );
   const output = body.output
@@ -78,7 +78,7 @@ export async function openAIJSON(
   } catch {
     throw new AppError(
       502,
-      "Réponse IA invalide ou service indisponible.",
+      "Invalid AI response or service unavailable.",
       "AI_INVALID_OUTPUT",
     );
   }

@@ -4,7 +4,12 @@ import type { ArbitrationResult } from "./arbitration.js";
 
 export const editorialRequestSchema = z
   .object({
-    language: z.enum(["fr", "en", "ar"]).default("fr"),
+    // English-only analysis policy: coerce legacy "fr"/"ar" values to "en".
+    language: z
+      .enum(["fr", "en", "ar"])
+      .catch("en")
+      .transform(() => "en" as const)
+      .default("en"),
     preferences: z.string().trim().max(800).default(""),
     hideSpoilers: z.boolean().default(true),
   })

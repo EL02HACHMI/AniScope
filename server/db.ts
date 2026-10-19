@@ -15,7 +15,7 @@ export function requireDatabase() {
   if (!env.AUTH_ENABLED)
     throw new AppError(
       503,
-      "Comptes communautaires désactivés. Configurez PostgreSQL et AUTH_ENABLED.",
+      "Community accounts are disabled. Configure PostgreSQL and AUTH_ENABLED.",
       "COMMUNITY_DISABLED",
     );
   return db;

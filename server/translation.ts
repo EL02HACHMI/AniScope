@@ -145,7 +145,7 @@ export async function localizedContent(
       if (!checked.success)
         throw new AppError(
           502,
-          "Références de traduction invalides.",
+          "Invalid translation references.",
           "TRANSLATION_INVALID",
         );
       const parsed = checked.data;
@@ -162,7 +162,7 @@ export async function localizedContent(
       )
         throw new AppError(
           502,
-          "Références de traduction invalides.",
+          "Invalid translation references.",
           "TRANSLATION_INVALID",
         );
       const value: LocalizedContent = {

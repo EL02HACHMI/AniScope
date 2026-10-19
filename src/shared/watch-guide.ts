@@ -4,7 +4,12 @@ import type { Source } from "./types.js";
 
 export const watchGuideRequestSchema = z
   .object({
-    language: z.enum(["en", "fr", "ar"]).default("en"),
+    // English-only analysis policy: coerce legacy "fr"/"ar" values to "en".
+    language: z
+      .enum(["en", "fr", "ar"])
+      .catch("en")
+      .transform(() => "en" as const)
+      .default("en"),
     hideSpoilers: z.literal(true).default(true),
   })
   .strict();

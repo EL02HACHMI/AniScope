@@ -90,7 +90,7 @@ const copy = {
     translated:
       "Traduction automatique de vrais avis. Consulter les originaux à la source.",
     sample:
-      "Échantillon de la première page disponible, distinct du nombre total de notes.",
+      "Sample from the first available page, separate from the total number of ratings.",
     home: "Accueil",
   },
   en: {

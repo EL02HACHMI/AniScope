@@ -85,7 +85,7 @@ export async function reviewPage(key: string, page: number) {
     page,
     warnings,
     coverage:
-      "Échantillon paginé. Les avis MyAnimeList ne sont pas exposés par l’API officielle. Le statut de visionnage communautaire est autodéclaré.",
+      "Paginated sample. MyAnimeList reviews are not exposed by the official API. Community watching status is self-reported.",
   };
 }
 export async function buildApp() {
@@ -146,7 +146,7 @@ export async function buildApp() {
         title: "AniWorth REST API",
         version: "1.0.0",
         description:
-          "Données sourcées, échantillons explicites. Erreurs : {error:{code,message}}. Authentification par cookie HttpOnly ; Origin exact requis pour les écritures.",
+          "Sourced data, explicit samples. Errors: {error:{code,message}}. HttpOnly cookie authentication; exact Origin required for writes.",
       },
       components: {
         securitySchemes: {
@@ -162,7 +162,7 @@ export async function buildApp() {
       !req.url.startsWith("/api/v1/billing/webhook")
     ) {
       if (!req.headers.origin || !allowedOrigins.includes(req.headers.origin))
-        throw new AppError(403, "Origine non autorisée.", "INVALID_ORIGIN");
+        throw new AppError(403, "Unauthorized origin.", "INVALID_ORIGIN");
       if (
         req.headers["content-type"] &&
         !req.headers["content-type"].startsWith("application/json")
@@ -175,7 +175,7 @@ export async function buildApp() {
       return reply.code(400).send({
         error: {
           code: "INVALID_INPUT",
-          message: "Paramètres invalides.",
+          message: "Invalid parameters.",
           details: error.issues.map((x) => ({
             path: x.path,
             message: x.message,
@@ -186,7 +186,7 @@ export async function buildApp() {
       return reply.code(409).send({
         error: {
           code: "DUPLICATE",
-          message: "Cet enregistrement existe déjà.",
+          message: "This record already exists.",
         },
       });
     if ((error as any).code === "P2025" || (error as any).code === "P2003")
@@ -245,7 +245,7 @@ export async function buildApp() {
         )
           throw new AppError(
             410,
-            "Les comptes et favoris sont désactivés dans cette version.",
+            "Accounts and favorites are disabled in this version.",
             "FEATURE_REMOVED",
           );
       });
@@ -318,7 +318,7 @@ export async function buildApp() {
           enabled: env.AUTH_ENABLED && !env.CATALOG_ONLY,
           reason:
             env.AUTH_ENABLED && !env.CATALOG_ONLY
-              ? "PostgreSQL et comptes activés."
+              ? "PostgreSQL and accounts enabled."
               : "PostgreSQL et authentification à configurer.",
         },
         ai: { enabled: aiConfigured() },
@@ -432,7 +432,7 @@ export async function buildApp() {
           ...result,
           items,
           filterScope:
-            "Filtres et tri appliqués à cette page. Les catégories peuvent être déclarées par la source ou calculées par IA ; leur origine est indiquée.",
+            "Filters and sorting applied to this page. Categories may be declared by the source or computed by AI; their origin is indicated.",
         };
       });
       api.get("/anime/:id/statistics", async (req) => {
@@ -477,7 +477,7 @@ export async function buildApp() {
           ),
           distributionSource: distribution.length ? parsed.provider.name : null,
           coverage:
-            "Avis : première page disponible uniquement. Histogramme : distribution fournie par la source, distincte des avis écrits.",
+            "Reviews: first available page only. Histogram: distribution provided by the source, separate from written reviews.",
         };
       });
       api.post(
@@ -490,7 +490,7 @@ export async function buildApp() {
           if (!aiConfigured())
             throw new AppError(
               503,
-              "Analyse IA désactivée : configurez un fournisseur et un modèle.",
+              "AI analysis is disabled: configure a provider and a model.",
               "AI_DISABLED",
             );
           const [anime, reviews] = await Promise.all([
@@ -539,7 +539,7 @@ export async function buildApp() {
           if (!reviews.items.length && reviews.warnings.length)
             throw new AppError(
               503,
-              "Les avis sources sont momentanément indisponibles.",
+              "Source reviews are temporarily unavailable.",
               "SOURCE_REVIEWS_UNAVAILABLE",
             );
           return analyzeEditorial(anime, reviews.items, input);
@@ -604,7 +604,7 @@ export async function buildApp() {
         const removed = async () => {
           throw new AppError(
             410,
-            "Les comptes et favoris sont désactivés dans cette version.",
+            "Accounts and favorites are disabled in this version.",
             "FEATURE_REMOVED",
           );
         };

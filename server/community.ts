@@ -39,7 +39,7 @@ export async function currentUser(req: FastifyRequest) {
     include: { user: true },
   });
   if (!session || session.expiresAt < new Date())
-    throw new AppError(401, "Session expirée.", "UNAUTHENTICATED");
+    throw new AppError(401, "Session expired.", "UNAUTHENTICATED");
   return session.user;
 }
 async function ensureAnime(id: string) {
@@ -254,7 +254,7 @@ export async function communityRoutes(app: FastifyInstance) {
   const admin = async (req: FastifyRequest) => {
     const u = await currentUser(req);
     if (!env.ADMIN_EMAILS.split(",").includes(u.email))
-      throw new AppError(403, "Accès modérateur requis.", "FORBIDDEN");
+      throw new AppError(403, "Moderator access required.", "FORBIDDEN");
     return u;
   };
   app.get("/moderation/reports", async (req) => {

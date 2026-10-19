@@ -6,14 +6,14 @@ import { db } from "./db.js";
 export async function communityDiscovery(mode: "controversial" | "underrated") {
   const criteria =
     mode === "controversial"
-      ? "Au moins 20 avis communautaires notés ; écart-type sur 10 ≥ 2 ; tri par dispersion. Corpus plafonné aux 5 000 avis récents."
-      : "Au moins 20 avis communautaires, moyenne ≥ 8/10 et moins de 100 avis dans le corpus local. Il s’agit d’une faible visibilité dans AniWorth, pas dans le public global.";
+      ? "At least 20 rated community reviews; standard deviation on 10 ≥ 2; sorted by spread. Corpus capped at the 5,000 most recent reviews."
+      : "At least 20 community reviews, average ≥ 8/10 and fewer than 100 reviews in the local corpus. This reflects low visibility within AniWorth, not with the global audience.";
   if (!env.AUTH_ENABLED)
     return {
       items: [],
       criteria,
       warnings: [
-        "La découverte fondée sur les avis communautaires nécessite une base et un échantillon suffisants.",
+        "Community-review-based discovery requires a database and a sufficient sample.",
       ],
     };
   const rows = await db.userReview.findMany({

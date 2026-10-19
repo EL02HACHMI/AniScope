@@ -167,7 +167,7 @@ function usableReviews(reviews: Review[]) {
   if (sample.length < 3)
     throw new AppError(
       422,
-      "Échantillon d’avis insuffisant pour produire une analyse fiable.",
+      "Not enough review samples to produce a reliable analysis.",
       "INSUFFICIENT_SAMPLE",
     );
   return sample;

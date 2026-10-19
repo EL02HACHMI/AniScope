@@ -20,6 +20,7 @@ import { AppError, Cache } from "./lib.js";
 import {
   ANALYSIS_LANGUAGE_POLICY,
   analysisTextFields,
+  assertEnglishAnalysis,
   containsNonEnglish,
 } from "./language-policy.js";
 
@@ -102,7 +103,7 @@ export function validateEditorialEvidence(
   )
     throw new AppError(
       502,
-      "Un argument référence un avis absent de l’échantillon.",
+      "An argument references a review missing from the sample.",
       "AI_INVALID_EVIDENCE",
     );
   if (
@@ -111,7 +112,7 @@ export function validateEditorialEvidence(
   )
     throw new AppError(
       502,
-      "Personnalisation sans préférences et preuves suffisantes.",
+      "Personalization without sufficient preferences and evidence.",
       "AI_INVALID_EVIDENCE",
     );
   for (const debate of draft.debates) {
@@ -346,40 +347,27 @@ export async function analyzeEditorial(
       if (!aiConfigured())
         throw new AppError(
           503,
-          "Analyse IA désactivée : configurez un fournisseur et un modèle.",
+          "AI analysis is disabled: configure a provider and a model.",
           "AI_DISABLED",
         );
       if (local) {
         const extraction = await analyzeLocally(analysisSample, input.language);
+        // English-only policy: fixed English labels regardless of locale.
         const localLabels = {
-          fr: {
-            positive:
-              "Une perspective favorable citée par la source ; consulte l’extrait pour juger si ses attentes te correspondent.",
-            negative:
-              "Une réserve exprimée à la source ; lis son contexte avant de l’appliquer à tes propres attentes.",
-          },
-          en: {
-            positive:
-              "A favorable perspective at the source; read the excerpt to judge whether its expectations match yours.",
-            negative:
-              "A reservation expressed at the source; read its context before applying it to your own expectations.",
-          },
-          ar: {
-            positive:
-              "وجهة نظر إيجابية في المصدر؛ اقرأ المقتطف لتقييم مدى توافق توقعاته مع توقعاتك.",
-            negative:
-              "تحفظ ورد في المصدر؛ اقرأ سياقه قبل ربطه بتوقعاتك الخاصة.",
-          },
-        }[input.language];
+          positive:
+            "A favorable perspective at the source; read the excerpt to judge whether its expectations match yours.",
+          negative:
+            "A reservation expressed at the source; read its context before applying it to your own expectations.",
+        };
         draft.strengths = extraction.positive.map((row) => ({
           text: localLabels.positive,
           reviewIds: row.reviewIds,
-          importance: "minor",
+          importance: "minor" as const,
         }));
         draft.risks = extraction.negative.map((row) => ({
           text: localLabels.negative,
           reviewIds: row.reviewIds,
-          importance: "minor",
+          importance: "minor" as const,
         }));
       } else {
         const output = await requestAI(
@@ -411,7 +399,7 @@ export async function analyzeEditorial(
         if (!parsed.success)
           throw new AppError(
             502,
-            "Réponse éditoriale invalide. Aucun argument n’a été publié.",
+            "Invalid editorial response. No argument was published.",
             "AI_INVALID_OUTPUT",
           );
         draft = validateEditorialEvidence(
@@ -452,6 +440,8 @@ export async function analyzeEditorial(
         spoiler: r.spoiler ?? null,
       })),
     };
+    // Validation boundary: a non-English draft never reaches the cache or API.
+    assertEnglishAnalysis(value, { feature: "editorial analysis", enforce: true });
     cache.set(inputHash, value);
     return value;
   })().finally(() => pending.delete(inputHash));

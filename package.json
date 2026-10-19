@@ -21,7 +21,8 @@
     "retention": "tsx scripts/retention.ts",
     "test:db": "tsx scripts/test-database.ts",
     "test:production": "tsx scripts/smoke-production.ts",
-    "test:html": "tsx scripts/check-rendered-html.ts"
+    "test:html": "tsx scripts/check-rendered-html.ts",
+    "stripe:check": "tsx scripts/check-stripe.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

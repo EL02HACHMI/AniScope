@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from "react";
 import { it, expect, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { AnimeCard, Empty } from "../src/components";
@@ -52,7 +52,7 @@ it("keeps Premium gated content hidden until the visitor asks, then links to /pr
   const { PremiumGate } = await import("../src/PremiumGate");
   render(
     <MemoryRouter>
-      <PremiumGate label="Estimer mon affinité (Premium)">
+      <PremiumGate label="Estimate my affinity (Premium)">
         <p>hidden premium body</p>
       </PremiumGate>
     </MemoryRouter>,
@@ -60,7 +60,8 @@ it("keeps Premium gated content hidden until the visitor asks, then links to /pr
   expect(screen.queryByText("hidden premium body")).not.toBeInTheDocument();
   const toggle = screen.getByRole("button");
   expect(toggle).toHaveAttribute("aria-expanded", "false");
-  toggle.click();
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle).toHaveAttribute("aria-expanded", "true"));
   expect(screen.getByText(/Premium unlocks personalized AI verdicts/)).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /See Premium plans/ })).toHaveAttribute(
     "href",
