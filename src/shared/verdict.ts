@@ -104,16 +104,16 @@ export function generateVerdict(
             : "⚖️",
     title:
       classified.length === 0
-        ? "Avis insuffisants"
+        ? "Insufficient reviews"
         : kind === "MUST_WATCH"
-          ? "À regarder"
+          ? "A must-watch"
           : kind === "WORTH_WATCHING"
-            ? "Ça vaut le coup"
+            ? "Worth watching"
             : arbitration.divisiveCells.length
-              ? "⚖️ ANIME QUI DIVISE"
+              ? "DIVISIVE ANIME"
             : kind === "SKIP"
-              ? "Passer"
-              : "À essayer prudemment",
+              ? "Skip it"
+              : "Try with reservations",
     reason,
     warning,
     confidence: classified.length > 0 ? consensus : null,

@@ -19,28 +19,21 @@ const FOREIGN_SCRIPTS =
 // Deliberately excludes single letters ("a", "o") and cross-language overlaps
 // so English prose never trips the detector; it is a safeguard, not proof.
 const FOREIGN_WORD =
-  /\b(?:le|les|des|une|est|sont|très|avec|pour|dans|nous|vous|cette|cet|notre|votre|j'aime| aimé|au|aux|chez|plus|moins|bien|mal|episode[s]?|saison[s]?|histoire|personnage[s]?|animation|musique|rythme|scénario|début|fin|finale|trop|assez|vraiment|jamais|toujours|quelque|beaucoup|peu|dit|dire|fait|faire|autre|autres|même|entre|après|avant|vers|sans|sous|donc|or|car|si|son|ses|mon|ma|mes|ton|ta|tes|el|los|las|una|uno|está|más|pero|porque|como|não|mais|também|sono|nella|dalla|molto|questo|anche|che|und|ist|nicht|mit|für|sehr|über|hét|een|van|met|niet|voor|wel)\b/iu;
-
-// Accented characters outside plain ASCII mark non-English prose unless every
-// accented token is an established English loanword.
-const ACCENTED_TOKEN = /[A-Za-z][A-Za-zà-öø-ÿ]*(?:[àâçéèêëîïôùûüœſñáíóúäößåæø][A-Za-zà-öø-ÿ]*)+/gu;
-
-const ENGLISH_EXCEPTIONS = new Set([
-  "café", "fiancé", "fiancée", "cliché", "résumé", "resume", "touché",
-  "croissant", "naïve", "naïveté", "crème", "brûlée", "exposé", "garçon",
-  "hors", "vita", "salsa", "avis", "fajita", "piñata",
-]);
+  /\b(?:les|des|une|sont|très|avec|pour|dans|nous|vous|cette|cet|notre|votre|musique|rythme|scénario|personnages|histoire|vraiment|jamais|toujours|beaucoup|après|avant|sans|porque|está|também|nicht|für|sehr)\b/giu;
 
 export function containsNonEnglish(text: string): boolean {
   if (!text) return false;
   if (FOREIGN_SCRIPTS.test(text)) return true;
-  if (FOREIGN_WORD.test(text)) return true;
-  const accented = text.match(ACCENTED_TOKEN);
-  if (accented?.length) {
-    return !accented.every((token) =>
-      ENGLISH_EXCEPTIONS.has(token.toLowerCase()),
-    );
-  }
+  const markers = new Set(
+    (text.match(FOREIGN_WORD) || []).map((word) => word.toLowerCase()),
+  );
+  if (
+    markers.size >= 2 ||
+    /\b(?:c'est|il est|elle est|j['’]aime|ne pas|l['’]histoire|les personnages|la musique)\b/iu.test(
+      text,
+    )
+  )
+    return true;
   return false;
 }
 
@@ -69,7 +62,36 @@ export function analysisTextFields(value: unknown): [string, string][] {
     }
     if (node && typeof node === "object") {
       for (const [key, child] of Object.entries(node)) {
-        if (key === "reviewIds" || key === "id" || key === "url") continue;
+        if (
+          [
+            "reviewIds",
+            "id",
+            "url",
+            "evidence",
+            "sources",
+            "classifications",
+            "arbitration",
+            "sample",
+            "time",
+            "model",
+            "inputHash",
+            "language",
+            "verdict",
+          ].includes(key)
+        )
+          continue;
+        if (
+          typeof child === "string" &&
+          ![
+            "text",
+            "summary",
+            "explanation",
+            "topic",
+            "reason",
+            "warning",
+          ].includes(key)
+        )
+          continue;
         if (child === null || child === undefined) continue;
         walk(child, path ? `${path}.${key}` : key);
       }

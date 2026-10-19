@@ -19,9 +19,7 @@ import { env } from "./config.js";
 import { AppError, Cache } from "./lib.js";
 import {
   ANALYSIS_LANGUAGE_POLICY,
-  analysisTextFields,
   assertEnglishAnalysis,
-  containsNonEnglish,
 } from "./language-policy.js";
 
 const cache = new Cache<EditorialResult>(3600000, 60);
@@ -301,7 +299,7 @@ export async function analyzeEditorial(
   const inputHash = createHash("sha256")
     .update(
       JSON.stringify({
-        version: 3,
+        version: 4,
         provider: env.AI_PROVIDER,
         model: env.AI_MODEL,
         base: env.AI_BASE_URL,

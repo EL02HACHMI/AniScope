@@ -7,3 +7,6 @@ dist/
 test-results/
 playwright-report/
 .local/
+
+# Isolated browser runner artifacts
+test-results-*/

@@ -8,7 +8,7 @@
     "dev:check": "tsx scripts/check-local-runtime.ts",
     "ai:prepare": "tsx scripts/preload-local-ai.ts",
     "seo:prepare": "tsx scripts/prepare-seo.ts",
-    "build": "tsc --noEmit && vite build && tsc -p tsconfig.server.json",
+    "build": "prisma generate && tsc --noEmit && vite build && tsc -p tsconfig.server.json",
     "start": "node dist/server/server/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

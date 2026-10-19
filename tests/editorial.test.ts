@@ -29,7 +29,7 @@ afterEach(() => {
   Object.assign(env, original);
   vi.unstubAllGlobals();
 });
-const input = { language: "fr" as const, preferences: "", hideSpoilers: true };
+const input = { language: "en" as const, preferences: "", hideSpoilers: true };
 function cloud(draft = editorialDraft) {
   env.AI_PROVIDER = "openai-compatible";
   env.AI_API_KEY = "TEST_FIXTURE_CREDENTIAL";
@@ -129,14 +129,14 @@ it("rejects unknown IDs, fake quote fields, unsupported preferences and one-side
   invalid.introduction!.reviewIds = ["invented:999"];
   expect(() =>
     validateEditorialEvidence(invalid, editorialReviews, ""),
-  ).toThrow(/absent/);
+  ).toThrow(/missing/);
   const noPreferences = {
     ...editorialDraft,
     personalized: editorialDraft.introduction,
   };
   expect(() =>
     validateEditorialEvidence(noPreferences, editorialReviews, ""),
-  ).toThrow(/Personnalisation/);
+  ).toThrow(/Personalization/);
   expect(
     editorialDraftSchema.safeParse({
       ...editorialDraft,
@@ -216,7 +216,7 @@ it("separates caches by preferences and language and reduces confidence for trun
   expect(french.sample.confidence).toBe("low");
   const arabic = await analyzeEditorial(item, clipped, {
     ...input,
-    language: "ar",
+    language: "en",
     preferences: "أحب الشخصيات العميقة",
   });
   expect(fetch).toHaveBeenCalledTimes(2);
@@ -224,6 +224,6 @@ it("separates caches by preferences and language and reduces confidence for trun
   expect(arabic.personalized).toBeNull();
   expect(arabic.inputHash).not.toBe(french.inputHash);
   expect(JSON.parse(fetch.mock.calls[1][1].body).instructions).toContain(
-    "Modern Standard Arabic",
+    "English",
   );
 });

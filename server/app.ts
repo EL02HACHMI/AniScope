@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { estimateAffinity } from "./affinity.js";
 import { analyzeEditorial } from "./editorial.js";
 import { editorialRequestSchema } from "../src/shared/editorial.js";
@@ -36,6 +37,12 @@ import {
   createSubscriptionSession,
   handleStripeWebhook,
   stripeConfigured,
+  premiumAccess,
+  premiumPortal,
+  verifyPremiumCheckout,
+  premiumCookie,
+  checkoutCookie,
+  billingCookieOptions,
 } from "./billing.js";
 export const searchSchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -105,7 +112,11 @@ export async function buildApp() {
     trustProxy: false,
   });
   await app.register(cookie);
-  await app.register(rawBody, { field: "rawBody", global: false, runFirst: true });
+  await app.register(rawBody, {
+    field: "rawBody",
+    global: false,
+    runFirst: true,
+  });
   const allowedOrigins = [env.CORS_ORIGIN];
   // Vite binds to 127.0.0.1; support both loopback names in development only.
   const configuredOrigin = new URL(env.CORS_ORIGIN);
@@ -203,10 +214,10 @@ export async function buildApp() {
     return reply.code(status).send({
       error: {
         code:
-          status === 429
-            ? "RATE_LIMIT"
-            : error instanceof AppError
-              ? error.code
+          error instanceof AppError
+            ? error.code
+            : status === 429
+              ? "RATE_LIMIT"
               : "INTERNAL",
         message: status === 500 ? "Service indisponible." : error.message,
       },
@@ -249,6 +260,48 @@ export async function buildApp() {
             "FEATURE_REMOVED",
           );
       });
+      api.addHook("preHandler", async (req) => {
+        if (
+          /^\/api\/v1\/anime\/[^/?]+\/(editorial|affinity|summary)(?:[?]|$)/.test(
+            req.url,
+          )
+        ) {
+          if (!(await premiumAccess(req.cookies[premiumCookie])).active)
+            throw new AppError(
+              403,
+              "An active Premium subscription is required.",
+              "PREMIUM_REQUIRED",
+            );
+        }
+      });
+      api.get("/billing/access", async (req, reply) => {
+        reply.header("Cache-Control", "no-store");
+        return premiumAccess(req.cookies[premiumCookie]);
+      });
+      api.post(
+        "/billing/verify",
+        { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
+        async (req, reply) => {
+          const token = await verifyPremiumCheckout(
+            req.body,
+            req.cookies[checkoutCookie],
+          );
+          reply.setCookie(premiumCookie, token, {
+            ...billingCookieOptions,
+            maxAge: 30 * 86400,
+          });
+          reply.clearCookie(checkoutCookie, billingCookieOptions);
+          reply.header("Cache-Control", "no-store");
+          return { active: true };
+        },
+      );
+      api.post(
+        "/billing/portal",
+        { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
+        async (req) => ({
+          url: (await premiumPortal(req.cookies[premiumCookie])).url,
+        }),
+      );
       api.get("/config", async () => ({
         authEnabled: env.AUTH_ENABLED && !env.CATALOG_ONLY,
         aiEnabled: aiConfigured(),
@@ -287,7 +340,15 @@ export async function buildApp() {
         "/billing/subscription-session",
         { config: { rateLimit: { max: 5, timeWindow: "1 hour" } } },
         async (req, reply) => {
-          const session = await createSubscriptionSession(req.body);
+          const browserToken = randomBytes(32).toString("hex");
+          const session = await createSubscriptionSession(
+            req.body,
+            browserToken,
+          );
+          reply.setCookie(checkoutCookie, browserToken, {
+            ...billingCookieOptions,
+            maxAge: 3600,
+          });
           return reply.send({ url: session.url });
         },
       );
@@ -520,10 +581,22 @@ export async function buildApp() {
         async (req) => {
           const input = watchGuideRequestSchema.parse(req.body || {});
           const key = (req.params as { id: string }).id;
-          const [anime, reviews] = await Promise.all([detail(key), reviewPage(key, 1)]);
+          const [anime, reviews] = await Promise.all([
+            detail(key),
+            reviewPage(key, 1),
+          ]);
           if (!reviews.items.length && reviews.warnings.length)
-            throw new AppError(503, "Audience reviews are temporarily unavailable.", "SOURCE_REVIEWS_UNAVAILABLE");
-          return buildWatchGuide(anime, reviews.items, input);
+            throw new AppError(
+              503,
+              "Audience reviews are temporarily unavailable.",
+              "SOURCE_REVIEWS_UNAVAILABLE",
+            );
+          return buildWatchGuide(
+            anime,
+            reviews.items,
+            input,
+            (await premiumAccess(req.cookies[premiumCookie])).active,
+          );
         },
       );
       api.post(
@@ -597,7 +670,8 @@ export async function buildApp() {
       api.post(
         "/roulette",
         { config: { rateLimit: { max: 12, timeWindow: "1 hour" } } },
-        async (req) => rouletteSelection(rouletteRequestSchema.parse(req.body || {})),
+        async (req) =>
+          rouletteSelection(rouletteRequestSchema.parse(req.body || {})),
       );
       if (!env.CATALOG_ONLY) await communityRoutes(api);
       else {

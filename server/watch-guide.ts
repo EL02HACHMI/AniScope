@@ -39,13 +39,14 @@ export async function buildWatchGuide(
   anime: Anime,
   reviews: Review[],
   input: WatchGuideRequest,
+  allowGenerative = true,
 ): Promise<WatchGuideResult> {
   const safe = spoilerSafeReviews(reviews).slice(0, env.AI_MAX_REVIEWS);
   const prepared = reviewInsights(reviews);
   const key = createHash("sha256")
     .update(
       JSON.stringify({
-        version: 3, // v3: English-only analysis policy (invalidates older multilingual caches).
+        version: 4, // v3: English-only analysis policy (invalidates older multilingual caches).
         id: anime.id,
         scores: anime.scores.map((s) => [
           s.provider,
@@ -57,6 +58,7 @@ export async function buildWatchGuide(
         model: env.AI_MODEL,
         base: env.AI_BASE_URL,
         input,
+        allowGenerative,
         excludedSpoilers: prepared.excludedSpoilers,
         reviews: safe.map((r) => [
           r.id,
@@ -148,7 +150,7 @@ export async function buildWatchGuide(
     };
     // The free, automatic explanation works without a downloaded local model.
     // A configured text-generating provider enriches it within the existing budget.
-    if (sufficient && aiConfigured() && env.AI_PROVIDER !== "local") {
+    if (allowGenerative && sufficient && aiConfigured() && env.AI_PROVIDER !== "local") {
       try {
         const raw = await requestAI(
           watchGuidePrompt(input.language),

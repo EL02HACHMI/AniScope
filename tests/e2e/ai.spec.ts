@@ -13,6 +13,7 @@ test("AI evidence never replaces the real source recommendation chart", async ({
     sentimentOrigin: "source",
     sourceLabel: "Recommended",
   }));
+  await page.route("**/api/v1/billing/access", r => r.fulfill({ json: { active: true } }));
   await page.route("**/api/v1/config", (route) =>
     route.fulfill({
       json: {
@@ -55,27 +56,28 @@ test("AI evidence never replaces the real source recommendation chart", async ({
   });
   await page.goto("/anime/tenrai:1");
   await expect(page.locator(".sentiment-legend")).toContainText(
-    "Recommandés : 5 (100 %)",
+    "Recommended : 5 (100 %)",
   );
   await page
-    .getByRole("button", { name: "Analyser les avis", exact: true })
+    .getByRole("button", { name: "Get the verdict", exact: true })
     .click();
+  await page.getByRole("button", { name: "See the full analysis", exact: true }).click();
   await expect(page.locator(".ai-summary")).toContainText(
-    "TEST FIXTURE — Essaie-le pour ses personnages",
+    "TEST FIXTURE — Try it for the characters",
   );
-  await page.locator(".editorial-verdict details summary").first().click();
   await expect(
-    page.locator(".editorial-verdict .evidence a").first(),
+    page.locator(".editorial-result .editorial-claim-sources a").first(),
   ).toHaveAttribute("href", editorialResult.evidence[0].url!);
   await expect(page.locator(".sentiment-legend")).toContainText(
-    "Recommandés : 5 (100 %)",
+    "Recommended : 5 (100 %)",
   );
+  await page.getByRole("button", { name: "Read audience reviews", exact: true }).click();
   await page
-    .getByRole("combobox", { name: "Filtrer les avis par sentiment" })
+    .getByRole("combobox", { name: "Filter reviews by sentiment" })
     .selectOption("negative");
   await expect(page.locator(".review")).toHaveCount(0);
   await expect(
-    page.getByText("Aucun avis pour ce filtre sur cette page."),
+    page.getByText("No reviews match this filter on this page."),
   ).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({

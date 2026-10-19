@@ -5,7 +5,7 @@ import { Notice } from "./components";
 import { tr, locale, intlLocale } from "./i18n";
 import type { AffinityResult } from "./shared/affinity";
 import { PremiumGate } from "./PremiumGate";
-import { readPremiumUnlocked } from "./EditorialAnalysis";
+import { usePremiumAccess } from "./premium-access";
 export function AffinityPanel({
   id,
   enabled,
@@ -15,7 +15,7 @@ export function AffinityPanel({
   enabled: boolean;
   local?: boolean;
 }) {
-  const premiumUnlocked = readPremiumUnlocked();
+  const premiumUnlocked = usePremiumAccess();
   const [preferences, setPreferences] = useState("");
   const [result, setResult] = useState<AffinityResult | null>(null);
   const [error, setError] = useState("");

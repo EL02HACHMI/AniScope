@@ -1,6 +1,6 @@
 import { test, expect } from "./harness";
 
-test("orange identity, local fonts, pointer focus and keyboard focus work in three languages", async ({
+test("orange identity, local fonts, pointer focus and keyboard focus work in English including legacy language links", async ({
   page,
 }, testInfo) => {
   await page.goto("/?lang=fr");
@@ -11,7 +11,7 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in thr
     "src",
     "/assets/aniworth-logo-orange.png",
   );
-  const input = page.getByRole("combobox", { name: "Rechercher un anime" });
+  const input = page.getByRole("combobox", { name: "Search for an anime" });
   const form = page.getByRole("search");
   const originalShadow = await form.evaluate(
     (el) => getComputedStyle(el).boxShadow,
@@ -22,7 +22,7 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in thr
     originalShadow,
   );
   await expect(
-    page.getByRole("button", { name: "Lancer la recherche" }),
+    page.getByRole("button", { name: "Search" }),
   ).toHaveCSS("background-color", "rgb(255, 107, 53)");
   await expect(page.locator("html")).toHaveCSS(
     "font-family",
@@ -37,7 +37,7 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in thr
   await page.screenshot({
     path: testInfo.outputPath("aniworth-orange-fr.png"),
   });
-  await page.getByRole("combobox", { name: "Langue" }).selectOption("en");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("en");
   await expect(
     page.getByRole("button", { name: "Search", exact: true }),
   ).toBeVisible();
@@ -49,9 +49,9 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in thr
   });
   await expect(page.locator("html")).toHaveCSS(
     "font-family",
-    "Changa, Sora, Tahoma, sans-serif",
+    'Sora, "Segoe UI", sans-serif',
   );
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   await expect(page.locator(".language-selector select")).toHaveCSS(
     "appearance",
     "none",
@@ -83,17 +83,17 @@ test("missing configuration is distinct from a search with no matching titles", 
   await page.goto("/search?q=attack%20on%20titan");
   await expect(
     page.getByRole("heading", {
-      name: "La recherche attend une source de catalogue",
+      name: "Search needs a catalogue provider",
     }),
   ).toBeVisible();
   await expect(
-    page.getByText("Votre recherche n’a pas pu être exécutée.", {
+    page.getByText("Your search could not run. No authorised provider is configured; this does not mean the anime cannot be found.", {
       exact: false,
     }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", {
-      name: "Aucun titre disponible pour ces critères",
+      name: "No titles available for these filters",
     }),
   ).toHaveCount(0);
   await page.screenshot({
@@ -101,7 +101,7 @@ test("missing configuration is distinct from a search with no matching titles", 
     fullPage: true,
   });
   await page
-    .getByRole("link", { name: "Vérifier les sources", exact: true })
+    .getByRole("link", { name: "Check providers", exact: true })
     .click();
   await expect(page).toHaveURL(/sources/);
 });

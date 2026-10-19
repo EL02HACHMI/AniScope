@@ -5,6 +5,7 @@ import type { Page } from "@playwright/test";
 import type { EditorialResult } from "../../src/shared/editorial";
 
 async function sources(page: Page) {
+  await page.route("**/api/v1/billing/access", r => r.fulfill({ json: { active: true } }));
   await page.route("**/api/v1/config", (r) =>
     r.fulfill({
       json: {
@@ -70,22 +71,19 @@ test("editorial sections expose real fixture evidence, time, preferences and spo
   });
   await page.goto("/anime/tenrai:1?lang=fr");
   await page
-    .getByRole("button", { name: "Obtenir le verdict", exact: true })
+    .getByRole("button", { name: "Get the verdict", exact: true })
     .click();
   await expect(page.locator("#editorial-verdict h3")).toHaveText(
-    "À regarder si tu acceptes ses défauts",
+    "Watch if you accept its trade-offs",
   );
   await expect(page.locator("#editorial-forWhom")).toHaveCount(0);
   await expect(page.locator("#editorial-time")).toHaveCount(0);
-  await page.getByRole("button", { name: "Pourquoi ce verdict ?", exact: true }).click();
+  await page.getByRole("button", { name: "See the full analysis", exact: true }).click();
   await expect(page.locator("#editorial-forWhom")).toContainText(
-    "Tu vas probablement aimer si",
+    "You will probably enjoy it if…",
   );
-  await expect(page.locator("#editorial-time")).toContainText("4,8");
-  await page.locator(".editorial-evidence summary").first().click();
-  await expect(
-    page.locator(".editorial-result blockquote").first(),
-  ).toHaveText(editorialReviews[0].text);
+  await expect(page.locator("#editorial-time")).toContainText("4.8");
+  await expect(page.locator(".editorial-result .editorial-argument").first()).toContainText(editorialResult.introduction!.text);
   await expect(
     page.locator('.editorial-result a[href^="https://"]').first(),
   ).toHaveAttribute(
@@ -94,23 +92,23 @@ test("editorial sections expose real fixture evidence, time, preferences and spo
   );
   await page.locator('.editorial-nav a[href="#editorial-debate"]').click();
   await expect(page).toHaveURL(/#editorial-debate/);
-  await expect(page.locator("#editorial-debate h4")).toContainText("Le rythme");
+  await expect(page.locator("#editorial-debate h4")).toContainText("The pacing");
   await page
     .locator("#editorial-preferences")
     .fill("J’aime les relations entre personnages.");
   await expect(page.locator(".editorial-result")).toHaveCount(0);
   await page
-    .getByRole("checkbox", { name: "Écarter les spoilers identifiés" })
+    .getByRole("checkbox", { name: "Exclude identified spoilers" })
     .uncheck();
   await page
-    .getByRole("button", { name: "Obtenir le verdict", exact: true })
+    .getByRole("button", { name: "Get the verdict", exact: true })
     .click();
-  await page.getByRole("button", { name: "Pourquoi ce verdict ?", exact: true }).click();
+  await page.getByRole("button", { name: "See the full analysis", exact: true }).click();
   await expect(page.locator(".editorial-personalized")).toContainText(
     "Tes envies",
   );
   expect(requests[0]).toEqual({
-    language: "fr",
+    language: "en",
     preferences: "",
     hideSpoilers: true,
   });
@@ -122,24 +120,12 @@ test("editorial sections expose real fixture evidence, time, preferences and spo
   });
 });
 
-test("Arabic editorial is usable on mobile and invalid AI output is translated", async ({
+test("Legacy Arabic URL renders English editorial and safe errors on mobile", async ({
   page,
 }) => {
   await sources(page);
   await page.setViewportSize({ width: 390, height: 844 });
   const arabic = structuredClone(editorialResult);
-  function localize(value: unknown): void {
-    if (!value || typeof value !== "object") return;
-    for (const [key, child] of Object.entries(value)) {
-      if (key === "text")
-        (value as Record<string, unknown>)[key] =
-          "نص اختبار يستند إلى الآراء المتاحة ويراعي اختلاف التوقعات.";
-      else if (key !== "evidence") localize(child);
-    }
-  }
-  localize(arabic);
-  arabic.language = "ar";
-  arabic.debates[0].topic = "إيقاع القصة";
   let failing = false;
   await page.route("**/api/v1/anime/*/editorial", (r) =>
     failing
@@ -155,12 +141,12 @@ test("Arabic editorial is usable on mobile and invalid AI output is translated",
       : r.fulfill({ json: arabic }),
   );
   await page.goto("/anime/tenrai:1?lang=ar");
-  await page.getByRole("button", { name: "احصل على الحكم", exact: true }).click();
+  await page.getByRole("button", { name: "Get the verdict", exact: true }).click();
   await expect(page.locator("#editorial-verdict h3")).toHaveText(
-    "شاهده إن تقبلت عيوبه",
+    "Watch if you accept its trade-offs",
   );
   await expect(page.locator("#editorial-forWhom")).toHaveCount(0);
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -171,9 +157,9 @@ test("Arabic editorial is usable on mobile and invalid AI output is translated",
     animations: "disabled",
   });
   failing = true;
-  await page.getByRole("button", { name: "احصل على الحكم", exact: true }).click();
+  await page.getByRole("button", { name: "Get the verdict", exact: true }).click();
   await expect(page.locator("#editorial [role='alert']")).toContainText(
-    "تعذر التحقق",
+    "could not be validated",
   );
   await expect(page.locator(".editorial-result")).toHaveCount(0);
 });
@@ -215,7 +201,7 @@ test("insufficient reviews give an honest limited reading without profiles or in
     "Not enough evidence",
   );
   await expect(page.locator("#editorial-forWhom")).toHaveCount(0);
-  await page.getByRole("button", { name: "Why this verdict?", exact: true }).click();
+  await page.getByRole("button", { name: "See the full analysis", exact: true }).click();
   await expect(page.locator("#editorial-time")).toContainText(
     "metadata is incomplete",
   );

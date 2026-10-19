@@ -19,6 +19,7 @@ test("detail redesign preserves expansion, sorting, pagination and section order
     "The provided source text discusses characters and pacing without plot spoilers. ".repeat(
       12,
     );
+  await page.route("**/api/v1/billing/access", r => r.fulfill({ json: { active: true } }));
   await page.route("**/api/v1/config", (r) =>
     r.fulfill({
       json: {
@@ -68,6 +69,7 @@ test("detail redesign preserves expansion, sorting, pagination and section order
   await page.goto("/anime/tenrai:1?lang=en");
   await expect(page.locator(".native-title")).toHaveText(item.japaneseTitle);
   await expect(page.locator(".detail-poster .poster-empty")).toBeVisible();
+  await page.getByRole("button", { name: "Read audience reviews", exact: true }).click();
   await expect(page.locator(".review-text").first()).not.toHaveText(longText);
   await page
     .getByRole("button", { name: "Expand the excerpt", exact: true })
@@ -89,9 +91,10 @@ test("detail redesign preserves expansion, sorting, pagination and section order
     page.getByRole("button", { name: "Next", exact: true }),
   ).toBeDisabled();
   await page
-    .getByRole("button", { name: "Analyse the reviews", exact: true })
+    .getByRole("button", { name: "Get the verdict", exact: true })
     .click();
   await expect(page.locator("#editorial-verdict")).toBeVisible();
+  await page.getByRole("button", { name: "See the full analysis", exact: true }).click();
   const order = await page
     .locator(
       "#editorial-verdict, #editorial-experience, #charts, #editorial-debate, #opinions, #for-you, #similar",
@@ -100,8 +103,8 @@ test("detail redesign preserves expansion, sorting, pagination and section order
   expect(order).toEqual([
     "editorial-verdict",
     "editorial-experience",
-    "charts",
     "editorial-debate",
+    "charts",
     "opinions",
     "for-you",
     "similar",
@@ -118,8 +121,8 @@ test("detail redesign preserves expansion, sorting, pagination and section order
   }
   await page
     .getByRole("combobox", { name: "Language", exact: true })
-    .selectOption("ar");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    .selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(

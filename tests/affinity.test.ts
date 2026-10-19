@@ -52,16 +52,16 @@ it("grounds personal affinity in supplied reviews and passes tastes and language
   expect(result.sampleSize).toBe(5);
   expect(result.evidence.map((r) => r.id)).toEqual([sample[0].id]);
   const body = JSON.parse(mock.mock.calls[0][1].body);
-  expect(body.instructions).toContain("anglais");
-  expect(body.instructions).toContain("pas une probabilité calibrée");
+  expect(body.instructions).toContain("English");
+  expect(body.instructions).toContain("not a calibrated probability");
   expect(JSON.parse(body.input).data.preferences).toBe(input.preferences);
   await estimateAffinity(anime, sample, {
-    language: "ar",
+    language: "en",
     preferences: "I prefer slower adventures with complex characters.",
   });
   expect(mock).toHaveBeenCalledTimes(2);
   expect(JSON.parse(mock.mock.calls[1][1].body).instructions).toContain(
-    "arabe",
+    "English",
   );
 });
 it("refuses fabricated evidence and out-of-range percentages", async () => {

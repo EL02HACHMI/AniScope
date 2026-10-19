@@ -106,7 +106,7 @@ export function WatchGuide({
         )}
         {current.confidence !== null && (
           <span>
-            {number(current.confidence * 100, 0)}% {tr("d’avis positifs")}
+            {number(current.confidence * 100, 0)}% {tr("ratings of at least 7/10")}
           </span>
         )}
       </div>

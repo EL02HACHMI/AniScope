@@ -1,3 +1,4 @@
+import { usePremiumAccess } from "./premium-access";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { api, ApiError } from "./api";
@@ -42,20 +43,6 @@ function Argument({
   );
 }
 
-/**
- * Premium access is granted through Stripe checkout (see /premium).
- * Until the backend exposes a verified entitlement, an active session
- * flag set from the billing success return unlocks the AI features.
- */
-export function readPremiumUnlocked() {
-  if (typeof window === "undefined") return false;
-  try {
-    return sessionStorage.getItem("aniworth.premium") === "active";
-  } catch {
-    return false;
-  }
-}
-
 export function EditorialAnalysis({
   id,
   enabled,
@@ -67,7 +54,7 @@ export function EditorialAnalysis({
   local: boolean;
   audience?: ReactNode;
 }) {
-  const premiumUnlocked = readPremiumUnlocked();
+  const premiumUnlocked = usePremiumAccess();
   const language = useLocale();
   const copy = editorialCopy(language);
   const [preferences, setPreferences] = useState("");
@@ -422,7 +409,6 @@ export function EditorialAnalysis({
                 <p className="small muted">{copy("noTurning")}</p>
               </div>
             </section>}
-            {detailsOpen && audience}
             {detailsOpen && result.mode === "generated" && (
               <>
                 <section
@@ -497,19 +483,8 @@ export function EditorialAnalysis({
           </p>
         </PremiumGate>
       )}
-      {!result && audience}
-      {(!result || detailsOpen) && result?.mode !== "generated" && (
-        <section
-          className="editorial-section editorial-debates"
-          id="editorial-debate"
-        >
-          <div className="editorial-kicker">02</div>
-          <h3>{copy("debate")}</h3>
-          <p className="editorial-missing">
-            {copy(result ? "missing" : "lead")}
-          </p>
-        </section>
-      )}
+      {audience}
+
     </section>
   );
 }

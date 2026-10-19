@@ -75,18 +75,18 @@ test("Jikan fixture travels from search to detail with explicit MAL provenance a
   );
   await expect(
     page.getByText(
-      "70 notes fournies par MyAnimeList via Jikan, distinctes des avis écrits.",
+      "70 ratings provided by MyAnimeList via Jikan, separate from written reviews.",
     ),
   ).toBeVisible();
   await page
-    .getByText("Données du graphique (MyAnimeList via Jikan)", { exact: true })
+    .getByText("Chart data (MyAnimeList via Jikan)", { exact: true })
     .click();
   await expect(
     page.locator("#charts table tr").filter({ hasText: "8/10" }),
   ).toContainText("30");
   await expect(
     page.getByRole("img", {
-      name: "Histogramme des notes MyAnimeList via Jikan, source distincte des avis écrits",
+      name: "MyAnimeList via Jikan rating histogram, separate from written reviews",
     }),
   ).toBeVisible();
 });

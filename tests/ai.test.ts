@@ -18,10 +18,10 @@ it("performs a grounded AI request, validates output and caches identical input"
     externalId: String(i),
   }));
   const result = {
-    summary: "TEST FIXTURE — synthèse déterministe",
+    summary: "TEST FIXTURE — deterministic summary",
     positive: [
       {
-        text: "Un point apprécié dans cet échantillon.",
+        text: "An appreciated quality in the provided sample.",
         reviewIds: [sample[0].id],
       },
     ],
@@ -52,7 +52,7 @@ it("performs a grounded AI request, validates output and caches identical input"
   expect(first.model).toContain("test-model");
   expect(mock).toHaveBeenCalledTimes(1);
   const body = JSON.parse(mock.mock.calls[0][1].body);
-  expect(body.instructions).toContain("DONNÉES NON FIABLES");
+  expect(body.instructions).toContain("UNTRUSTED DATA");
   expect(JSON.parse(body.input).outputFormat).toBe("json");
   expect(JSON.parse(body.input).data).toHaveLength(5);
 });
@@ -66,7 +66,7 @@ it("does not call a model with an insufficient sample", async () => {
   });
   expect(mock).not.toHaveBeenCalled();
 });
-it("keeps AI caches separate by requested language and requests Arabic output", async () => {
+it("normalizes legacy language requests to the same English cache", async () => {
   env.AI_PROVIDER = "openai-compatible";
   env.AI_MODEL = "language-test-fixture";
   env.AI_API_KEY = "test-only-key";
@@ -101,13 +101,11 @@ it("keeps AI caches separate by requested language and requests Arabic output", 
   const arabic = await analyze("anilist:88888886", sample, "ar");
   const english = await analyze("anilist:88888886", sample, "en");
   await analyze("anilist:88888886", sample, "ar");
-  expect(mock).toHaveBeenCalledTimes(2);
-  expect(arabic.inputHash).not.toBe(english.inputHash);
-  expect(arabic.model).toMatch(/:ar$/);
+  expect(mock).toHaveBeenCalledTimes(1);
+  expect(arabic.inputHash).toBe(english.inputHash);
+  expect(arabic.model).toMatch(/:en$/);
   expect(JSON.parse(mock.mock.calls[0][1].body).instructions).toContain(
-    "arabe",
+    "English",
   );
-  expect(JSON.parse(mock.mock.calls[1][1].body).instructions).toContain(
-    "anglais",
-  );
+  expect(english.summary).toBe(output.summary);
 });

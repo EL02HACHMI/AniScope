@@ -38,7 +38,7 @@ describe("review arbitration", () => {
     expect(result.divisiveCells.some((cell) => cell.segment === "S2")).toBe(true);
     expect(result.claims.some((claim) => claim.segment === "S2" && claim.polarity === "positive-but-minimized")).toBe(true);
     expect(result.bias).toBe("sample-more-critical-than-voters");
-    expect(generateVerdict({ ...anime, id: "tenrai:37210", scores: [{ ...anime.scores[0], value: 9, scale: 10, votes: 392085 }], distribution: [{ score: 8, count: 392085 }] }, reviews).title).toBe("⚖️ ANIME QUI DIVISE");
+    expect(generateVerdict({ ...anime, id: "tenrai:37210", scores: [{ ...anime.scores[0], value: 9, scale: 10, votes: 392085 }], distribution: [{ score: 8, count: 392085 }] }, reviews).title).toBe("DIVISIVE ANIME");
   });
 
   it("does not flag a coherent positive sample as divisive", () => {
@@ -76,7 +76,7 @@ describe("review arbitration", () => {
     expect(generateVerdict(
       { ...anime, id: "tenrai:37210", scores: [{ ...anime.scores[0], value: 9, scale: 10, votes: 392085 }], distribution: [{ score: 8, count: 392085 }] },
       reviews,
-    ).title).toBe("⚖️ ANIME QUI DIVISE");
+    ).title).toBe("DIVISIVE ANIME");
   });
 
   it("keeps an evaluated external segment for provenance without counting it on the source fiche", () => {

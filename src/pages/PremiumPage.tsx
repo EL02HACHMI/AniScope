@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { tr } from "../i18n";
+import { api } from "../api";
+import { usePremiumAccess } from "../premium-access";
 import { PremiumGate } from "../PremiumGate";
 
 const PREMIUM_PRICE = "4,99 €";
@@ -25,26 +27,52 @@ export default function PremiumPage() {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [unlocked, setUnlocked] = useState(
-    () => sessionStorage.getItem("aniworth.premium") === "active",
-  );
+  const unlocked = usePremiumAccess();
   const stripeStatus = new URLSearchParams(window.location.search).get(
     "stripe",
   );
 
   useEffect(() => {
     if (stripeStatus !== "success") return;
-    // The checkout returned successfully: mark the session as Premium and
-    // reveal the gated AI panels. Server-side entitlement verification is
-    // handled by the Stripe webhook (checkout.session.completed).
-    try {
-      sessionStorage.setItem("aniworth.premium", "active");
-    } catch {
-      /* Premium still works when browser storage is disabled. */
+    const sessionId = new URLSearchParams(window.location.search).get(
+      "session_id",
+    );
+    if (!sessionId) {
+      setError("Payment could not be verified. No Premium access was granted.");
+      return;
     }
-    setUnlocked(true);
-    window.history.replaceState(null, "", "/premium");
-    void queryClient.invalidateQueries();
+    let canceled = false;
+    setLoading(true);
+    queryClient
+      .fetchQuery({
+        queryKey: ["verify-checkout", sessionId],
+        queryFn: () =>
+          api<{ active: boolean }>("/billing/verify", {
+            method: "POST",
+            body: JSON.stringify({ sessionId }),
+          }),
+        staleTime: 60000,
+        retry: false,
+      })
+      .then(async (result) => {
+        if (canceled) return;
+        await queryClient.cancelQueries({ queryKey: ["/billing/access"] });
+        if (canceled) return;
+        queryClient.setQueryData(["/billing/access"], result);
+        window.history.replaceState(null, "", "/premium");
+      })
+      .catch(() => {
+        if (!canceled)
+          setError(
+            "Payment verification is unavailable. Try again or contact support.",
+          );
+      })
+      .finally(() => {
+        if (!canceled) setLoading(false);
+      });
+    return () => {
+      canceled = true;
+    };
   }, [queryClient, stripeStatus]);
 
   async function startCheckout() {
@@ -67,16 +95,26 @@ export default function PremiumPage() {
       window.location.assign(result.url);
     } catch (cause) {
       setError(
-        cause instanceof Error ? cause.message : tr("Payment temporarily unavailable."),
+        cause instanceof Error
+          ? cause.message
+          : tr("Payment temporarily unavailable."),
       );
       setLoading(false);
     }
   }
 
-  function manageBilling() {
-    // Open the Stripe customer portal through a fresh checkout link when no
-    // portal endpoint is configured yet; fall back to support page guidance.
-    window.open("https://support.stripe.com/questions", "_blank", "noopener");
+  async function manageBilling() {
+    try {
+      const result = await api<{ url: string }>("/billing/portal", {
+        method: "POST",
+        body: "{}",
+      });
+      window.location.assign(result.url);
+    } catch {
+      setError(
+        "Billing management is temporarily unavailable. Please contact support.",
+      );
+    }
   }
 
   return (
@@ -107,13 +145,20 @@ export default function PremiumPage() {
               )}
             </p>
           </div>
-          <button type="button" className="button secondary" onClick={manageBilling}>
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => void manageBilling()}
+          >
             <CreditCard size={15} aria-hidden="true" />
             {tr("Manage billing")}
           </button>
         </section>
       ) : (
-        <section className="panel premium-offer" aria-label={tr("Premium plan")}>
+        <section
+          className="panel premium-offer"
+          aria-label={tr("Premium plan")}
+        >
           <header className="premium-offer-header">
             <Sparkles size={22} aria-hidden="true" />
             <div>
@@ -153,18 +198,22 @@ export default function PremiumPage() {
               </>
             )}
           </button>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+
           <p className="muted small">
             {tr("Payments are securely processed by Stripe.")}
           </p>
         </section>
       )}
 
-      <section className="panel premium-faq" aria-label={tr("Questions about Premium")}>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <section
+        className="panel premium-faq"
+        aria-label={tr("Questions about Premium")}
+      >
         <h2>{tr("What Premium changes")}</h2>
         <p>
           {tr(

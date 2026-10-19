@@ -79,7 +79,7 @@ provider.recommendations = async () =>
 const { app } = await import("../server/index.js");
 try {
   const page = await app.inject({
-    url: "/anime/tenrai:99999991?lang=en",
+    url: "/anime/tenrai:99999991",
     headers: { accept: "text/html" },
   });
   assert.equal(page.statusCode, 200);
@@ -90,7 +90,7 @@ try {
   assert(page.body.includes('"@type":"TVSeries"'));
   assert(
     page.body.includes(
-      'rel="canonical" href="https://aniworth.example.invalid/anime/tenrai:99999991?lang=en"',
+      'rel="canonical" href="https://aniworth.example.invalid/anime/tenrai:99999991"',
     ),
   );
   assert(!page.body.includes('name="robots" content="noindex'));

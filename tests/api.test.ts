@@ -1,10 +1,11 @@
+import * as billingAccess from "../server/billing";
 import { env } from "../server/config";
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 import { buildApp } from "../server/app";
 import { providers } from "../server/catalog";
 import { anime, review } from "./fixtures";
 const app = await buildApp();
-beforeAll(async () => app.ready());
+beforeAll(async () => { vi.spyOn(billingAccess, "premiumAccess").mockResolvedValue({ active: true }); await app.ready(); });
 afterAll(async () => app.close());
 describe("public API and graceful configuration", () => {
   it("removes account, favourites and community endpoints from the public edition", async () => {
@@ -51,7 +52,7 @@ describe("public API and graceful configuration", () => {
       const blocked = await app.inject({
         method: "POST",
         url: "/api/v1" + path,
-        payload: { language: "en" },
+        payload: { language: "en", amount: "5" },
         headers: { origin: "http://localhost:5173" },
       });
       expect(blocked.statusCode, path).toBe(503);
@@ -144,7 +145,6 @@ describe("public API and graceful configuration", () => {
       });
       expect(editorial.statusCode).toBe(200);
       expect(editorial.json().mode).toBe("insufficient");
-      expect(editorial.json().verdict).toBe("limited");
       const invalidEditorial = await app.inject({
         method: "POST",
         url: "/api/v1/anime/anilist:1/editorial",

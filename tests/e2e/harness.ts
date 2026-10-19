@@ -15,6 +15,8 @@ export const test = base.extend({
             contentType: "text/html",
             body: "<p>TEST FIXTURE — external source navigation, no network</p>",
           });
+        if (url.pathname === "/api/v1/billing/access")
+          return route.fulfill({ json: { active: false } });
         if (url.pathname === "/api/v1/config")
           return route.fulfill({
             json: {
@@ -55,8 +57,7 @@ export const test = base.extend({
               providers: [],
               community: {
                 enabled: false,
-                reason:
-                  "Accounts and favorites are disabled in this version.",
+                reason: "Accounts and favorites are disabled in this version.",
               },
               ai: { enabled: false },
             },

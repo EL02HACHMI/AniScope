@@ -1,7 +1,7 @@
 import { test, expect } from "./harness";
 import { anime, review } from "../fixtures";
 
-test("source recommendation categories render without AI and keep their provenance in Arabic", async ({
+test("source recommendation categories render without AI and keep their provenance in English", async ({
   page,
 }) => {
   const item = {
@@ -12,8 +12,8 @@ test("source recommendation categories render without AI and keep their provenan
   };
   const reviews = [
     ["positive", "Recommended"],
-    ["mixed", "Mixed Feelings"],
-    ["negative", "Not Recommended"],
+    ["mixed", "Mixed feelings"],
+    ["negative", "Not recommended"],
   ].map(([sentiment, sourceLabel], index) => ({
     ...review,
     id: `tenrai:${900 + index}`,
@@ -67,37 +67,36 @@ test("source recommendation categories render without AI and keep their provenan
     "MyAnimeList via Tenrai",
   );
   await expect(
-    page.getByRole("heading", { name: "Recommander, nuancer, déconseiller." }),
+    page.getByRole("heading", { name: "Recommend, qualify, advise against." }),
   ).toBeVisible();
   await expect(
     page.getByRole("img", {
-      name: "Répartition des catégories de recommandation publiées à la source",
+      name: "Breakdown of recommendation categories published by the source",
     }),
   ).toBeVisible();
   await expect(page.locator(".sentiment-legend")).toContainText(
-    "Recommandés : 1 (33 %)",
+    "Recommended : 1 (33 %)",
   );
+  await page.getByRole("button", { name: "Read audience reviews", exact: true }).click();
   await expect(page.locator(".review-category").first()).toContainText(
-    "Recommandé",
+    "Recommended",
   );
   await expect(page.locator(".review-category").first()).not.toContainText(
-    "Analyse IA",
+    "AI analysis",
   );
-  await expect(
-    page.getByRole("button", { name: "Analyser les avis" }),
-  ).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toBeDisabled();
   await page
-    .getByRole("combobox", { name: "Filtrer les avis par sentiment" })
+    .getByRole("combobox", { name: "Filter reviews by sentiment" })
     .selectOption("negative");
   await expect(page.locator(".review")).toHaveCount(1);
   await expect(page.locator(".review-category")).toContainText(
-    "Non recommandé",
+    "Not recommended",
   );
-  await page.getByRole("combobox", { name: "Langue" }).selectOption("ar");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("en");
   await expect(
-    page.getByRole("heading", { name: "توصية، تحفظ، أو عدم توصية." }),
+    page.getByRole("heading", { name: "Recommend, qualify, advise against." }),
   ).toBeVisible();
-  await expect(page.locator(".review-category")).toContainText("لا يوصي به");
+  await expect(page.locator(".review-category")).toContainText("Not recommended");
 });
 
 test("disabled community perspectives fall back to the real catalogue rather than an empty community view", async ({

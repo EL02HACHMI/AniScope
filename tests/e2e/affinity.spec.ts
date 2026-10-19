@@ -3,6 +3,7 @@ import { anime, review } from "../fixtures";
 test("personal affinity explains its percentage, cites evidence and clears stale estimates", async ({
   page,
 }, testInfo) => {
+  await page.route("**/api/v1/billing/access", r => r.fulfill({ json: { active: true } }));
   await page.route("**/api/v1/config", (r) =>
     r.fulfill({
       json: {
@@ -63,29 +64,29 @@ test("personal affinity explains its percentage, cites evidence and clears stale
   await page.goto("/anime/anilist:1");
   const panel = page.locator(".affinity-panel");
   await expect(
-    panel.getByRole("button", { name: "Estimer mon affinité" }),
+    panel.getByRole("button", { name: "Estimate my affinity" }),
   ).toBeDisabled();
   await panel
-    .getByLabel("Vos goûts", { exact: true })
+    .getByLabel("Your tastes", { exact: true })
     .fill("J’aime les personnages travaillés et les aventures.");
-  await panel.getByRole("button", { name: "Estimer mon affinité" }).click();
+  await panel.getByRole("button", { name: "Estimate my affinity" }).click();
   await expect(panel.getByText("76%", { exact: true })).toBeVisible();
   await expect(
     panel.getByText("TEST FIXTURE — Character development."),
   ).toBeVisible();
   await expect(panel.getByRole("link")).toHaveAttribute("href", review.url!);
   await panel.screenshot({ path: testInfo.outputPath("affinity.png") });
-  expect(requests[0].language).toBe("fr");
+  expect(requests[0].language).toBe("en");
   expect(requests[0].preferences).toContain("personnages");
   await panel
-    .getByLabel("Vos goûts", { exact: true })
+    .getByLabel("Your tastes", { exact: true })
     .fill("Je préfère les comédies romantiques.");
   await expect(panel.getByText("76%", { exact: true })).toHaveCount(0);
-  await page.getByRole("combobox", { name: "Langue" }).selectOption("en");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("en");
   await expect(
     panel.getByRole("heading", { name: "Could I enjoy this anime?" }),
   ).toBeVisible();
   await expect(panel.getByLabel("Your tastes", { exact: true })).toHaveValue(
-    "",
+    "Je préfère les comédies romantiques.",
   );
 });

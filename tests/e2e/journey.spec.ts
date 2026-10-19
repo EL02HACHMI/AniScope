@@ -65,17 +65,17 @@ test("deterministic fixture journey: search, authentic-source presentation, char
   await page.goto("/");
   await expect(page.getByRole("search")).toBeVisible();
   await expect(page.locator("main .content-section")).toHaveCount(0);
-  const input = page.getByRole("combobox", { name: "Rechercher un anime" });
+  const input = page.getByRole("combobox", { name: "Search for an anime" });
   await input.fill("Cowboy");
   await expect(page.getByRole("listbox").getByRole("option")).toBeVisible();
   await input.press("ArrowDown");
   await input.press("Enter");
   await expect(page).toHaveURL(/anime\/anilist:1/);
   await expect(
-    page.getByRole("heading", { name: anime.title, exact: true }),
+    page.getByRole("heading", { name: anime.title, exact: true, level: 1 }),
   ).toBeVisible();
   const introduction = page.getByRole("region", {
-    name: "Introduction de l’anime",
+    name: "Anime introduction",
   });
   await expect(
     introduction.getByRole("heading", { name: "Introduction", exact: true }),
@@ -85,21 +85,22 @@ test("deterministic fixture journey: search, authentic-source presentation, char
   );
   await expect(introduction.locator("p").first()).not.toHaveText(longSynopsis);
   await introduction
-    .getByText("Lire le synopsis complet", { exact: true })
+    .getByText("Read the full synopsis", { exact: true })
     .click();
   await expect(introduction.locator("details p")).toHaveText(longSynopsis);
   await expect(
     page.locator(".score-panel").getByText("85", { exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Read audience reviews", exact: true })
+    .click();
   await expect(page.getByText(review.text!, { exact: true })).toBeVisible();
   await expect(
     page.getByText("TEST FIXTURE", { exact: true }).first(),
   ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toBeDisabled();
   await expect(
-    page.getByRole("button", { name: "Analyser les avis" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("link", { name: "Lire à la source" }),
+    page.getByRole("link", { name: "Read at the source" }),
   ).toHaveAttribute("href", review.url!);
   await page.route(review.url!, (route) =>
     route.fulfill({
@@ -108,13 +109,14 @@ test("deterministic fixture journey: search, authentic-source presentation, char
     }),
   );
   const popupPromise = page.waitForEvent("popup");
-  await page.getByRole("link", { name: "Lire à la source" }).click();
+  await page.getByRole("link", { name: "Read at the source" }).click();
   const popup = await popupPromise;
   await expect(popup).toHaveURL(review.url!);
   await popup.close();
-  await expect(page.getByText("Données du graphique (AniList)")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Similar anime/ })).toBeVisible();
-  await page.getByRole("link", { name: /Similar anime/ }).click();
+  await expect(page.getByText("Chart data (AniList)")).toBeVisible();
+  const recommendation = page.locator('a.anime-card[href="/anime/anilist:2"]');
+  await expect(recommendation).toBeVisible();
+  await recommendation.click();
   await expect(page).toHaveURL(/anilist:2/);
 });
 test("mobile navigation and missing provider state", async ({ page }) => {
@@ -131,15 +133,15 @@ test("mobile navigation and missing provider state", async ({ page }) => {
     }),
   );
   await page.goto("/");
-  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
   await page
-    .getByRole("navigation", { name: "Navigation mobile" })
-    .getByRole("link", { name: "Explorer", exact: true })
+    .getByRole("navigation", { name: "Mobile navigation" })
+    .getByRole("link", { name: "Discover", exact: true })
     .click();
   await expect(page).toHaveURL(/discover/);
   await expect(
     page.getByRole("heading", {
-      name: "La recherche attend une source de catalogue",
+      name: "Search needs a catalogue provider",
     }),
   ).toBeVisible();
   await expect(page.locator("body")).not.toHaveJSProperty("scrollWidth", 1000);
@@ -170,6 +172,6 @@ test("provider outage is visible and legal pages work", async ({ page }) => {
   }
   await page.goto("/missing-page");
   await expect(
-    page.getByRole("heading", { name: "Cette page n’existe pas" }),
+    page.getByRole("heading", { name: "This page does not exist" }),
   ).toBeVisible();
 });

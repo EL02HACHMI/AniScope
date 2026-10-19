@@ -64,6 +64,8 @@ if (existsSync(root)) {
         "/privacy",
         "/terms",
         "/memory-search",
+        "/support",
+        "/premium",
       ].includes(requestPath) ||
       /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(
         requestPath,
@@ -189,7 +191,7 @@ if (existsSync(root)) {
       .join("");
     const known =
       path in titles ||
-      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact"].includes(path) ||
+      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search"].includes(path) ||
       /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(path);
     if (!known) reply.code(404);
     const structuredData =

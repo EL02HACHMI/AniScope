@@ -4,9 +4,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-cert
 COPY package*.json ./
 RUN npm ci
 COPY . .
-RUN npm run db:generate && npm run build
-ARG PREPARE_LOCAL_AI=true
+RUN npm run build
+ARG PREPARE_LOCAL_AI=false
 RUN if [ "$PREPARE_LOCAL_AI" = "true" ]; then npm run ai:prepare; fi
+RUN npm prune --omit=dev
 FROM node:24-bookworm-slim
 ENV NODE_ENV=production HOST=0.0.0.0
 WORKDIR /app
