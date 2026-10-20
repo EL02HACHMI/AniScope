@@ -1,6 +1,11 @@
 import { tr, intlLocale } from "../i18n";
 export const number = (value: number, maximumFractionDigits = 1) =>
   value.toLocaleString(intlLocale(), { maximumFractionDigits });
+export const compact = (value: number) =>
+  value.toLocaleString(intlLocale(), {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  });
 export const date = (value: string | null) =>
   value
     ? new Date(value).toLocaleDateString(intlLocale())

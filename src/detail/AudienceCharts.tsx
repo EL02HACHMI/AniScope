@@ -61,11 +61,6 @@ export function AudienceCharts({
           <h2 id="audience-title">{tr("Les chiffres, avec leurs nuances.")}</h2>
         </div>
       </div>
-      <p className="section-deck">
-        {tr(
-          "Une note mesure une évaluation. Une recommandation écrite exprime un point de vue : les deux ne sont pas interchangeables.",
-        )}
-      </p>
       {loading ? (
         <div
           className="chart-loading skeleton"
@@ -75,8 +70,7 @@ export function AudienceCharts({
       ) : (
         <div className="graph-grid">
           <section className="audience-rating panel">
-            <div className="chart-label">{tr("RÉPARTITION DES NOTES")}</div>
-            <h3>{tr("Les nuances derrière la moyenne")}</h3>
+            <h3 className="chart-label">{tr("RÉPARTITION DES NOTES")}</h3>
             <div className="rating-summary">
               {score && (
                 <span>
@@ -178,12 +172,6 @@ export function AudienceCharts({
                     </tbody>
                   </table>
                 </details>
-                <p className="chart-provenance">
-                  {tr(
-                    "{0} notes fournies par {1}, distinctes des avis écrits.",
-                    [number(votes, 0), provider],
-                  )}
-                </p>
               </>
             ) : (
               <p className="muted">
@@ -194,8 +182,7 @@ export function AudienceCharts({
             )}
           </section>
           <section className="audience-recommendations panel">
-            <div className="chart-label">{tr("LES AVIS ÉCRITS")}</div>
-            <h3>{tr("Recommander, nuancer, déconseiller.")}</h3>
+            <h3 className="chart-label">{tr("LES AVIS ÉCRITS")}</h3>
             {classified > 0 ? (
               <>
                 <div className="audience-category-top">
@@ -234,14 +221,6 @@ export function AudienceCharts({
                       <small>{tr("avis classés")}</small>
                     </span>
                   </div>
-                  <p>
-                    {tr("Première page disponible")}
-                    <strong>
-                      {tr("{0} avis dans l’échantillon", [
-                        number(stats?.sampleSize || 0, 0),
-                      ])}
-                    </strong>
-                  </p>
                 </div>
                 <div className="sentiment-legend">
                   {rows.map((row, index) => (
@@ -260,13 +239,8 @@ export function AudienceCharts({
                     </span>
                   ))}
                 </div>
-                <p className="chart-provenance">
-                  {tr(
-                    "Catégories publiées par les auteurs à la source, sans analyse IA ni déduction à partir de la note.",
-                  )}
-                </p>
                 <small className="chart-provenance">
-                  {tr("Couverture : {0} avis classés sur {1}", [
+                  {tr("{0} of {1} reviews classified · first page only", [
                     number(classified, 0),
                     number(stats?.sampleSize || 0, 0),
                   ])}
@@ -274,16 +248,9 @@ export function AudienceCharts({
               </>
             ) : (
               <p className="muted">
-                {tr(
-                  "Aucune catégorie de recommandation fournie par la source. Une note seule ne suffit pas pour classer un avis.",
-                )}
+                {tr("No recommendation categories from this source.")}
               </p>
             )}
-            <p className="chart-provenance chart-limitation">
-              {tr(
-                "Les statistiques d’avis portent sur la première page, pas sur tous les spectateurs.",
-              )}
-            </p>
           </section>
         </div>
       )}

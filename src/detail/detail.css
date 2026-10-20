@@ -150,13 +150,86 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   border-color: #ff70486b;
   color: #f5f1ea;
 }
-.hero-rating-row {
+.hero-signals {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 20px 28px;
-  padding-bottom: 20px;
+  align-items: flex-end;
+  gap: 14px 20px;
+  padding-bottom: 18px;
   border-bottom: 1px solid #ffffff13;
+}
+.hero-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.hero-score {
+  display: grid;
+  gap: 5px;
+  min-width: 152px;
+  color: inherit;
+  text-decoration: none;
+}
+.hero-score-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hero-score-source {
+  color: #a89b92;
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.hero-score-value {
+  color: #f1d4ad;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.hero-score-value em {
+  margin-inline-start: 1px;
+  color: #a2917f;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 400;
+}
+.hero-score-track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ffffff14;
+}
+.hero-score-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #dd9052, #f1d4ad);
+  transition: background 0.2s ease;
+}
+.hero-score small {
+  color: #8f8782;
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+.hero-score:hover .hero-score-source,
+.hero-score:focus-visible .hero-score-source {
+  color: #f5f1ea;
+}
+.hero-score:hover .hero-score-track i,
+.hero-score:focus-visible .hero-score-track i {
+  background: linear-gradient(90deg, #ff8a5c, #ffd9a8);
+}
+.hero-episodes {
+  margin-bottom: 2px;
+  padding: 3px 8px;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+  color: #b6aba4;
+  font-size: 10px;
 }
 .verdict-card {
   max-width: 720px;
@@ -168,16 +241,27 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   background: #f0b34f12;
 }
 .verdict-card.verdict-MUST_WATCH {
+  --verdict-accent: #34d399;
   border-inline-start-color: #10b981;
   background: #10b9811a;
 }
 .verdict-card.verdict-WORTH_WATCHING {
+  --verdict-accent: #60a5fa;
   border-inline-start-color: #3b82f6;
   background: #3b82f612;
 }
 .verdict-card.verdict-SKIP {
+  --verdict-accent: #f87171;
   border-inline-start-color: #ef4444;
   background: #ef444412;
+}
+.verdict-card.verdict-MIXED {
+  --verdict-accent: #f0b34f;
+}
+.verdict-card.verdict-unknown {
+  --verdict-accent: #9a938f;
+  border-inline-start-color: #6f6862;
+  background: #ffffff08;
 }
 .verdict-card-heading {
   display: flex;
@@ -225,20 +309,149 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   max-width: 64ch;
 }
 .watch-guide-summary {
+  display: -webkit-box;
+  overflow: hidden;
   font-size: 13px;
   line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.verdict-expanded .watch-guide-summary {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
 }
 .verdict-card .verdict-warning {
   color: #f5c35a;
   font-size: 13px;
 }
-.verdict-facts {
+.verdict-provisional {
+  display: inline-block;
+  margin-inline-start: 7px;
+  padding: 2px 7px;
+  border: 1px solid #f0b34f66;
+  border-radius: 999px;
+  background: #f0b34f1a;
+  color: #f0c078;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+  cursor: help;
+}
+.verdict-scale {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 20px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+.verdict-scale li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding-top: 16px;
+  color: #8f898b;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.verdict-scale li::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0 auto;
+  height: 2px;
+  background: #ffffff17;
+}
+.verdict-scale li:first-child::before {
+  border-start-start-radius: 2px;
+  border-end-start-radius: 2px;
+}
+.verdict-scale li:last-child::before {
+  border-start-end-radius: 2px;
+  border-end-end-radius: 2px;
+}
+.verdict-scale-dot {
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #3b3739;
+  border-radius: 50%;
+  background: #16131a;
+}
+.verdict-scale li.is-active {
+  color: var(--verdict-accent);
+  font-weight: 650;
+}
+.verdict-scale li.is-active .verdict-scale-dot {
+  border-color: currentColor;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 18%, transparent);
+}
+.verdict-unknown .verdict-scale li::before {
+  background: repeating-linear-gradient(
+    90deg,
+    #ffffff1f 0 6px,
+    transparent 6px 12px
+  );
+}
+.verdict-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
-  margin-top: 14px;
-  color: #c8bfb8;
+  gap: 9px;
+  margin-top: 16px;
+}
+.verdict-metric {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 2px;
+  min-width: 84px;
+  padding: 8px 11px;
+  border: 1px solid #ffffff12;
+  border-radius: 9px;
+  background: #07060ca8;
+}
+.verdict-metric strong {
+  color: #f5f1ea;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.verdict-metric > span {
+  color: #a9a2a0;
   font-size: 11px;
+}
+.verdict-metric small {
+  flex: 0 0 100%;
+  margin-top: 2px;
+  color: #8d8789;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.verdict-metric-meter {
+  flex: 1 1 150px;
+  max-width: 280px;
+}
+.verdict-meter {
+  flex: 0 0 100%;
+  height: 4px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+.verdict-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--verdict-accent, #f0b34f);
 }
 .watch-guide-reasons {
   display: grid;
@@ -263,54 +476,16 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 .verdict-card .watch-guide-fit { padding-top: 14px; font-size: 13px; }
 .verdict-card .watch-guide-fit strong { color: #ffab91; }
 .verdict-card .watch-guide-scope { font-size: 11px; line-height: 1.6; color: #aaa8b1; }
-.watch-guide-method { margin-top: 10px; font-size: 11px; line-height: 1.65; }
-.watch-guide-method small { color: #aaa8b1; }
+.watch-guide-method {
+  margin: 16px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff14;
+  color: #9d9692;
+  font-size: 11px;
+  line-height: 1.6;
+}
 @media (max-width: 650px) {
   .watch-guide-reasons { grid-template-columns: 1fr; gap: 18px; }
-}
-.cinema-page .score-panel {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-}
-.cinema-page .score-panel svg {
-  color: #e6b77d;
-  fill: #e6b77d20;
-}
-.cinema-page .score-panel strong {
-  font-size: 28px;
-  font-weight: 550;
-  color: #f1d4ad;
-  line-height: 1;
-  letter-spacing: -0.04em;
-}
-.cinema-page .score-panel > span {
-  font-size: 12px;
-  color: #b6a795;
-}
-.cinema-page .score-panel small {
-  display: block;
-  padding-inline-start: 9px;
-  margin-inline-start: 5px;
-  border-inline-start: 1px solid #ffffff16;
-  font-size: 10px;
-  line-height: 1.7;
-  color: #b2a8a0;
-}
-.cinema-page .score-panel small > span {
-  display: block;
-  font-size: 9px;
-  color: #938b87;
-}
-.hero-episodes {
-  font-size: 11px;
-  color: #bab1ab;
 }
 .cinema-page .anime-introduction {
   margin: 20px 0 10px;
@@ -351,13 +526,28 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   text-transform: uppercase;
   vertical-align: middle;
 }
+.cinema-page .anime-introduction > .synopsis {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
 .cinema-page .anime-introduction > small {
   display: none;
 }
 .cinema-page .anime-introduction summary {
+  display: inline-block;
+  padding: 3px 9px;
+  border: 1px solid #ffffff1a;
+  border-radius: 999px;
   font-size: 10px;
   color: #d7a992;
   cursor: pointer;
+  list-style-position: inside;
+}
+.cinema-page .anime-introduction summary:hover {
+  border-color: #ff9a7566;
+  color: #f5f1ea;
 }
 .hero-source-row {
   display: flex;
@@ -476,13 +666,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   font-size: 10px;
   color: #c08d76;
   letter-spacing: 0.09em;
-}
-.section-deck {
-  font-size: 12px;
-  color: #a39a96;
-  line-height: 1.8;
-  max-width: 650px;
-  margin-block: 0 30px;
 }
 .cinema-page .editorial {
   background: transparent;
@@ -711,6 +894,13 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   letter-spacing: 0.08em;
   color: #9d8e85;
 }
+.cinema-page .graph-grid h3.chart-label {
+  margin: 0 0 4px;
+  color: #9d8e85;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
 .rating-summary {
   display: flex;
   gap: 15px;
@@ -764,18 +954,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   display: flex;
   align-items: center;
   gap: 20px;
-}
-.audience-category-top > p {
-  max-width: 170px;
-  font-size: 10px;
-  line-height: 1.8;
-  color: #938b84;
-}
-.audience-category-top > p strong {
-  display: block;
-  font-size: 12px;
-  color: #d2bfb2;
-  font-weight: 500;
 }
 .cinema-page .sentiment-chart {
   position: relative;
@@ -1245,7 +1423,7 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
     padding: 3px 6px;
     font-size: 8px;
   }
-  .cinema-page .hero-rating-row,
+  .cinema-page .hero-signals,
   .cinema-page .detail-story > .verdict-card,
   .cinema-page .detail-story > .hero-airing,
   .cinema-page .detail-story > .anime-introduction,
@@ -1253,13 +1431,16 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
   .hero-alternatives {
     grid-column: 1/-1;
   }
-  .hero-rating-row {
+  .hero-signals {
     margin-top: 14px;
-    padding-bottom: 16px;
-    gap: 14px;
+    padding-bottom: 14px;
+    gap: 12px;
   }
-  .cinema-page .score-panel strong {
-    font-size: 25px;
+  .hero-scores {
+    gap: 10px 18px;
+  }
+  .hero-score {
+    min-width: 132px;
   }
   .cinema-page .hero-episodes {
     font-size: 10px;

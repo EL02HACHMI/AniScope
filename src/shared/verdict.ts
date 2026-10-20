@@ -11,6 +11,7 @@ export interface AnimeVerdict {
   confidence: number | null;
   score: number | null;
   votes: number | null;
+  insufficient: boolean;
 }
 
 export function generateVerdict(
@@ -106,5 +107,6 @@ export function generateVerdict(
     confidence: classified.length > 0 ? consensus : null,
     score: normalizedScore,
     votes: score?.votes ?? null,
+    insufficient: classified.length === 0,
   };
 }

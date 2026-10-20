@@ -71,9 +71,9 @@ export function AnimeIntroduction({
     .trim();
   // Quote only the opening of the source synopsis; no invented plot details.
   const opening =
-    paragraph.length > (compact ? 260 : 420)
+    paragraph.length > (compact ? 175 : 420)
       ? paragraph
-          .slice(0, compact ? 260 : 420)
+          .slice(0, compact ? 175 : 420)
           .replace(/\s+\S*$/, "")
           .trimEnd() + "…"
       : paragraph;
@@ -90,20 +90,15 @@ export function AnimeIntroduction({
             "Introduction indisponible : cette source ne fournit pas de synopsis.",
           )}
       </p>
-      {synopsis && (
-        <>
-          <small className="muted">
-            {tr("Présentation issue du synopsis de la source.")}
-          </small>
-          {shortened && (
-            <details key={anime.id}>
-              <summary>{tr("Lire le synopsis complet")}</summary>
-              <p className="synopsis" dir="auto">
-                {renderSynopsis(synopsis)}
-              </p>
-            </details>
-          )}
-        </>
+      {synopsis && shortened && (
+        <details key={anime.id}>
+          <summary>
+            {compact ? tr("Read more") : tr("Lire le synopsis complet")}
+          </summary>
+          <p className="synopsis" dir="auto">
+            {renderSynopsis(synopsis)}
+          </p>
+        </details>
       )}
     </section>
   );

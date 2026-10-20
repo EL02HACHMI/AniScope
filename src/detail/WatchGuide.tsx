@@ -8,7 +8,14 @@ import type {
   WatchGuideArgument,
   WatchGuideResult,
 } from "../shared/watch-guide";
-import type { AnimeVerdict } from "../shared/verdict";
+import type { AnimeVerdict, VerdictKind } from "../shared/verdict";
+
+const scale: { kind: VerdictKind; label: string }[] = [
+  { kind: "SKIP", label: "Skip" },
+  { kind: "MIXED", label: "Mixed" },
+  { kind: "WORTH_WATCHING", label: "Worth it" },
+  { kind: "MUST_WATCH", label: "Must-watch" },
+];
 
 export function WatchGuide({
   id,
@@ -44,6 +51,11 @@ export function WatchGuide({
   });
   const result = guide.data;
   const current = result?.verdict || verdict;
+  // "MIXED" doubles as the fallback when no review has been classified yet.
+  // Cached rows created before the flag existed fall back to the title.
+  const insufficient =
+    (current as AnimeVerdict & { insufficient?: boolean }).insufficient ??
+    current.title === "Insufficient reviews";
   function argument(point: WatchGuideArgument) {
     return (
       <li key={point.text}>
@@ -54,7 +66,7 @@ export function WatchGuide({
   return (
     <section
       id="verdict"
-      className={`verdict-card verdict-${current.kind}${expanded ? " verdict-expanded" : ""}`}
+      className={`verdict-card verdict-${current.kind}${expanded ? " verdict-expanded" : ""}${insufficient ? " verdict-unknown" : ""}`}
       aria-labelledby="verdict-title"
       aria-busy={guide.isPending}
     >
@@ -62,6 +74,16 @@ export function WatchGuide({
         <div>
           <div className="eyebrow">
             {tr("Verdict AniWorth")} · {tr("Sans spoiler")}
+            {result?.aiUnavailable && (
+              <span
+                className="verdict-provisional"
+                title={tr(
+                  "AI writing is temporarily unavailable. This is a provisional verdict from extracted review themes.",
+                )}
+              >
+                {tr("Provisional")}
+              </span>
+            )}
           </div>
           <h2 id="verdict-title">{tr(current.title)}</h2>
         </div>
@@ -82,38 +104,54 @@ export function WatchGuide({
           />
         </button>
       </div>
+      <ol
+        className="verdict-scale"
+        aria-label={tr("Verdict scale")}
+      >
+        {scale.map((step) => (
+          <li
+            key={step.kind}
+            className={
+              !insufficient && current.kind === step.kind ? "is-active" : undefined
+            }
+            aria-current={
+              !insufficient && current.kind === step.kind ? "step" : undefined
+            }
+          >
+            <span className="verdict-scale-dot" aria-hidden="true" />
+            <span>{tr(step.label)}</span>
+          </li>
+        ))}
+      </ol>
       {guide.isPending ? (
-        <p role="status">{tr("Lecture des avis du public…")}</p>
+        <p className="watch-guide-summary is-loading" role="status">
+          {tr("Reading the audience reviews…")}
+        </p>
       ) : result?.summary ? (
         <p className="watch-guide-summary">{tr(result.summary.text)}</p>
       ) : (
-        <p>
+        <p className="watch-guide-summary">
           {guide.isError
-            ? tr("L’explication du public est temporairement indisponible.")
+            ? tr("The audience explanation is temporarily unavailable.")
             : tr(
-                "Les extraits disponibles ne fournissent pas encore de raisons assez précises.",
+                "The available excerpts do not give precise enough reasons yet.",
               )}
         </p>
       )}
-      <div className="verdict-facts">
-        {current.score !== null && <span>{number(current.score)}/10</span>}
-        {current.votes !== null && (
-          <span>
-            {number(current.votes, 0)} {tr("votes")}
-          </span>
-        )}
-        {current.confidence !== null && (
-          <span>
-            {number(current.confidence * 100, 0)}%{" "}
-            {tr("ratings of at least 7/10")}
-          </span>
-        )}
-      </div>
-      {result?.aiUnavailable && (
-        <p className="small muted" role="status">
-          AI writing is temporarily unavailable. This is a provisional verdict
-          from extracted review themes.
-        </p>
+      {current.confidence !== null && (
+        <div className="verdict-metrics">
+          <div className="verdict-metric verdict-metric-meter">
+            <strong>{number(current.confidence * 100, 0)}%</strong>
+            <small>{tr("rate it 7+")}</small>
+            <span className="verdict-meter" aria-hidden="true">
+              <i
+                style={{
+                  width: `${Math.max(0, Math.min(100, current.confidence * 100))}%`,
+                }}
+              />
+            </span>
+          </div>
+        </div>
       )}
       {expanded && (
         <div id="verdict-details">
@@ -140,38 +178,19 @@ export function WatchGuide({
                   <strong>{tr("À regarder si…")}</strong> {tr(result.fit.text)}
                 </p>
               )}
-              <details className="watch-guide-method">
-                <summary>{tr("Méthodologie")}</summary>
-                <p className="watch-guide-scope small muted">
-                  {tr("Basé sur un échantillon de {0} avis.", [
-                    number(result.sampleSize, 0),
-                  ])}
-                </p>
-                <p>
-                  {result.mode === "generated"
-                    ? tr(
-                        "Synthèse IA des textes d’avis cités. Les opinions sont attribuées à cet échantillon.",
-                      )
-                    : result.mode === "insufficient"
-                      ? tr(
-                          "Trop peu d’avis exploitables pour une recommandation fiable. Seuls les thèmes confirmés sont affichés.",
-                        )
-                      : tr(
-                          "Analyse automatique des thèmes d’avis, sans IA générative.",
-                        )}
-                </p>
-                {result.aiUnavailable && (
-                  <p>
-                    {tr(
-                      "La rédaction IA est temporairement indisponible ; l’explication ci-dessus s’appuie sur les thèmes des avis.",
-                    )}
-                  </p>
-                )}
-                <small>
-                  {result.model} ·{" "}
-                  {new Date(result.analyzedAt).toLocaleString("en-GB")}
-                </small>
-              </details>
+              <p
+                className="watch-guide-method"
+                title={`${result.model} · ${new Date(result.analyzedAt).toLocaleString("en-GB")}`}
+              >
+                {tr("Based on a sample of {0} reviews.", [
+                  number(result.sampleSize, 0),
+                ])}{" "}
+                {result.mode === "generated"
+                  ? tr("AI synthesis of the cited reviews.")
+                  : result.mode === "insufficient"
+                    ? tr("Too few reviews for a reliable recommendation.")
+                    : tr("Automatic theme analysis, no generative AI.")}
+              </p>
             </>
           )}
           {current.warning && (

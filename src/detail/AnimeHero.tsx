@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, ArrowLeft, Star } from "lucide-react";
+import { ArrowUpRight, ArrowLeft } from "lucide-react";
 import { tr, intlLocale } from "../i18n";
 import { AnimeIntroduction } from "../AnimeIntroduction";
-import { number, source } from "./format";
+import { compact, number, source } from "./format";
 import type { Anime } from "../shared/types";
 import type { Review } from "../shared/types";
 import { generateVerdict } from "../shared/verdict";
@@ -136,34 +136,53 @@ export function AnimeHero({
                 </Link>
               ))}
             </div>
-            <div className="hero-rating-row">
-              {a.scores.map((score) => (
-                <a
-                  className="score-panel"
-                  key={score.provider}
-                  href={score.url}
-                  target="_blank"
-                  rel="noreferrer"
+            <div className="hero-signals">
+              {a.scores.length > 0 && (
+                <div
+                  className="hero-scores"
+                  role="group"
+                  aria-label={tr("Sourced scores")}
                 >
-                  <Star size={17} aria-hidden="true" />
-                  <strong>{number(score.value)}</strong>
-                  <span>/{number(score.scale, 0)}</span>
-                  <small>
-                    {score.votes != null
-                      ? tr("{0} notes", [number(score.votes, 0)])
-                      : tr("Nombre de votes non fourni")}
-                    <span>{source(score.provider)}</span>
-                  </small>
-                </a>
-              ))}
+                  {a.scores.map((score) => {
+                    const ratio =
+                      score.scale > 0
+                        ? Math.max(0, Math.min(1, score.value / score.scale))
+                        : 0;
+                    return (
+                      <a
+                        className="hero-score"
+                        key={score.provider}
+                        href={score.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span className="hero-score-top">
+                          <span className="hero-score-source">
+                            {source(score.provider)}
+                          </span>
+                          <span className="hero-score-value">
+                            {number(score.value)}
+                            <em>/{number(score.scale, 0)}</em>
+                          </span>
+                        </span>
+                        <span className="hero-score-track" aria-hidden="true">
+                          <i style={{ width: `${Math.round(ratio * 100)}%` }} />
+                        </span>
+                        <small>
+                          {score.votes != null
+                            ? tr("{0} ratings", [compact(score.votes)])
+                            : tr("Ratings count unavailable")}
+                        </small>
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
               {!!a.episodes && (
                 <span className="hero-episodes">
                   {tr("{0} épisodes", [number(a.episodes, 0)])}
                   {a.episodeMinutes ? (
-                    <>
-                      {" "}
-                      · {tr("{0} min par épisode", [number(a.episodeMinutes)])}
-                    </>
+                    <> · {tr("{0} min", [number(a.episodeMinutes)])}</>
                   ) : null}
                 </span>
               )}
@@ -217,7 +236,7 @@ export function AnimeHero({
             </div>
             {(alternatives.length > 0 || translated) && (
               <details className="hero-alternatives">
-                <summary>{tr("Titres et texte originaux")}</summary>
+                <summary>{tr("Also known as")}</summary>
                 {alternatives.length > 0 && (
                   <p dir="auto">{alternatives.join(" · ")}</p>
                 )}
