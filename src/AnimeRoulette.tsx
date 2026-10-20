@@ -7,6 +7,7 @@ import { tr } from "./i18n";
 import { animeHref } from "./shared/slug";
 import type { Anime } from "./shared/types";
 import type { RoulettePreferences } from "./shared/roulette";
+import { openFunTool } from "./FloatingTools";
 import "./roulette.css";
 
 const defaultPreferences: RoulettePreferences = {
@@ -64,7 +65,37 @@ function sector(index: number, count: number) {
   return `M200,200 L${a[0]},${a[1]} A191,191 0 ${360 / count > 180 ? 1 : 0} 1 ${b[0]},${b[1]} Z`;
 }
 
-export function AnimeRoulette() {
+function RouletteTeaser() {
+  return (
+    <section
+      className="roulette-teaser container"
+      aria-labelledby="roulette-teaser-title"
+    >
+      <div className="roulette-teaser-art" aria-hidden="true">
+        <div className="roulette-orbit">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+        <div className="roulette-teaser-core">
+          A<span>W</span>
+        </div>
+      </div>
+      <div className="roulette-teaser-copy">
+        <div className="eyebrow">{tr("THE NEXT EPISODE IS FATE")}</div>
+        <h2 id="roulette-teaser-title">{tr("Great taste. One wild card.")}</h2>
+        <p>{tr("Tell us your taste. Let the wheel pick your next anime.")}</p>
+      </div>
+      <button className="roulette-launch" onClick={() => openFunTool("fate")}>
+        {tr("Find my next anime")}
+        <ArrowRight size={18} />
+      </button>
+    </section>
+  );
+}
+
+function RouletteDialog() {
   const dialog = useRef<HTMLDialogElement>(null),
     timer = useRef<ReturnType<typeof setTimeout> | null>(null),
     request = useRef<AbortController | null>(null);
@@ -124,8 +155,16 @@ export function AnimeRoulette() {
     } catch {
       /* A guest can still use the picker without storage. */
     }
-    dialog.current?.showModal();
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
   }
+  // The floating "THE NEXT EPISODE IS FATE" orb opens this dialog on any page.
+  const openRef = useRef(open);
+  openRef.current = open;
+  useEffect(() => {
+    const handler = () => openRef.current();
+    window.addEventListener("aniworth:roulette", handler);
+    return () => window.removeEventListener("aniworth:roulette", handler);
+  }, []);
   function close() {
     if (timer.current) clearTimeout(timer.current);
     request.current?.abort();
@@ -242,42 +281,18 @@ export function AnimeRoulette() {
     }));
   }
   return (
-    <section
-      className="roulette-teaser container"
-      aria-labelledby="roulette-teaser-title"
+    <dialog
+      ref={dialog}
+      className="roulette-dialog"
+      aria-labelledby="roulette-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
     >
-      <div className="roulette-teaser-art" aria-hidden="true">
-        <div className="roulette-orbit">
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="roulette-teaser-core">
-          A<span>W</span>
-        </div>
-      </div>
-      <div className="roulette-teaser-copy">
-        <div className="eyebrow">{tr("THE NEXT EPISODE IS FATE")}</div>
-        <h2 id="roulette-teaser-title">{tr("Great taste. One wild card.")}</h2>
-        <p>{tr("Tell us your taste. Let the wheel pick your next anime.")}</p>
-      </div>
-      <button className="roulette-launch" onClick={open}>
-        {tr("Find my next anime")}
-        <ArrowRight size={18} />
-      </button>
-      <dialog
-        ref={dialog}
-        className="roulette-dialog"
-        aria-labelledby="roulette-title"
-        onCancel={(e) => {
-          e.preventDefault();
-          close();
-        }}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) close();
-        }}
-      >
         <div className="roulette-shell">
           <button
             type="button"
@@ -667,7 +682,10 @@ export function AnimeRoulette() {
             )}
           </div>
         </div>
-      </dialog>
-    </section>
+    </dialog>
   );
+}
+
+export function AnimeRoulette({ teaser = false }: { teaser?: boolean }) {
+  return teaser ? <RouletteTeaser /> : <RouletteDialog />;
 }

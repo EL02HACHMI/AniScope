@@ -1,6 +1,5 @@
 import { tr, intlLocale, useLocale } from "../i18n";
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 import { useAPI } from "../api";
 import type { Config } from "../api";
 import type { ProviderStatus } from "../shared/types";
@@ -37,44 +36,6 @@ const getCopy = (): Record<
         title: tr("Une provenance visible"),
         text: tr(
           "Chaque avis externe conserve son auteur public lorsqu\u2019il est fourni, son identifiant, sa date et son lien d\u2019origine. Aucun visionnage n\u2019est pr\u00E9sum\u00E9.",
-        ),
-      },
-    ],
-  },
-  methodology: {
-    title: tr("Les nuances font partie de la m\u00E9thode."),
-    intro: tr(
-      "Nos analyses d\u00E9crivent uniquement le corpus accessible. Elles ne repr\u00E9sentent jamais l\u2019ensemble des spectateurs.",
-    ),
-    sections: [
-      {
-        title: tr("Sources et rapprochement"),
-        text: tr(
-          "Deux fiches sont rapproch\u00E9es uniquement lorsqu\u2019elles partagent un identifiant MyAnimeList explicite. Les notes ne sont jamais moyenn\u00E9es entre sources. La popularit\u00E9 est une mesure d\u2019ajouts aux listes, pas une preuve de visionnage.",
-        ),
-      },
-      {
-        title: tr("Histogrammes et sentiment"),
-        text: tr(
-          "Un histogramme exige une distribution fournie par la source d’au moins 20 notes. Les catégories de recommandation de Tenrai reflètent les choix publiés par les auteurs ; ce ne sont pas des classifications IA. L’analyse locale sélectionne des extraits et conserve ces catégories. Si un modèle génératif est configuré, ses classifications sont accompagnées du modèle, de sa confiance et de la date. Les pourcentages excluent les avis non classés, dont le nombre reste visible. Les statistiques portent sur la première page accessible.",
-        ),
-      },
-      {
-        title: tr("Dispersion et d\u00E9saccord"),
-        text: tr(
-          "\u00C0 partir de 20 avis not\u00E9s : indicateur = min(100, \u00E9cart-type des notes normalis\u00E9es sur 10 / 4,5 \u00D7 100). Cet indicateur d\u00E9crit la dispersion de cet \u00E9chantillon, sans d\u00E9clarer automatiquement le titre controvers\u00E9. Un petit \u00E9chantillon n\u2019obtient pas de score.",
-        ),
-      },
-      {
-        title: tr("Synth\u00E8se IA"),
-        text: tr(
-          "Au minimum 5 textes exploitables (configurable), au maximum 20 par d\u00E9faut. Les textes sont trait\u00E9s comme donn\u00E9es non fiables. Le r\u00E9sultat structur\u00E9 est valid\u00E9 et chaque constat doit r\u00E9f\u00E9rencer des identifiants r\u00E9ellement pr\u00E9sents. Une r\u00E9f\u00E9rence valide ne garantit pas \u00E0 elle seule la justesse d\u2019une interpr\u00E9tation ; consultez toujours les avis originaux.",
-        ),
-      },
-      {
-        title: tr("Cache et recommandations"),
-        text: tr(
-          "Les analyses sont r\u00E9utilis\u00E9es uniquement pour un m\u00EAme corpus et mod\u00E8le. Les recommandations viennent d\u2019abord du fournisseur et sont explicitement attribu\u00E9es. Vos genres favoris ouvrent des explorations par genre ; aucune personnalisation fictive n\u2019est annonc\u00E9e.",
         ),
       },
     ],
@@ -323,9 +284,6 @@ export default function InfoPage({ page }: { page: string }) {
                 "MyAnimeList ne fournit pas d’avis écrits via son API officielle. AniWorth présente les extraits accessibles via Tenrai avec attribution, lien d’origine et catégories de recommandation des auteurs. AniList reste soumis à une autorisation adaptée au catalogue et au suivi. L’état de chaque source est indiqué ci-dessus.",
               ) + " "}
             </p>
-            <Link to="/methodology" className="text-link">
-              {tr("Lire la méthodologie") + " "}
-            </Link>
           </section>
         </>
       ) : (

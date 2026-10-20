@@ -37,7 +37,7 @@ app.get("/robots.txt", async (_req, reply) =>
 );
 app.get("/sitemap.xml", async (_req, reply) => {
   const entries = await seoEntries();
-  const urls = ["/", "/discover", "/about", "/sources", "/methodology"].flatMap(
+  const urls = ["/", "/discover", "/about", "/sources"].flatMap(
     (path) =>
       (["en"] as const).map((language) =>
         languageURL(env.PUBLIC_URL, path, language),
@@ -83,7 +83,6 @@ if (existsSync(root)) {
         "/discover",
         "/about",
         "/sources",
-        "/methodology",
         "/privacy",
         "/terms",
         "/memory-search",
@@ -191,7 +190,6 @@ if (existsSync(root)) {
       "/discover": "Discover anime by genre, story and rating — AniWorth",
       "/about": "About AniWorth — Anime recommendations with context",
       "/sources": "Anime data sources and service status — AniWorth",
-      "/methodology": "How AniWorth evaluates anime — Methodology",
       "/privacy": "Privacy policy — AniWorth",
       "/legal": "Legal notices — AniWorth",
       "/contact": "Contact AniWorth",
@@ -203,7 +201,6 @@ if (existsSync(root)) {
       "/discover",
       "/about",
       "/sources",
-      "/methodology",
     ].includes(path);
     const descriptions: Record<string, string> = {
       "/":
@@ -214,8 +211,6 @@ if (existsSync(root)) {
         "AniWorth helps you decide whether an anime is worth your time using transparent sources and audience context.",
       "/sources":
         "See where AniWorth anime ratings, reviews and catalogue information come from, including current data limits.",
-      "/methodology":
-        "Learn how AniWorth combines catalogue data and audience reviews without presenting estimates as real history.",
       "/privacy": "Read the AniWorth privacy policy.",
       "/legal": "Read the AniWorth legal notices.",
       "/contact": "Contact AniWorth with a question, suggestion or issue.",
@@ -253,7 +248,7 @@ if (existsSync(root)) {
       )
       .replace(
         '<div id="root"></div>',
-        `<div id="root"></div><noscript><main><h1>${xml(title)}</h1><p>${xml(noScript)}</p><a href="/sources">${local("Sources")}</a> · <a href="/methodology">${local("Méthodologie IA")}</a></main></noscript>`,
+        `<div id="root"></div><noscript><main><h1>${xml(title)}</h1><p>${xml(noScript)}</p><a href="/sources">${local("Sources")}</a> · <a href="/about">${local("À propos")}</a></main></noscript>`,
       )
       .replace(/<title>.*?<\/title>/, `<title>${xml(title)}</title>`)
       .replace(
@@ -264,7 +259,7 @@ if (existsSync(root)) {
   };
   // Explicit page routes receive the same compression hooks as APIs/assets.
   // A Fastify not-found handler alone does not receive onRoute compression.
-  for (const path of ["/", "/search", "/discover", "/anime/:id", "/about", "/sources", "/methodology", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/account"])
+  for (const path of ["/", "/search", "/discover", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/account"])
     app.get(path, renderPage);
   app.setNotFoundHandler(renderPage);
 }

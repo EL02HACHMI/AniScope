@@ -192,19 +192,6 @@ export default function SearchPage({
       {result.data?.warnings.map((w) => (
         <Notice key={w}>{w}</Notice>
       ))}
-      <div className="panel methodology-note">
-        <h3>{tr("Comment sont class\u00E9s ces titres ?")}</h3>
-        <p>
-          {tr(
-            "Popularit\u00E9 : nombre d\u2019ajouts aux listes du fournisseur. Meilleures notes : ordre fourni par la source. Les populations et \u00E9chelles restent distinctes. Les titres sont rapproch\u00E9s uniquement par identifiant MyAnimeList commun, jamais par une simple ressemblance de nom.",
-          ) + " "}
-        </p>
-        <p>
-          {tr(
-            "Les s\u00E9lections \u00AB sous-estim\u00E9s \u00BB et \u00AB avis contrast\u00E9s \u00BB n\u00E9cessitent un corpus suffisant. Aucun classement de ce type n\u2019est g\u00E9n\u00E9r\u00E9 \u00E0 partir d\u2019une simple moyenne.",
-          ) + " "}
-        </p>
-      </div>
     </div>
   );
 }

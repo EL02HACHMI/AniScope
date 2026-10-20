@@ -15,9 +15,11 @@ export function useDebounce(value: string, ms = 350) {
 }
 export function SearchBox({
   large = false,
+  compact = false,
   placeholder,
 }: {
   large?: boolean;
+  compact?: boolean;
   placeholder?: string;
 }) {
   const [value, set] = useState("");
@@ -37,7 +39,13 @@ export function SearchBox({
     navigate(url);
   };
   return (
-    <div className={"searchbox " + (large ? "searchbox-large" : "")}>
+    <div
+      className={
+        "searchbox " +
+        (large ? "searchbox-large " : "") +
+        (compact ? "searchbox-compact" : "")
+      }
+    >
       <form
         role="search"
         onSubmit={(e) => {

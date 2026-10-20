@@ -4,6 +4,7 @@ import { LanguageSelector } from "./LanguageSelector";
 import { HomeBackdrop } from "./HomeBackdrop";
 import { HomeDiscovery } from "./HomeDiscovery";
 import { AnimeRoulette } from "./AnimeRoulette";
+import { FloatingTools } from "./FloatingTools";
 import { useAccount } from "./auth";
 import logo from "./assets/aniworth-logo-360.webp";
 import logoLarge from "./assets/aniworth-logo-720.webp";
@@ -105,12 +106,9 @@ export function Home() {
         <div className="search-stage">
           <h1 className="sr-only">{tr("Rechercher un anime")}</h1>
           <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
-          <Link className="memory-home-link" to="/memory-search">
-            {tr("Retrouver par souvenir")}
-          </Link>
         </div>
       </section>
-      <AnimeRoulette />
+      <AnimeRoulette teaser />
       <HomeDiscovery />
     </>
   );
@@ -170,37 +168,39 @@ function Shell() {
   }, []);
   const [menu, setMenu] = useState(false);
   const isHome = location.pathname === "/";
+  const onDetail = location.pathname.startsWith("/anime/");
   useEffect(() => {
     setMenu(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
   return (
     <div
-      className={`${isHome ? "site-shell home-mode" : "site-shell"}${account.enabled ? " accounts-enabled" : ""}`}
+      className={`${isHome ? "site-shell home-mode" : "site-shell"}${onDetail ? " detail-mode" : ""}${account.enabled ? " accounts-enabled" : ""}`}
     >
       <a className="skip-link" href="#main">
         {tr("Aller au contenu") + " "}
       </a>
-      <header>
+      <header className={onDetail ? "has-search" : undefined}>
         <div className="container header-inner">
-          <Link className="brand" to="/" aria-label={tr("AniWorth accueil")}>
-            <img
-              className="brand-logo"
-              src={logo}
-              srcSet={`${logo} 360w, ${logoLarge} 720w`}
-              sizes="(max-width: 360px) 112px, (max-width: 760px) 132px, 156px"
-              alt="AniWorth"
-              width="2172"
-              height="724"
-            />
-          </Link>
+          <div className="header-brand-search">
+            <Link className="brand" to="/" aria-label={tr("AniWorth accueil")}>
+              <img
+                className="brand-logo"
+                src={logo}
+                srcSet={`${logo} 360w, ${logoLarge} 720w`}
+                sizes="(max-width: 360px) 112px, (max-width: 760px) 132px, 156px"
+                alt="AniWorth"
+                width="2172"
+                height="724"
+              />
+            </Link>
+          </div>
           <nav className="desktop-nav" aria-label={tr("Navigation principale")}>
             <NavLink to="/" end>
               {tr("Accueil") + " "}
             </NavLink>
             <NavLink to="/discover">{t("discover")}</NavLink>
             <NavLink to="/premium">{tr("Premium")}</NavLink>
-            <NavLink to="/methodology">{tr("Notre approche") + " "}</NavLink>
             <NavLink to="/memory-search">{tr("Par souvenir")}</NavLink>
             {account.enabled && (
               <NavLink to="/account" className="account-nav-link">
@@ -220,6 +220,11 @@ function Shell() {
             </button>
           </div>
         </div>
+        {onDetail && (
+          <div className="container header-search-row">
+            <SearchBox compact placeholder={tr("Chercher un autre anime…")} />
+          </div>
+        )}
         {menu && (
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
             <Link to="/">{tr("Accueil")}</Link>
@@ -254,14 +259,7 @@ function Shell() {
               <Route path="/premium" element={<PremiumPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<AccountPage />} />
-              {[
-                "about",
-                "privacy",
-                "legal",
-                "terms",
-                "sources",
-                "methodology",
-              ].map((p) => (
+              {["about", "privacy", "legal", "terms", "sources"].map((p) => (
                 <Route key={p} path={"/" + p} element={<InfoPage page={p} />} />
               ))}
               <Route
@@ -313,7 +311,6 @@ function Shell() {
                 <Link to="/contact">{tr("Contact")}</Link>
                 <Link to="/legal">{tr("Mentions légales")}</Link>
                 <Link to="/sources">{tr("Sources")}</Link>
-                <Link to="/methodology">{tr("M\u00E9thodologie IA")}</Link>
                 <Link to="/privacy">{tr("Confidentialit\u00E9")}</Link>
                 <Link to="/terms">{tr("Conditions")}</Link>
               </div>
@@ -344,6 +341,8 @@ function Shell() {
           </div>
         </footer>
       )}
+      <FloatingTools />
+      <AnimeRoulette />
       <ConsentNotice />
     </div>
   );

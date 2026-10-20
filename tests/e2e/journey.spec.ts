@@ -168,7 +168,7 @@ test("provider outage is visible and legal pages work", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText(
     "Fournisseur indisponible",
   );
-  for (const path of ["about", "privacy", "terms", "sources", "methodology"]) {
+  for (const path of ["about", "privacy", "terms", "sources"]) {
     await page.goto("/" + path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }

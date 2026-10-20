@@ -57,14 +57,16 @@ export function PremiumGate({
     <div className="premium-gate">
       <button
         type="button"
-        className="button secondary premium-gate-toggle"
+        className="premium-gate-toggle"
         ref={trigger}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <LockKeyhole size={15} aria-hidden="true" />
-        {label}
+        <span className="premium-gate-orb" aria-hidden="true">
+          <LockKeyhole size={19} />
+        </span>
+        <span className="premium-gate-label">{label}</span>
       </button>
       {open &&
         createPortal(
