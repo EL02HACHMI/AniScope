@@ -1,104 +1,231 @@
 import "dotenv/config";
 import Stripe from "stripe";
 
+// Read-only audit: never create customers, sessions, subscriptions or payments.
+// SDK errors can contain identifiers or request details: never log their text.
 const key = process.env.STRIPE_SECRET_KEY || "";
 const expectedCurrency = (process.env.STRIPE_CURRENCY || "eur").toLowerCase();
+const keyMode = /^(?:sk|rk)_live_/.test(key)
+  ? "live"
+  : /^(?:sk|rk)_test_/.test(key)
+    ? "test"
+    : "unknown";
+let failures = 0;
 
+function result(ok: boolean, label: string, detail: string) {
+  if (!ok) failures++;
+  console.log(`${ok ? "PASS" : "FAIL"} ${label}: ${detail}`);
+}
+
+function safeFailure(error: unknown) {
+  const status =
+    error instanceof Stripe.errors.StripeError ? error.statusCode : undefined;
+  return status
+    ? `Stripe HTTP ${status}; response details withheld`
+    : "Stripe request failed; response details withheld";
+}
+
+console.log(
+  "Stripe audit: GET requests only; no payment or customer data logged.",
+);
 if (!key) {
-  console.error("STRIPE_SECRET_KEY is not set. Add it to your environment.");
+  console.error(
+    "FAIL API key: STRIPE_SECRET_KEY is missing. No Stripe requests executed.",
+  );
+  process.exit(1);
+}
+result(keyMode !== "unknown", "API key format", `mode=${keyMode}`);
+if (keyMode === "unknown") {
+  console.error("No Stripe requests executed: unrecognized secret key format.");
   process.exit(1);
 }
 
 const stripe = new Stripe(key, {
   apiVersion: "2026-09-30.endive",
-  maxNetworkRetries: 2,
+  maxNetworkRetries: 1,
+  timeout: 15000,
 });
+const expectedLive = keyMode === "live";
+const modeMatches = (livemode: boolean) => livemode === expectedLive;
 
-type Check = { label: string; envVar: string; id: string; mode: "payment" | "subscription" };
+// Check authentication even when no Price ID is configured. A restricted key
+// also needs read permission for every resource audited below.
+try {
+  await stripe.prices.list({ limit: 1 });
+  result(true, "API authentication", `authenticated in ${keyMode} mode`);
+} catch (error) {
+  result(false, "API authentication", safeFailure(error));
+}
 
-const checks: Check[] = [
-  { label: "Premium subscription (monthly)", envVar: "STRIPE_PREMIUM_PRICE_ID", id: process.env.STRIPE_PREMIUM_PRICE_ID || "", mode: "subscription" },
-  { label: "Donation €2", envVar: "STRIPE_DONATION_PRICE_2_ID", id: process.env.STRIPE_DONATION_PRICE_2_ID || "", mode: "payment" },
-  { label: "Donation €5", envVar: "STRIPE_DONATION_PRICE_5_ID", id: process.env.STRIPE_DONATION_PRICE_5_ID || "", mode: "payment" },
-  { label: "Donation €10", envVar: "STRIPE_DONATION_PRICE_10_ID", id: process.env.STRIPE_DONATION_PRICE_10_ID || "", mode: "payment" },
+type PriceCheck = { label: string; envVar: string; donationAmount?: number };
+const checks: PriceCheck[] = [
+  { label: "Premium monthly", envVar: "STRIPE_PREMIUM_PRICE_ID" },
+  {
+    label: "Donation EUR 2",
+    envVar: "STRIPE_DONATION_PRICE_2_ID",
+    donationAmount: 200,
+  },
+  {
+    label: "Donation EUR 5",
+    envVar: "STRIPE_DONATION_PRICE_5_ID",
+    donationAmount: 500,
+  },
+  {
+    label: "Donation EUR 10",
+    envVar: "STRIPE_DONATION_PRICE_10_ID",
+    donationAmount: 1000,
+  },
 ];
 
-let failures = 0;
-
 for (const check of checks) {
-  if (!check.id) {
-    console.warn(`⚠ ${check.label}: ${check.envVar} is empty — configure it in Render.`);
-    failures++;
+  const id = process.env[check.envVar] || "";
+  if (!id) {
+    if (check.donationAmount !== undefined) {
+      console.log(
+        `SKIP ${check.label}: optional donation price is not configured.`,
+      );
+    } else {
+      result(false, check.label, `${check.envVar} is missing`);
+    }
     continue;
   }
   try {
-    const price = await stripe.prices.retrieve(check.id, { expand: ["product"] });
-    const product = price.product as Stripe.Product;
-    const amount = price.unit_amount ?? 0;
-    const currency = (price.currency || "").toLowerCase();
-    const ok =
+    const price = await stripe.prices.retrieve(id, { expand: ["product"] });
+    const product = price.product;
+    const productActive =
+      typeof product !== "string" && !product.deleted && product.active;
+    const productModeMatches =
+      typeof product !== "string" &&
+      !product.deleted &&
+      modeMatches(product.livemode);
+    const donation = check.donationAmount !== undefined;
+    const currency = donation ? "eur" : expectedCurrency;
+    const correctAmount = donation
+      ? price.unit_amount === check.donationAmount
+      : Number.isInteger(price.unit_amount) && (price.unit_amount || 0) > 0;
+    const correctBilling = donation
+      ? price.type === "one_time" && !price.recurring
+      : price.type === "recurring" &&
+        price.recurring?.interval === "month" &&
+        price.recurring.interval_count === 1 &&
+        price.recurring.usage_type === "licensed";
+    const ok = Boolean(
       price.active &&
-      currency === expectedCurrency &&
-      (check.mode === "subscription" ? Boolean(price.recurring) : !price.recurring);
-    console.log(
-      `${ok ? "✓" : "✗"} ${check.label}: ${product?.name ?? "?"} — ${amount / 100} ${currency.toUpperCase()}` +
-        ` · ${price.recurring ? `recurring (${price.recurring.interval})` : "one-time"}` +
-        ` · active=${price.active}`,
+      productActive &&
+      productModeMatches &&
+      modeMatches(price.livemode) &&
+      price.currency === currency &&
+      correctAmount &&
+      correctBilling &&
+      price.billing_scheme === "per_unit",
     );
-    if (!ok) {
-      failures++;
-      console.error(
-        `  Expected mode=${check.mode}, currency=${expectedCurrency}, active=true for ${check.envVar}.`,
-      );
-    }
+    result(
+      ok,
+      check.label,
+      `priceActive=${price.active}, productActive=${Boolean(productActive)}, modeMatches=${modeMatches(price.livemode) && Boolean(productModeMatches)}, ` +
+        `currencyMatches=${price.currency === currency}, amountValid=${correctAmount}, billingValid=${correctBilling}; ` +
+        `amount=${price.unit_amount === null ? "variable" : price.unit_amount / 100} ${price.currency.toUpperCase()}`,
+    );
   } catch (error) {
-    failures++;
-    console.error(`✗ ${check.label}: price ${check.id} not found (${(error as Error).message}).`);
+    result(false, check.label, safeFailure(error));
   }
 }
 
-// Webhook endpoints configured in the Stripe dashboard.
+const signingSecret = process.env.STRIPE_WEBHOOK_SECRET || "";
+result(
+  signingSecret.startsWith("whsec_"),
+  "Webhook signing secret",
+  signingSecret.startsWith("whsec_")
+    ? "configured; endpoint-secret correspondence requires a signed delivery"
+    : "STRIPE_WEBHOOK_SECRET is missing or has an invalid format",
+);
+
+let wanted = "";
+try {
+  const publicUrl = new URL(process.env.PUBLIC_URL || "");
+  const valid =
+    ["http:", "https:"].includes(publicUrl.protocol) &&
+    !publicUrl.username &&
+    !publicUrl.password &&
+    (process.env.NODE_ENV !== "production" || publicUrl.protocol === "https:");
+  if (valid) wanted = new URL("/api/v1/billing/webhook", publicUrl).toString();
+  result(
+    Boolean(valid),
+    "Public URL",
+    valid
+      ? "valid; HTTPS required in production"
+      : "PUBLIC_URL must be HTTP(S) without credentials, and HTTPS in production",
+  );
+} catch {
+  result(false, "Public URL", "PUBLIC_URL is missing or invalid");
+}
+
 try {
   const endpoints = await stripe.webhookEndpoints.list({ limit: 100 });
-  const publicUrl = process.env.PUBLIC_URL || "";
-  const wanted = publicUrl ? `${publicUrl.replace(/\/$/, "")}/api/v1/billing/webhook` : "";
-  const matching = endpoints.data.filter((e) => e.status === "enabled");
-  if (matching.length === 0) {
-    failures++;
-    console.error("✗ No enabled webhook endpoint found in the Stripe dashboard.");
-  } else {
-    for (const e of matching) {
-      const relevant = e.enabled_events.includes("*") ||
-        (["checkout.session.completed", "checkout.session.async_payment_succeeded",
-          "checkout.session.async_payment_failed"] as const).every((t) => e.enabled_events.includes(t));
-      console.log(
-        `${relevant ? "✓" : "✗"} Webhook ${e.id} → ${e.url} · events=${e.enabled_events.slice(0, 6).join(", ")}${e.enabled_events.length > 6 ? "…" : ""}`,
-      );
-      if (!relevant) {
-        failures++;
-        console.error("  Enable checkout.session.completed, .async_payment_succeeded and .async_payment_failed (or all-events).");
-      }
-      if (wanted && e.url === wanted) console.log("  URL matches PUBLIC_URL/api/v1/billing/webhook ✓");
-    }
-  }
+  const required = [
+    "checkout.session.completed",
+    "checkout.session.async_payment_succeeded",
+    "checkout.session.async_payment_failed",
+  ];
+  const matching = endpoints.data.filter(
+    (endpoint) =>
+      endpoint.status === "enabled" &&
+      endpoint.url === wanted &&
+      modeMatches(endpoint.livemode),
+  );
+  result(
+    Boolean(wanted) && matching.length > 0,
+    "Webhook endpoint",
+    `exact URL and mode match=${Boolean(wanted) && matching.length > 0}`,
+  );
+  result(
+    matching.some(
+      (endpoint) =>
+        endpoint.enabled_events.includes("*") ||
+        required.every((type) => endpoint.enabled_events.includes(type)),
+    ),
+    "Webhook events",
+    "requires checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.async_payment_failed on the matching endpoint",
+  );
 } catch (error) {
-  failures++;
-  console.error(`✗ Could not list webhook endpoints (${(error as Error).message}).`);
+  result(false, "Webhook endpoint", safeFailure(error));
 }
 
-// Live-mode sanity: secret key must be a real live/test secret, not restricted with missing permissions.
 try {
-  const balance = await stripe.balance.retrieve();
-  const mode = key.startsWith("sk_live_") ? "live" : "test";
-  const available = balance.available.reduce((sum, b) => sum + b.amount, 0);
-  console.log(`✓ API key works (${mode} mode) · balance available=${available} · currency=${balance.available[0]?.currency ?? expectedCurrency}`);
+  // Billing sessions use the default configuration. An unrelated active
+  // configuration does not prove the customer portal will work.
+  const configurations = await stripe.billingPortal.configurations.list({
+    limit: 100,
+    is_default: true,
+  });
+  const active = configurations.data.find(
+    (configuration) =>
+      configuration.active &&
+      configuration.is_default &&
+      modeMatches(configuration.livemode),
+  );
+  result(
+    Boolean(active),
+    "Billing portal",
+    `active default configuration in key mode=${Boolean(active)}`,
+  );
+  result(
+    active?.features.subscription_cancel.enabled === true,
+    "Billing cancellation",
+    `self-service cancellation enabled=${active?.features.subscription_cancel.enabled === true}`,
+  );
 } catch (error) {
-  failures++;
-  console.error(`✗ API key rejected by Stripe (${(error as Error).message}).`);
+  result(false, "Billing portal", safeFailure(error));
 }
 
-if (failures > 0) {
-  console.error(`\nStripe configuration check finished with ${failures} issue(s).`);
-  process.exit(1);
+console.log(
+  "This read-only audit does not prove a completed payment, webhook delivery or account entitlement.",
+);
+if (failures) {
+  console.error(`Stripe configuration audit failed: ${failures} issue(s).`);
+  process.exitCode = 1;
+} else {
+  console.log(
+    "Stripe read-only configuration checks passed. Complete a sandbox checkout before accepting live subscriptions.",
+  );
 }
-console.log("\nStripe configuration is complete: products, prices, webhooks and API key verified.");

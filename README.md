@@ -1,6 +1,6 @@
 # AniWorth
 
-Recherche d’anime, recherche par souvenir, avis sourcés, graphiques et affinité expliquée par IA, en français, anglais et arabe. React / Vite / TypeScript et Fastify. La version publique ne propose **ni comptes ni favoris** et ne nécessite pas de base de données.
+Recherche d’anime, avis sourcés, graphiques et affinité expliquée par IA. React / Vite / TypeScript et Fastify. La consultation reste libre. Les **comptes Premium** nécessitent PostgreSQL et `AUTH_ENABLED=true` ; `CATALOG_ONLY=true` conserve les favoris et la communauté désactivés. [Configuration et vérification Stripe + comptes](docs/PREMIUM_ACCOUNTS.md).
 
 ## Lancer
 

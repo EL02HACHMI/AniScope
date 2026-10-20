@@ -5,10 +5,10 @@ import { buildApp } from "../server/app";
 import { providers } from "../server/catalog";
 import { anime, review } from "./fixtures";
 const app = await buildApp();
-beforeAll(async () => { vi.spyOn(billingAccess, "premiumAccess").mockResolvedValue({ active: true }); await app.ready(); });
+beforeAll(async () => { vi.spyOn(billingAccess, "premiumAccess").mockResolvedValue({ active: true, authenticated: true, authenticationRequired: true, hasSubscription: true, legacyAvailable: false }); await app.ready(); });
 afterAll(async () => app.close());
 describe("public API and graceful configuration", () => {
-  it("removes account, favourites and community endpoints from the public edition", async () => {
+  it("keeps Premium auth separate from retired favourites and community endpoints", async () => {
     const previous = env.CATALOG_ONLY;
     env.CATALOG_ONLY = true;
     try {
@@ -16,7 +16,6 @@ describe("public API and graceful configuration", () => {
         false,
       );
       for (const path of [
-        "/auth/me",
         "/watchlist",
         "/community/reviews/mine",
         "/moderation/reports",
@@ -25,6 +24,7 @@ describe("public API and graceful configuration", () => {
         expect(response.statusCode).toBe(410);
         expect(response.json().error.code).toBe("FEATURE_REMOVED");
       }
+      expect((await app.inject("/api/v1/auth/me")).statusCode).toBe(503);
     } finally {
       env.CATALOG_ONLY = previous;
     }
@@ -56,7 +56,7 @@ describe("public API and graceful configuration", () => {
         headers: { origin: "http://localhost:5173" },
       });
       expect(blocked.statusCode, path).toBe(503);
-      expect(blocked.json().error.code).toBe("STRIPE_NOT_CONFIGURED");
+      expect(blocked.json().error.code).toBe(path.includes("subscription") ? "AUTH_DISABLED" : "STRIPE_NOT_CONFIGURED");
     }
     expect(
       (

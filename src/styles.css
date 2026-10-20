@@ -3639,6 +3639,44 @@ html[dir="rtl"] .editorial-kicker {
   gap: 6px;
   margin-top: 22px;
 }
+.account-page { max-width: 840px; }
+.account-page .lead { max-width: 660px; line-height: 1.75; color: var(--muted); }
+.account-panel { max-width: 560px; padding: clamp(20px, 4vw, 32px); margin-top: 28px; }
+.account-panel h2 { margin: 0 0 18px; font-size: 22px; }
+.account-form { display: grid; gap: 16px; }
+.account-form label { display: grid; gap: 8px; font-size: 14px; color: inherit; }
+.account-form input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--border); border-radius: 9px; padding: 11px 13px; }
+.account-form .button { min-height: 46px; margin-top: 4px; }
+.account-form p { margin: -4px 0 0; line-height: 1.6; }
+.account-switch { margin-top: 24px; line-height: 1.8; color: var(--muted); }
+.account-text-button { display: inline; padding: 2px 0; border: 0; background: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.account-text-button:hover { background: transparent; }
+.account-panel > .small a { text-decoration: underline; text-underline-offset: 3px; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.account-email { overflow-wrap: anywhere; color: var(--muted); }
+.account-free-note { margin-top: 22px; max-width: 560px; line-height: 1.7; }
+.desktop-nav .account-nav-link { height: auto; padding: 8px 10px; border: 1px solid #ff6b354d; border-radius: 7px; }
+.premium-recovery { padding: 24px; margin-top: 22px; }
+.premium-recovery h2 { font-size: 20px; margin: 0 0 10px; }
+.premium-recovery p { line-height: 1.7; }
+.premium-account-billing { margin-block: 22px; }
+.premium-account-billing .button { display: inline-flex; align-items: center; gap: 8px; }
+.premium-account-billing p { margin: 10px 0; }
+.premium-page .notice { line-height: 1.7; }
+@media (min-width: 761px) and (max-width: 1100px) {
+  .accounts-enabled .desktop-nav { display: none; }
+  .accounts-enabled .mobile-toggle { display: flex; padding: 8px; border: 1px solid #343740; background: transparent; font-size: 12px; }
+  .accounts-enabled .mobile-nav { display: flex; position: absolute; inset-inline: 0; top: 88px; padding: 18px 28px; gap: 20px; flex-direction: column; background: #171b23; color: #eeeff4; border-bottom: 1px solid var(--border); }
+}
+@media (max-width: 480px) {
+  .account-actions { display: grid; }
+  .account-actions .button { width: 100%; text-align: center; }
+  .account-panel { padding: 22px 18px; }
+}
+@media (prefers-color-scheme: light) {
+  .account-page .account-text-button, .premium-page .account-text-button { color: #b73b11; }
+  .account-page .form-error, .premium-page .form-error { color: #b02a24; }
+}
 @media (max-width: 640px) {
   .premium-offer-header {
     flex-wrap: wrap;

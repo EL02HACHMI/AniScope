@@ -23,6 +23,7 @@ try {
   if (env.DATABASE_URL) {
     const result = await db.$transaction([
       db.session.deleteMany({ where: { expiresAt: { lt: now } } }),
+      db.billingCheckout.deleteMany({ where: { expiresAt: { lt: now } } }),
       db.reviewMetadata.deleteMany({ where: { expiresAt: { lt: now } } }),
       db.animeSummary.deleteMany({ where: { expiresAt: { lt: now } } }),
     ]);

@@ -4,6 +4,7 @@ import { LanguageSelector } from "./LanguageSelector";
 import { HomeBackdrop } from "./HomeBackdrop";
 import { HomeDiscovery } from "./HomeDiscovery";
 import { AnimeRoulette } from "./AnimeRoulette";
+import { useAccount } from "./auth";
 import logo from "./assets/aniworth-logo-360.webp";
 import logoLarge from "./assets/aniworth-logo-720.webp";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
@@ -11,7 +12,6 @@ import type { ReactNode } from "react";
 import {
   Link,
   NavLink,
-  Navigate,
   Route,
   Routes,
   useLocation,
@@ -25,6 +25,7 @@ const MemorySearchPage = lazy(() => import("./pages/MemorySearchPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));
 const PremiumPage = lazy(() => import("./pages/PremiumPage"));
+const AccountPage = lazy(() => import("./pages/AccountPage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -107,7 +108,7 @@ export function Home() {
           <Link className="memory-home-link" to="/memory-search">
             {tr("Retrouver par souvenir")}
           </Link>
-      </div>
+        </div>
       </section>
       <AnimeRoulette />
       <HomeDiscovery />
@@ -116,6 +117,7 @@ export function Home() {
 }
 function Shell() {
   const selectedLocale = useLocale();
+  const account = useAccount();
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
@@ -173,7 +175,9 @@ function Shell() {
     window.scrollTo(0, 0);
   }, [location.pathname]);
   return (
-    <div className={isHome ? "site-shell home-mode" : "site-shell"}>
+    <div
+      className={`${isHome ? "site-shell home-mode" : "site-shell"}${account.enabled ? " accounts-enabled" : ""}`}
+    >
       <a className="skip-link" href="#main">
         {tr("Aller au contenu") + " "}
       </a>
@@ -198,6 +202,11 @@ function Shell() {
             <NavLink to="/premium">{tr("Premium")}</NavLink>
             <NavLink to="/methodology">{tr("Notre approche") + " "}</NavLink>
             <NavLink to="/memory-search">{tr("Par souvenir")}</NavLink>
+            {account.enabled && (
+              <NavLink to="/account" className="account-nav-link">
+                {tr(account.user ? "My account" : "Sign in")}
+              </NavLink>
+            )}
           </nav>
           <div className="header-actions">
             <LanguageSelector />
@@ -218,6 +227,11 @@ function Shell() {
             <Link to="/premium">{tr("Premium")}</Link>
             <Link to="/memory-search">{tr("Par souvenir")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
+            {account.enabled && (
+              <Link to="/account">
+                {tr(account.user ? "My account" : "Sign in")}
+              </Link>
+            )}
           </nav>
         )}
       </header>
@@ -239,16 +253,17 @@ function Shell() {
               <Route path="/support" element={<SupportPage />} />
               <Route path="/premium" element={<PremiumPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
-              <Route path="/account" element={<Navigate to="/" replace />} />
-              {["about", "privacy", "legal", "terms", "sources", "methodology"].map(
-                (p) => (
-                  <Route
-                    key={p}
-                    path={"/" + p}
-                    element={<InfoPage page={p} />}
-                  />
-                ),
-              )}
+              <Route path="/account" element={<AccountPage />} />
+              {[
+                "about",
+                "privacy",
+                "legal",
+                "terms",
+                "sources",
+                "methodology",
+              ].map((p) => (
+                <Route key={p} path={"/" + p} element={<InfoPage page={p} />} />
+              ))}
               <Route
                 path="*"
                 element={

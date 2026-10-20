@@ -17,8 +17,9 @@ it("requires server-verified Premium before any paid analysis, ignoring forged c
       expect(response.statusCode).toBe(403);
       expect(response.json().error.code).toBe("PREMIUM_REQUIRED");
     }
-    expect((await app.inject("/api/v1/billing/access")).json()).toEqual({
+    expect((await app.inject("/api/v1/billing/access")).json()).toMatchObject({
       active: false,
+      authenticated: false,
     });
   } finally {
     await app.close();

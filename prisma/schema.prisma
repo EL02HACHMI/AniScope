@@ -80,12 +80,22 @@ model User {
  email String @unique
  name String
  passwordHash String
+ stripeCustomerId String? @unique
  createdAt DateTime @default(now())
  preferences UserPreferences?
  sessions Session[]
  watchlist WatchlistItem[]
  reviews UserReview[]
  reports ReviewReport[]
+ billingCheckout BillingCheckout?
+}
+model BillingCheckout {
+ userId String @id
+ token String @unique
+ sessionId String? @unique
+ expiresAt DateTime
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ @@index([expiresAt])
 }
 model Session {
  id String @id

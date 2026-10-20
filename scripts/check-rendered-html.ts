@@ -120,14 +120,14 @@ try {
   assert.equal(absent.headers["x-robots-tag"], "noindex");
   console.log("PASS missing anime is a true HTTP 404");
   for (const path of [
-    "/api/v1/auth/me",
     "/api/v1/watchlist",
     "/api/v1/discover/community",
   ])
     assert.equal((await app.inject(path)).statusCode, 410);
   console.log(
-    "PASS retired account and community routes are absent from the public edition",
+    "PASS favourites/community remain retired; Premium accounts are separately configured",
   );
+  assert.equal((await app.inject("/api/v1/auth/me")).statusCode, 503);
   for (const path of [
     "/",
     "/discover",

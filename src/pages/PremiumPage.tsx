@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Check,
   CreditCard,
@@ -10,48 +10,60 @@ import {
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { tr } from "../i18n";
-import { api } from "../api";
-import { usePremiumAccess } from "../premium-access";
+import { api, useAPI } from "../api";
+import { accountLink, useAccount, type PremiumAccess } from "../auth";
 import { PremiumGate } from "../PremiumGate";
 
-const PREMIUM_PRICE = "4,99 €";
-
-const premiumFeatures: string[] = [
+const premiumFeatures = [
   "Personalized AI verdict for every anime",
   "Affinity score based on your own taste profile",
   "Deeper editorial analysis of story, pacing and direction",
-  "Priority access to new AI-powered decision tools",
 ];
 
 export default function PremiumPage() {
   const queryClient = useQueryClient();
-  const [loading, setLoading] = useState(false);
+  const account = useAccount();
+  const access = useAPI<PremiumAccess>("/billing/access");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [action, setAction] = useState<
+    "" | "verify" | "checkout" | "manage" | "restore"
+  >("");
   const [error, setError] = useState("");
-  const unlocked = usePremiumAccess();
-  const stripeStatus = new URLSearchParams(window.location.search).get(
-    "stripe",
-  );
+  const [notice, setNotice] = useState("");
+  const stripeParams = new URLSearchParams(location.search);
+  const stripeStatus = stripeParams.get("stripe");
+  const sessionId = stripeParams.get("session_id");
+  const userId = account.user?.id;
+  const unlocked = !!userId && access.data?.active === true;
+  const checkoutAvailable =
+    account.config.data?.billing?.subscriptionEnabled === true;
+  const signInLink = accountLink(location.pathname + location.search);
+
+  useEffect(() => {
+    document.title = "AniWorth Premium";
+  }, []);
 
   useEffect(() => {
     if (stripeStatus !== "success") return;
-    const sessionId = new URLSearchParams(window.location.search).get(
-      "session_id",
-    );
     if (!sessionId) {
       setError("Payment could not be verified. No Premium access was granted.");
       return;
     }
+    // Never claim an anonymous checkout or reuse its result across accounts.
+    if (!userId) return;
     let canceled = false;
-    setLoading(true);
+    setAction("verify");
+    setError("");
     queryClient
       .fetchQuery({
-        queryKey: ["verify-checkout", sessionId],
+        queryKey: ["verify-checkout", userId, sessionId],
         queryFn: () =>
-          api<{ active: boolean }>("/billing/verify", {
+          api<PremiumAccess>("/billing/verify", {
             method: "POST",
             body: JSON.stringify({ sessionId }),
           }),
-        staleTime: 60000,
+        staleTime: 60_000,
         retry: false,
       })
       .then(async (result) => {
@@ -59,51 +71,56 @@ export default function PremiumPage() {
         await queryClient.cancelQueries({ queryKey: ["/billing/access"] });
         if (canceled) return;
         queryClient.setQueryData(["/billing/access"], result);
-        window.history.replaceState(null, "", "/premium");
+        if (!result.active)
+          setNotice(
+            "Your payment is still being confirmed. Refresh your subscription status shortly before trying another payment.",
+          );
+        setAction("");
+        navigate("/premium", { replace: true });
       })
       .catch(() => {
         if (!canceled)
           setError(
-            "Payment verification is unavailable. Try again or contact support.",
+            "Payment verification is unavailable. Sign in to the account used at checkout, then try again or contact support.",
           );
       })
       .finally(() => {
-        if (!canceled) setLoading(false);
+        if (!canceled) setAction("");
       });
     return () => {
       canceled = true;
     };
-  }, [queryClient, stripeStatus]);
+  }, [queryClient, navigate, stripeStatus, sessionId, userId]);
 
   async function startCheckout() {
-    setLoading(true);
+    if (!account.user) {
+      navigate(signInLink);
+      return;
+    }
+    setAction("checkout");
     setError("");
     try {
-      const response = await fetch("/api/v1/billing/subscription-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: "en" }),
-      });
-      const result = (await response.json()) as {
-        url?: string;
-        error?: { message?: string };
-      };
-      if (!response.ok || !result.url)
-        throw new Error(
-          result.error?.message || tr("Payment temporarily unavailable."),
-        );
+      const result = await api<{ url: string }>(
+        "/billing/subscription-session",
+        {
+          method: "POST",
+          body: JSON.stringify({ language: "en" }),
+        },
+      );
       window.location.assign(result.url);
     } catch (cause) {
       setError(
         cause instanceof Error
           ? cause.message
-          : tr("Payment temporarily unavailable."),
+          : "Payment temporarily unavailable.",
       );
-      setLoading(false);
+      setAction("");
     }
   }
 
   async function manageBilling() {
+    setAction("manage");
+    setError("");
     try {
       const result = await api<{ url: string }>("/billing/portal", {
         method: "POST",
@@ -114,9 +131,36 @@ export default function PremiumPage() {
       setError(
         "Billing management is temporarily unavailable. Please contact support.",
       );
+      setAction("");
     }
   }
 
+  async function restorePurchase() {
+    setAction("restore");
+    setError("");
+    try {
+      const result = await api<PremiumAccess>("/billing/restore", {
+        method: "POST",
+        body: "{}",
+      });
+      await queryClient.cancelQueries({ queryKey: ["/billing/access"] });
+      queryClient.setQueryData(["/billing/access"], result);
+      if (!result.active)
+        setNotice(
+          "No active Premium subscription was found for this previous purchase. You can check its billing status below.",
+        );
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Your previous purchase could not be restored. Please contact support before paying again.",
+      );
+    } finally {
+      setAction("");
+    }
+  }
+
+  const busy = !!action || account.pending || access.isFetching;
   return (
     <main className="container page premium-page">
       <div className="eyebrow">ANIWORTH / PREMIUM</div>
@@ -133,26 +177,36 @@ export default function PremiumPage() {
           <Link to="/premium">{tr("Try again")}</Link>
         </p>
       )}
+      {action === "verify" && (
+        <p role="status">{tr("Verifying your payment…")}</p>
+      )}
+      {notice && !unlocked && (
+        <p className="notice" role="status">
+          {notice}{" "}
+          <button
+            className="account-text-button"
+            disabled={busy}
+            onClick={() => void access.refetch()}
+          >
+            {tr("Refresh subscription status")}
+          </button>
+        </p>
+      )}
 
       {unlocked ? (
         <section className="panel premium-active" aria-live="polite">
           <ShieldCheck size={24} aria-hidden="true" />
           <div>
-            <h2>{tr("Premium is active on this device")}</h2>
+            <h2>{tr("Premium is active on your account")}</h2>
             <p>
               {tr(
-                "Personalized analysis and affinity scoring are now available on every anime page.",
+                "Sign in on any device to use your personalized analysis and affinity score.",
               )}
             </p>
           </div>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => void manageBilling()}
-          >
-            <CreditCard size={15} aria-hidden="true" />
-            {tr("Manage billing")}
-          </button>
+          <Link className="button secondary" to="/account">
+            {tr("Your account")}
+          </Link>
         </section>
       ) : (
         <section
@@ -162,15 +216,11 @@ export default function PremiumPage() {
           <header className="premium-offer-header">
             <Sparkles size={22} aria-hidden="true" />
             <div>
-              <h2>{tr("Monthly plan")}</h2>
+              <h2>{tr("Premium subscription")}</h2>
               <p className="muted">
                 {tr("Cancel anytime. Secured by Stripe.")}
               </p>
             </div>
-            <p className="premium-price">
-              <strong>{PREMIUM_PRICE}</strong>
-              <span className="muted small">{tr("per month")}</span>
-            </p>
           </header>
           <ul className="premium-features">
             {premiumFeatures.map((feature) => (
@@ -180,29 +230,108 @@ export default function PremiumPage() {
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className="button primary premium-checkout"
-            disabled={loading}
-            onClick={() => void startCheckout()}
-          >
-            {loading ? (
-              <>
+          {account.pending || access.isPending ? (
+            <p role="status">{tr("Checking your subscription…")}</p>
+          ) : account.error || access.error ? (
+            <p role="alert">
+              {tr(
+                "We could not check your account or subscription. Please refresh before continuing to payment.",
+              )}
+            </p>
+          ) : !account.enabled ? (
+            <p className="notice" role="status">
+              {tr(
+                "Premium subscriptions are temporarily unavailable while account services are being configured.",
+              )}
+            </p>
+          ) : !account.user ? (
+            <>
+              <p>
+                {tr(
+                  stripeStatus === "success"
+                    ? "Sign in to the account used at checkout to verify your payment."
+                    : "Create an account or sign in before subscribing. Your Premium access will follow your account across devices.",
+                )}
+              </p>
+              <Link className="button primary premium-checkout" to={signInLink}>
+                {tr("Sign in or create an account")}
+              </Link>
+            </>
+          ) : !checkoutAvailable ? (
+            <p className="notice" role="status">
+              {tr(
+                "New subscriptions are temporarily unavailable. Existing subscribers can manage their billing below.",
+              )}
+            </p>
+          ) : !access.data?.legacyAvailable && !notice ? (
+            <button
+              type="button"
+              className="button primary premium-checkout"
+              disabled={busy}
+              onClick={() => void startCheckout()}
+            >
+              {action === "checkout" ? (
                 <RefreshCw size={15} aria-hidden="true" className="spin" />
-                {tr("Redirecting…")}
-              </>
-            ) : (
-              <>
+              ) : (
                 <Sparkles size={15} aria-hidden="true" />
-                {tr("Start Premium")}
-              </>
-            )}
-          </button>
-
+              )}
+              {tr(action === "checkout" ? "Redirecting…" : "Start Premium")}
+            </button>
+          ) : null}
           <p className="muted small">
-            {tr("Payments are securely processed by Stripe.")}
+            {tr(
+              "Your exact price, currency and billing interval are shown securely at checkout before you pay.",
+            )}
           </p>
         </section>
+      )}
+
+      {account.enabled && access.data?.legacyAvailable && (
+        <section className="panel premium-recovery">
+          <h2>{tr("Already purchased Premium in this browser?")}</h2>
+          <p>
+            {tr(
+              "Connect your previous purchase to your account. We will verify it with Stripe before restoring access.",
+            )}
+          </p>
+          {account.user ? (
+            <button
+              type="button"
+              className="button secondary"
+              disabled={busy}
+              onClick={() => void restorePurchase()}
+            >
+              {tr(
+                action === "restore"
+                  ? "Restoring…"
+                  : "Restore previous purchase",
+              )}
+            </button>
+          ) : (
+            <Link className="button secondary" to={signInLink}>
+              {tr("Sign in to restore your purchase")}
+            </Link>
+          )}
+        </section>
+      )}
+
+      {account.user && (unlocked || access.data?.hasSubscription) && (
+        <div className="premium-account-billing">
+          <button
+            type="button"
+            className="button secondary"
+            disabled={busy}
+            onClick={() => void manageBilling()}
+          >
+            <CreditCard size={15} aria-hidden="true" />
+            {tr(action === "manage" ? "Opening billing…" : "Manage billing")}
+          </button>
+          <p className="small muted">
+            {tr(
+              "View invoices, update your payment method or manage your subscription in Stripe.",
+            )}
+          </p>
+        </div>
       )}
 
       {error && (
@@ -228,7 +357,6 @@ export default function PremiumPage() {
           </p>
         </PremiumGate>
       </section>
-
       <p className="muted small premium-support-link">
         <Heart size={13} aria-hidden="true" />{" "}
         {tr("Prefer a one-time contribution?")}{" "}

@@ -5,7 +5,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm start
+    startCommand: npm run db:migrate && npm start
     healthCheckPath: /health/ready
     envVars:
       - key: NODE_ENV
@@ -33,9 +33,11 @@ services:
       - key: CATALOG_ONLY
         value: "true"
       - key: AUTH_ENABLED
-        value: "false"
+        value: "true"
       - key: DATABASE_URL
-        value: ""
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
       - key: ANILIST_ENABLED
         value: "true"
       - key: ANILIST_PERMISSION_CONFIRMED

@@ -1,9 +1,11 @@
 import { expect, test } from "./harness";
 import { anime } from "../fixtures";
+import { mockAccount } from "./auth-fixture";
 
 test("Premium reports unavailable checkout without pretending payment succeeded", async ({
   page,
 }) => {
+  await mockAccount(page);
   await page.route("**/api/v1/billing/subscription-session", (r) =>
     r.fulfill({
       status: 503,
@@ -41,9 +43,10 @@ test("a fabricated success URL and sessionStorage do not unlock Premium", async 
   await expect(page.getByRole("alert")).toContainText("could not be verified");
   await expect(page.locator(".premium-active")).toHaveCount(0);
 });
-test("verified checkout response unlocks the current browser", async ({
+test("verified checkout response unlocks the signed-in account", async ({
   page,
 }) => {
+  await mockAccount(page);
   await page.route("**/api/v1/billing/verify", (r) => {
     expect(r.request().postDataJSON()).toEqual({
       sessionId: "cs_test_fixture",

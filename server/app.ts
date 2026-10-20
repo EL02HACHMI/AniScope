@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { estimateAffinity } from "./affinity.js";
 import { analyzeEditorial } from "./editorial.js";
 import { editorialRequestSchema } from "../src/shared/editorial.js";
@@ -24,6 +23,7 @@ import { catalogKey, withPublicPath } from "./anime-url.js";
 import { requestTiming } from "./timing.js";
 import { db } from "./db.js";
 import { communityRoutes } from "./community.js";
+import { authRoutes, currentUser, optionalUser } from "./auth.js";
 import { communityReview } from "../src/providers/community/index.js";
 import { deduplicate, statistics } from "../src/shared/analytics.js";
 import { analyze, aiConfigured, classifyCompleted } from "./ai.js";
@@ -47,6 +47,10 @@ import {
   premiumCookie,
   checkoutCookie,
   billingCookieOptions,
+  restoreLegacyPremium,
+  configuredDonations,
+  donationCookie,
+  verifyDonationCheckout,
 } from "./billing.js";
 export const searchSchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -191,6 +195,8 @@ export async function buildApp() {
     }
   });
   app.setErrorHandler((error: any, _req, reply) => {
+    if (typeof error.type === "string" && error.type.startsWith("Stripe"))
+      return reply.code(503).send({ error: { code: "BILLING_UNAVAILABLE", message: "Payments are temporarily unavailable. Please try again later." } });
     if (error instanceof ZodError)
       return reply.code(400).send({
         error: {
@@ -238,7 +244,7 @@ export async function buildApp() {
     timestamp: new Date().toISOString(),
   }));
   app.get("/health/ready", async (_req, reply) => {
-    if (env.DATABASE_URL && !env.CATALOG_ONLY) {
+    if (env.AUTH_ENABLED || (env.DATABASE_URL && !env.CATALOG_ONLY)) {
       try {
         await db.$queryRaw`SELECT 1`;
       } catch {
@@ -247,7 +253,7 @@ export async function buildApp() {
     }
     return {
       status: "ready",
-      database: env.CATALOG_ONLY
+      database: env.CATALOG_ONLY && !env.AUTH_ENABLED
         ? "not_required"
         : env.DATABASE_URL
           ? "connected"
@@ -259,7 +265,7 @@ export async function buildApp() {
       api.addHook("onRequest", async (req) => {
         if (
           env.CATALOG_ONLY &&
-          /^\/api\/v1\/(auth|watchlist|preferences|community|moderation)(?:\/|$)/.test(
+          /^\/api\/v1\/(watchlist|preferences|community|moderation)(?:\/|$)/.test(
             req.url.split("?")[0],
           )
         )
@@ -275,9 +281,9 @@ export async function buildApp() {
             req.url,
           )
         ) {
-          if (!(await premiumAccess(req.cookies[premiumCookie])).active)
+          if (!(await premiumAccess(await optionalUser(req))).active)
             throw new AppError(
-              403,
+              env.AUTH_ENABLED && !req.cookies.session ? 401 : 403,
               "An active Premium subscription is required.",
               "PREMIUM_REQUIRED",
             );
@@ -285,34 +291,38 @@ export async function buildApp() {
       });
       api.get("/billing/access", async (req, reply) => {
         reply.header("Cache-Control", "no-store");
-        return premiumAccess(req.cookies[premiumCookie]);
+        return premiumAccess(await optionalUser(req), req.cookies[premiumCookie]);
       });
       api.post(
         "/billing/verify",
         { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
         async (req, reply) => {
-          const token = await verifyPremiumCheckout(
+          const result = await verifyPremiumCheckout(
             req.body,
+            await currentUser(req),
             req.cookies[checkoutCookie],
           );
-          reply.setCookie(premiumCookie, token, {
-            ...billingCookieOptions,
-            maxAge: 30 * 86400,
-          });
+          reply.clearCookie(premiumCookie, billingCookieOptions);
           reply.clearCookie(checkoutCookie, billingCookieOptions);
           reply.header("Cache-Control", "no-store");
-          return { active: true };
+          return result;
         },
       );
       api.post(
         "/billing/portal",
         { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
         async (req) => ({
-          url: (await premiumPortal(req.cookies[premiumCookie])).url,
+          url: (await premiumPortal(await currentUser(req))).url,
         }),
       );
+      api.post("/billing/restore", { config: { rateLimit: { max: 5, timeWindow: "1 hour" } } }, async (req, reply) => {
+        const result = await restoreLegacyPremium(await currentUser(req), req.cookies[premiumCookie]);
+        reply.clearCookie(premiumCookie, billingCookieOptions);
+        return result;
+      });
       api.get("/config", async () => ({
-        authEnabled: env.AUTH_ENABLED && !env.CATALOG_ONLY,
+        authEnabled: env.AUTH_ENABLED,
+        billing: { subscriptionEnabled: stripeConfigured(), donations: configuredDonations() },
         aiEnabled: aiConfigured(),
         aiProvider: env.AI_PROVIDER,
         translationEnabled: translationConfigured(),
@@ -341,23 +351,25 @@ export async function buildApp() {
         "/billing/donation-session",
         { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
         async (req, reply) => {
-          const session = await createDonationSession(req.body);
+          const token = randomBytes(32).toString("hex");
+          const session = await createDonationSession(req.body, token);
+          reply.setCookie(donationCookie, token, { ...billingCookieOptions, maxAge: 3600 });
           return reply.send({ url: session.url });
         },
       );
+      api.post("/billing/donation-verify", { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } }, async (req, reply) => {
+        const result = await verifyDonationCheckout(req.body, req.cookies[donationCookie]);
+        if (result.paid) reply.clearCookie(donationCookie, billingCookieOptions);
+        return result;
+      });
       api.post(
         "/billing/subscription-session",
         { config: { rateLimit: { max: 5, timeWindow: "1 hour" } } },
         async (req, reply) => {
-          const browserToken = randomBytes(32).toString("hex");
           const session = await createSubscriptionSession(
             req.body,
-            browserToken,
+            await currentUser(req),
           );
-          reply.setCookie(checkoutCookie, browserToken, {
-            ...billingCookieOptions,
-            maxAge: 3600,
-          });
           return reply.send({ url: session.url });
         },
       );
@@ -614,7 +626,7 @@ export async function buildApp() {
             reviews.items,
             input,
             env.AI_PUBLIC_VERDICTS ||
-              (await premiumAccess(req.cookies[premiumCookie])).active,
+              (await premiumAccess(await optionalUser(req))).active,
           );
         },
       );
@@ -701,6 +713,7 @@ export async function buildApp() {
         async (req) =>
           rouletteSelection(rouletteRequestSchema.parse(req.body || {})),
       );
+      await authRoutes(api);
       if (!env.CATALOG_ONLY) await communityRoutes(api);
       else {
         const removed = async () => {
@@ -727,3 +740,4 @@ export async function buildApp() {
   );
   return app;
 }
+import { randomBytes } from "node:crypto";

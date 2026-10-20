@@ -1,47 +1,19 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { hash, compare } from "bcryptjs";
-import { createHmac, randomBytes } from "node:crypto";
+import { compare } from "bcryptjs";
 import { env } from "./config.js";
 import { requireDatabase } from "./db.js";
 import { AppError } from "./lib.js";
 import { detail, parseId } from "./catalog.js";
 import { invalidateAnalyses } from "./ai.js";
-const credentials = z.object({
-  email: z
-    .string()
-    .email()
-    .max(254)
-    .transform((x) => x.toLowerCase()),
-  password: z
-    .string()
-    .min(12)
-    .max(72)
-    .refine(
-      (value) => Buffer.byteLength(value, "utf8") <= 72,
-      "Maximum 72 octets pour ce mot de passe.",
-    ),
-});
+import { currentUser } from "./auth.js";
+export { currentUser } from "./auth.js";
 const reviewInput = z.object({
   animeId: z.string(),
   rating: z.number().int().min(1).max(10),
   text: z.string().trim().min(30).max(8000),
   viewingStatus: z.enum(["planned", "watching", "completed", "dropped"]),
 });
-const sidHash = (token: string) =>
-  createHmac("sha256", env.SESSION_SECRET).update(token).digest("hex");
-export async function currentUser(req: FastifyRequest) {
-  const prisma = requireDatabase();
-  const token = req.cookies.session;
-  if (!token) throw new AppError(401, "Connexion requise.", "UNAUTHENTICATED");
-  const session = await prisma.session.findUnique({
-    where: { id: sidHash(token) },
-    include: { user: true },
-  });
-  if (!session || session.expiresAt < new Date())
-    throw new AppError(401, "Session expired.", "UNAUTHENTICATED");
-  return session.user;
-}
 async function ensureAnime(id: string) {
   parseId(id);
   const db = requireDatabase();
@@ -55,84 +27,18 @@ async function ensureAnime(id: string) {
   });
 }
 export async function communityRoutes(app: FastifyInstance) {
-  app.post(
-    "/auth/register",
-    { config: { rateLimit: { max: 5, timeWindow: "1 hour" } } },
-    async (req, reply) => {
-      const prisma = requireDatabase();
-      const input = credentials
-        .extend({ name: z.string().trim().min(2).max(50) })
-        .parse(req.body);
-      const user = await prisma.user.create({
-        data: {
-          email: input.email,
-          name: input.name,
-          passwordHash: await hash(input.password, 12),
-        },
-      });
-      reply.code(201);
-      return { id: user.id, name: user.name };
-    },
-  );
-  app.post(
-    "/auth/login",
-    { config: { rateLimit: { max: 10, timeWindow: "15 minutes" } } },
-    async (req, reply) => {
-      const prisma = requireDatabase();
-      const input = credentials.parse(req.body);
-      const user = await prisma.user.findUnique({
-        where: { email: input.email },
-      });
-      const fallback =
-        "$2b$12$YrdBxFQssVQzYLsGmBIuA.eAd7H0XTQ1KxpVPc/mO1OVS2.E7Qg2.";
-      const valid = await compare(
-        input.password,
-        user?.passwordHash || fallback,
-      );
-      if (!user || !valid)
-        throw new AppError(
-          401,
-          "Identifiants incorrects.",
-          "INVALID_CREDENTIALS",
-        );
-      const token = randomBytes(32).toString("hex");
-      const expiresAt = new Date(Date.now() + 7 * 86400000);
-      await prisma.session.create({
-        data: { id: sidHash(token), userId: user.id, expiresAt },
-      });
-      reply.setCookie("session", token, {
-        path: "/api/v1",
-        httpOnly: true,
-        sameSite: "strict",
-        secure: env.NODE_ENV === "production",
-        expires: expiresAt,
-      });
-      return { id: user.id, name: user.name };
-    },
-  );
-  app.post("/auth/logout", async (req, reply) => {
-    const prisma = requireDatabase();
-    if (req.cookies.session)
-      await prisma.session.deleteMany({
-        where: { id: sidHash(req.cookies.session) },
-      });
-    reply.clearCookie("session", { path: "/api/v1" });
-    return { ok: true };
-  });
-  app.get("/auth/me", async (req) => {
-    const u = await currentUser(req);
-    return {
-      id: u.id,
-      name: u.name,
-      email: u.email,
-      admin: env.ADMIN_EMAILS.split(",").includes(u.email),
-    };
-  });
   app.delete("/auth/me", async (req, reply) => {
     const u = await currentUser(req);
     const input = z.object({ password: z.string() }).parse(req.body);
     if (!(await compare(input.password, u.passwordHash)))
       throw new AppError(403, "Mot de passe incorrect.");
+    // A paid account must retain its Stripe owner until billing is reconciled.
+    if (u.stripeCustomerId)
+      throw new AppError(
+        409,
+        "Contact support to close the billing account before deleting this account.",
+        "ACCOUNT_HAS_BILLING",
+      );
     const affected = await requireDatabase().userReview.findMany({
       where: { userId: u.id },
       select: { animeId: true },
