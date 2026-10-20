@@ -73,6 +73,7 @@ export function mapKitsu(value: unknown): Anime {
       a.posterImage?.small ||
       null,
     banner: null,
+    posterSmall: a.posterImage?.small || a.posterImage?.medium || a.posterImage?.large || a.posterImage?.original || null,
     synopsis: plain(a.synopsis),
     genres: [],
     year:

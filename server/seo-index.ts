@@ -4,10 +4,19 @@ import { z } from "zod";
 import type { Anime } from "../src/shared/types.js";
 import type { ContentLanguage } from "../src/shared/localization.js";
 import { env } from "./config.js";
+import {
+  animeIdentity,
+  baseSlug,
+  publicAnimePath,
+} from "../src/shared/slug.js";
 const indexPath = resolve(".local", "seo", "index.json");
 const entry = z.object({
   id: z.string().regex(/^(tenrai|jikan|anilist|myanimelist|kitsu):[1-9]\d{0,8}$/),
   title: z.string(),
+  slug: z.string().min(1).optional(),
+  baseSlug: z.string().min(1).optional(),
+  identity: z.string().min(1).optional(),
+  malId: z.number().int().positive().optional(),
   updatedAt: z.string().datetime(),
   languages: z.array(z.enum(["fr", "en", "ar"])),
   languageExpiresAt: z.record(z.number()).optional(),
@@ -51,9 +60,16 @@ export async function rememberAnime(
             ? Date.now() + 30 * 86400000
             : (translatedAt ? Date.parse(translatedAt) : Date.now()) +
               7 * 86400000;
+      const identity = animeIdentity(anime);
+      const base = baseSlug(anime);
+      const slug = publicAnimePath({ ...anime, publicPath: undefined }).slice("/anime/".length);
       const value = {
         id: anime.id,
         title: anime.title,
+        slug,
+        baseSlug: base,
+        identity,
+        malId: anime.malId,
         updatedAt: new Date().toISOString(),
         languages: [...new Set([...(previous?.languages || []), ...languages])],
         languageExpiresAt: expiries,

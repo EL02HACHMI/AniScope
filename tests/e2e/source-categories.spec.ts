@@ -84,7 +84,8 @@ test("source recommendation categories render without AI and keep their provenan
   await expect(page.locator(".review-category").first()).not.toContainText(
     "AI analysis",
   );
-  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toHaveCount(0);
+  await expect(page.locator(".premium-gate-toggle").first()).toBeVisible();
   await page
     .getByRole("combobox", { name: "Filter reviews by sentiment" })
     .selectOption("negative");

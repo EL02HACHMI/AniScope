@@ -53,6 +53,7 @@ test("deterministic fixture journey: search, authentic-source presentation, char
                   anime: {
                     ...anime,
                     id: "anilist:2",
+                    malId: 2,
                     title: "TEST FIXTURE — Similar anime",
                   },
                   reason: "TEST FIXTURE — recommandation de source",
@@ -70,7 +71,7 @@ test("deterministic fixture journey: search, authentic-source presentation, char
   await expect(page.getByRole("listbox").getByRole("option")).toBeVisible();
   await input.press("ArrowDown");
   await input.press("Enter");
-  await expect(page).toHaveURL(/anime\/anilist:1/);
+  await expect(page).toHaveURL(/anime\/test-fixture-cowboy-bebop-1/);
   await expect(
     page.getByRole("heading", { name: anime.title, exact: true, level: 1 }),
   ).toBeVisible();
@@ -98,7 +99,8 @@ test("deterministic fixture journey: search, authentic-source presentation, char
   await expect(
     page.getByText("TEST FIXTURE", { exact: true }).first(),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toHaveCount(0);
+  await expect(page.locator(".premium-gate-toggle").first()).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Read at the source" }),
   ).toHaveAttribute("href", review.url!);
@@ -114,10 +116,10 @@ test("deterministic fixture journey: search, authentic-source presentation, char
   await expect(popup).toHaveURL(review.url!);
   await popup.close();
   await expect(page.getByText("Chart data (AniList)")).toBeVisible();
-  const recommendation = page.locator('a.anime-card[href="/anime/anilist:2"]');
+  const recommendation = page.locator('a.anime-card[href="/anime/test-fixture-similar-anime-2"]');
   await expect(recommendation).toBeVisible();
   await recommendation.click();
-  await expect(page).toHaveURL(/anilist:2/);
+  await expect(page).toHaveURL(/test-fixture-similar-anime-2/);
 });
 test("mobile navigation and missing provider state", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

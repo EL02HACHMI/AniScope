@@ -78,10 +78,16 @@ provider.recommendations = async () =>
   }));
 const { app } = await import("../server/index.js");
 try {
-  const page = await app.inject({
+  const redirect = await app.inject({
     url: "/anime/tenrai:99999991",
     headers: { accept: "text/html" },
   });
+  assert.equal(redirect.statusCode, 301);
+  assert.equal(redirect.headers.location, "/anime/test-fixture-server-html-99999991");
+  const wrongSlug = await app.inject({ url: "/anime/wrong-name-99999991", headers: { accept: "text/html" } });
+  assert.equal(wrongSlug.statusCode, 301);
+  assert.equal(wrongSlug.headers.location, redirect.headers.location);
+  const page = await app.inject({ url: redirect.headers.location!, headers: { accept: "text/html" } });
   assert.equal(page.statusCode, 200);
   assert.equal(page.headers["content-language"], "en");
   assert(page.body.includes(anime.synopsis));
@@ -90,7 +96,7 @@ try {
   assert(page.body.includes('"@type":"TVSeries"'));
   assert(
     page.body.includes(
-      'rel="canonical" href="https://aniworth.example.invalid/anime/tenrai:99999991"',
+      'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991"',
     ),
   );
   assert(!page.body.includes('name="robots" content="noindex'));
@@ -99,7 +105,7 @@ try {
     "PASS server-rendered anime, source review, canonical, language, JSON-LD and client bootstrap",
   );
   const unsupportedLanguage = await app.inject({
-    url: "/anime/tenrai:99999991?lang=ar",
+    url: "/anime/test-fixture-server-html-99999991?lang=ar",
     headers: { accept: "text/html" },
   });
   assert.equal(unsupportedLanguage.statusCode, 200);

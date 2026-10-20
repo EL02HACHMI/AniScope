@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, ArrowLeft, RotateCw, X, Check } from "lucide-react";
 import { api, useAPI, type Config } from "./api";
 import { tr } from "./i18n";
+import { animeHref } from "./shared/slug";
 import type { Anime } from "./shared/types";
 import type { RoulettePreferences } from "./shared/roulette";
 import "./roulette.css";
@@ -586,7 +587,7 @@ export function AnimeRoulette() {
                 <div className="roulette-winner">
                   <div className="roulette-winner-poster">
                     {winner.poster ? (
-                      <img src={winner.poster} alt="" />
+                      <img src={winner.posterSmall || winner.poster} alt="" width="180" height="257" decoding="async" />
                     ) : (
                       <span>AW</span>
                     )}
@@ -608,7 +609,7 @@ export function AnimeRoulette() {
                 </div>
                 <Link
                   className="roulette-primary"
-                  to={"/anime/" + winner.id}
+                  to={animeHref(winner)}
                   onClick={close}
                 >
                   {tr("Is it worth my time?")}

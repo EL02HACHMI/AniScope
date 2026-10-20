@@ -42,6 +42,7 @@ export function AffinityPanel({
       if (current === generation.current) setPending(false);
     }
   }
+  if (!premiumUnlocked) return <PremiumGate label={tr("Estimer mon affinité (Premium)")} feature="affinity"><p>Your personal tastes are used only when you request a match.</p></PremiumGate>;
   return (
     <section
       className="panel affinity-panel"

@@ -1246,6 +1246,8 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
     font-size: 8px;
   }
   .cinema-page .hero-rating-row,
+  .cinema-page .detail-story > .verdict-card,
+  .cinema-page .detail-story > .hero-airing,
   .cinema-page .detail-story > .anime-introduction,
   .hero-source-row,
   .hero-alternatives {

@@ -7,6 +7,8 @@ import { tr, useLocale } from "./i18n";
 import type { SearchResult } from "./shared/types";
 import type { MemorySearchResponse } from "./shared/memory-search";
 import { renderSynopsis } from "./AnimeIntroduction";
+import { animeHref } from "./shared/slug";
+import { DeferredImage } from "./DeferredImage";
 
 type RailProps = {
   title: string;
@@ -37,13 +39,18 @@ function Rail({ title, description, query, award = false }: RailProps) {
             <div className="home-rail-card" key={anime.id}>
               {award && <span className="home-award-badge">{tr("Award-Winning")}</span>}
               {award && anime.banner && (
-                <div
+                <DeferredImage
                   className="home-award-backdrop"
-                  style={{ backgroundImage: `url("${anime.banner}")` }}
+                  src={anime.banner}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width="300"
+                  height="428"
                   aria-hidden="true"
                 />
               )}
-              <AnimeCard anime={anime} />
+              <AnimeCard anime={anime} deferPoster />
             </div>
           ))}
         </div>
@@ -111,11 +118,11 @@ function Suggestions() {
             <div className="home-suggestion-list">
               {result.items.map((item) => (
                 <article className="home-suggestion-card" key={item.id}>
-                  <Link to={"/anime/" + item.id}>
-                    {item.poster ? <img src={item.poster} alt="" /> : <div className="poster-empty">{item.title.slice(0, 1)}</div>}
+                  <Link to={animeHref(item)}>
+                    {item.poster ? <img src={item.poster} alt="" width="120" height="171" loading="lazy" decoding="async" /> : <div className="poster-empty">{item.title.slice(0, 1)}</div>}
                   </Link>
                   <div>
-                    <h4><Link to={"/anime/" + item.id}>{item.title}</Link></h4>
+                    <h4><Link to={animeHref(item)}>{item.title}</Link></h4>
                     <p>{item.synopsis ? renderSynopsis(item.synopsis) : tr("Synopsis non disponible.")}</p>
                     <small>{item.match}</small>
                   </div>

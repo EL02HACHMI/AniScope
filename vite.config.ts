@@ -4,5 +4,8 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: { proxy: { "/api": "http://127.0.0.1:3001" } },
-  build: { outDir: "dist/client" },
+  build: {
+    outDir: "dist/client",
+    rollupOptions: { output: { assetFileNames: "assets/[name]-[hash:12][extname]" } },
+  },
 });

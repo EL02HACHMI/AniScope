@@ -110,6 +110,7 @@ export function mapJikan(
       ),
     ],
     poster: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || null,
+    posterSmall: m.images?.jpg?.image_url || m.images?.jpg?.large_image_url || null,
     banner: null,
     synopsis: plain(m.synopsis),
     genres: (m.genres || []).map((g) => g.name),

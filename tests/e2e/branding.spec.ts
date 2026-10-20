@@ -9,7 +9,7 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in Eng
   });
   await expect(page.locator(".brand-logo")).toHaveAttribute(
     "src",
-    "/assets/aniworth-logo-orange.png",
+    /\/assets\/aniworth-logo-360-[\w-]+\.webp$/,
   );
   const input = page.getByRole("combobox", { name: "Search for an anime" });
   const form = page.getByRole("search");

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronDown, MessageSquare, SlidersHorizontal } from "lucide-react";
 import { useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
@@ -29,6 +29,7 @@ const detailSections = [
 export default function DetailPage() {
   const language = useLocale();
   const { id = "" } = useParams();
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("recent");
@@ -36,6 +37,10 @@ export default function DetailPage() {
   const [showReviews, setShowReviews] = useState(false);
   const [activeSection, setActiveSection] = useState("verdict");
   const anime = useAPI<Anime & { warnings: string[] }>(`/anime/${id}`);
+  useEffect(() => {
+    if (anime.data?.publicPath && decodeURIComponent(anime.data.publicPath) !== `/anime/${id}`)
+      navigate(anime.data.publicPath, { replace: true });
+  }, [anime.data?.publicPath, id, navigate]);
   useEffect(() => {
     setReviewLimit(6);
   }, [id, page, filter]);
@@ -315,14 +320,6 @@ export default function DetailPage() {
           )}
         </section>
         <section id="for-you" className="detail-section personal-reading">
-          <div className="personal-reading-intro">
-            <h2>{tr("Le bon anime, pour tes envies.")}</h2>
-            <p>
-              {tr(
-                "Ce que les autres apprécient ne correspond pas forcément à ce que tu recherches.",
-              )}
-            </p>
-          </div>
           <AffinityPanel
             key={`${id}:${language}`}
             id={id}

@@ -18,11 +18,14 @@ export interface DataProvenance {
 export interface Anime {
   id: string;
   malId?: number;
+  publicPath?: string;
   title: string;
   titles: string[];
   japaneseTitle?: string | null;
   nativeTitle?: string | null;
   poster: string | null;
+  /** Smaller URL supplied by the source itself; never synthesized from a CDN URL. */
+  posterSmall?: string | null;
   banner: string | null;
   synopsis: string;
   genres: string[];

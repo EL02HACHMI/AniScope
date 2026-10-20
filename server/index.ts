@@ -2,10 +2,20 @@ import { requestLanguage, serverMessage } from "./localization.js";
 import { resolve } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import fastifyStatic from "@fastify/static";
+import type { RouteHandlerMethod } from "fastify";
 import { buildApp } from "./app.js";
 import { env } from "./config.js";
 import { db } from "./db.js";
-import { animeSEO, escapeHTML, languageURL, seoEntries } from "./seo.js";
+import { detail } from "./catalog.js";
+import { publicAnimePath } from "../src/shared/slug.js";
+import {
+  animeSEO,
+  escapeHTML,
+  languageURL,
+  seoEntries,
+} from "./seo.js";
+import { canonicalPathFor, resolveAnimeKey } from "./anime-url.js";
+const ANIME_PAGE = /^\/anime\/([^/]+)$/;
 export const app = await buildApp();
 const root = resolve("dist/client");
 const xml = (x: string) =>
@@ -36,7 +46,11 @@ app.get("/sitemap.xml", async (_req, reply) => {
   urls.push(
     ...entries.flatMap((entry) =>
       entry.languages.map((language) =>
-        languageURL(env.PUBLIC_URL, "/anime/" + entry.id, language),
+        languageURL(
+          env.PUBLIC_URL,
+          publicAnimePath(entry),
+          language,
+        ),
       ),
     ),
   );
@@ -47,8 +61,17 @@ app.get("/sitemap.xml", async (_req, reply) => {
     );
 });
 if (existsSync(root)) {
-  await app.register(fastifyStatic, { root, wildcard: false, index: false });
-  app.setNotFoundHandler(async (req, reply) => {
+  await app.register(fastifyStatic, {
+    root, wildcard: false, index: false,
+    setHeaders(reply, filePath) {
+      const fingerprinted = /-[A-Za-z0-9_-]{12}\.(?:css|webp|woff2)$/.test(filePath) ||
+        /-[A-Za-z0-9_-]{8}\.js$/.test(filePath);
+      reply.header("Cache-Control", fingerprinted
+        ? "public, max-age=31536000, immutable"
+        : filePath.endsWith(".html") ? "no-cache" : "public, max-age=3600");
+    },
+  });
+  const renderPage: RouteHandlerMethod = async (req, reply) => {
     if (req.url.startsWith("/api/"))
       return reply
         .code(404)
@@ -67,9 +90,7 @@ if (existsSync(root)) {
         "/support",
         "/premium",
       ].includes(requestPath) ||
-      /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(
-        requestPath,
-      );
+      ANIME_PAGE.test(requestPath);
     if (
       requestPath.includes(".") ||
       (!req.headers.accept?.includes("text/html") && !publicPage)
@@ -77,17 +98,33 @@ if (existsSync(root)) {
       return reply.code(404).send("Not found");
     let html = readFileSync(resolve(root, "index.html"), "utf8");
     const path = requestPath;
+    reply.header("Cache-Control", "no-cache");
     const language = requestLanguage(req.url);
     const local = (message: string) => serverMessage(message, language);
     const pageUrl = env.PUBLIC_URL + path;
     reply.header("Content-Language", language);
-    if (
-      /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(path)
-    ) {
+    const animeMatch = ANIME_PAGE.exec(path);
+    if (animeMatch) {
       try {
-        const page = await animeSEO(path.slice(7), language, env.PUBLIC_URL);
+        const key = await resolveAnimeKey(decodeURIComponent(animeMatch[1]!));
+        // Resolve the title before redirecting. Reviews and recommendations are
+        // needed only for the destination, never for the redirect response.
+        const anime = await detail(key);
+        const canonicalPath = await canonicalPathFor(anime);
+        if (canonicalPath !== path) {
+          const target = new URL(canonicalPath, env.PUBLIC_URL);
+          const currentQuery = req.url.split("?")[1];
+          if (currentQuery) target.search = currentQuery;
+          return reply
+            .code(301)
+            .header("Location", target.pathname + target.search)
+            .header("Cache-Control", "public, max-age=3600")
+            .send();
+        }
+        const page = await animeSEO(key, language, env.PUBLIC_URL);
         const entry = (await seoEntries()).find(
-          (entry) => "/anime/" + entry.id === path,
+          (entry) =>
+            "/anime/" + (entry.slug || entry.id) === path || entry.id === key,
         );
         const languages = entry?.languages || [];
         const alternates = languages
@@ -122,24 +159,31 @@ if (existsSync(root)) {
           .type("text/html")
           .send(html);
       } catch (error) {
-        const status =
+        const code =
           error &&
           typeof error === "object" &&
           "statusCode" in error &&
-          error.statusCode === 404
-            ? 404
+          typeof error.statusCode === "number"
+            ? error.statusCode
             : 503;
-        return reply
+        const status = code === 404 || code === 400 ? 404 : 503;
+        const message =
+          status === 404
+            ? local("Cette page n’existe pas")
+            : local(
+                "Données temporairement indisponibles. Réessayez dans un instant.",
+              );
+        const response = reply
           .code(status)
-          .header("Retry-After", "60")
           .header("X-Robots-Tag", "noindex")
-          .type("text/html")
-          .send(
-            html.replace(
-              '<div id="root"></div>',
-              `<div id="root"><main><h1>AniWorth</h1><p>${local("Données temporairement indisponibles. Réessayez dans un instant.")}</p></main></div>`,
-            ),
-          );
+          .type("text/html");
+        if (status === 503) response.header("Retry-After", "60");
+        return response.send(
+          html.replace(
+            '<div id="root"></div>',
+            `<div id="root"><main><h1>AniWorth</h1><p>${message}</p></main></div>`,
+          ),
+        );
       }
     }
     const titles: Record<string, string> = {
@@ -192,7 +236,7 @@ if (existsSync(root)) {
     const known =
       path in titles ||
       ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search"].includes(path) ||
-      /^\/anime\/(anilist|myanimelist|jikan|tenrai|kitsu):[1-9]\d{0,8}$/.test(path);
+      ANIME_PAGE.test(path);
     if (!known) reply.code(404);
     const structuredData =
       path === "/"
@@ -217,7 +261,12 @@ if (existsSync(root)) {
         `${structuredData}${alternates}<link rel="canonical" href="${xml(pageUrl)}"/><meta property="og:title" content="${xml(title)}"/><meta property="og:type" content="website"/><meta property="og:description" content="${xml(description)}"/>${!indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
       );
     return reply.type("text/html").send(html);
-  });
+  };
+  // Explicit page routes receive the same compression hooks as APIs/assets.
+  // A Fastify not-found handler alone does not receive onRoute compression.
+  for (const path of ["/", "/search", "/discover", "/anime/:id", "/about", "/sources", "/methodology", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/account"])
+    app.get(path, renderPage);
+  app.setNotFoundHandler(renderPage);
 }
 if (env.NODE_ENV !== "test")
   await app.listen({ port: env.PORT, host: env.HOST });

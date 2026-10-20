@@ -19,6 +19,7 @@ export function mapMAL(m: any): Anime {
       ...(m.alternative_titles?.synonyms || []),
     ].filter(Boolean),
     poster: m.main_picture?.large || m.main_picture?.medium || null,
+    posterSmall: m.main_picture?.medium || m.main_picture?.large || null,
     banner: null,
     synopsis: plain(m.synopsis),
     genres: (m.genres || []).map((g: any) => g.name),

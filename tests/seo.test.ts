@@ -48,7 +48,7 @@ it("renders real source content in HTML and safe JSON without relying on JavaScr
   expect(page.head).not.toContain("AggregateRating");
   expect(page.bootstrap).not.toContain("<script>alert");
   expect(page.canonical).toBe(
-    "https://aniworth.example.invalid/anime/anilist:1",
+    "https://aniworth.example.invalid/anime/test-fixture-script-alert-1-script-1",
   );
 });
 it("uses one canonical URL for the English-only public site", () => {

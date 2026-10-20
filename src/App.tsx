@@ -4,6 +4,8 @@ import { LanguageSelector } from "./LanguageSelector";
 import { HomeBackdrop } from "./HomeBackdrop";
 import { HomeDiscovery } from "./HomeDiscovery";
 import { AnimeRoulette } from "./AnimeRoulette";
+import logo from "./assets/aniworth-logo-360.webp";
+import logoLarge from "./assets/aniworth-logo-720.webp";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -180,7 +182,9 @@ function Shell() {
           <Link className="brand" to="/" aria-label={tr("AniWorth accueil")}>
             <img
               className="brand-logo"
-              src="/assets/aniworth-logo-orange.png"
+              src={logo}
+              srcSet={`${logo} 360w, ${logoLarge} 720w`}
+              sizes="(max-width: 360px) 112px, (max-width: 760px) 132px, 156px"
               alt="AniWorth"
               width="2172"
               height="724"
@@ -277,7 +281,9 @@ function Shell() {
                 >
                   <img
                     className="brand-logo"
-                    src="/assets/aniworth-logo-orange.png"
+                    src={logo}
+                    srcSet={`${logo} 360w, ${logoLarge} 720w`}
+                    sizes="175px"
                     alt="AniWorth"
                     width="2172"
                     height="724"

@@ -8,10 +8,14 @@ test("home cycles loaded backgrounds and offers pause and manual selection", asy
   await page.goto("/?lang=fr");
   const slides = page.locator(".home-slide");
   await expect(slides).toHaveCount(3);
+  await expect(slides.nth(1)).not.toHaveAttribute("src");
+  await expect(slides.nth(2)).not.toHaveAttribute("src");
+  await expect.poll(() => slides.first().evaluate((image: HTMLImageElement) => image.naturalWidth > 0)).toBe(true);
+  await page.clock.fastForward(6100);
   await expect
     .poll(() =>
       slides.evaluateAll((images) =>
-        images.every((image) => (image as HTMLImageElement).naturalWidth > 0),
+        (images[1] as HTMLImageElement).naturalWidth > 0,
       ),
     )
     .toBe(true);

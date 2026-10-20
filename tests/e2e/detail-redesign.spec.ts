@@ -110,7 +110,7 @@ test("detail redesign preserves expansion, sorting, pagination and section order
     "similar",
   ]);
   await expect(page.locator("#charts")).toHaveCount(1);
-  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(
       await page.evaluate(
@@ -123,7 +123,7 @@ test("detail redesign preserves expansion, sorting, pagination and section order
     .getByRole("combobox", { name: "Language", exact: true })
     .selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+  for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(
       await page.evaluate(

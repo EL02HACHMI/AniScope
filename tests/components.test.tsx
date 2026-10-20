@@ -14,7 +14,7 @@ it("renders source-specific rating and accessible title link", () => {
       <AnimeCard anime={anime} />
     </MemoryRouter>,
   );
-  expect(screen.getByRole("link")).toHaveAttribute("href", "/anime/anilist:1");
+  expect(screen.getByRole("link")).toHaveAttribute("href", "/anime/test-fixture-cowboy-bebop-1");
   expect(screen.getByText("85")).toBeInTheDocument();
   expect(screen.getByText("/100 · AniList")).toBeInTheDocument();
 });
@@ -49,6 +49,10 @@ it("renders linked Markdown images instead of exposing the source syntax", () =>
   expect(screen.queryByText(/\[!\[/)).not.toBeInTheDocument();
 });
 it("keeps Premium gated content hidden until the visitor asks, then links to /premium", async () => {
+  // jsdom has no native dialog implementation; browser focus/close is tested
+  // separately in Chromium. This stub models only showModal's open attribute.
+  const originalShowModal = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   const { PremiumGate } = await import("../src/PremiumGate");
   render(
     <MemoryRouter>
@@ -67,6 +71,7 @@ it("keeps Premium gated content hidden until the visitor asks, then links to /pr
     "href",
     "/premium",
   );
+  HTMLDialogElement.prototype.showModal = originalShowModal;
 });
 it("routes the locked banner to the subscription page instead of a dead button", async () => {
   const { PremiumLock } = await import("../src/PremiumLock");

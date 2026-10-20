@@ -10,6 +10,7 @@ import { communityDiscovery } from "./discovery.js";
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
+import compress from "@fastify/compress";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import rawBody from "fastify-raw-body";
@@ -19,6 +20,8 @@ import { z, ZodError } from "zod";
 import { env } from "./config.js";
 import { AppError } from "./lib.js";
 import { providers, search, detail, parseId } from "./catalog.js";
+import { catalogKey, withPublicPath } from "./anime-url.js";
+import { requestTiming } from "./timing.js";
 import { db } from "./db.js";
 import { communityRoutes } from "./community.js";
 import { communityReview } from "../src/providers/community/index.js";
@@ -118,6 +121,22 @@ export async function buildApp() {
       configuredOrigin.hostname === "localhost" ? "127.0.0.1" : "localhost";
     allowedOrigins.push(configuredOrigin.origin);
   }
+  app.addHook("onRequest", (_req, _reply, done) => {
+    requestTiming.run({ external: 0, queue: 0, calls: 0 }, done);
+  });
+  app.addHook("onSend", async (req, reply, payload) => {
+    const timing = requestTiming.getStore();
+    reply.header("Server-Timing", `app;dur=${reply.elapsedTime.toFixed(1)}${timing ? `, upstream;dur=${timing.external.toFixed(1)};desc="Summed external HTTP time (${timing.calls} calls)", queue;dur=${timing.queue.toFixed(1)}` : ""}`);
+    // Public data may be stored briefly; personal, billing and generated output
+    // must never inherit a public cache policy, including on errors.
+    if (req.url.startsWith("/api/")) {
+      const publicData = req.method === "GET" && reply.statusCode === 200 &&
+        /^\/api\/v1\/(?:search(?:\?|$)|config(?:\?|$)|anime\/[^/?]+(?:\/(?:reviews|statistics|recommendations|scores))?(?:\?|$))/.test(req.url);
+      reply.header("Cache-Control", publicData ? "public, max-age=30, s-maxage=60" : "private, no-store");
+    }
+    return payload;
+  });
+  await app.register(compress, { threshold: 1024, encodings: ["gzip", "deflate"], globalDecompression: false });
   await app.register(cors, { origin: allowedOrigins, credentials: true });
   await app.register(helmet, {
     contentSecurityPolicy: {
@@ -401,17 +420,26 @@ export async function buildApp() {
             },
           },
         },
-        async (req) => search(searchSchema.parse(req.query)),
+        async (req) => {
+          const result = await search(searchSchema.parse(req.query));
+          return {
+            ...result,
+            items: await Promise.all(result.items.map((item) => withPublicPath(item))),
+          };
+        },
       );
+      async function requestedAnimeKey(req: { params: unknown }) {
+        return catalogKey((req.params as { id: string }).id);
+      }
       api.get("/anime/:id", async (req) => {
-        const anime = await detail((req.params as { id: string }).id);
+        const anime = await detail(await requestedAnimeKey(req));
         await rememberAnime(anime, ["en"]).catch(() =>
           app.log.warn(
             { code: "SEO_INDEX_UNAVAILABLE" },
             "Index SEO indisponible",
           ),
         );
-        return anime;
+        return withPublicPath(anime);
       });
       api.get(
         "/anime/:id/localization",
@@ -419,7 +447,7 @@ export async function buildApp() {
           config: { rateLimit: { max: 30, timeWindow: "1 hour" } },
         },
         async (req) => {
-          const key = (req.params as { id: string }).id;
+          const key = await requestedAnimeKey(req);
           const query = z
             .object({
               lang: z.enum(["fr", "en", "ar"]).default("fr"),
@@ -451,7 +479,7 @@ export async function buildApp() {
         },
       );
       api.get("/anime/:id/scores", async (req) => ({
-        items: (await detail((req.params as { id: string }).id)).scores,
+        items: (await detail(await requestedAnimeKey(req))).scores,
       }));
       api.get("/anime/:id/reviews", async (req) => {
         const query = z
@@ -464,7 +492,7 @@ export async function buildApp() {
           })
           .parse(req.query);
         const result = await reviewPage(
-          (req.params as { id: string }).id,
+          await requestedAnimeKey(req),
           query.page,
         );
         let items = balancedReviews(result.items);
@@ -487,7 +515,7 @@ export async function buildApp() {
         };
       });
       api.get("/anime/:id/statistics", async (req) => {
-        const key = (req.params as { id: string }).id;
+        const key = await requestedAnimeKey(req);
         const [anime, reviews] = await Promise.all([
           detail(key),
           reviewPage(key, 1),
@@ -535,7 +563,7 @@ export async function buildApp() {
         "/anime/:id/affinity",
         { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
         async (req) => {
-          const key = (req.params as { id: string }).id;
+          const key = await requestedAnimeKey(req);
           parseId(key);
           const input = affinityRequestSchema.parse(req.body);
           if (!aiConfigured())
@@ -570,7 +598,7 @@ export async function buildApp() {
         { config: { rateLimit: { max: 30, timeWindow: "1 hour" } } },
         async (req) => {
           const input = watchGuideRequestSchema.parse(req.body || {});
-          const key = (req.params as { id: string }).id;
+          const key = await requestedAnimeKey(req);
           const [anime, reviews] = await Promise.all([
             detail(key),
             reviewPage(key, 1),
@@ -595,7 +623,7 @@ export async function buildApp() {
         { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
         async (req) => {
           const input = editorialRequestSchema.parse(req.body || {});
-          const key = (req.params as { id: string }).id;
+          const key = await requestedAnimeKey(req);
           const [anime, reviews] = await Promise.all([
             detail(key),
             reviewPage(key, 1),
@@ -610,7 +638,7 @@ export async function buildApp() {
         },
       );
       api.get("/anime/:id/summary", async (req) => {
-        const key = (req.params as { id: string }).id;
+        const key = await requestedAnimeKey(req);
         const result = await reviewPage(key, 1);
         const language = z
           .object({ lang: z.enum(["fr", "en", "ar"]).default("fr") })
@@ -647,9 +675,18 @@ export async function buildApp() {
           reviews: classified,
         };
       });
-      api.get("/anime/:id/recommendations", async (req) =>
-        recommendations((req.params as { id: string }).id),
-      );
+      api.get("/anime/:id/recommendations", async (req) => {
+        const result = await recommendations(await requestedAnimeKey(req));
+        return {
+          ...result,
+          items: await Promise.all(
+            result.items.map(async (row) => ({
+              ...row,
+              anime: await withPublicPath(row.anime),
+            })),
+          ),
+        };
+      });
       api.post(
         "/memory-search",
         { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },

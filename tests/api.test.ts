@@ -76,7 +76,7 @@ describe("public API and graceful configuration", () => {
   });
   it("rejects malformed input and unsafe origins", async () => {
     expect((await app.inject("/api/v1/search?page=0")).statusCode).toBe(400);
-    expect((await app.inject("/api/v1/anime/bad")).statusCode).toBe(400);
+    expect((await app.inject("/api/v1/anime/bad")).statusCode).toBe(404);
     expect(
       (
         await app.inject({

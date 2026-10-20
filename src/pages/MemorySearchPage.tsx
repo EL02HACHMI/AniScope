@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
+import { animeHref } from "../shared/slug";
 import { api, ApiError } from "../api";
 import { tr, useLocale } from "../i18n";
 import { Loading, Notice } from "../components";
@@ -11,20 +12,20 @@ import type {
 function MemoryCard({ anime }: { anime: MemorySearchResult }) {
   return (
     <article className="memory-result">
-      <Link to={`/anime/${anime.id}`} className="memory-result-poster">
+      <Link to={animeHref(anime)} className="memory-result-poster">
         {anime.poster ? (
-          <img src={anime.poster} alt={tr("Affiche de {0}", [anime.title])} />
+          <img src={anime.posterSmall || anime.poster} alt={tr("Affiche de {0}", [anime.title])} width="120" height="171" loading="lazy" decoding="async" />
         ) : (
           <span>{anime.title.slice(0, 1)}</span>
         )}
       </Link>
       <div>
         <h2>
-          <Link to={`/anime/${anime.id}`}>{anime.title}</Link>
+          <Link to={animeHref(anime)}>{anime.title}</Link>
         </h2>
         <p className="small muted">{anime.match}</p>
         <p>{anime.synopsis || tr("Synopsis non disponible auprès de cette source.")}</p>
-        <Link className="text-link" to={`/anime/${anime.id}`}>
+        <Link className="text-link" to={animeHref(anime)}>
           {tr("Voir la fiche")}
         </Link>
       </div>

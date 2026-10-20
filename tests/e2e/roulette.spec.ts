@@ -66,7 +66,7 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
   ]);
   await expect(
     dialog.getByRole("link", { name: "Is it worth my time?" }),
-  ).toHaveAttribute("href", "/anime/tenrai:100");
+  ).toHaveAttribute("href", "/anime/test-pick-1-100");
   await dialog.getByRole("button", { name: "Give me another pick" }).click();
   await expect(dialog.locator(".roulette-winner h3")).toHaveText("TEST PICK 2");
   expect(requests).toHaveLength(1);

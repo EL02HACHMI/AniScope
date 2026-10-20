@@ -7,7 +7,7 @@ import type {
 } from "../../shared/types.js";
 import { env } from "../../../server/config.js";
 import { AppError, cachedFor, plain, Remote } from "../../../server/lib.js";
-const fields = `id idMal title { romaji english native } synonyms coverImage { large } bannerImage description(asHtml:false) genres seasonYear format status averageScore meanScore popularity episodes siteUrl nextAiringEpisode { airingAt timeUntilAiring episode } stats { scoreDistribution { score amount } }`;
+const fields = `id idMal title { romaji english native } synonyms coverImage { large medium } bannerImage description(asHtml:false) genres seasonYear format status averageScore meanScore popularity episodes siteUrl nextAiringEpisode { airingAt timeUntilAiring episode } stats { scoreDistribution { score amount } }`;
 const remote = new Remote(env.ANILIST_MIN_INTERVAL_MS);
 export function mapAniList(m: any): Anime {
   m = validateRemote(aniListAnimeSchema, m);
@@ -20,6 +20,8 @@ export function mapAniList(m: any): Anime {
       Boolean,
     ) as string[],
     poster: m.coverImage?.large || null,
+    // AniList's medium cover is only 100 px wide; keep large for 148–190 px cards.
+    posterSmall: m.coverImage?.large || m.coverImage?.medium || null,
     banner: m.bannerImage || null,
     synopsis: plain(m.description),
     genres: m.genres || [],

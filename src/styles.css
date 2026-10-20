@@ -1,14 +1,44 @@
 @import "tailwindcss";
+.premium-entry { margin-block: 24px; }
+.premium-dialog {
+  margin: auto;
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 32px;
+  border: 1px solid #ff9a7540;
+  border-radius: 20px;
+  background: #17181e;
+  color: #eeeff4;
+  box-shadow: 0 24px 100px #0009;
+  animation: premium-enter 220ms ease-out both;
+}
+.premium-dialog::backdrop { background: #08090dc9; backdrop-filter: blur(6px); animation: premium-fade 220ms ease-out both; }
+.premium-dialog[data-closing="true"] { animation: premium-enter 180ms ease-in reverse both; }
+.premium-dialog[data-closing="true"]::backdrop { animation: premium-fade 180ms ease-in reverse both; }
+.premium-dialog h2 { margin-block: 14px; padding-right: 20px; font-size: clamp(22px, 4vw, 30px); line-height: 1.2; overflow-wrap: anywhere; }
+.premium-dialog p, .premium-dialog li { color: #c5c6cf; line-height: 1.7; }
+.premium-dialog ul { padding-left: 20px; margin-block: 20px; }
+.premium-dialog .button { min-height: 44px; }
+.premium-dialog-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; }
+@keyframes premium-enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes premium-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 600px) {
+  .premium-dialog { margin: auto auto max(8px, env(safe-area-inset-bottom)); padding: 28px 20px; max-height: calc(100dvh - 24px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-dialog, .premium-dialog::backdrop { animation: none !important; }
+}
 @font-face {
   font-family: "Sora";
-  src: url("/fonts/sora-variable.ttf") format("truetype");
+  src: url("./assets/sora-variable.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 800;
   font-display: swap;
 }
 @font-face {
   font-family: "Changa";
-  src: url("/fonts/changa-variable.ttf") format("truetype");
+  src: url("./assets/changa-variable.woff2") format("woff2");
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
@@ -66,6 +96,10 @@
 }
 body {
   margin: 0;
+}
+.site-shell > main {
+  /* Keep the footer below the first viewport while a lazy route resolves. */
+  min-height: calc(100svh - 70px);
 }
 a {
   color: inherit;
@@ -1291,7 +1325,7 @@ header {
 .danger-zone button {
   color: #f0b7bf;
 }
-dialog[open] {
+dialog[open]:where(:not(.premium-dialog)) {
   position: fixed;
   top: 50%;
   left: 50%;
@@ -2112,6 +2146,9 @@ html[dir="rtl"] .genre-tile > svg {
 .home-award-backdrop {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   background-position: center;
   background-size: cover;
   opacity: 0.18;
@@ -2583,6 +2620,11 @@ html[dir="rtl"] .home-scene-controls {
     width: 132px;
   }
 }
+@media (max-width: 360px) {
+  .header-inner { gap: 8px; }
+  .brand .brand-logo { width: 112px; }
+  .header-actions { gap: 8px; }
+}
 
 :root {
   --accent-red: #ef4444;
@@ -2658,7 +2700,12 @@ select option {
 .language-selector select {
   min-width: 112px;
   font-weight: 600;
+  color: #eeeff4;
+  background-color: #171923;
+  color-scheme: dark;
 }
+.site-shell > header { color: #eeeff4; background-color: #0c0d12; }
+.site-shell .mobile-toggle { color: #eeeff4; min-height: 44px; }
 .anime-page {
   padding-bottom: 30px;
 }

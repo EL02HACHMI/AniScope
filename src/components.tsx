@@ -3,6 +3,8 @@ import { useEffect, useId, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAPI } from "./api";
 import type { Anime, SearchResult } from "./shared/types";
+import { animeHref } from "./shared/slug";
+import { DeferredImage } from "./DeferredImage";
 export function useDebounce(value: string, ms = 350) {
   const [debounced, set] = useState(value);
   useEffect(() => {
@@ -40,7 +42,7 @@ export function SearchBox({
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          if (active >= 0 && items[active]) go("/anime/" + items[active].id);
+          if (active >= 0 && items[active]) go(animeHref(items[active]));
           else if (value.trim())
             go("/search?q=" + encodeURIComponent(value.trim()));
         }}
@@ -106,11 +108,11 @@ export function SearchBox({
                 aria-selected={i === active}
                 className={i === active ? "selected" : ""}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => go("/anime/" + a.id)}
+                onClick={() => go(animeHref(a))}
               >
                 {a.poster && (
                   <img
-                    src={a.poster}
+                    src={a.posterSmall || a.poster}
                     alt={tr("Affiche de {0}", [a.title])}
                     width="48"
                     height="68"
@@ -136,18 +138,19 @@ export function SearchBox({
     </div>
   );
 }
-export function AnimeCard({ anime: a }: { anime: Anime }) {
+export function AnimeCard({ anime: a, deferPoster = false }: { anime: Anime; deferPoster?: boolean }) {
   const score = a.scores[0];
+  const Poster = deferPoster ? DeferredImage : "img";
   return (
     <Link
-      to={"/anime/" + a.id}
+      to={animeHref(a)}
       className="anime-card"
       aria-label={tr("Voir les détails de {0}", [a.title])}
     >
       <div className="poster">
         {a.poster ? (
-          <img
-            src={a.poster}
+          <Poster
+            src={a.posterSmall || a.poster}
             alt={tr("Affiche de {0}", [a.title])}
             width="300"
             height="428"

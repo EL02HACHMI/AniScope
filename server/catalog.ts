@@ -5,6 +5,7 @@ import { myanimelist } from "../src/providers/myanimelist/index.js";
 import { kitsu } from "../src/providers/kitsu/index.js";
 import type { Provider, SearchInput, Anime } from "../src/shared/types.js";
 import { AppError } from "./lib.js";
+import { PROVIDER_ANIME_ID } from "../src/shared/slug.js";
 export const providers: Provider[] = [
   anilist,
   jikan,
@@ -13,8 +14,7 @@ export const providers: Provider[] = [
   tenrai,
 ];
 export function parseId(id: string) {
-  const match =
-    /^(anilist|myanimelist|jikan|tenrai|kitsu):([1-9]\d{0,8})$/.exec(id);
+  const match = PROVIDER_ANIME_ID.exec(id);
   if (!match) throw new AppError(400, "Invalid anime id.", "INVALID_INPUT");
   return {
     provider: providers.find((p) => p.name === match[1])!,

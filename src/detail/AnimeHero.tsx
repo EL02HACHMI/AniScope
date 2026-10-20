@@ -60,6 +60,9 @@ export function AnimeHero({
             className={!a.banner || backdropFailed ? "cover-art" : ""}
             src={art}
             alt=""
+            width="1672"
+            height="941"
+            fetchPriority="low"
             decoding="async"
             onError={() => setBackdropFailed(true)}
           />

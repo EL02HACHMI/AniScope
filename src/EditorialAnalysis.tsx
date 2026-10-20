@@ -116,6 +116,7 @@ export function EditorialAnalysis({
       if (generation.current === current) setPending(false);
     }
   }
+  if (!premiumUnlocked) return <><section id="editorial" className="premium-entry"><PremiumGate label={tr("Voir l’analyse Premium")} feature="editorial"><p>Keep the public verdict in view and go deeper when you want.</p></PremiumGate></section>{audience}</>;
   const arg = (value: EditorialArgument | null) => (
     <Argument argument={value} result={result!} copy={copy} />
   );
@@ -179,7 +180,7 @@ export function EditorialAnalysis({
           <button
             type="submit"
             className="button"
-            disabled={premiumUnlocked === false || pending || !enabled}
+            disabled={pending || !enabled}
           >
             {pending ? copy("loading") : copy("analyze")}
           </button>

@@ -1,0 +1,999 @@
+{
+  "note": "Local Chromium measurements, not GTmetrix/Lighthouse. Includes all intermediate batches and the mobile regression.",
+  "batches": {
+    "before": {
+      "measuredAt": "2026-10-20T08:44:48.565Z",
+      "base": "http://127.0.0.1:4317",
+      "conditions": "Chromium, cold browser cache, DPR 1, 10 Mbps down/5 Mbps up, 40 ms latency; mobile 4x CPU, desktop 1x; load + 5 s; real upstream APIs, no fixtures. Home 3 repetitions, other pages 1. Server cache shared across visits.",
+      "results": [
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 1912037,
+          "imageBytes": 1303957,
+          "requests": 13,
+          "fcp": 864,
+          "lcp": 900,
+          "ttfb": 11.900000005960464,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 2,
+          "transferredBytes": 3254661,
+          "imageBytes": 2550501,
+          "requests": 35,
+          "fcp": 3036,
+          "lcp": 3076,
+          "ttfb": 2.5999999940395355,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 3,
+          "transferredBytes": 3343645,
+          "imageBytes": 2550585,
+          "requests": 35,
+          "fcp": 736,
+          "lcp": 768,
+          "ttfb": 1.5,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 2654395,
+          "imageBytes": 800801,
+          "requests": 13,
+          "fcp": 7320,
+          "lcp": 7320,
+          "ttfb": 3881.2000000029802,
+          "cls": 0,
+          "blockingTimeObserved": 121,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 4603936,
+          "imageBytes": 3962015,
+          "requests": 29,
+          "fcp": 680,
+          "lcp": 988,
+          "ttfb": 1.2999999970197678,
+          "cls": 0.1805482669783227,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 2785096,
+          "imageBytes": 1992036,
+          "requests": 25,
+          "fcp": 1456,
+          "lcp": 1676,
+          "ttfb": 2.2000000029802322,
+          "cls": 0.0006897842473884142,
+          "blockingTimeObserved": 391,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 2,
+          "transferredBytes": 2785011,
+          "imageBytes": 1991951,
+          "requests": 25,
+          "fcp": 1280,
+          "lcp": 1444,
+          "ttfb": 1.2999999970197678,
+          "cls": 0.0006897842473884142,
+          "blockingTimeObserved": 417,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 3,
+          "transferredBytes": 2785055,
+          "imageBytes": 1992003,
+          "requests": 25,
+          "fcp": 1088,
+          "lcp": 1188,
+          "ttfb": 1.7000000029802322,
+          "cls": 0.0006897842473884142,
+          "blockingTimeObserved": 125,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 2654404,
+          "imageBytes": 800820,
+          "requests": 13,
+          "fcp": 784,
+          "lcp": 3584,
+          "ttfb": 38.29999999701977,
+          "cls": 0.013740560204969927,
+          "blockingTimeObserved": 741,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 4603761,
+          "imageBytes": 3961840,
+          "requests": 29,
+          "fcp": 1036,
+          "lcp": 1276,
+          "ttfb": 1.5999999940395355,
+          "cls": 0.3722962962962963,
+          "blockingTimeObserved": 36,
+          "overflow": 0
+        }
+      ]
+    },
+    "after": {
+      "measuredAt": "2026-10-20T08:53:43.559Z",
+      "base": "http://127.0.0.1:4317",
+      "conditions": "Chromium, cold browser cache, DPR 1, 10 Mbps down/5 Mbps up, 40 ms latency; mobile 4x CPU, desktop 1x; load + 5 s; real upstream APIs, no fixtures. Home 3 repetitions, other pages 1. Server cache shared across visits.",
+      "results": [
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 815354,
+          "imageBytes": 552866,
+          "requests": 33,
+          "fcp": 712,
+          "lcp": 740,
+          "ttfb": 11.099999994039536,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 2,
+          "transferredBytes": 828363,
+          "imageBytes": 552844,
+          "requests": 33,
+          "fcp": 472,
+          "lcp": 512,
+          "ttfb": 1.800000011920929,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 3,
+          "transferredBytes": 828339,
+          "imageBytes": 552815,
+          "requests": 33,
+          "fcp": 500,
+          "lcp": 544,
+          "ttfb": 1.199999988079071,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 893463,
+          "imageBytes": 71419,
+          "requests": 12,
+          "fcp": 3840,
+          "lcp": 3840,
+          "ttfb": 2805.199999988079,
+          "cls": 0.008998296968436535,
+          "blockingTimeObserved": 62,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 786073,
+          "imageBytes": 563596,
+          "requests": 29,
+          "fcp": 456,
+          "lcp": 756,
+          "ttfb": 1.2999999970197678,
+          "cls": 0.18055201502251852,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 595234,
+          "imageBytes": 319710,
+          "requests": 23,
+          "fcp": 968,
+          "lcp": 1236,
+          "ttfb": 1.2999999970197678,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 777,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 2,
+          "transferredBytes": 595247,
+          "imageBytes": 319738,
+          "requests": 23,
+          "fcp": 808,
+          "lcp": 1028,
+          "ttfb": 1.0999999940395355,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 204,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 3,
+          "transferredBytes": 595203,
+          "imageBytes": 319702,
+          "requests": 23,
+          "fcp": 916,
+          "lcp": 1140,
+          "ttfb": 1.3999999910593033,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 255,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 893453,
+          "imageBytes": 71419,
+          "requests": 12,
+          "fcp": 700,
+          "lcp": 700,
+          "ttfb": 36.3999999910593,
+          "cls": 0.016141197273662554,
+          "blockingTimeObserved": 1264,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 786074,
+          "imageBytes": 563621,
+          "requests": 29,
+          "fcp": 1204,
+          "lcp": 1708,
+          "ttfb": 2.0999999940395355,
+          "cls": 0.35301652535414685,
+          "blockingTimeObserved": 216,
+          "overflow": 0
+        }
+      ]
+    },
+    "final": {
+      "measuredAt": "2026-10-20T09:00:38.440Z",
+      "base": "http://127.0.0.1:4317",
+      "conditions": "Chromium, cold browser cache, DPR 1, 10 Mbps down/5 Mbps up, 40 ms latency; mobile 4x CPU, desktop 1x; load + 5 s; real upstream APIs, no fixtures. Home 3 repetitions, other pages 1. Server cache shared across visits.",
+      "results": [
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 954903,
+          "imageBytes": 725510,
+          "requests": 22,
+          "fcp": 480,
+          "lcp": 520,
+          "ttfb": 13.899999991059303,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 2,
+          "transferredBytes": 1403112,
+          "imageBytes": 1127451,
+          "requests": 33,
+          "fcp": 496,
+          "lcp": 532,
+          "ttfb": 2,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 3,
+          "transferredBytes": 1403032,
+          "imageBytes": 1127407,
+          "requests": 33,
+          "fcp": 480,
+          "lcp": 520,
+          "ttfb": 1.6000000089406967,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 893566,
+          "imageBytes": 71419,
+          "requests": 12,
+          "fcp": 3828,
+          "lcp": 3828,
+          "ttfb": 2768.300000011921,
+          "cls": 0.008998296968436535,
+          "blockingTimeObserved": 98,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 1247571,
+          "imageBytes": 1025015,
+          "requests": 29,
+          "fcp": 412,
+          "lcp": 744,
+          "ttfb": 2,
+          "cls": 0.0005534176924591693,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 764940,
+          "imageBytes": 489318,
+          "requests": 23,
+          "fcp": 1964,
+          "lcp": 2448,
+          "ttfb": 1.7999999970197678,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 1168,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 2,
+          "transferredBytes": 764936,
+          "imageBytes": 489327,
+          "requests": 23,
+          "fcp": 1428,
+          "lcp": 1928,
+          "ttfb": 1.7999999970197678,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 1025,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 3,
+          "transferredBytes": 764946,
+          "imageBytes": 489310,
+          "requests": 23,
+          "fcp": 1724,
+          "lcp": 2240,
+          "ttfb": 1.800000011920929,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 824,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 893552,
+          "imageBytes": 71418,
+          "requests": 12,
+          "fcp": 1256,
+          "lcp": 5184,
+          "ttfb": 39.70000000298023,
+          "cls": 0.016601759407644825,
+          "blockingTimeObserved": 2114,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 1247599,
+          "imageBytes": 1025062,
+          "requests": 29,
+          "fcp": 1400,
+          "lcp": 2000,
+          "ttfb": 3.2000000029802322,
+          "cls": 1.2639473422715542e-05,
+          "blockingTimeObserved": 337,
+          "overflow": 0
+        }
+      ]
+    },
+    "release": {
+      "measuredAt": "2026-10-20T09:05:14.647Z",
+      "base": "http://127.0.0.1:4317",
+      "conditions": "Chromium, cold browser cache, DPR 1, 10 Mbps down/5 Mbps up, 40 ms latency; mobile 4x CPU, desktop 1x; load + 5 s; real upstream APIs, no fixtures. Home 3 repetitions, other pages 1. Server cache shared across visits.",
+      "results": [
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 437766,
+          "imageBytes": 175062,
+          "requests": 11,
+          "fcp": 528,
+          "lcp": 548,
+          "ttfb": 11,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 2,
+          "transferredBytes": 450852,
+          "imageBytes": 175062,
+          "requests": 11,
+          "fcp": 504,
+          "lcp": 540,
+          "ttfb": 1.7999999970197678,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 3,
+          "transferredBytes": 450874,
+          "imageBytes": 175062,
+          "requests": 11,
+          "fcp": 464,
+          "lcp": 500,
+          "ttfb": 1.5,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 893760,
+          "imageBytes": 71419,
+          "requests": 12,
+          "fcp": 3888,
+          "lcp": 3888,
+          "ttfb": 2772.7999999970198,
+          "cls": 0.008998296968436535,
+          "blockingTimeObserved": 49,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 1247766,
+          "imageBytes": 1025013,
+          "requests": 29,
+          "fcp": 412,
+          "lcp": 732,
+          "ttfb": 1.0999999940395355,
+          "cls": 0.0005524564515416024,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 371395,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 912,
+          "lcp": 1156,
+          "ttfb": 1.2000000029802322,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 232,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 2,
+          "transferredBytes": 371361,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 876,
+          "lcp": 1080,
+          "ttfb": 1.2000000029802322,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 147,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 3,
+          "transferredBytes": 371370,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 908,
+          "lcp": 1096,
+          "ttfb": 2.3999999910593033,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 319,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 893752,
+          "imageBytes": 71419,
+          "requests": 12,
+          "fcp": 652,
+          "lcp": 652,
+          "ttfb": 38.20000000298023,
+          "cls": 0.01658395264522001,
+          "blockingTimeObserved": 553,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 1247692,
+          "imageBytes": 1024969,
+          "requests": 29,
+          "fcp": 700,
+          "lcp": 960,
+          "ttfb": 1.5,
+          "cls": 1.1888459034455128e-05,
+          "blockingTimeObserved": 47,
+          "overflow": 0
+        }
+      ]
+    },
+    "verified": {
+      "measuredAt": "2026-10-20T09:13:17.024Z",
+      "base": "http://127.0.0.1:4317",
+      "conditions": "Chromium, cold browser cache, DPR 1, 10 Mbps down/5 Mbps up, 40 ms latency; mobile 4x CPU, desktop 1x; load + 5 s; real upstream APIs, no fixtures. Home 3 repetitions, other pages 1. Server cache shared across visits.",
+      "results": [
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 437017,
+          "imageBytes": 175062,
+          "requests": 11,
+          "fcp": 744,
+          "lcp": 852,
+          "ttfb": 77.20000000298023,
+          "cls": 0.0005078481666345165,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 2,
+          "transferredBytes": 450123,
+          "imageBytes": 175062,
+          "requests": 11,
+          "fcp": 792,
+          "lcp": 932,
+          "ttfb": 15.400000005960464,
+          "cls": 0.0005078481666345165,
+          "blockingTimeObserved": 20,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 1440,
+          "run": 3,
+          "transferredBytes": 450197,
+          "imageBytes": 175062,
+          "requests": 11,
+          "fcp": 696,
+          "lcp": 760,
+          "ttfb": 10.200000002980232,
+          "cls": 0.0005909619743441358,
+          "blockingTimeObserved": 29,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 597007,
+          "imageBytes": 71419,
+          "requests": 12,
+          "fcp": 4196,
+          "lcp": 4744,
+          "ttfb": 2905,
+          "cls": 0.0044577797218605325,
+          "blockingTimeObserved": 68,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 1440,
+          "run": 1,
+          "transferredBytes": 1247080,
+          "imageBytes": 1024895,
+          "requests": 29,
+          "fcp": 608,
+          "lcp": 908,
+          "ttfb": 6.9000000059604645,
+          "cls": 0.0005534176924591693,
+          "blockingTimeObserved": 0,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 370675,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 3708,
+          "lcp": 5632,
+          "ttfb": 6,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 5831,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 2,
+          "transferredBytes": 370689,
+          "imageBytes": 95587,
+          "requests": 11,
+          "fcp": 3268,
+          "lcp": 4724,
+          "ttfb": 5.299999997019768,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 5732,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 3,
+          "transferredBytes": 370637,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 2424,
+          "lcp": 3860,
+          "ttfb": 6.700000002980232,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 4634,
+          "overflow": 0
+        },
+        {
+          "path": "/anime/tenrai:30276",
+          "finalURL": "http://127.0.0.1:4317/anime/one-punch-man-30276",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 596999,
+          "imageBytes": 71419,
+          "requests": 12,
+          "fcp": 2116,
+          "lcp": 6612,
+          "ttfb": 89.5,
+          "cls": 0,
+          "blockingTimeObserved": 4874,
+          "overflow": 0
+        },
+        {
+          "path": "/search?q=one%20punch%20man",
+          "finalURL": "http://127.0.0.1:4317/search?q=one%20punch%20man",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 1220896,
+          "imageBytes": 998701,
+          "requests": 29,
+          "fcp": 2400,
+          "lcp": 3292,
+          "ttfb": 5.0999999940395355,
+          "cls": 1.1551174780883981e-05,
+          "blockingTimeObserved": 918,
+          "overflow": 0
+        }
+      ]
+    },
+    "mobile-confirmation": {
+      "measuredAt": "2026-10-20T09:20:48.084Z",
+      "base": "http://127.0.0.1:4317",
+      "conditions": "Chromium, cold browser cache, DPR 1, 10 Mbps down/5 Mbps up, 40 ms latency; mobile 4x CPU, desktop 1x; load + 5 s; real upstream APIs, no fixtures. Home 3 repetitions, other pages 1. Server cache shared across visits.",
+      "results": [
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 1,
+          "transferredBytes": 339907,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 2992,
+          "lcp": 4184,
+          "ttfb": 70.40000000596046,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 2117,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 2,
+          "transferredBytes": 370634,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 4148,
+          "lcp": 4944,
+          "ttfb": 7.899999991059303,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 1671,
+          "overflow": 0
+        },
+        {
+          "path": "/",
+          "finalURL": "http://127.0.0.1:4317/",
+          "width": 390,
+          "run": 3,
+          "transferredBytes": 370637,
+          "imageBytes": 95589,
+          "requests": 11,
+          "fcp": 2492,
+          "lcp": 4208,
+          "ttfb": 4.5,
+          "cls": 0.000158559670781893,
+          "blockingTimeObserved": 3437,
+          "overflow": 0
+        }
+      ]
+    }
+  },
+  "realResponsiveChecks": {
+    "mode": "real local compiled server and upstream APIs, no mocks",
+    "results": [
+      {
+        "path": "/",
+        "width": 320,
+        "overflow": 0
+      },
+      {
+        "path": "/",
+        "width": 360,
+        "overflow": 0
+      },
+      {
+        "path": "/",
+        "width": 390,
+        "overflow": 0
+      },
+      {
+        "path": "/",
+        "width": 430,
+        "overflow": 0
+      },
+      {
+        "path": "/",
+        "width": 768,
+        "overflow": 0
+      },
+      {
+        "path": "/",
+        "width": 1024,
+        "overflow": 0
+      },
+      {
+        "path": "/",
+        "width": 1440,
+        "overflow": 0
+      },
+      {
+        "path": "/search?q=one%20punch%20man",
+        "width": 320,
+        "overflow": 0
+      },
+      {
+        "path": "/search?q=one%20punch%20man",
+        "width": 360,
+        "overflow": 0
+      },
+      {
+        "path": "/search?q=one%20punch%20man",
+        "width": 390,
+        "overflow": 0
+      },
+      {
+        "path": "/search?q=one%20punch%20man",
+        "width": 430,
+        "overflow": 0
+      },
+      {
+        "path": "/search?q=one%20punch%20man",
+        "width": 768,
+        "overflow": 0
+      },
+      {
+        "path": "/search?q=one%20punch%20man",
+        "width": 1024,
+        "overflow": 0
+      },
+      {
+        "path": "/search?q=one%20punch%20man",
+        "width": 1440,
+        "overflow": 0
+      },
+      {
+        "path": "/anime/tenrai:30276",
+        "width": 320,
+        "overflow": 0,
+        "premium": "opened, keyboard trapped, Escape/close, reopened, focus restored"
+      },
+      {
+        "path": "/anime/tenrai:30276",
+        "width": 360,
+        "overflow": 0,
+        "premium": "opened, keyboard trapped, Escape/close, reopened, focus restored"
+      },
+      {
+        "path": "/anime/tenrai:30276",
+        "width": 390,
+        "overflow": 0,
+        "premium": "opened, keyboard trapped, Escape/close, reopened, focus restored"
+      },
+      {
+        "path": "/anime/tenrai:30276",
+        "width": 430,
+        "overflow": 0,
+        "premium": "opened, keyboard trapped, Escape/close, reopened, focus restored"
+      },
+      {
+        "path": "/anime/tenrai:30276",
+        "width": 768,
+        "overflow": 0,
+        "premium": "opened, keyboard trapped, Escape/close, reopened, focus restored"
+      },
+      {
+        "path": "/anime/tenrai:30276",
+        "width": 1024,
+        "overflow": 0,
+        "premium": "opened, keyboard trapped, Escape/close, reopened, focus restored"
+      },
+      {
+        "path": "/anime/tenrai:30276",
+        "width": 1440,
+        "overflow": 0,
+        "premium": "opened, keyboard trapped, Escape/close, reopened, focus restored"
+      }
+    ],
+    "apiResponses": [
+      {
+        "path": "/api/v1/config",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/search",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/search",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/config",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/search",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/config",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/anime/tenrai:30276/watch-guide",
+        "status": 200
+      },
+      {
+        "path": "/api/v1/billing/access",
+        "status": 200
+      }
+    ],
+    "errors": []
+  },
+  "visualInspection": [
+    "detail-390.png: readable full-width verdict and visible MAL via Tenrai/Kitsu provenance",
+    "premium-320.png: viewport-contained dialog, visible close and call-to-action"
+  ],
+  "validationVerdict": "BLOCKED: mobile LCP regression reproduced; no deployment performed"
+}

@@ -27,6 +27,6 @@ test("memory search submits a description and links honest catalogue matches", a
   await expect(page.getByText("Semantic match with your description.")).toBeVisible();
   await expect(page.getByRole("link", { name: "View anime" })).toHaveAttribute(
     "href",
-    `/anime/${anime.id}`,
+      "/anime/test-fixture-cowboy-bebop-1",
   );
 });

@@ -90,6 +90,7 @@ export const test = base.extend({
                 ".jpg": "image/jpeg",
                 ".webp": "image/webp",
                 ".ttf": "font/ttf",
+                ".woff2": "font/woff2",
               } as Record<string, string>
             )[extname(path)] || "application/octet-stream";
           return route.fulfill({ body, contentType: type });

@@ -1,4 +1,5 @@
 import { env } from "./config.js";
+import { recordExternal } from "./timing.js";
 export class AppError extends Error {
   constructor(
     public statusCode: number,
@@ -71,6 +72,8 @@ export class Remote {
   lastError?: string;
   constructor(private interval: number) {}
   async json(url: string, init: RequestInit = {}) {
+    const queuedAt = performance.now();
+    let networkStarted: number | undefined;
     const checkNetworkCooldown = () => {
       if (Date.now() < this.networkRetryAt)
         throw new AppError(
@@ -104,6 +107,7 @@ export class Remote {
       const delay = Math.max(0, this.next - Date.now());
       if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
       this.next = Date.now() + this.interval;
+      networkStarted = performance.now();
       const response = await fetch(url, {
         ...init,
         signal: AbortSignal.timeout(env.PROVIDER_TIMEOUT_MS),
@@ -146,6 +150,8 @@ export class Remote {
         "PROVIDER_NETWORK",
       );
     } finally {
+      recordExternal(networkStarted === undefined ? 0 : performance.now() - networkStarted,
+        (networkStarted ?? performance.now()) - queuedAt);
       this.queued--;
       release();
     }
