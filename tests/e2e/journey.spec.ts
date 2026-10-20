@@ -90,8 +90,8 @@ test("deterministic fixture journey: search, authentic-source presentation, char
     .click();
   await expect(introduction.locator("details p")).toHaveText(longSynopsis);
   await expect(
-    page.locator(".score-panel").getByText("85", { exact: true }),
-  ).toBeVisible();
+    page.locator(".hero-score-value").first(),
+  ).toContainText("85");
   await page
     .getByRole("button", { name: "Read audience reviews", exact: true })
     .click();

@@ -295,9 +295,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 #verdict-details {
   margin-top: 4px;
 }
-.verdict-icon {
-  font-size: 28px;
-}
 .verdict-card h2 {
   color: #f5f1ea;
   font-size: clamp(20px, 2.4vw, 30px);
@@ -469,13 +466,8 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 .watch-guide-reasons ul { margin: 0; padding-inline-start: 18px; }
 .watch-guide-reasons li + li { margin-top: 12px; }
 .watch-guide-reasons li p { margin: 0; line-height: 1.65; font-size: 13px; }
-.watch-guide-evidence { margin-top: 6px; font-size: 11px; }
-.watch-guide-evidence summary, .watch-guide-method summary { cursor: pointer; color: #c8a48d; }
-.watch-guide-evidence div { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 7px 0; }
-.watch-guide-evidence small { color: #aaa8b1; }
 .verdict-card .watch-guide-fit { padding-top: 14px; font-size: 13px; }
 .verdict-card .watch-guide-fit strong { color: #ffab91; }
-.verdict-card .watch-guide-scope { font-size: 11px; line-height: 1.6; color: #aaa8b1; }
 .watch-guide-method {
   margin: 16px 0 0;
   padding-top: 14px;
@@ -656,12 +648,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   line-height: 1.3;
   letter-spacing: -0.035em;
 }
-.section-index {
-  color: #7f7670;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.05em;
-}
 .cinema-page .eyebrow {
   font-size: 10px;
   color: #c08d76;
@@ -765,19 +751,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 .cinema-page .editorial-argument > p {
   font-size: 13px;
   line-height: 1.85;
-}
-.cinema-page .editorial-evidence {
-  display: block;
-  font-size: 10px;
-}
-.cinema-page .editorial-evidence summary {
-  min-height: 30px;
-  line-height: 30px;
-}
-.cinema-page .editorial-evidence summary > svg {
-  display: inline;
-  vertical-align: middle;
-  margin-inline-start: 5px;
 }
 .verdict-reasons {
   display: grid;
@@ -938,10 +911,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   line-height: 1.8;
   margin-top: 15px;
 }
-.chart-limitation {
-  padding-top: 13px;
-  border-top: 1px solid #ffffff0c;
-}
 .chart-data {
   font-size: 10px;
   color: #bf927a;
@@ -1042,11 +1011,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   border-color: #ffffff12;
   font-size: 11px;
   border-radius: 5px;
-}
-.review-filter-scope {
-  font-size: 9px;
-  margin-block: 12px 24px;
-  color: #897f77;
 }
 .cinema-page .reviews-grid {
   display: block;
@@ -1231,19 +1195,6 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   padding-block: 45px;
   margin-block: 60px;
 }
-.personal-reading-intro h2 {
-  font-size: clamp(25px, 3vw, 36px);
-  line-height: 1.35;
-  letter-spacing: -0.035em;
-  max-width: 330px;
-  margin-top: 20px;
-}
-.personal-reading-intro p {
-  font-size: 12px;
-  line-height: 1.9;
-  color: #a4978d;
-  max-width: 330px;
-}
 .cinema-page .affinity-panel {
   margin: 0;
   border: 0;
@@ -1425,7 +1376,6 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
   }
   .cinema-page .hero-signals,
   .cinema-page .detail-story > .verdict-card,
-  .cinema-page .detail-story > .hero-airing,
   .cinema-page .detail-story > .anime-introduction,
   .hero-source-row,
   .hero-alternatives {
@@ -1581,14 +1531,6 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
     gap: 24px;
     padding-block: 30px;
     margin-block: 40px;
-  }
-  .personal-reading-intro h2 {
-    max-width: none;
-    font-size: 28px;
-    margin-block: 12px;
-  }
-  .personal-reading-intro p {
-    max-width: none;
   }
   .similar-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

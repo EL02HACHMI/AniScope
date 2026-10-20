@@ -63,7 +63,7 @@ test("source recommendation categories render without AI and keep their provenan
     });
   });
   await page.goto("/anime/tenrai:16498");
-  await expect(page.locator(".score-panel")).toContainText(
+  await expect(page.locator(".hero-scores")).toContainText(
     "MyAnimeList via Tenrai",
   );
   await expect(

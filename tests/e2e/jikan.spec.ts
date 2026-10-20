@@ -70,7 +70,7 @@ test("Jikan fixture travels from search to detail with explicit MAL provenance a
     .getByRole("link", { name: /TEST FIXTURE — Attack on Titan/ })
     .click();
   await expect(page).toHaveURL(/anime\/test-fixture-attack-on-titan-16498/);
-  await expect(page.locator(".score-panel")).toContainText(
+  await expect(page.locator(".hero-scores")).toContainText(
     "MyAnimeList via Jikan",
   );
   await expect(

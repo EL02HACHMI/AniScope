@@ -1,8 +1,8 @@
 # Fonds de l’accueil
 
-Trois illustrations originales créées avec l’outil intégré imagegen, puis encodées en WebP sans recadrage. Elles sont servies localement, sans requête vers une banque d’images.
+Trois illustrations originales créées avec l’outil intégré imagegen, puis encodées en WebP sans recadrage. Les originaux sont archivés dans `design/` et les dérivés responsive consommés par l’interface sont dans `src/assets/` (générés par `scripts/optimize-assets.py`). Elles sont servies localement, sans requête vers une banque d’images.
 
-| Fichier dans `public/assets/` | Direction du prompt de création |
+| Fichier dans `design/` | Direction du prompt de création |
 | --- | --- |
 | `home-adventure.webp` | Illustration anime cinématographique 16:9, voyageur à écharpe rouge sur une crête, soleil orange, montagnes et braises ; centre sombre et dégagé pour la recherche. |
 | `home-night-city.webp` | Illustration anime cinématographique 16:9, ville japonaise futuriste nocturne sous la pluie, aventurière en veste rouge sur un toit, indigo et accents orange ; centre calme et sombre. |

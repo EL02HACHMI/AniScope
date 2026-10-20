@@ -8,5 +8,9 @@ test-results/
 playwright-report/
 .local/
 
+# Mirrors installed by the agent-skills CLI; canonical copy lives in .agents/
+.claude/
+.posit/
+
 # Isolated browser runner artifacts
 test-results-*/

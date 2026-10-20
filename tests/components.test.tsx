@@ -73,13 +73,3 @@ it("keeps Premium gated content hidden until the visitor asks, then links to /pr
   );
   HTMLDialogElement.prototype.showModal = originalShowModal;
 });
-it("routes the locked banner to the subscription page instead of a dead button", async () => {
-  const { PremiumLock } = await import("../src/PremiumLock");
-  render(
-    <MemoryRouter>
-      <PremiumLock />
-    </MemoryRouter>,
-  );
-  const link = screen.getByRole("link", { name: /See Premium/ });
-  expect(link).toHaveAttribute("href", "/premium");
-});

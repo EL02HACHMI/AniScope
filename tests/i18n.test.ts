@@ -42,7 +42,6 @@ it("provides a complete English catalogue for every static UI translation", () =
     "src/LanguageSelector.tsx",
     "src/AffinityPanel.tsx",
     "src/AnimeIntroduction.tsx",
-    "src/ReviewActivityChart.tsx",
     ...readdirSync("src/detail")
       .filter((name) => /\.tsx?$/.test(name))
       .map((name) => "src/detail/" + name),

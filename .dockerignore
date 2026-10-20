@@ -8,3 +8,8 @@ dist
 test-results
 playwright-report
 *.log
+design
+.agents
+.claude
+.posit
+skills-lock.json
