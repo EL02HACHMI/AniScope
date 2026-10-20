@@ -123,11 +123,16 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
     expect(billing.stripeConfigured()).toBe(false);
     env.STRIPE_PREMIUM_PRICE_ID = "";
     env.STRIPE_WEBHOOK_SECRET = "";
-    await billing.createDonationSession({ amount: "5" });
+    await billing.createDonationSession({ amount: "5" }, "browser-token-test");
     const params = mocked.checkout.sessions.create.mock.calls[0][0];
     expect(params.mode).toBe("payment");
     expect(params.line_items).toEqual([{ price: "price_don_5", quantity: 1 }]);
-    expect(params.success_url).toBe("https://aniworth.example/support?stripe=success");
+    expect(params.metadata).toEqual({
+      kind: "donation",
+      amount: "5",
+      accessHash: createHash("sha256").update("browser-token-test").digest("hex"),
+    });
+    expect(params.success_url).toBe("https://aniworth.example/support?stripe=success&session_id={CHECKOUT_SESSION_ID}");
   });
 
   it("creates a customer once and binds checkout and subscription metadata to the logged-in account", async () => {
@@ -211,8 +216,8 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
   });
 
   it("rejects malformed donation amounts before calling Stripe", async () => {
-    await expect(billing.createDonationSession({ amount: "999" })).rejects.toThrow();
-    await expect(billing.createDonationSession({})).rejects.toThrow();
+    await expect(billing.createDonationSession({ amount: "999" }, "browser-token-test")).rejects.toThrow();
+    await expect(billing.createDonationSession({}, "browser-token-test")).rejects.toThrow();
     expect(mocked.checkout.sessions.create).not.toHaveBeenCalled();
   });
 

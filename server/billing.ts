@@ -54,8 +54,12 @@ function returnUrl(
   kind: "donation" | "subscription",
   status: "success" | "cancel",
 ) {
-  const url = new URL("/abonnement", env.PUBLIC_URL);
-  url.searchParams.set("kind", kind);
+  // Stripe must send people back to a route the app actually serves:
+  // /support for one-off contributions, /premium for subscriptions.
+  const url = new URL(
+    kind === "donation" ? "/support" : "/premium",
+    env.PUBLIC_URL,
+  );
   url.searchParams.set("stripe", status);
   return url.toString();
 }
@@ -387,7 +391,7 @@ export async function premiumPortal(user: BillingUser) {
   // Canceled subscribers must still be able to manage invoices and payment details.
   return requireStripe().billingPortal.sessions.create({
     customer: current.stripeCustomerId,
-    return_url: new URL("/abonnement", env.PUBLIC_URL).toString(),
+    return_url: new URL("/premium", env.PUBLIC_URL).toString(),
   });
 }
 
