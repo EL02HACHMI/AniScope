@@ -1770,8 +1770,8 @@ html[dir="rtl"] .home-scene-controls {
 }
 .brand .brand-mark {
   display: block;
-  width: 36px;
-  height: 36px;
+  width: 52px;
+  height: 52px;
   flex: 0 0 auto;
   object-fit: contain;
 }
@@ -1779,8 +1779,8 @@ html[dir="rtl"] .home-scene-controls {
   width: 175px;
 }
 .footer-top .brand .brand-mark {
-  width: 40px;
-  height: 40px;
+  width: 56px;
+  height: 56px;
 }
 @media (max-width: 760px) {
   .brand {
@@ -1790,14 +1790,14 @@ html[dir="rtl"] .home-scene-controls {
     width: 132px;
   }
   .brand .brand-mark {
-    width: 32px;
-    height: 32px;
+    width: 46px;
+    height: 46px;
   }
 }
 @media (max-width: 360px) {
   .header-inner { gap: 8px; }
   .brand .brand-logo { width: 112px; }
-  .brand .brand-mark { width: 28px; height: 28px; }
+  .brand .brand-mark { width: 40px; height: 40px; }
   .header-actions { gap: 8px; }
 }
 
