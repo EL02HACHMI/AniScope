@@ -279,7 +279,10 @@ export async function requestAI(
     ];
     const base = env.AI_BASE_URL.replace(/\/$/, "");
     const ollama = env.AI_PROVIDER === "ollama";
-    if (!ollama && base === "https://api.openai.com/v1")
+    const agentRouter =
+      env.AI_CLIENT === "agentrouter" ||
+      /(^|\.)agentrouter\./i.test(new URL(base).hostname);
+    if (!ollama && (base === "https://api.openai.com/v1" || agentRouter))
       return await openAIJSON(system, data, env.AI_MODEL, maxTokens ?? 5000);
     const response = await fetch(
       base + (ollama ? "/api/chat" : "/chat/completions"),

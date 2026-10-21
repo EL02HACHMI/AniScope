@@ -60,6 +60,8 @@ export const env = z
     AI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
     AI_API_KEY: z.string().default(""),
     AI_MODEL: z.string().default(""),
+    // AgentRouter requires its Responses API and client-identifying headers.
+    AI_CLIENT: z.enum(["generic", "agentrouter"]).default("generic"),
     // Optional AI ranking for the "By memory" and "Your next story" tools.
     // Leaving the base URL empty keeps the local/keyword search path.
     MEMORY_AI_BASE_URL: z.union([z.literal(""), z.string().url()]).default(""),

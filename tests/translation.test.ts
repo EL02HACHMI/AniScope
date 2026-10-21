@@ -20,6 +20,8 @@ it("never labels an untranslated original as Arabic", async () => {
 });
 it("translates only real IDs, hides the key, deduplicates and caches the paid request", async () => {
   env.TRANSLATION_ENABLED = true;
+  env.AI_BASE_URL = "https://api.openai.com/v1";
+  env.AI_CLIENT = "generic";
   env.AI_API_KEY = "TEST_FIXTURE_CREDENTIAL";
   const fetch = vi.fn().mockResolvedValue(
     new Response(
@@ -64,6 +66,8 @@ it("translates only real IDs, hides the key, deduplicates and caches the paid re
 });
 it("rejects hallucinated review IDs instead of publishing a translation", async () => {
   env.TRANSLATION_ENABLED = true;
+  env.AI_BASE_URL = "https://api.openai.com/v1";
+  env.AI_CLIENT = "generic";
   env.AI_API_KEY = "TEST_FIXTURE_CREDENTIAL";
   vi.stubGlobal(
     "fetch",

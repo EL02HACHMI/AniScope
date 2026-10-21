@@ -29,7 +29,9 @@ TRANSLATION_MODEL=gpt-6-luna
 TRANSLATION_DAILY_LIMIT=20
 ```
 
-Redémarrer le serveur après une modification du `.env`. Le mode local calcule l’affinité sans API IA externe. Les traductions utilisent OpenAI ; `AI_PROVIDER=openai-compatible` active également les explications génératives avec l’API Responses. Les modèles doivent être disponibles et le budget API alimenté sur le compte de l’exploitant.
+Redémarrer le serveur après une modification du `.env`. Le mode local calcule l’affinité sans API IA externe. Les traductions utilisent l’API Responses du fournisseur configuré par `AI_BASE_URL`. `AI_PROVIDER=openai-compatible` active également les explications génératives ; OpenAI et AgentRouter passent par `/responses`, les autres fournisseurs compatibles par `/chat/completions`. Les modèles doivent être disponibles et le budget API alimenté sur le compte de l’exploitant.
+
+Pour AgentRouter, définir `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=https://agentrouter.org/v1`, `AI_CLIENT=agentrouter`, `AI_MODEL=gpt-6.1-sol` et `TRANSLATION_MODEL=gpt-6.1-sol`. Le serveur utilise alors `/responses` avec les en-têtes client requis par AgentRouter.
 
 Les vrais synopsis et extraits d’avis sont traduits dans la langue choisie, avec un badge et accès à l’original. Les identifiants et les liens restent ceux de la source ; les notes ne sont pas modifiées. Une traduction ne devient pas un avis rédigé par un auteur arabophone. Sans clé, en cas de panne ou de quota, l’original reste affiché avec un état explicite. Les résultats validés sont mis en cache sept jours ; `npm run retention` purge les fichiers expirés.
 

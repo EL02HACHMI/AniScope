@@ -62,16 +62,20 @@ services:
         value: openai-compatible
       - key: AI_PUBLIC_VERDICTS
         value: "true"
+      - key: AI_BASE_URL
+        value: https://agentrouter.org/v1
+      - key: AI_CLIENT
+        value: agentrouter
       - key: AI_MODEL
-        value: gpt-6-luna
+        value: gpt-6.1-sol
       - key: TRANSLATION_MODEL
-        value: gpt-6-luna
+        value: gpt-6.1-sol
       - key: TRANSLATION_DAILY_LIMIT
         value: "20"
       - key: AI_API_KEY
         sync: false
-      # AgentRouter powers the "By memory" and "Your next story" tools.
-      # Set MEMORY_AI_API_KEY manually to the rotated AgentRouter key.
+      # AgentRouter powers verdicts, translations, "By memory" and "Your next story".
+      # Set AI_API_KEY and MEMORY_AI_API_KEY manually to the rotated AgentRouter key.
       - key: MEMORY_AI_BASE_URL
         value: https://agentrouter.org/v1
       - key: MEMORY_AI_API_KEY
