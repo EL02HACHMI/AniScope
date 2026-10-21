@@ -1,12 +1,32 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useAPI, type Config } from "../api";
 import { Empty } from "../components";
+import {
+  amazonSearchUrl,
+  crunchyrollSearchUrl,
+  type AffiliateConfig,
+} from "../shared/affiliate";
 import { guideBySlug } from "../shared/guides";
+
+function initialAffiliate(): AffiliateConfig | undefined {
+  try {
+    const serialized = document.getElementById("aniworth-affiliate")?.textContent;
+    if (!serialized) return undefined;
+    return JSON.parse(serialized) as AffiliateConfig;
+  } catch {
+    return undefined;
+  }
+}
 
 export default function GuidePage() {
   const { slug = "" } = useParams();
   const guide = guideBySlug(slug);
+  const config = useAPI<Config>("/config");
+  const [serverAffiliate] = useState(initialAffiliate);
+  const affiliate = config.data?.affiliate ?? serverAffiliate;
+  const amazonAffiliate = Boolean(affiliate?.amazonTag);
 
   useEffect(() => {
     document.title = guide ? `${guide.title} — AniWorth` : "Guide not found — AniWorth";
@@ -44,6 +64,12 @@ export default function GuidePage() {
         <p className="lead">{guide.intro}</p>
         <p className="guide-meta">Updated {guide.updated}</p>
       </header>
+      {amazonAffiliate && (
+        <p className="guide-disclosure">
+          Some links are affiliate links. AniWorth may earn a commission on
+          qualifying purchases at no extra cost to you.
+        </p>
+      )}
       {guide.sections.map((section) => (
         <section className="guide-section" key={section.heading}>
           <h2>{section.heading}</h2>
@@ -52,14 +78,46 @@ export default function GuidePage() {
           ))}
           {section.picks && (
             <ol className="guide-picks">
-              {section.picks.map((pick) => (
-                <li className="guide-pick" key={pick.title}>
-                  <h3>
-                    <Link to={pick.href}>{pick.title}</Link>
-                  </h3>
-                  <p>{pick.reason}</p>
-                </li>
-              ))}
+              {section.picks.map((pick) => {
+                const amazonHref = amazonSearchUrl(pick.title, affiliate);
+                const crunchyrollHref = crunchyrollSearchUrl(pick.title);
+                return (
+                  <li className="guide-pick" key={pick.title}>
+                    <h3>
+                      <Link to={pick.href}>{pick.title}</Link>
+                    </h3>
+                    <p>{pick.reason}</p>
+                    <div className="guide-pick-actions">
+                      {affiliate && (
+                        <a
+                          className="guide-pick-action guide-pick-buy"
+                          href={amazonHref}
+                          target="_blank"
+                          rel={
+                            amazonAffiliate
+                              ? "sponsored nofollow noopener noreferrer"
+                              : "noopener noreferrer"
+                          }
+                        >
+                          {amazonAffiliate
+                            ? "Buy on Amazon"
+                            : "Search on Amazon"}
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )}
+                      <a
+                        className="guide-pick-action"
+                        href={crunchyrollHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Search Crunchyroll
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           )}
         </section>
@@ -67,7 +125,7 @@ export default function GuidePage() {
       <aside className="guide-callout">
         <p>
           Open any anime page to see its sourced verdict, audience context and
-          legal watch or purchase links.
+          legal watch or purchase links. AniWorth does not host or stream anime.
         </p>
         <Link className="button secondary" to="/discover">
           Explore the catalogue

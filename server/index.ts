@@ -134,6 +134,10 @@ if (existsSync(root)) {
             ),
           );
       const ogType = path === "/guides" ? "website" : "article";
+      const affiliateBootstrap =
+        "affiliate" in guide
+          ? `<script type="application/json" id="aniworth-affiliate">${JSON.stringify(guide.affiliate).replace(/</g, "\\u003c")}</script>`
+          : "";
       html = html
         .replace(
           '<html lang="fr">',
@@ -149,7 +153,7 @@ if (existsSync(root)) {
         )
         .replace(
           '<div id="root"></div>',
-          `<div id="root">${guide.html}</div>`,
+          `<div id="root">${guide.html}</div>${affiliateBootstrap}`,
         )
         .replace(
           "</head>",

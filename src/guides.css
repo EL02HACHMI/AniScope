@@ -76,6 +76,13 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
+.guide-disclosure {
+  max-width: 760px;
+  margin: 16px 0 0;
+  color: #8f8a86;
+  font-size: 12px;
+  line-height: 1.6;
+}
 .guide-section {
   max-width: 760px;
   margin-top: 38px;
@@ -140,6 +147,32 @@
   color: #aaa8b1;
   font-size: 13px;
 }
+.guide-pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.guide-pick-action {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 7px 11px;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+  color: #c8c4bd;
+  font-size: 12px;
+  text-decoration: none;
+}
+.guide-pick-action:hover {
+  border-color: #ff704866;
+  color: #ffaf94;
+}
+.guide-pick-buy {
+  border-color: #ff704866;
+  background: #ff70480d;
+  color: #ffaf94;
+}
 .guide-callout {
   display: flex;
   flex-wrap: wrap;
@@ -191,7 +224,8 @@
   }
   .guide-card p,
   .guide-pick p,
-  .guide-meta {
+  .guide-meta,
+  .guide-disclosure {
     color: #5d6472;
   }
   .guide-pick h3 a {
@@ -206,9 +240,19 @@
     color: #b73b11;
   }
   .guide-related a,
-  .guide-back {
+  .guide-back,
+  .guide-pick-action {
     color: #3c414c;
     border-color: #d8dce5;
+  }
+  .guide-pick-action:hover {
+    color: #b73b11;
+    border-color: #f0b6a5;
+  }
+  .guide-pick-buy {
+    color: #b73b11;
+    border-color: #f0b6a5;
+    background: #fff4ef;
   }
 }
 @media (max-width: 640px) {
