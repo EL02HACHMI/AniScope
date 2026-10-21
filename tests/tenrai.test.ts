@@ -14,7 +14,16 @@ it("returns attributed excerpts and source recommendation categories without pre
     date: "2026-01-01T00:00:00+00:00",
     review: "TEST FIXTURE — " + "A long opinion. ".repeat(100),
     score: 8,
-    user: { username: "TEST FIXTURE" },
+    user: {
+      username: "TEST FIXTURE",
+      url: "https://myanimelist.net/profile/TEST_FIXTURE",
+      images: {
+        jpg: {
+          image_url:
+            "https://cdn.myanimelist.net/images/userimages/test-fixture.jpg",
+        },
+      },
+    },
     is_spoiler: false,
   };
   const records = [
@@ -50,8 +59,18 @@ it("returns attributed excerpts and source recommendation categories without pre
         r.text!.length <= 801,
     ),
   ).toBe(true);
+  expect(result.items[0]).toMatchObject({
+    author: "TEST FIXTURE",
+    authorUrl: "https://myanimelist.net/profile/TEST_FIXTURE",
+    authorAvatar:
+      "https://cdn.myanimelist.net/images/userimages/test-fixture.jpg",
+  });
   const request = new URL(mock.mock.calls[0][0] as string);
   expect(request.origin).toBe("https://api.tenrai.org");
   expect(request.searchParams.get("spoilers")).toBe("false");
+  expect(request.searchParams.get("sort")).toBe("newest");
   expect(result.hasNextPage).toBe(true);
+  await tenrai.reviews(991234, 2, "highest");
+  const popular = new URL(mock.mock.calls[1][0] as string);
+  expect(popular.searchParams.get("sort")).toBe("most_helpful");
 });

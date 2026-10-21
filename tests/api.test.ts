@@ -74,6 +74,28 @@ describe("public API and graceful configuration", () => {
     expect(r.json().availability).toBe("not_configured");
     expect(r.json().warnings.length).toBeGreaterThan(0);
   });
+  it("accepts bounded outbound click events and rejects unsafe payloads", async () => {
+    const accepted = await app.inject({
+      method: "POST",
+      url: "/api/v1/events/outbound",
+      payload: {
+        provider: "amazon",
+        animeId: "tenrai:269",
+        language: "en",
+        placement: "detail-watch",
+      },
+      headers: { origin: "http://localhost:5173" },
+    });
+    expect(accepted.statusCode).toBe(200);
+    expect(accepted.json()).toEqual({ ok: true });
+    const rejected = await app.inject({
+      method: "POST",
+      url: "/api/v1/events/outbound",
+      payload: { provider: "netflix", animeId: "tenrai:269" },
+      headers: { origin: "http://localhost:5173" },
+    });
+    expect(rejected.statusCode).toBe(400);
+  });
   it("rejects malformed input and unsafe origins", async () => {
     expect((await app.inject("/api/v1/search?page=0")).statusCode).toBe(400);
     expect((await app.inject("/api/v1/anime/bad")).statusCode).toBe(404);
@@ -167,6 +189,52 @@ describe("public API and graceful configuration", () => {
       );
     } finally {
       mocks.forEach((m) => m.mockRestore());
+    }
+  });
+  it("returns newest reviews first and respects explicit rating sorts", async () => {
+    const p = providers[0];
+    const older = {
+      ...review,
+      id: "anilist:older",
+      externalId: "older",
+      publishedAt: "2025-01-01T00:00:00Z",
+      rating: 9,
+      scale: 10,
+    };
+    const newer = {
+      ...review,
+      id: "anilist:newer",
+      externalId: "newer",
+      publishedAt: "2026-01-01T00:00:00Z",
+      rating: 5,
+      scale: 10,
+    };
+    const detail = vi.spyOn(p, "detail").mockResolvedValue(anime);
+    const reviews = vi
+      .spyOn(p, "reviews")
+      .mockResolvedValue({ items: [older, newer], hasNextPage: false });
+    try {
+      const recent = await app.inject(
+        "/api/v1/anime/anilist:1/reviews?sort=recent",
+      );
+      expect(recent.statusCode).toBe(200);
+      expect(recent.json().items.map((r: { id: string }) => r.id)).toEqual([
+        "anilist:newer",
+        "anilist:older",
+      ]);
+      expect(reviews).toHaveBeenCalledWith(1, 1, "recent");
+
+      const highest = await app.inject(
+        "/api/v1/anime/anilist:1/reviews?sort=highest",
+      );
+      expect(highest.json().items.map((r: { id: string }) => r.id)).toEqual([
+        "anilist:older",
+        "anilist:newer",
+      ]);
+      expect(reviews).toHaveBeenCalledWith(1, 1, "highest");
+    } finally {
+      detail.mockRestore();
+      reviews.mockRestore();
     }
   });
   it("validates affinity requests and reports disabled AI without fabricated scores", async () => {

@@ -42,7 +42,7 @@ it("joins verified IDs, preserves independent platforms and deduplicates MAL mir
   expect(partial.items).toHaveLength(1);
   expect(partial.hasNextPage).toBe(true);
   expect(partial.warnings.join(" ")).toContain("anilist: fixture outage");
-  expect(jikan.reviews).toHaveBeenCalledWith(5114, 2);
+  expect(jikan.reviews).toHaveBeenCalledWith(5114, 2, "recent");
   vi.mocked(anilist.reviews).mockResolvedValue({
     items: [
       { ...review, id: "anilist:10", provider: "anilist", externalId: "10" },

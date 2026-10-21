@@ -164,7 +164,16 @@ it("does not fetch written reviews before permission and deduplicates permitted 
     review:
       "TEST FIXTURE — An explicitly authorised test review, not a real user opinion.",
     score: 8,
-    user: { username: "TEST FIXTURE" },
+    user: {
+      username: "TEST FIXTURE",
+      url: "https://myanimelist.net/profile/TEST_FIXTURE",
+      images: {
+        jpg: {
+          image_url:
+            "https://cdn.myanimelist.net/images/userimages/test-fixture.jpg",
+        },
+      },
+    },
     is_spoiler: false,
   };
   const mock = mockAPI(() => ({
@@ -185,6 +194,10 @@ it("does not fetch written reviews before permission and deduplicates permitted 
     animeId: "jikan:998",
     sentiment: "unclassified",
     publishedAt: sample.date,
+    author: "TEST FIXTURE",
+    authorUrl: "https://myanimelist.net/profile/TEST_FIXTURE",
+    authorAvatar:
+      "https://cdn.myanimelist.net/images/userimages/test-fixture.jpg",
   });
   expect(result.items[0].collectedAt).toBeTruthy();
 });

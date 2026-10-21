@@ -7,7 +7,6 @@ import { tr } from "./i18n";
 import { animeHref } from "./shared/slug";
 import type { Anime } from "./shared/types";
 import type { RoulettePreferences } from "./shared/roulette";
-import { openFunTool } from "./FloatingTools";
 import "./roulette.css";
 
 const defaultPreferences: RoulettePreferences = {
@@ -63,36 +62,6 @@ function sector(index: number, count: number) {
   const a = point(start, 191),
     b = point(end, 191);
   return `M200,200 L${a[0]},${a[1]} A191,191 0 ${360 / count > 180 ? 1 : 0} 1 ${b[0]},${b[1]} Z`;
-}
-
-function RouletteTeaser() {
-  return (
-    <section
-      className="roulette-teaser container"
-      aria-labelledby="roulette-teaser-title"
-    >
-      <div className="roulette-teaser-art" aria-hidden="true">
-        <div className="roulette-orbit">
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="roulette-teaser-core">
-          A<span>W</span>
-        </div>
-      </div>
-      <div className="roulette-teaser-copy">
-        <div className="eyebrow">{tr("THE NEXT EPISODE IS FATE")}</div>
-        <h2 id="roulette-teaser-title">{tr("Great taste. One wild card.")}</h2>
-        <p>{tr("Tell us your taste. Let the wheel pick your next anime.")}</p>
-      </div>
-      <button className="roulette-launch" onClick={() => openFunTool("fate")}>
-        {tr("Find my next anime")}
-        <ArrowRight size={18} />
-      </button>
-    </section>
-  );
 }
 
 function RouletteDialog() {
@@ -686,6 +655,6 @@ function RouletteDialog() {
   );
 }
 
-export function AnimeRoulette({ teaser = false }: { teaser?: boolean }) {
-  return teaser ? <RouletteTeaser /> : <RouletteDialog />;
+export function AnimeRoulette() {
+  return <RouletteDialog />;
 }

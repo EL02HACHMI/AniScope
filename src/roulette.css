@@ -1,92 +1,3 @@
-.roulette-teaser {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  margin-top: 40px;
-  margin-bottom: 30px;
-  padding: 30px 36px;
-  border: 1px solid #ffab9133;
-  border-radius: 18px;
-  background:
-    radial-gradient(ellipse at 3% 50%, #ff70481d, transparent 55%), #14131b;
-  position: relative;
-  overflow: hidden;
-}
-.roulette-teaser-art {
-  width: 82px;
-  height: 82px;
-  flex: none;
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.roulette-orbit {
-  position: absolute;
-  inset: 0;
-  border: 1px solid #ffab9166;
-  border-radius: 50%;
-  transform: rotate(-25deg);
-}
-.roulette-orbit::before {
-  content: "";
-  position: absolute;
-  inset: 9px;
-  border: 1px solid #ffffff1a;
-  border-radius: 50%;
-}
-.roulette-orbit span {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #ffab91;
-}
-.roulette-orbit span:nth-child(1) {
-  left: 50%;
-  top: -3px;
-}
-.roulette-orbit span:nth-child(2) {
-  left: 50%;
-  bottom: -3px;
-}
-.roulette-orbit span:nth-child(3) {
-  top: 50%;
-  left: -3px;
-}
-.roulette-orbit span:nth-child(4) {
-  top: 50%;
-  right: -3px;
-}
-.roulette-teaser-core {
-  font-size: 24px;
-  letter-spacing: -4px;
-  font-weight: 800;
-  color: #fff4e7;
-  padding-inline-end: 4px;
-}
-.roulette-teaser-core span {
-  color: #ff7048;
-}
-.roulette-teaser-copy {
-  flex: 1;
-}
-.roulette-teaser-copy .eyebrow {
-  color: #ffab91;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-}
-.roulette-teaser-copy h2 {
-  font-size: clamp(22px, 2.7vw, 32px);
-  margin: 7px 0;
-  color: #fff4e7;
-  letter-spacing: -0.04em;
-}
-.roulette-teaser-copy p {
-  font-size: 13px;
-  color: #b7adba;
-  margin: 0;
-}
-.roulette-launch,
 .roulette-primary {
   display: inline-flex;
   align-items: center;
@@ -105,7 +16,6 @@
     transform 0.2s;
   text-decoration: none;
 }
-.roulette-launch:hover,
 .roulette-primary:hover {
   background: #ff946c;
   transform: translateY(-1px);
@@ -599,8 +509,7 @@
   margin-top: 10px;
 }
 .roulette-dialog button:focus-visible,
-.roulette-dialog a:focus-visible,
-.roulette-launch:focus-visible {
+.roulette-dialog a:focus-visible {
   outline: 2px solid #ffd3a7;
   outline-offset: 4px;
 }
@@ -615,16 +524,6 @@
   }
 }
 @media (max-width: 800px) {
-  .roulette-teaser {
-    margin-inline: 20px;
-    width: calc(100% - 40px);
-    gap: 20px;
-    padding: 25px;
-  }
-  .roulette-teaser-art {
-    width: 60px;
-    height: 60px;
-  }
   .roulette-shell {
     grid-template-columns: 1fr;
     min-height: 0;
@@ -661,42 +560,11 @@
   .roulette-brand {
     font-size: 11px;
   }
-  .roulette-teaser-copy h2 {
-    font-size: 25px;
-  }
-  .roulette-teaser .roulette-launch {
-    flex: none;
-    font-size: 11px;
-    padding: 13px;
-  }
   .roulette-progress {
     margin-bottom: 18px;
   }
 }
 @media (max-width: 570px) {
-  .roulette-teaser {
-    flex-wrap: wrap;
-    padding: 22px;
-    gap: 16px;
-  }
-  .roulette-teaser-art {
-    width: 52px;
-    height: 52px;
-  }
-  .roulette-teaser-copy {
-    flex-basis: calc(100% - 75px);
-  }
-  .roulette-teaser-copy h2 {
-    font-size: 23px;
-  }
-  .roulette-teaser-copy p {
-    font-size: 11px;
-    line-height: 1.6;
-  }
-  .roulette-launch {
-    width: 100%;
-    margin-top: 5px;
-  }
   .roulette-dialog,
   .roulette-dialog[open] {
     width: calc(100vw - 20px);
@@ -742,7 +610,6 @@
   .roulette-disk {
     transition-duration: 180ms;
   }
-  .roulette-launch,
   .roulette-primary {
     transition: none;
   }

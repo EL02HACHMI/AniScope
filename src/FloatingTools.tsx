@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Brain, Dices, Sparkles, X } from "lucide-react";
-import { api, ApiError } from "./api";
+import { api, ApiError, useAPI, type Config } from "./api";
 import { tr, useLocale } from "./i18n";
 import { animeHref } from "./shared/slug";
 import type { MemorySearchResponse } from "./shared/memory-search";
@@ -86,10 +86,12 @@ function ToolForm({
 }) {
   const language = useLocale();
   const copy = formCopy[tool];
+  const config = useAPI<Config>("/config");
   const [description, setDescription] = useState("");
   const [result, setResult] = useState<MemorySearchResponse | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [refining, setRefining] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const ready = description.trim().length >= 10;
   useEffect(() => () => controller.current?.abort(), []);
@@ -100,16 +102,39 @@ function ToolForm({
     const request = new AbortController();
     controller.current = request;
     setPending(true);
+    setRefining(false);
     setError("");
     setResult(null);
+    const body = JSON.stringify({
+      description: description.trim(),
+      language,
+      mode: tool,
+    });
     try {
-      setResult(
-        await api<MemorySearchResponse>("/memory-search", {
+      const local = await api<MemorySearchResponse>("/memory-search", {
+        method: "POST",
+        body,
+        signal: request.signal,
+      });
+      if (request.signal.aborted) return;
+      setResult(local);
+      setPending(false);
+      if (config.data?.memoryAiEnabled === false) return;
+      setRefining(true);
+      try {
+        const refined = await api<MemorySearchResponse>("/memory-search/refine", {
           method: "POST",
-          body: JSON.stringify({ description: description.trim(), language }),
+          body,
           signal: request.signal,
-        }),
-      );
+        });
+        if (request.signal.aborted) return;
+        if (refined.method === "ai-assisted" && refined.items.length)
+          setResult(refined);
+      } catch {
+        // Refinement is optional: keep the local matches already displayed.
+      } finally {
+        if (controller.current === request) setRefining(false);
+      }
     } catch (cause) {
       if (request.signal.aborted) return;
       setError(
@@ -191,6 +216,12 @@ function ToolForm({
           )}
         </div>
       )}
+      {refining && (
+        <div className="fun-waiting" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <p>{tr("Refining with AI…")}</p>
+        </div>
+      )}
       <p className="fun-note">{tr(copy.note)}</p>
     </>
   );
@@ -207,16 +238,6 @@ export function FloatingTools() {
     }
     setActive(key);
   }
-
-  // The home teasers can open the same tools as the floating orbs.
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const key = (event as CustomEvent<ToolKey>).detail;
-      if (key) launch(key);
-    };
-    window.addEventListener("aniworth:tool", handler);
-    return () => window.removeEventListener("aniworth:tool", handler);
-  }, []);
 
   useEffect(() => {
     if (!active) return;
@@ -316,9 +337,4 @@ export function FloatingTools() {
       )}
     </>
   );
-}
-
-/** Opens a fun tool from anywhere on the site (home teasers, footer, etc.). */
-export function openFunTool(key: ToolKey) {
-  window.dispatchEvent(new CustomEvent<ToolKey>("aniworth:tool", { detail: key }));
 }

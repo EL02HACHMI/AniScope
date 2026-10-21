@@ -216,6 +216,7 @@
   "Les plus récents": "Most recent",
   "Les moins bien notés": "Lowest rated",
   "Auteur non fourni": "Author not provided",
+  "Voir le profil MyAnimeList de {0}": "View {0}'s MyAnimeList profile",
   "Communauté AniWorth": "AniWorth community",
   "Sans note": "No rating",
   "Visionnage déclaré :": "Self-reported viewing status:",
@@ -839,6 +840,7 @@
   "The search is unavailable right now. Try again in a moment.": "The search is unavailable right now. Try again in a moment.",
   "Your description": "Your description",
   "Looking…": "Looking…",
+  "Refining with AI…": "Refining with AI…",
   "10 characters minimum": "10 characters minimum",
   "No match yet. Add one more clue and try again.": "No match yet. Add one more clue and try again.",
   "Close": "Close",
@@ -899,5 +901,16 @@
   "Already purchased Premium in this browser?": "Already purchased Premium in this browser?",
   "Connect your previous purchase to your account. We will verify it with Stripe before restoring access.": "Connect your previous purchase to your account. We will verify it with Stripe before restoring access.",
   "Sign in to restore your purchase": "Sign in to restore your purchase",
-  "View invoices, update your payment method or manage your subscription in Stripe.": "View invoices, update your payment method or manage your subscription in Stripe."
+  "View invoices, update your payment method or manage your subscription in Stripe.": "View invoices, update your payment method or manage your subscription in Stripe.",
+  "Guides": "Guides",
+  "Où regarder": "Where to watch",
+  "REGARDER OU ACHETER": "WATCH OR OWN IT",
+  "Où regarder et acheter": "Where to watch & buy",
+  "Chercher sur Crunchyroll": "Search Crunchyroll",
+  "Catalogue officiel. Disponibilité variable selon le pays.": "Official catalogue. Availability varies by country.",
+  "Acheter sur Amazon": "Buy on Amazon",
+  "Chercher sur Amazon": "Search Amazon",
+  "Blu-ray, manga et produits dérivés. Ouvre Amazon dans un nouvel onglet.": "Blu-rays, manga and merchandise. Opens Amazon in a new tab.",
+  "Certains liens sont des liens affiliés. AniWorth peut percevoir une commission sur les achats éligibles, sans surcoût pour vous.": "Some links are affiliate links. AniWorth may earn a commission on qualifying purchases at no extra cost to you.",
+  "AniWorth ne diffuse pas d’anime. Vérifiez la disponibilité dans votre pays.": "AniWorth does not stream anime. Check availability in your country."
 }

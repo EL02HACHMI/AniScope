@@ -1,7 +1,7 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { animeHref } from "../shared/slug";
-import { api, ApiError } from "../api";
+import { api, ApiError, useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
 import { Loading, Notice } from "../components";
 import type {
@@ -35,30 +35,61 @@ function MemoryCard({ anime }: { anime: MemorySearchResult }) {
 
 export default function MemorySearchPage() {
   const language = useLocale();
+  const config = useAPI<Config>("/config");
   const [description, setDescription] = useState("");
   const [result, setResult] = useState<MemorySearchResponse>();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [refining, setRefining] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    controller.current?.abort();
+    const request = new AbortController();
+    controller.current = request;
     setError("");
     setResult(undefined);
     setPending(true);
+    setRefining(false);
+    const body = JSON.stringify({ description, language, mode: "memory" });
     try {
-      setResult(
-        await api<MemorySearchResponse>("/memory-search", {
-          method: "POST",
-          body: JSON.stringify({ description, language }),
-        }),
-      );
+      const local = await api<MemorySearchResponse>("/memory-search", {
+        method: "POST",
+        body,
+        signal: request.signal,
+      });
+      if (request.signal.aborted) return;
+      setResult(local);
+      setPending(false);
+      if (config.data?.memoryAiEnabled === false) return;
+      setRefining(true);
+      try {
+        const refined = await api<MemorySearchResponse>(
+          "/memory-search/refine",
+          {
+            method: "POST",
+            body,
+            signal: request.signal,
+          },
+        );
+        if (request.signal.aborted) return;
+        if (refined.method === "ai-assisted" && refined.items.length)
+          setResult(refined);
+      } catch {
+        // Refinement is optional: keep the local matches already displayed.
+      } finally {
+        if (controller.current === request) setRefining(false);
+      }
     } catch (cause) {
+      if (request.signal.aborted) return;
       setError(
         cause instanceof ApiError
           ? cause.message
           : tr("La recherche est momentanément indisponible."),
       );
     } finally {
-      setPending(false);
+      if (controller.current === request) setPending(false);
     }
   };
   return (
@@ -92,6 +123,11 @@ export default function MemorySearchPage() {
         </button>
       </form>
       {pending && <Loading />}
+      {refining && (
+        <p className="small muted" role="status">
+          {tr("Refining with AI…")}
+        </p>
+      )}
       {error && <Notice error>{error}</Notice>}
       {result?.warning && <Notice>{result.warning}</Notice>}
       {result && (

@@ -15,7 +15,10 @@ import {
   seoEntries,
 } from "./seo.js";
 import { canonicalPathFor, resolveAnimeKey } from "./anime-url.js";
+import { guideIndexSEO, guidePageSEO } from "./guides.js";
+import { guides } from "../src/shared/guides.js";
 const ANIME_PAGE = /^\/anime\/([^/]+)$/;
+const GUIDE_PAGE = /^\/guides\/([^/]+)$/;
 export const app = await buildApp();
 const root = resolve("dist/client");
 const xml = (x: string) =>
@@ -37,7 +40,14 @@ app.get("/robots.txt", async (_req, reply) =>
 );
 app.get("/sitemap.xml", async (_req, reply) => {
   const entries = await seoEntries();
-  const urls = ["/", "/discover", "/about", "/sources"].flatMap(
+  const urls = [
+    "/",
+    "/discover",
+    "/guides",
+    ...guides.map((guide) => `/guides/${guide.slug}`),
+    "/about",
+    "/sources",
+  ].flatMap(
     (path) =>
       (["en"] as const).map((language) =>
         languageURL(env.PUBLIC_URL, path, language),
@@ -81,6 +91,7 @@ if (existsSync(root)) {
       requestPath === "/" ||
       [
         "/discover",
+        "/guides",
         "/about",
         "/sources",
         "/privacy",
@@ -89,7 +100,8 @@ if (existsSync(root)) {
         "/support",
         "/premium",
       ].includes(requestPath) ||
-      ANIME_PAGE.test(requestPath);
+      ANIME_PAGE.test(requestPath) ||
+      GUIDE_PAGE.test(requestPath);
     if (
       requestPath.includes(".") ||
       (!req.headers.accept?.includes("text/html") && !publicPage)
@@ -103,6 +115,51 @@ if (existsSync(root)) {
     const pageUrl = env.PUBLIC_URL + path;
     reply.header("Content-Language", language);
     const animeMatch = ANIME_PAGE.exec(path);
+    if (path === "/guides" || GUIDE_PAGE.test(path)) {
+      const slug = GUIDE_PAGE.exec(path)?.[1];
+      const guide =
+        path === "/guides"
+          ? guideIndexSEO(env.PUBLIC_URL)
+          : slug
+            ? guidePageSEO(decodeURIComponent(slug), env.PUBLIC_URL)
+            : null;
+      if (!guide)
+        return reply
+          .code(404)
+          .type("text/html")
+          .send(
+            html.replace(
+              '<div id="root"></div>',
+              '<div id="root"><main class="container page"><h1>Guide not found</h1><p><a href="/guides">Browse all guides</a></p></main></div>',
+            ),
+          );
+      const ogType = path === "/guides" ? "website" : "article";
+      html = html
+        .replace(
+          '<html lang="fr">',
+          `<html lang="${language}" dir="ltr">`,
+        )
+        .replace(
+          /<title>.*?<\/title>/,
+          `<title>${escapeHTML(guide.title)}</title>`,
+        )
+        .replace(
+          /<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/,
+          `<meta name="description" content="${escapeHTML(guide.description)}"/>`,
+        )
+        .replace(
+          '<div id="root"></div>',
+          `<div id="root">${guide.html}</div>`,
+        )
+        .replace(
+          "</head>",
+          `${guide.head}<link rel="alternate" hreflang="en" href="${xml(guide.canonical)}"/><link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/></head>`,
+        );
+      return reply
+        .header("Cache-Control", "public, max-age=60, s-maxage=300")
+        .type("text/html")
+        .send(html);
+    }
     if (animeMatch) {
       try {
         const key = await resolveAnimeKey(decodeURIComponent(animeMatch[1]!));
@@ -188,6 +245,7 @@ if (existsSync(root)) {
     const titles: Record<string, string> = {
       "/": "Anime recommendations and honest reviews — AniWorth",
       "/discover": "Discover anime by genre, story and rating — AniWorth",
+      "/guides": "Anime guides — AniWorth",
       "/about": "About AniWorth — Anime recommendations with context",
       "/sources": "Anime data sources and service status — AniWorth",
       "/privacy": "Privacy policy — AniWorth",
@@ -199,6 +257,7 @@ if (existsSync(root)) {
     const indexable = [
       "/",
       "/discover",
+      "/guides",
       "/about",
       "/sources",
     ].includes(path);
@@ -207,6 +266,8 @@ if (existsSync(root)) {
         "Find your next anime with sourced ratings, real audience reviews and clear context before you decide what to watch.",
       "/discover":
         "Search anime by title, genre, story and rating, then compare sourced audience perspectives on AniWorth.",
+      "/guides":
+        "Practical anime guides: find shows like the ones you loved, compare tones and decide what to watch next.",
       "/about":
         "AniWorth helps you decide whether an anime is worth your time using transparent sources and audience context.",
       "/sources":
@@ -230,8 +291,9 @@ if (existsSync(root)) {
       .join("");
     const known =
       path in titles ||
-      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search"].includes(path) ||
-      ANIME_PAGE.test(path);
+      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/guides"].includes(path) ||
+      ANIME_PAGE.test(path) ||
+      GUIDE_PAGE.test(path);
     if (!known) reply.code(404);
     const structuredData =
       path === "/"
@@ -259,7 +321,7 @@ if (existsSync(root)) {
   };
   // Explicit page routes receive the same compression hooks as APIs/assets.
   // A Fastify not-found handler alone does not receive onRoute compression.
-  for (const path of ["/", "/search", "/discover", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/account"])
+  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/account"])
     app.get(path, renderPage);
   app.setNotFoundHandler(renderPage);
 }

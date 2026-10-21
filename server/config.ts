@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
+import { AMAZON_DOMAIN_PATTERN } from "../src/shared/affiliate.js";
 const bool = z
   .enum(["true", "false"])
   .default("false")
@@ -59,6 +60,35 @@ export const env = z
     AI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
     AI_API_KEY: z.string().default(""),
     AI_MODEL: z.string().default(""),
+    // Optional AI ranking for the "By memory" and "Your next story" tools.
+    // Leaving the base URL empty keeps the local/keyword search path.
+    MEMORY_AI_BASE_URL: z.union([z.literal(""), z.string().url()]).default(""),
+    MEMORY_AI_API_KEY: z.string().default(""),
+    MEMORY_AI_MODEL: z.string().default(""),
+    MEMORY_AI_API_STYLE: z
+      .enum(["responses", "chat-completions"])
+      .default("responses"),
+    MEMORY_AI_CLIENT: z
+      .enum(["generic", "agentrouter"])
+      .default("generic"),
+    MEMORY_AI_DAILY_LIMIT: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1000)
+      .default(100),
+    MEMORY_AI_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(1000)
+      .max(120000)
+      .default(90000),
+    MEMORY_AI_MAX_TOKENS: z.coerce
+      .number()
+      .int()
+      .min(200)
+      .max(4000)
+      .default(3000),
     TRANSLATION_ENABLED: z
       .enum(["true", "false"])
       .default("true")
@@ -79,6 +109,14 @@ export const env = z
       .transform((x) => x === "true"),
     AI_RETENTION_DAYS: z.coerce.number().min(1).max(30).default(7),
     CONTACT_EMAIL: z.string().default(""),
+    // Optional Amazon Associates settings. An empty tag keeps normal search
+    // links and disables the affiliate disclosure.
+    AFFILIATE_AMAZON_TAG: z.string().trim().max(64).default(""),
+    AFFILIATE_AMAZON_DOMAIN: z
+      .string()
+      .trim()
+      .regex(AMAZON_DOMAIN_PATTERN)
+      .default("www.amazon.com"),
     STRIPE_SECRET_KEY: z.string().default(""),
     STRIPE_PUBLISHABLE_KEY: z.string().default(""),
     STRIPE_WEBHOOK_SECRET: z.string().default(""),

@@ -1,5 +1,6 @@
 import { env } from "./config.js";
 import { AppError } from "./lib.js";
+import { responsesJSON } from "./responses-json.js";
 
 // Credentials and model configuration stay exclusively on the server.
 export async function openAIJSON(
@@ -14,72 +15,12 @@ export async function openAIJSON(
       "Traduction indisponible : clé OpenAI à configurer sur le serveur.",
       "TRANSLATION_NOT_CONFIGURED",
     );
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${env.AI_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model,
-      instructions,
-      // JSON mode validates the input messages themselves, not only instructions.
-      input: JSON.stringify({ outputFormat: "json", data }),
-      store: false,
-      max_output_tokens: maxTokens,
-      ...(model === "gpt-6-luna" ? { reasoning: { effort: "none" } } : {}),
-      text: { format: { type: "json_object" } },
-    }),
-    signal: AbortSignal.timeout(60000),
+  return responsesJSON(instructions, data, {
+    baseUrl: "https://api.openai.com/v1",
+    apiKey: env.AI_API_KEY,
+    model,
+    maxTokens,
+    timeoutMs: 60000,
+    reasoning: model === "gpt-6-luna" ? { effort: "none" } : undefined,
   });
-  if (!response.ok) {
-    const failure = await response.json().catch(() => null);
-    const safe = (value: unknown) =>
-      typeof value === "string" && /^[a-zA-Z0-9_.-]{1,80}$/.test(value)
-        ? value
-        : null;
-    const details = [safe(failure?.error?.code), safe(failure?.error?.param)]
-      .filter(Boolean)
-      .join(", ");
-    const status =
-      response.status === 401 || response.status === 403
-        ? 502
-        : response.status === 429
-          ? 429
-          : 502;
-    const code =
-      response.status === 401 || response.status === 403
-        ? "AI_AUTH"
-        : response.status === 429
-          ? "AI_QUOTA"
-          : "AI_PROVIDER_ERROR";
-    const message =
-      code === "AI_AUTH"
-        ? "Le fournisseur IA a refusé l’authentification ou l’autorisation."
-        : code === "AI_QUOTA"
-          ? "The AI provider quota or credit is exhausted."
-          : `AI provider: HTTP ${response.status}${details ? ` (${details})` : ""}.`;
-    throw new AppError(status, message, code);
-  }
-  const body = await response.json();
-  if (body.status !== "completed")
-    throw new AppError(
-      502,
-      "Incomplete AI response. No translated text was validated.",
-      "AI_INVALID_OUTPUT",
-    );
-  const output = body.output
-    ?.flatMap((item: any) => item.content || [])
-    .filter((part: any) => part.type === "output_text")
-    .map((part: any) => part.text)
-    .join("");
-  try {
-    return JSON.parse(output || "");
-  } catch {
-    throw new AppError(
-      502,
-      "Invalid AI response or service unavailable.",
-      "AI_INVALID_OUTPUT",
-    );
-  }
 }

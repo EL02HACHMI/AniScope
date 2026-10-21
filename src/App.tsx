@@ -6,6 +6,7 @@ import { HomeDiscovery } from "./HomeDiscovery";
 import { AnimeRoulette } from "./AnimeRoulette";
 import { FloatingTools } from "./FloatingTools";
 import { useAccount } from "./auth";
+import { useAPI, type Config } from "./api";
 import logo from "./assets/aniworth-logo-360.webp";
 import logoLarge from "./assets/aniworth-logo-720.webp";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
@@ -27,6 +28,8 @@ const ContactPage = lazy(() => import("./pages/ContactPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));
 const PremiumPage = lazy(() => import("./pages/PremiumPage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
+const GuidesPage = lazy(() => import("./pages/GuidesPage"));
+const GuidePage = lazy(() => import("./pages/GuidePage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -108,7 +111,6 @@ export function Home() {
           <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
         </div>
       </section>
-      <AnimeRoulette teaser />
       <HomeDiscovery />
     </>
   );
@@ -116,6 +118,7 @@ export function Home() {
 function Shell() {
   const selectedLocale = useLocale();
   const account = useAccount();
+  const config = useAPI<Config>("/config");
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
@@ -200,6 +203,7 @@ function Shell() {
               {tr("Accueil") + " "}
             </NavLink>
             <NavLink to="/discover">{t("discover")}</NavLink>
+            <NavLink to="/guides">{tr("Guides")}</NavLink>
             <NavLink to="/premium">{tr("Premium")}</NavLink>
             <NavLink to="/memory-search">{tr("Par souvenir")}</NavLink>
             {account.enabled && (
@@ -229,6 +233,7 @@ function Shell() {
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
             <Link to="/">{tr("Accueil")}</Link>
             <Link to="/discover">{tr("Explorer")}</Link>
+            <Link to="/guides">{tr("Guides")}</Link>
             <Link to="/premium">{tr("Premium")}</Link>
             <Link to="/memory-search">{tr("Par souvenir")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
@@ -254,6 +259,8 @@ function Shell() {
               <Route path="/search" element={<SearchPage />} />
               <Route path="/discover" element={<SearchPage discover />} />
               <Route path="/memory-search" element={<MemorySearchPage />} />
+              <Route path="/guides" element={<GuidesPage />} />
+              <Route path="/guides/:slug" element={<GuidePage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/support" element={<SupportPage />} />
               <Route path="/premium" element={<PremiumPage />} />
@@ -307,6 +314,7 @@ function Shell() {
               </div>
               <div className="footer-links">
                 <Link to="/support">{tr("Support AniWorth")}</Link>
+                <Link to="/guides">{tr("Guides")}</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>
                 <Link to="/legal">{tr("Mentions légales")}</Link>
@@ -322,11 +330,13 @@ function Shell() {
               </span>
               <Link to="/sources">{tr("\u00C9tat des services") + " "}</Link>
               <span>{tr("Fait pour les curieux.")}</span>
-              <span className="amazon-disclosure">
-                {tr(
-                  "En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.",
-                )}
-              </span>
+              {config.data?.affiliate?.enabled && (
+                <span className="amazon-disclosure">
+                  {tr(
+                    "En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.",
+                  )}
+                </span>
+              )}
               <span>
                 {tr("Données fournies par MyAnimeList via Tenrai.")}{" "}
                 <a

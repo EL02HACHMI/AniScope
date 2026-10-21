@@ -3,6 +3,24 @@ import { ChevronDown, ArrowUpRight } from "lucide-react";
 import { tr } from "../i18n";
 import { category, date, number, source } from "./format";
 import type { Review } from "../shared/types";
+
+/** Only render links/images that are HTTPS URLs on the expected MAL hosts. */
+function safeMALUrl(
+  value: string | null | undefined,
+  hosts: string[],
+): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, "");
+    return url.protocol === "https:" && hosts.includes(host)
+      ? url.toString()
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export function ReviewCard({
   review,
   translation,
@@ -11,20 +29,56 @@ export function ReviewCard({
   translation?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const text = translation || review.text;
   const long = !!text && text.length > 360;
   const preview =
     long && !expanded ? text.slice(0, 360).replace(/\s+\S*$/, "") + "…" : text;
   const excerpt = review.textTruncated ?? /…$/.test(review.text || "");
+  const profile = safeMALUrl(review.authorUrl, ["myanimelist.net"]);
+  const avatar = safeMALUrl(review.authorAvatar, [
+    "cdn.myanimelist.net",
+    "myanimelist.net",
+  ]);
   return (
     <article className="review panel" id={"review-" + review.id}>
       <div className="review-head">
         <div className="review-author">
-          <span className="review-monogram" aria-hidden="true">
-            {review.author?.slice(0, 1) || "—"}
-          </span>
+          {avatar && !avatarFailed ? (
+            <img
+              className="review-avatar"
+              src={avatar}
+              alt=""
+              width="30"
+              height="30"
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={() => setAvatarFailed(true)}
+            />
+          ) : (
+            <span className="review-monogram" aria-hidden="true">
+              {review.author?.slice(0, 1) || "—"}
+            </span>
+          )}
           <div>
-            <b dir="auto">{review.author || tr("Auteur non fourni")}</b>
+            <b dir="auto">
+              {profile && review.author ? (
+                <a
+                  className="review-author-link"
+                  href={profile}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={tr("Voir le profil MyAnimeList de {0}", [
+                    review.author,
+                  ])}
+                >
+                  {review.author}
+                </a>
+              ) : (
+                review.author || tr("Auteur non fourni")
+              )}
+            </b>
             <small>
               <bdi>{source(review.provider)}</bdi> · {date(review.publishedAt)}
             </small>

@@ -1,6 +1,7 @@
 export type Source =
   "anilist" | "myanimelist" | "jikan" | "tenrai" | "kitsu" | "community";
 export type Sentiment = "positive" | "mixed" | "negative" | "unclassified";
+export type ReviewSort = "recent" | "highest" | "lowest";
 export interface Score {
   provider: Source;
   value: number;
@@ -57,6 +58,10 @@ export interface Review {
   animeId: string;
   evaluatedAnimeId?: string | null;
   author: string | null;
+  /** Public profile supplied by the review source, when it exposes one. */
+  authorUrl?: string | null;
+  /** Avatar supplied by the review source; rendered only after URL validation. */
+  authorAvatar?: string | null;
   rating: number | null;
   scale: number;
   publishedAt: string | null;
@@ -125,6 +130,7 @@ export interface Provider {
   reviews(
     id: number,
     page: number,
+    sort?: ReviewSort,
   ): Promise<{ items: Review[]; hasNextPage: boolean }>;
   distribution?(id: number): Promise<{ score: number; count: number }[]>;
   recommendations(id: number): Promise<Anime[]>;

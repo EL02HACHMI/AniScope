@@ -1,0 +1,86 @@
+import { useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Empty } from "../components";
+import { guideBySlug } from "../shared/guides";
+
+export default function GuidePage() {
+  const { slug = "" } = useParams();
+  const guide = guideBySlug(slug);
+
+  useEffect(() => {
+    document.title = guide ? `${guide.title} — AniWorth` : "Guide not found — AniWorth";
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute(
+        "content",
+        guide?.description ||
+          "Browse practical anime guides on AniWorth.",
+      );
+  }, [guide]);
+
+  if (!guide)
+    return (
+      <div className="container page">
+        <Empty
+          title="This guide does not exist"
+          text="Browse the guide index to find another route into the catalogue."
+        />
+        <Link className="button" to="/guides">
+          Back to guides
+        </Link>
+      </div>
+    );
+
+  return (
+    <main className="container page guide-article">
+      <Link className="guide-back" to="/guides">
+        <ArrowLeft size={15} aria-hidden="true" />
+        All guides
+      </Link>
+      <header className="guide-header">
+        <div className="eyebrow">ANIWORTH / GUIDE</div>
+        <h1>{guide.title}</h1>
+        <p className="lead">{guide.intro}</p>
+        <p className="guide-meta">Updated {guide.updated}</p>
+      </header>
+      {guide.sections.map((section) => (
+        <section className="guide-section" key={section.heading}>
+          <h2>{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+          {section.picks && (
+            <ol className="guide-picks">
+              {section.picks.map((pick) => (
+                <li className="guide-pick" key={pick.title}>
+                  <h3>
+                    <Link to={pick.href}>{pick.title}</Link>
+                  </h3>
+                  <p>{pick.reason}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      ))}
+      <aside className="guide-callout">
+        <p>
+          Open any anime page to see its sourced verdict, audience context and
+          legal watch or purchase links.
+        </p>
+        <Link className="button secondary" to="/discover">
+          Explore the catalogue
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </aside>
+      <nav className="guide-related" aria-label="Related guides and catalogues">
+        {guide.related.map((link) => (
+          <Link key={link.href} to={link.href}>
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+    </main>
+  );
+}

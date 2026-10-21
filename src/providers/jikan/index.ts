@@ -67,7 +67,22 @@ const jikanReview = z.object({
   date: z.string().datetime({ offset: true }),
   review: z.string().min(1),
   score: z.number().min(0).max(10).nullable().optional(),
-  user: z.object({ username: z.string().min(1) }).optional(),
+  user: z
+    .object({
+      username: z.string().min(1),
+      url: z.string().nullable().optional(),
+      images: z
+        .object({
+          jpg: z
+            .object({ image_url: z.string().nullable().optional() })
+            .optional(),
+          webp: z
+            .object({ image_url: z.string().nullable().optional() })
+            .optional(),
+        })
+        .optional(),
+    })
+    .optional(),
   is_spoiler: z.boolean().optional(),
   is_preliminary: z.boolean().optional(),
   tags: z.array(z.string()).optional(),
@@ -277,7 +292,7 @@ export function createPublicMALProvider(options: {
       );
       return d.data.scores.map((r) => ({ score: r.score, count: r.votes }));
     },
-    async reviews(id, page) {
+    async reviews(id, page, sort = "recent") {
       if (!options.reviewsEnabled())
         throw new AppError(
           503,
@@ -289,7 +304,11 @@ export function createPublicMALProvider(options: {
         await request(`anime/${id}/reviews`, {
           page: String(page),
           ...(name === "tenrai"
-            ? { spoilers: "false", preliminary: "false", sort: "most_helpful" }
+            ? {
+                spoilers: "false",
+                preliminary: "false",
+                sort: sort === "recent" ? "newest" : "most_helpful",
+              }
             : { spoiler: "false", preliminary: "true" }),
         }),
       );
@@ -303,6 +322,11 @@ export function createPublicMALProvider(options: {
           provider: name,
           animeId: `${name}:${id}`,
           author: r.user?.username || null,
+          authorUrl: r.user?.url || null,
+          authorAvatar:
+            r.user?.images?.jpg?.image_url ||
+            r.user?.images?.webp?.image_url ||
+            null,
           rating: r.score ?? null,
           scale: 10,
           publishedAt: r.date,

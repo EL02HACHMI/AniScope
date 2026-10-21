@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { AffiliateConfig } from "./shared/affiliate";
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -53,7 +54,9 @@ export interface Config {
   billing?: { subscriptionEnabled: boolean };
   aiEnabled: boolean;
   aiProvider?: "local" | "disabled" | "openai-compatible" | "ollama";
+  memoryAiEnabled?: boolean;
   translationEnabled?: boolean;
+  affiliate?: AffiliateConfig;
   contactEmail: string;
   genres: string[];
 }

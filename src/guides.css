@@ -1,0 +1,219 @@
+.guides-page,
+.guide-article {
+  padding-block: 52px 84px;
+}
+.guides-hero,
+.guide-header {
+  max-width: 760px;
+  height: auto;
+  border-bottom: 0;
+  background: transparent;
+  position: static;
+  z-index: auto;
+}
+.guides-hero h1,
+.guide-header h1 {
+  margin: 12px 0 16px;
+  font-size: clamp(34px, 5vw, 58px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.guides-hero .lead,
+.guide-header .lead {
+  max-width: 680px;
+  color: #c8c4bd;
+  line-height: 1.75;
+}
+.guides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+  margin-top: 36px;
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid #ffffff14;
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, #ffffff09, #ffffff02),
+    #121318;
+}
+.guide-card > svg {
+  color: #ffab91;
+}
+.guide-card h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.guide-card p {
+  margin: 0;
+  color: #aaa8b1;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.guide-card .button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.guide-back {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: #b4aeb0;
+  font-size: 12px;
+}
+.guide-header {
+  margin-top: 26px;
+}
+.guide-meta {
+  color: #8f8a86;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.guide-section {
+  max-width: 760px;
+  margin-top: 38px;
+}
+.guide-section h2 {
+  margin: 0 0 14px;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.guide-section p {
+  margin: 0 0 14px;
+  color: #d6d1ca;
+  line-height: 1.8;
+}
+.guide-picks {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide-pick;
+}
+.guide-pick {
+  position: relative;
+  padding: 18px 20px 18px 54px;
+  border: 1px solid #ffffff12;
+  border-radius: 15px;
+  background: #131419;
+  counter-increment: guide-pick;
+}
+.guide-pick::before {
+  content: counter(guide-pick);
+  position: absolute;
+  inset-inline-start: 18px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: #ff70481f;
+  color: #ffab91;
+  font-size: 11px;
+  font-weight: 700;
+}
+.guide-pick h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+.guide-pick h3 a {
+  color: #f5f1ea;
+  text-decoration: none;
+}
+.guide-pick h3 a:hover {
+  color: #ffaf94;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide-pick p {
+  margin: 0;
+  color: #aaa8b1;
+  font-size: 13px;
+}
+.guide-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 760px;
+  margin-top: 44px;
+  padding: 20px;
+  border: 1px solid #ff704840;
+  border-radius: 16px;
+  background: #ff70480d;
+}
+.guide-callout p {
+  max-width: 520px;
+  margin: 0;
+  color: #d6d1ca;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.guide-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 760px;
+  margin-top: 30px;
+}
+.guide-related a {
+  padding: 8px 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 999px;
+  color: #c8c4bd;
+  font-size: 12px;
+}
+.guide-related a:hover {
+  border-color: #ff704866;
+  color: #ffaf94;
+}
+@media (prefers-color-scheme: light) {
+  .guides-hero .lead,
+  .guide-section p,
+  .guide-callout p {
+    color: #30343d;
+  }
+  .guide-card,
+  .guide-pick {
+    background: #ffffff;
+    border-color: #d8dce5;
+  }
+  .guide-card p,
+  .guide-pick p,
+  .guide-meta {
+    color: #5d6472;
+  }
+  .guide-pick h3 a {
+    color: #20232d;
+  }
+  .guide-pick h3 a:hover,
+  .guide-related a:hover {
+    color: #b73b11;
+  }
+  .guide-pick::before {
+    background: #ffe7df;
+    color: #b73b11;
+  }
+  .guide-related a,
+  .guide-back {
+    color: #3c414c;
+    border-color: #d8dce5;
+  }
+}
+@media (max-width: 640px) {
+  .guides-page,
+  .guide-article {
+    padding-block: 34px 60px;
+  }
+}

@@ -9,6 +9,7 @@ import { EditorialAnalysis } from "../EditorialAnalysis";
 import { AnimeHero } from "../detail/AnimeHero";
 import { AudienceCharts, type AudienceStats } from "../detail/AudienceCharts";
 import { ReviewCard } from "../detail/ReviewCard";
+import { WatchOptions } from "../detail/WatchOptions";
 import { number } from "../detail/format";
 import type { Anime, Review } from "../shared/types";
 import type { LocalizedContent } from "../shared/localization";
@@ -18,7 +19,8 @@ import "../detail/detail.css";
 type ReviewPage = { items: Review[]; hasNextPage: boolean; warnings: string[] };
 
 const detailSections = [
-  ["verdict", "Verdict"],
+  ["overview", "Verdict"],
+  ["watch", "Où regarder"],
   ["editorial", "Analyse"],
   ["charts", "Chiffres du public"],
   ["opinions", "Avis"],
@@ -35,7 +37,7 @@ export default function DetailPage() {
   const [sort, setSort] = useState("recent");
   const [reviewLimit, setReviewLimit] = useState(6);
   const [showReviews, setShowReviews] = useState(false);
-  const [activeSection, setActiveSection] = useState("verdict");
+  const [activeSection, setActiveSection] = useState("overview");
   const anime = useAPI<Anime & { warnings: string[] }>(`/anime/${id}`);
   useEffect(() => {
     if (anime.data?.publicPath && decodeURIComponent(anime.data.publicPath) !== `/anime/${id}`)
@@ -153,7 +155,7 @@ export default function DetailPage() {
     mixed: tr("Avis partagés"),
     negative: tr("Non recommandés"),
   };
-  const displayed = balancedReviews(reviews.data?.items || []).filter(
+  const displayed = (reviews.data?.items || []).filter(
     (review) => filter === "all" || review.sentiment === filter,
   );
   const audience = (
@@ -172,7 +174,11 @@ export default function DetailPage() {
         localized={translated.data}
         translating={translated.isFetching}
         language={language}
-        reviews={verdictReviews.data?.items}
+        reviews={
+          verdictReviews.data
+            ? balancedReviews(verdictReviews.data.items)
+            : undefined
+        }
       />
       <div className="container detail-content">
         <nav className="detail-nav" aria-label={tr("Sur cette fiche")}>
@@ -197,6 +203,15 @@ export default function DetailPage() {
             )}
           </Notice>
         )}
+        <WatchOptions
+          anime={a}
+          title={
+            translated.data?.status === "translated"
+              ? translated.data.title
+              : a.title
+          }
+          affiliate={config.data?.affiliate}
+        />
         <EditorialAnalysis
           key={`editorial:${id}:${language}`}
           id={id}

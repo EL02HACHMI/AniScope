@@ -1,9 +1,13 @@
 import { parseId, providers } from "./catalog.js";
 import { deduplicate } from "../src/shared/analytics.js";
-import type { Review } from "../src/shared/types.js";
+import type { Review, ReviewSort } from "../src/shared/types.js";
 
 /** Join only by verified MAL identity; a similar title is not sufficient. */
-export async function externalReviews(key: string, page: number) {
+export async function externalReviews(
+  key: string,
+  page: number,
+  sort: ReviewSort = "recent",
+) {
   const { provider, id } = parseId(key);
   const targets = [{ provider, id }];
   const warnings: string[] = [];
@@ -42,7 +46,7 @@ export async function externalReviews(key: string, page: number) {
     );
   }
   const results = await Promise.allSettled(
-    targets.map(({ provider, id }) => provider.reviews(id, page)),
+    targets.map(({ provider, id }) => provider.reviews(id, page, sort)),
   );
   const items: Review[] = [];
   let hasNextPage = false;

@@ -37,7 +37,7 @@ it("serves the public explanation with AI disabled and always reads page one", a
   expect(response.json().mode).toBe("themes");
   expect(response.json().sampleSize).toBe(3);
   expect(response.json().watch.length).toBeGreaterThan(0);
-  expect(source).toHaveBeenCalledWith(99501, 1);
+  expect(source).toHaveBeenCalledWith(99501, 1, "recent");
   expect(JSON.stringify(response.json())).not.toContain("textTruncated");
 });
 it("reports source failure and rejects disabling spoiler protection", async () => {

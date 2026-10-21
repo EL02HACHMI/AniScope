@@ -17,6 +17,8 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { z, ZodError } from "zod";
 import { env } from "./config.js";
+import { affiliateConfig } from "./affiliate.js";
+import { outboundEventSchema } from "./outbound.js";
 import { AppError } from "./lib.js";
 import { providers, search, detail, parseId } from "./catalog.js";
 import { catalogKey, withPublicPath } from "./anime-url.js";
@@ -27,15 +29,16 @@ import { authRoutes, currentUser, optionalUser } from "./auth.js";
 import { communityReview } from "../src/providers/community/index.js";
 import { deduplicate, statistics } from "../src/shared/analytics.js";
 import { analyze, aiConfigured, classifyCompleted } from "./ai.js";
-import { searchFromMemory } from "./memory-search.js";
+import { refineFromMemory, searchFromMemory } from "./memory-search.js";
+import { memoryAIConfigured } from "./memory-ai.js";
 import { memorySearchRequestSchema } from "../src/shared/memory-search.js";
 import { watchGuideRequestSchema } from "../src/shared/watch-guide.js";
 import { rouletteRequestSchema } from "../src/shared/roulette.js";
 import { rouletteSelection } from "./roulette.js";
 import { buildWatchGuide } from "./watch-guide.js";
 import { externalReviews } from "./review-sources.js";
-import type { Review } from "../src/shared/types.js";
-import { balancedReviews } from "../src/shared/review-filter.js";
+import type { Review, ReviewSort } from "../src/shared/types.js";
+import { eligibleReviews } from "../src/shared/review-filter.js";
 import {
   createDonationSession,
   createSubscriptionSession,
@@ -64,8 +67,12 @@ export const searchSchema = z.object({
     .optional(),
 });
 const pageSchema = z.coerce.number().int().min(1).max(100).default(1);
-export async function reviewPage(key: string, page: number) {
-  const external = await externalReviews(key, page);
+export async function reviewPage(
+  key: string,
+  page: number,
+  sort: ReviewSort = "recent",
+) {
+  const external = await externalReviews(key, page, sort);
   const warnings = external.warnings;
   let community: Review[] = [];
   let communityNext = false;
@@ -325,7 +332,9 @@ export async function buildApp() {
         billing: { subscriptionEnabled: stripeConfigured(), donations: configuredDonations() },
         aiEnabled: aiConfigured(),
         aiProvider: env.AI_PROVIDER,
+        memoryAiEnabled: memoryAIConfigured(),
         translationEnabled: translationConfigured(),
+        affiliate: affiliateConfig(),
         stripeEnabled: stripeConfigured(),
         contactEmail: env.CONTACT_EMAIL,
         genres: (await providers
@@ -347,6 +356,20 @@ export async function buildApp() {
           "Thriller",
         ],
       }));
+      api.post(
+        "/events/outbound",
+        { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
+        async (req) => {
+          const event = outboundEventSchema.parse(req.body || {});
+          // No IP, cookie, email or search text is stored. The structured log is
+          // ready for a log drain or a future analytics sink.
+          req.log.info(
+            { event: "affiliate_outbound", ...event },
+            "affiliate outbound click",
+          );
+          return { ok: true };
+        },
+      );
       api.post(
         "/billing/donation-session",
         { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
@@ -506,8 +529,9 @@ export async function buildApp() {
         const result = await reviewPage(
           await requestedAnimeKey(req),
           query.page,
+          query.sort,
         );
-        let items = balancedReviews(result.items);
+        let items = eligibleReviews(result.items);
         if (query.sentiment !== "all")
           items = items.filter((r) => r.sentiment === query.sentiment);
         if (query.sort !== "recent")
@@ -705,6 +729,14 @@ export async function buildApp() {
         async (req) => {
           const input = memorySearchRequestSchema.parse(req.body || {});
           return searchFromMemory(input);
+        },
+      );
+      api.post(
+        "/memory-search/refine",
+        { config: { rateLimit: { max: 10, timeWindow: "1 hour" } } },
+        async (req) => {
+          const input = memorySearchRequestSchema.parse(req.body || {});
+          return refineFromMemory(input);
         },
       );
       api.post(
