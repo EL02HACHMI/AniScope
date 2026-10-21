@@ -76,3 +76,7 @@ services:
         sync: false
       - key: CONTACT_EMAIL
         sync: false
+      - key: AFFILIATE_AMAZON_TAG
+        value: aniworth21-21
+      - key: AFFILIATE_AMAZON_DOMAIN
+        value: www.amazon.fr
