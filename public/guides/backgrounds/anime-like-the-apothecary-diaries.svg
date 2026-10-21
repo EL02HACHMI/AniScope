@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">The Apothecary Diaries: medicinal leaves and a jade vial in a palace window</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#142c2d"/><stop offset="1" stop-color="#556450"/></linearGradient><radialGradient id="light"><stop stop-color="#ead397" stop-opacity=".35"/><stop offset="1" stop-color="#ead397" stop-opacity="0"/></radialGradient><linearGradient id="jade" x2="1" y2="1"><stop stop-color="#abd6aa"/><stop offset="1" stop-color="#3b7c72"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><circle cx="758" cy="291" r="290" fill="url(#light)"/>
+<g fill="none" stroke="#bca674" stroke-opacity=".35" stroke-width="3"><circle cx="758" cy="283" r="215"/><path d="M543 283H973M758 68V498M605 131L911 435M605 435L911 131"/></g>
+<path d="M704 299H798V342L831 383V492Q752 521 674 492V383L704 342Z" fill="url(#jade)"/><rect x="699" y="279" width="104" height="23" rx="4" fill="#bda778"/><path d="M696 412H810M696 426H810" stroke="#c9e1b6" stroke-opacity=".45"/>
+<g fill="#83b593"><path d="M477 515Q477 328 399 350Q384 423 477 437Q544 379 557 406Q550 463 477 474Z"/><path d="M926 501Q899 390 971 361Q994 414 939 447Q1007 424 1011 465Q991 495 926 501Z"/></g>
+</svg>

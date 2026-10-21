@@ -9,7 +9,7 @@ import {
   crunchyrollSearchUrl,
   type AffiliateConfig,
 } from "../shared/affiliate";
-import { guideBySlug } from "../shared/guides";
+import { guideBySlug, guideCardMeta } from "../shared/guides";
 import { GuideArtwork } from "./GuideArtwork";
 
 function initialAffiliate(): AffiliateConfig | undefined {
@@ -75,7 +75,7 @@ export default function GuidePage() {
         />
         <GuideArtwork
           className="guide-hero-anime"
-          title={guide.title.replace(/^Anime like\s+/i, "").split(":")[0]}
+          title={guideCardMeta(guide).name}
         />
       </header>
       {guide.sections.map((section) => (

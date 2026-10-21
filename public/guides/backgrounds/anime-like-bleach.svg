@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Bleach: a pale spirit blade cutting an orange night</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#101724"/><stop offset="1" stop-color="#71352a"/></linearGradient><radialGradient id="aura"><stop stop-color="#fb8b3c" stop-opacity=".48"/><stop offset="1" stop-color="#fb8b3c" stop-opacity="0"/></radialGradient><linearGradient id="blade" x2="1" y2="0"><stop stop-color="#6e9eb1"/><stop offset=".5" stop-color="#edf8f5"/><stop offset="1" stop-color="#769ca7"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><circle cx="735" cy="305" r="300" fill="url(#aura)"/>
+<path d="M240 525Q530 22 1035 193Q720 101 425 565" fill="none" stroke="#f79549" stroke-opacity=".3" stroke-width="18"/>
+<path d="M355 595L794 103 858 63 846 139 390 620Z" fill="url(#blade)"/><path d="M395 568L826 109" stroke="#ffffff" stroke-opacity=".65" stroke-width="2"/>
+<g fill="#c9edf3" fill-opacity=".7"><path d="M234 319Q209 280 240 255Q267 281 234 319Z"/><path d="M953 410Q931 369 966 338Q984 375 953 410Z"/><circle cx="891" cy="245" r="4"/><circle cx="311" cy="203" r="3"/></g>
+</svg>

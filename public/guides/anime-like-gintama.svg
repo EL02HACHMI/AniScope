@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Gintama: a wooden sword and a small spaceship over an Edo rooftop</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#17283d"/><stop offset="1" stop-color="#606c81"/></linearGradient><pattern id="swirls" width="150" height="100" patternUnits="userSpaceOnUse"><path d="M0 62Q25 17 65 55T150 51M0 80Q28 35 65 73T150 69" fill="none" stroke="#a3d7e0" stroke-opacity=".09" stroke-width="3"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><rect width="1200" height="630" fill="url(#swirls)"/>
+<circle cx="809" cy="208" r="112" fill="#e0dac1" fill-opacity=".7"/>
+<path d="M734 202L784 180 815 194 862 161 850 205 884 217 805 233Z" fill="#25374b"/><path d="M815 194L846 197" stroke="#8ce0da" stroke-width="3"/>
+<path d="M0 534Q156 516 260 406Q369 519 523 534L491 562H28ZM861 573Q1010 536 1066 460Q1122 536 1200 550V630H861Z" fill="#1c2c40"/>
+<g transform="rotate(34 584 362)"><path d="M573 89Q585 58 597 89L594 456H576Z" fill="#bca17d"/><path d="M576 105L581 439" stroke="#e4cda3" stroke-width="3"/><path d="M551 457H619V474H551Z" fill="#5f5361"/><path d="M576 474H594V578H576Z" fill="#6e5b53"/></g>
+</svg>

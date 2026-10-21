@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Evangelion: fractured violet armor and green hexagonal barriers</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#101020"/><stop offset="1" stop-color="#48275f"/></linearGradient><radialGradient id="glow"><stop stop-color="#b5ff65" stop-opacity=".3"/><stop offset="1" stop-color="#b5ff65" stop-opacity="0"/></radialGradient><pattern id="hex" width="156" height="180" patternUnits="userSpaceOnUse"><path d="M78 2L154 46V134L78 178 2 134V46Z" fill="none" stroke="#aeff65" stroke-opacity=".23" stroke-width="2"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><circle cx="800" cy="270" r="350" fill="url(#glow)"/><rect width="1200" height="630" fill="url(#hex)"/>
+<path d="M300 630L474 242 525 71 571 290 722 426 797 630Z" fill="#70439a"/><path d="M474 242L525 71 512 341 378 630H300Z" fill="#9d70ca"/><path d="M571 290L722 426 663 442 553 346Z" fill="#b1ff62"/><path d="M722 426L797 630H738L663 442Z" fill="#251a39"/>
+<path d="M863 0V145M791 72H935" stroke="#da8069" stroke-opacity=".5" stroke-width="4"/>
+</svg>

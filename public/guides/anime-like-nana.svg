@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Nana: two microphones sharing a burgundy city stage</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#181622"/><stop offset="1" stop-color="#733247"/></linearGradient><radialGradient id="light"><stop stop-color="#eab99e" stop-opacity=".3"/><stop offset="1" stop-color="#eab99e" stop-opacity="0"/></radialGradient><pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#ead0bd" stroke-opacity=".4"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><circle cx="715" cy="240" r="300" fill="url(#light)"/>
+<path d="M0 530H120V420H200V490H340V453H430V630H0ZM908 630V475H970V390H1050V450H1120V352H1200V630Z" fill="#171622"/>
+<g transform="rotate(-13 590 300)"><rect x="559" y="180" width="62" height="150" rx="31" fill="#322330" stroke="#e2ad9f" stroke-width="2"/><rect x="562" y="184" width="56" height="108" rx="28" fill="url(#mesh)"/><path d="M590 330V630" stroke="#c5948c" stroke-width="6"/></g>
+<g transform="rotate(14 810 300)"><rect x="782" y="218" width="56" height="137" rx="28" fill="#e2b7a8"/><path d="M810 355V630" stroke="#dbb3a6" stroke-width="5"/></g>
+<path d="M390 598Q590 524 766 592T1100 576" fill="none" stroke="#d58b9b" stroke-opacity=".4" stroke-width="2"/>
+</svg>

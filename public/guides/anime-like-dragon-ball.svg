@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Dragon Ball: a star-lit amber orb above mountain clouds</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102440"/><stop offset="1" stop-color="#bd7341"/></linearGradient><radialGradient id="orb" cx=".35" cy=".25"><stop stop-color="#fff1a6"/><stop offset=".6" stop-color="#f4b33b"/><stop offset="1" stop-color="#c85b1f"/></radialGradient><path id="star" d="M0-15L4-5 15-5 6 2 9 13 0 7-9 13-6 2-15-5-4-5Z"/></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<circle cx="780" cy="245" r="161" fill="#ffc55b" fill-opacity=".08"/><circle cx="780" cy="245" r="128" fill="url(#orb)"/>
+<g fill="#b63f29"><use href="#star" x="748" y="220"/><use href="#star" x="811" y="220"/><use href="#star" x="748" y="275"/><use href="#star" x="811" y="275"/></g>
+<path d="M0 560L170 288 282 475 410 348 578 630H0Z" fill="#173447"/><path d="M890 630L1007 343 1062 462 1142 302 1200 477V630Z" fill="#284653"/>
+<path d="M0 581Q190 476 380 553T780 550T1200 539V630H0Z" fill="#f7d696" fill-opacity=".24"/><ellipse cx="735" cy="574" rx="230" ry="18" fill="#ffe4a0" fill-opacity=".15"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Cyberpunk Edgerunners: neon towers and a fractured cybernetic spine</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#102332"/><stop offset="1" stop-color="#422740"/></linearGradient><pattern id="windows" width="42" height="46" patternUnits="userSpaceOnUse"><path d="M12 12H26" stroke="#65f2dc" stroke-opacity=".23" stroke-width="3"/></pattern><linearGradient id="neon"><stop stop-color="#ddf564"/><stop offset="1" stop-color="#40dccf"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<path d="M0 630V200H170V350H280V110H430V630ZM920 630V258H1000V80H1140V230H1200V630Z" fill="#111b2c"/>
+<path d="M0 630V200H170V350H280V110H430V630ZM920 630V258H1000V80H1140V230H1200V630Z" fill="url(#windows)"/>
+<path d="M285 110H430V410M1000 80V410" fill="none" stroke="#e77aad" stroke-opacity=".6" stroke-width="3"/>
+<g fill="none" stroke="url(#neon)" stroke-width="15"><path d="M670 108L751 131 737 184 656 161ZM652 207L733 230 719 283 638 260ZM634 306L715 329 701 382 620 359ZM616 405L697 428 683 481 602 458Z"/></g>
+<path d="M0 560H400M857 170H1200M500 534H937" stroke="#d9ef73" stroke-opacity=".4" stroke-width="2"/>
+</svg>

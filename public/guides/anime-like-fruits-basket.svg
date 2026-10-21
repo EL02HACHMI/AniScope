@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Fruits Basket: a warm home surrounded by a broken zodiac circle</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#172d31"/><stop offset="1" stop-color="#537069"/></linearGradient><radialGradient id="warm"><stop stop-color="#f6d5a0" stop-opacity=".4"/><stop offset="1" stop-color="#f6d5a0" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><circle cx="730" cy="325" r="290" fill="url(#warm)"/>
+<circle cx="730" cy="310" r="211" fill="none" stroke="#dfd1ab" stroke-opacity=".5" stroke-width="2" stroke-dasharray="90 20 25 20"/>
+<path d="M596 361L730 253 864 361V492H596Z" fill="#2b403c"/><path d="M575 363L730 237 885 363" fill="none" stroke="#d3c4a3" stroke-width="7"/><rect x="700" y="370" width="60" height="84" rx="2" fill="#f6d5a0"/><path d="M730 370V454M700 412H760" stroke="#52605a" stroke-width="4"/>
+<path d="M0 549Q260 454 506 550T1200 514V630H0Z" fill="#1e3937"/>
+<g fill="#e5b7ad" opacity=".8"><ellipse cx="378" cy="201" rx="9" ry="18" transform="rotate(-35 378 201)"/><ellipse cx="947" cy="169" rx="8" ry="16" transform="rotate(30 947 169)"/><ellipse cx="1004" cy="440" rx="8" ry="16" transform="rotate(65 1004 440)"/></g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Hellsing Ultimate: a crimson moon behind gothic tracery and wings</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#150f1c"/><stop offset="1" stop-color="#602638"/></linearGradient><radialGradient id="moon"><stop stop-color="#d47672"/><stop offset="1" stop-color="#9c3d50"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><circle cx="775" cy="252" r="173" fill="url(#moon)"/>
+<path d="M516 630V257Q516 119 775 21Q1034 119 1034 257V630M775 21V630M516 316H1034" fill="none" stroke="#1c1422" stroke-width="24"/>
+<g fill="none" stroke="#2a192a" stroke-width="9"><circle cx="775" cy="248" r="99"/><path d="M676 248H874M775 149V347M705 178L845 318M705 318L845 178"/></g>
+<path d="M80 514Q215 346 381 439L421 371 459 436Q610 363 711 502Q604 463 574 527Q505 481 462 555L423 507 382 553Q338 479 267 525Q218 464 80 514Z" fill="#130f1b"/>
+<path d="M0 630V571L100 537 217 582 330 550 459 604 599 570 760 610 934 551 1055 584 1200 530V630Z" fill="#150f1c"/>
+<path d="M1085 134V251M1047 169H1123" stroke="#c28e87" stroke-opacity=".5" stroke-width="3"/>
+</svg>

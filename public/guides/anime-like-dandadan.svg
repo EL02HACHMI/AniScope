@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Dandadan: a flying saucer crossing a restless occult spiral</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#132630"/><stop offset="1" stop-color="#48213e"/></linearGradient><linearGradient id="beam" x2="0" y2="1"><stop stop-color="#9bedd2" stop-opacity=".4"/><stop offset="1" stop-color="#9bedd2" stop-opacity="0"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<path d="M572 630L732 242H881L1060 630Z" fill="url(#beam)"/>
+<g fill="none" stroke="#ed708c"><circle cx="523" cy="338" r="159" stroke-opacity=".25" stroke-width="20"/><path d="M523 338C470 277 574 242 591 310C622 422 437 448 416 327C387 163 650 139 679 307C712 510 376 552 345 335" stroke-width="4" stroke-opacity=".7"/></g>
+<path d="M747 220Q809 115 873 220" fill="#4d8c87" stroke="#a7f3d9" stroke-width="3"/><ellipse cx="809" cy="233" rx="146" ry="32" fill="#233d49" stroke="#a7f3d9" stroke-width="3"/><ellipse cx="809" cy="244" rx="92" ry="9" fill="#a7f3d9" opacity=".6"/>
+<path d="M111 465L217 377 194 443 292 399 176 521 196 464Z" fill="#e98aa6" opacity=".7"/><g fill="#c3f4df"><circle cx="1020" cy="119" r="4"/><circle cx="369" cy="112" r="3"/><circle cx="1093" cy="400" r="3"/></g>
+</svg>

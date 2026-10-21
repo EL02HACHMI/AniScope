@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Bocchi the Rock: a pink guitar under four quiet stage lights</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#131827"/><stop offset="1" stop-color="#4d274a"/></linearGradient><linearGradient id="beam" x2="0" y2="1"><stop stop-color="#f9c0df" stop-opacity=".2"/><stop offset="1" stop-color="#f9c0df" stop-opacity="0"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<path d="M240 0L80 540H430ZM520 0L350 540H710ZM800 0L630 540H990ZM1080 0L910 540H1200Z" fill="url(#beam)"/>
+<g transform="rotate(29 660 350)"><path d="M624 315C573 273 548 345 580 376C505 447 556 531 629 506C689 555 765 481 708 421C739 373 698 331 669 360L669 315Z" fill="#d977a7"/><path d="M630 149H666V396H630Z" fill="#32263b" stroke="#efc1cf" stroke-width="2"/><path d="M622 104H677V161H622Z" fill="#e9b6cd"/><path d="M642 155V466M653 155V466" stroke="#f5e8df" stroke-opacity=".7"/><path d="M614 466H680" stroke="#221b2c" stroke-width="10"/></g>
+<path d="M0 574H1200" stroke="#e9b0ce" stroke-opacity=".3"/><g fill="#f4b7d5"><circle cx="240" cy="47" r="8"/><circle cx="520" cy="47" r="8"/><circle cx="800" cy="47" r="8"/><circle cx="1080" cy="47" r="8"/></g>
+</svg>

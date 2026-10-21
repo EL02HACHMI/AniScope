@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAPI } from "../api";
 import type { Anime } from "../shared/types";
+import { findGuideAnime } from "../shared/guide-artwork";
 
 type SearchResult = { items: Anime[] };
 
@@ -8,12 +9,17 @@ type SearchResult = { items: Anime[] };
 export function GuideArtwork({
   title,
   className,
+  landscape = false,
+  eager = false,
 }: {
   title: string;
   className: string;
+  landscape?: boolean;
+  eager?: boolean;
 }) {
   const host = useRef<HTMLSpanElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(eager);
+  const [failedSource, setFailedSource] = useState<string | null>(null);
   const result = useAPI<SearchResult>(
     `/search?q=${encodeURIComponent(title)}&limit=8`,
     visible,
@@ -21,7 +27,11 @@ export function GuideArtwork({
 
   useEffect(() => {
     const node = host.current;
-    if (!node) return;
+    if (!node || eager) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -33,19 +43,24 @@ export function GuideArtwork({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [eager]);
 
-  const normalized = title.toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
-  const anime = result.data?.items.find((item) =>
-    [item.title, ...item.titles]
-      .filter(Boolean)
-      .some((candidate) => candidate.toLocaleLowerCase().replace(/[^a-z0-9]/g, "") === normalized),
-  ) ?? result.data?.items[0];
+  const anime = findGuideAnime(title, result.data?.items ?? []);
+  // Never substitute the first search result: it may belong to another anime.
+  const source = landscape
+    ? anime?.banner || anime?.poster
+    : anime?.posterSmall || anime?.poster;
 
   return (
     <span className={className} ref={host} aria-hidden="true">
-      {anime?.poster && (
-        <img src={anime.posterSmall || anime.poster} alt="" loading="lazy" decoding="async" />
+      {source && failedSource !== source && (
+        <img
+          src={source}
+          alt=""
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          onError={() => setFailedSource(source)}
+        />
       )}
     </span>
   );

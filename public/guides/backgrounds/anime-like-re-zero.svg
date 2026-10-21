@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Re:Zero: a fractured clock returning through violet shadows</title>
+<defs><radialGradient id="sky" cx=".62" cy=".48" r=".8"><stop stop-color="#44345e"/><stop offset="1" stop-color="#111422"/></radialGradient><linearGradient id="loop"><stop stop-color="#bbcde5"/><stop offset="1" stop-color="#986bb2" stop-opacity=".1"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<g fill="none" stroke="url(#loop)"><path d="M899 168A205 205 0 1 0 952 349" stroke-width="6"/><circle cx="750" cy="315" r="242" stroke-width="2" opacity=".3"/><path d="M750 125V155M940 315H910M750 505V475M560 315H590M615 180L637 202M885 450L863 428" stroke-width="4"/></g>
+<path d="M878 172L925 179 914 132" fill="none" stroke="#c4cce4" stroke-width="6"/><path d="M750 315L682 230M750 315L858 288" stroke="#d5d8eb" stroke-width="5" stroke-linecap="round"/>
+<path d="M751 69L713 199 771 286 726 405 773 558" fill="none" stroke="#dc7d9c" stroke-width="2" opacity=".6"/>
+<path d="M0 630V490H152V427H233V490H318V630ZM1032 630V480H1060V356L1092 315 1124 356V480H1200V630Z" fill="#101522"/>
+<path d="M388 170L415 134 430 182Z" fill="#ac8ac8" opacity=".5"/>
+</svg>

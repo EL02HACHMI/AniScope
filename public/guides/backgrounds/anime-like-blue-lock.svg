@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Blue Lock: an electric blue football inside a locked arena</title>
+<defs><radialGradient id="sky" cx=".65" cy=".5" r=".8"><stop stop-color="#164f85"/><stop offset="1" stop-color="#080f20"/></radialGradient><pattern id="net" width="75" height="75" patternUnits="userSpaceOnUse" patternTransform="skewX(-12)"><path d="M75 0H0V75" fill="none" stroke="#479ce2" stroke-opacity=".15"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><rect width="1200" height="630" fill="url(#net)"/>
+<path d="M250 630L600 348H945L1200 630M430 630L690 348M1060 630L856 348M390 521H1100" fill="none" stroke="#60bdff" stroke-opacity=".25" stroke-width="2"/>
+<circle cx="760" cy="306" r="154" fill="#101e34" stroke="#66d9ff" stroke-width="4"/><path d="M760 246L817 287 795 354H725L703 287ZM760 152V195M906 260L865 277M851 430L826 396M669 430L694 396M614 260L655 277" fill="#235b94" stroke="#8bdaff" stroke-width="3"/>
+<path d="M439 112L397 154 439 196 481 154ZM481 196L523 238 565 196 523 154ZM962 459L1004 501 1046 459 1004 417Z" fill="none" stroke="#439aff" stroke-width="9" opacity=".5"/>
+</svg>

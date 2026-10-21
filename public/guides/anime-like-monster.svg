@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Monster: a solitary lit window in a crimson city</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#230e19"/><stop offset="1" stop-color="#a4383d"/></linearGradient><pattern id="windows" width="56" height="64" patternUnits="userSpaceOnUse"><rect x="18" y="16" width="13" height="27" fill="#b54a48" fill-opacity=".25"/></pattern><radialGradient id="light"><stop stop-color="#ffd9a1" stop-opacity=".35"/><stop offset="1" stop-color="#ffd9a1" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<path d="M0 280H155V190H310V330H470V140H660V270H830V205H1010V310H1200V630H0Z" fill="#210f19"/>
+<path d="M0 280H155V190H310V330H470V140H660V270H830V205H1010V310H1200V630H0Z" fill="url(#windows)"/>
+<circle cx="552" cy="350" r="110" fill="url(#light)"/><rect x="522" y="310" width="30" height="48" fill="#ffd9a1"/><path d="M537 310V358M522 334H552" stroke="#351c24" stroke-width="3"/>
+<path d="M430 630L538 425 645 630" fill="#b54a48" fill-opacity=".12"/><path d="M0 578H1200" stroke="#dd7761" stroke-opacity=".2"/>
+</svg>

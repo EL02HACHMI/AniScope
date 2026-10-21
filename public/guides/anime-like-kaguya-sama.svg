@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Kaguya-sama: opposing chess pieces beneath a rose heart</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#251322"/><stop offset="1" stop-color="#632d45"/></linearGradient><pattern id="board" width="160" height="160" patternUnits="userSpaceOnUse"><path d="M0 0H80V80H0ZM80 80H160V160H80Z" fill="#efadbc" fill-opacity=".06"/></pattern><radialGradient id="glow"><stop stop-color="#fa8ea7" stop-opacity=".25"/><stop offset="1" stop-color="#fa8ea7" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><rect y="400" width="1200" height="230" fill="url(#board)"/><circle cx="700" cy="270" r="270" fill="url(#glow)"/>
+<path d="M700 342L603 250C537 184 647 128 700 203C753 128 863 184 797 250Z" fill="none" stroke="#e996ae" stroke-width="3"/>
+<path d="M466 453L484 328H460L448 277 478 297 500 265 523 297 552 277 540 328H516L534 453 553 477H447Z" fill="#e9d2bd"/>
+<path d="M865 453L883 341H860V315H883V289H907V315H930V341H907L925 453 945 477H845Z" fill="#191721" stroke="#c27490" stroke-width="2"/>
+<path d="M565 388H818" stroke="#f6c9ba" stroke-dasharray="5 14" opacity=".4"/>
+</svg>

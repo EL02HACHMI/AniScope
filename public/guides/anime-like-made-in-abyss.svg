@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Made in Abyss: luminous terraces descending into an immense chasm</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b1c4a0"/><stop offset=".45" stop-color="#3e6660"/><stop offset="1" stop-color="#091c2c"/></linearGradient><radialGradient id="depth"><stop stop-color="#050e1c"/><stop offset="1" stop-color="#244e51"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><ellipse cx="690" cy="356" rx="439" ry="255" fill="url(#depth)"/>
+<g fill="none" stroke-width="28"><ellipse cx="690" cy="277" rx="470" ry="182" stroke="#71957b"/><path d="M292 341C360 512 1035 544 1092 337" stroke="#4a7768"/><path d="M359 426C456 567 953 588 1023 425" stroke="#315c58"/><path d="M463 513Q704 654 917 514" stroke="#21444a"/></g>
+<path d="M0 186L162 158 250 245 220 427 340 630H0ZM1200 129L1104 178 1108 379 1000 630H1200Z" fill="#264f48"/>
+<path d="M89 211L109 458M143 200L162 378M1154 203L1135 469" stroke="#7eaa82" stroke-opacity=".4" stroke-width="3"/>
+<g fill="#c5dfb1"><circle cx="483" cy="341" r="3"/><circle cx="901" cy="405" r="4"/><circle cx="540" cy="467" r="3"/><circle cx="794" cy="511" r="2"/></g>
+</svg>

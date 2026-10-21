@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Berserk: a greatsword beneath a blood-red eclipse</title>
+<defs><radialGradient id="sky" cx=".65" cy=".4" r=".7"><stop stop-color="#9b292d"/><stop offset="1" stop-color="#100e18"/></radialGradient><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#a8a3a6"/><stop offset="1" stop-color="#292530"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<circle cx="780" cy="245" r="152" fill="none" stroke="#f06a49" stroke-opacity=".16" stroke-width="40"/><circle cx="780" cy="245" r="137" fill="#120e17" stroke="#ed7355" stroke-width="5"/>
+<path d="M0 490L160 420 290 475 440 386 590 482 800 414 1020 480 1200 405V630H0Z" fill="#100e16"/>
+<g transform="rotate(24 530 350)"><path d="M488 118L564 118 556 475 520 510 484 475Z" fill="url(#steel)"/><path d="M499 132V466" stroke="#d5c2bc" stroke-opacity=".4"/><path d="M458 490H582V511H458Z" fill="#68606a"/><path d="M510 511H534V603H510Z" fill="#211b25" stroke="#77616b" stroke-width="4"/></g>
+</svg>

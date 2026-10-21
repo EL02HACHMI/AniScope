@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">One Punch Man: a single crimson impact and a sweeping white cape</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#241923"/><stop offset="1" stop-color="#75522a"/></linearGradient><radialGradient id="blast"><stop stop-color="#ffe5a0" stop-opacity=".6"/><stop offset="1" stop-color="#ffbe4f" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/><circle cx="760" cy="310" r="310" fill="url(#blast)"/>
+<g stroke="#e9b652" fill="none"><circle cx="760" cy="310" r="155" stroke-width="3"/><circle cx="760" cy="310" r="217" stroke-opacity=".25"/><path d="M760 14V100M760 520V615M460 310H530M1000 310H1180M540 90L600 150M930 480L1030 580M540 530L600 470M930 150L1040 40" stroke-opacity=".5" stroke-width="3"/></g>
+<path d="M0 554Q250 241 622 351Q362 395 275 630H0Z" fill="#f2e9d5" fill-opacity=".7"/>
+<path d="M670 313L692 234 739 211 798 224 854 273 831 350 760 397 702 373Z" fill="#ae3439"/><path d="M692 234L740 288 798 224M740 288L728 352 702 373" fill="none" stroke="#ef7961" stroke-width="4"/>
+</svg>

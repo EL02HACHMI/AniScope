@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Mob Psycho 100: floating city fragments inside a psychic ripple</title>
+<defs><linearGradient id="sky" x2="1" y2="1"><stop stop-color="#151327"/><stop offset="1" stop-color="#432858"/></linearGradient><linearGradient id="energy"><stop stop-color="#74f0ce"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f48fc7"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<g fill="none" stroke="url(#energy)"><ellipse cx="693" cy="320" rx="180" ry="167" stroke-width="8"/><ellipse cx="693" cy="320" rx="268" ry="228" stroke-width="3" opacity=".5"/><ellipse cx="693" cy="320" rx="385" ry="284" opacity=".25"/><path d="M0 415Q190 180 365 386T725 328T1200 222" stroke-width="5" opacity=".4"/></g>
+<g fill="#9ad9cf"><path d="M426 209L461 182 477 220 440 243Z"/><path d="M943 370L988 347 1003 402 958 420Z"/><path d="M713 72L735 94 711 118 692 93Z"/></g>
+<path d="M0 565H90V489H160V548H240V468H320V586H425V630H0ZM895 630V555H967V483H1040V535H1110V464H1200V630Z" fill="#141527"/>
+<circle cx="693" cy="320" r="28" fill="#f6c9e5" fill-opacity=".65"/>
+</svg>

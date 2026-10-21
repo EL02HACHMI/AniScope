@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Delicious in Dungeon: a steaming pot beneath mossy dungeon arches</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#15282a"/><stop offset="1" stop-color="#59503a"/></linearGradient><radialGradient id="fire"><stop stop-color="#f5bf68" stop-opacity=".5"/><stop offset="1" stop-color="#f5bf68" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<path d="M165 630V285A215 215 0 0 1 595 285V630M645 630V285A215 215 0 0 1 1075 285V630" fill="none" stroke="#79947a" stroke-opacity=".19" stroke-width="46"/>
+<circle cx="728" cy="480" r="200" fill="url(#fire)"/>
+<path d="M611 405H856L828 512Q733 553 639 512Z" fill="#283638" stroke="#96a18b" stroke-width="3"/><ellipse cx="733" cy="405" rx="122" ry="25" fill="#b6a573"/><path d="M611 428Q558 410 584 468H628M854 428Q908 410 882 468H842" fill="none" stroke="#96a18b" stroke-width="8"/>
+<path d="M683 354Q655 322 690 285M737 351Q774 314 742 267M790 355Q822 325 799 300" fill="none" stroke="#ded9b2" stroke-opacity=".4" stroke-width="4"/>
+<path d="M642 568L824 545M649 545L824 568" stroke="#a27b50" stroke-width="13"/><path d="M717 555Q691 521 728 499Q721 525 748 520Q776 547 747 559Z" fill="#efb364"/>
+</svg>

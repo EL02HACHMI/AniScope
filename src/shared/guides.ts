@@ -261,6 +261,7 @@ type ExtraGuideInput = {
   description: string;
   intro: string;
   heading: string;
+  updated?: string;
   body?: string[];
   picks: [string, string][];
   choose: string;
@@ -272,7 +273,7 @@ const extraGuide = (input: ExtraGuideInput): GuideDraft => ({
   title: input.title,
   description: input.description,
   intro: input.intro,
-  updated: "2026-10-21",
+  updated: input.updated ?? "2026-10-21",
   sections: [
     {
       heading: input.heading,
@@ -984,7 +985,719 @@ const extraGuides: GuideDraft[] = [
   }),
 ];
 
-const guideData: GuideDraft[] = [...builtInGuides, ...extraGuides];
+const newGuides: GuideDraft[] = [
+  extraGuide({
+    slug: "anime-like-berserk",
+    title: "Anime like Berserk: 5 dark fantasy journeys",
+    description:
+      "These five anime follow Berserk's mercenary bonds, monstrous threats and costly revenge, with notes on violence and adaptation limits.",
+    intro:
+      "Berserk makes companionship fragile in a world where ambition can be as dangerous as any demon. These picks connect to its wounded warriors, military tragedy or hostile fantasy landscape rather than promising another Guts.",
+    updated: "2026-10-22",
+    heading: "If you want warriors with something to lose",
+    body: [
+      "Decide whether you want the human conflicts of the Golden Age or the monster-haunted journey beyond it. These series contain graphic violence; several also depict abuse or sexual violence.",
+    ],
+    picks: [
+      [
+        "Claymore",
+        "Half-monster swordswomen risk losing their humanity whenever they draw on their strength. The travelling partnership and bleak monster hunts are close matches, though the anime's ending diverges from its manga.",
+      ],
+      [
+        "Vinland Saga",
+        "A boy grows up among mercenaries and discovers that revenge cannot supply a life worth living. Choose it for the human cost of warfare and changing loyalties, not supernatural horror.",
+      ],
+      [
+        "Dororo",
+        "A warrior reclaims body parts stolen by demons while a young companion keeps him connected to ordinary people. Its episodic journey asks whether personal restoration justifies suffering elsewhere.",
+      ],
+      [
+        "Devilman Crybaby",
+        "A compassionate young man gains demonic power as fear tears human society apart. It compresses bodily transformation, betrayal and apocalyptic tragedy into a much shorter, sexually explicit story.",
+      ],
+      [
+        "Gungrave",
+        "Two friends climb a criminal organisation before loyalty and ambition pull them apart. Its science-fiction framing is far from medieval fantasy, but the central friendship makes it a strong Golden Age companion.",
+      ],
+    ],
+    choose:
+      "Start with Claymore for swords and monsters, or Vinland Saga for mercenary life and reflection on violence. Gungrave is the friendship-and-betrayal choice. Pick Dororo for a travelling duo; reserve Devilman Crybaby for a brief, exceptionally bleak watch.",
+    genres: ["Action", "Fantasy", "Drama"],
+  }),
+  extraGuide({
+    slug: "anime-like-monster",
+    title: "Anime like Monster: 5 patient psychological thrillers",
+    description:
+      "Find five anime that share Monster's investigations, moral responsibility and disturbing portraits of people, from grounded crime to dystopian policing.",
+    intro:
+      "Monster builds dread by listening to witnesses, following consequences and asking what one person owes another. These recommendations favour sustained investigation and ethical unease over simply offering another brilliant villain.",
+    updated: "2026-10-22",
+    heading: "If you want an investigation with moral weight",
+    picks: [
+      [
+        "Pluto",
+        "A detective investigates the destruction of advanced robots while memories of war complicate every suspect. Adapted from another Naoki Urasawa manga, it shares Monster's compassion for minor characters but uses a science-fiction setting.",
+      ],
+      [
+        "Master Keaton",
+        "An insurance investigator draws on archaeology and military experience to untangle human problems across Europe. Another Urasawa connection, it offers smaller, often warmer cases rather than one relentless pursuit.",
+      ],
+      [
+        "Psycho-Pass",
+        "A new inspector confronts crimes that expose flaws in a system claiming to measure human danger. Its police procedures and arguments about responsibility are the draw; the technology and action are much more prominent.",
+      ],
+      [
+        "Paranoia Agent",
+        "Detectives pursue a mysterious attacker while each episode explores another person's anxieties. It shares the interest in ordinary lives under pressure, but replaces Monster's realism with surreal social horror.",
+      ],
+      [
+        "Erased",
+        "A man returns to his childhood and tries to prevent a series of disappearances. The focus on vulnerable children and adult responsibility fits, though a supernatural premise drives a shorter, more direct mystery.",
+      ],
+    ],
+    choose:
+      "Choose Pluto for the closest combination of investigation and empathy. Master Keaton suits episodic viewing without constant dread. Pick Psycho-Pass for institutional ethics, Paranoia Agent for unsettling ambiguity, or Erased for a compact rescue mystery.",
+    genres: ["Mystery", "Thriller", "Drama"],
+  }),
+  extraGuide({
+    slug: "anime-like-evangelion",
+    title: "Anime like Evangelion: 5 psychological sci-fi picks",
+    description:
+      "These five anime connect to Neon Genesis Evangelion's isolated pilots, unstable identities and apocalyptic imagery, not just its giant robots.",
+    intro:
+      "Evangelion turns a defence-of-humanity premise inward: the pilot's need for connection becomes as important as the next enemy. These picks separate that psychological intensity from the mecha spectacle so you can choose which part to revisit.",
+    updated: "2026-10-22",
+    heading: "If you want science fiction that turns inward",
+    picks: [
+      [
+        "RahXephon",
+        "A young pilot enters a conflict where music, memory and personal relationships shape the mystery. It is the closest structural match, with a stronger romantic through-line and a different mythology.",
+      ],
+      [
+        "Serial Experiments Lain",
+        "A withdrawn girl finds the boundary between her identity and a communications network dissolving. There are no robot battles; fragmented storytelling and technological alienation provide the connection.",
+      ],
+      [
+        "Revolutionary Girl Utena",
+        "Ritual duels conceal a story about adolescence, coercion and the roles people are taught to perform. Its repeated imagery rewards interpretation, but the setting is a surreal academy rather than a military base.",
+      ],
+      [
+        "Bokurano",
+        "Children discover that piloting a giant robot carries a devastating personal cost. It interrogates the adults and institutions around its pilots, with a more ensemble-based structure and sustained bleakness.",
+      ],
+      [
+        "SSSS.Gridman",
+        "Teenagers confront giant monsters in a town whose everyday reality feels subtly wrong. Its emotional mystery and tokusatsu spectacle are more accessible, and its concern for isolated people is ultimately gentler.",
+      ],
+    ],
+    choose:
+      "For another pilot-and-apocalypse mystery, start with RahXephon. Choose Lain for identity and abstraction, or Utena for symbolic adolescent drama. Bokurano is the harshest option; SSSS.Gridman offers a more hopeful route through loneliness and spectacle.",
+    genres: ["Sci-Fi", "Drama", "Mystery"],
+  }),
+  extraGuide({
+    slug: "anime-like-bleach",
+    title: "Anime like Bleach: 5 spirit-fighting ensembles",
+    description:
+      "Follow Bleach with five anime built around spirit worlds, distinctive fighters and dangerous organisations, from classic detectives to modern exorcists.",
+    intro:
+      "Bleach pairs a teenager's protective instincts with an expanding afterlife bureaucracy and a cast defined by memorable weapons. These picks preserve the supernatural teams or clashes of duty, while varying the length and comic energy.",
+    updated: "2026-10-22",
+    heading: "If you want another supernatural fighting team",
+    picks: [
+      [
+        "Yu Yu Hakusho",
+        "A delinquent becomes a spirit detective and builds a small team through cases and tournaments. It is a natural match for early Bleach's collision of school life, afterlife rules and rough-edged loyalty.",
+      ],
+      [
+        "Jujutsu Kaisen",
+        "Students and working sorcerers fight curses through abilities with conditions and trade-offs. It keeps the dangerous mentors and organisational tensions, with a more compressed and frequently harsher rhythm.",
+      ],
+      [
+        "Noragami",
+        "A minor god takes odd jobs while weapon-spirits struggle with their own histories. The bonds between a fighter and a sentient weapon are central, but the scale is smaller and the comedy more domestic.",
+      ],
+      [
+        "Soul Eater",
+        "Weapon-wielding students train alongside partners who can become those weapons. Its gothic school setting and coordinated battles suit fans of distinctive combat identities, with a much more cartoonish visual style.",
+      ],
+      [
+        "Blue Exorcist",
+        "A boy with demonic heritage trains inside an exorcist institution that has reasons to fear him. It shares the hidden lineage and divided loyalties, while leaning harder on school life and sibling conflict.",
+      ],
+    ],
+    choose:
+      "Yu Yu Hakusho is the classic spirit-world team pick. Choose Jujutsu Kaisen for tactical danger, Noragami for weapon bonds and humour, or Soul Eater for a stylised ensemble. Blue Exorcist fits if secret heritage and institutional distrust matter most.",
+    genres: ["Action", "Supernatural", "Adventure"],
+  }),
+  extraGuide({
+    slug: "anime-like-dragon-ball",
+    title: "Anime like Dragon Ball: 5 training and adventure picks",
+    description:
+      "These five anime follow Dragon Ball's martial-arts training, escalating rivals and playful adventures, with options beyond endless power escalation.",
+    intro:
+      "Dragon Ball can mean a mischievous journey with young Goku or enormous battles built on years of rivalry. These recommendations cover both sides rather than assuming that stronger transformations are the only appeal.",
+    updated: "2026-10-22",
+    heading: "If you want the next rival or the next journey",
+    picks: [
+      [
+        "Yu Yu Hakusho",
+        "A compact core team grows through spirit-world conflicts and a major tournament. Training and rival respect matter as much as new techniques, with a more streetwise attitude than Goku's early adventures.",
+      ],
+      [
+        "Hunter x Hunter",
+        "A curious young traveller finds friends, tests and opponents in a world much bigger than he imagined. It echoes early Dragon Ball's discovery before developing more restrictive powers and darker consequences.",
+      ],
+      [
+        "Toriko",
+        "Superhuman hunters travel through hazardous ecosystems in search of extraordinary ingredients. The oversized appetites, physical comedy and bizarre creatures fit Dragon Ball's playful side, though the anime does not adapt the entire manga.",
+      ],
+      [
+        "Naruto",
+        "A stubborn outsider turns training, mentors and rivalry into a path towards recognition. It offers a long investment in techniques and rematches, but political conflict and childhood wounds carry more of the drama.",
+      ],
+      [
+        "The God of High School",
+        "A martial-arts tournament brings together fighters with sharply different styles before supernatural stakes take over. Choose it for energetic choreography in a short run; the compressed plotting leaves less room for gradual growth.",
+      ],
+    ],
+    choose:
+      "For tournament bonds, choose Yu Yu Hakusho. For early-series exploration, try Hunter x Hunter or the more food-obsessed Toriko. Naruto is the longer training-and-rivalry commitment; The God of High School is a brief action showcase rather than a complete saga.",
+    genres: ["Action", "Adventure", "Comedy"],
+  }),
+  extraGuide({
+    slug: "anime-like-one-punch-man",
+    title: "Anime like One Punch Man: 5 overpowered comedy picks",
+    description:
+      "These anime share One Punch Man's absurd strength, deflated expectations and hero satire, with notes on how much action or character growth to expect.",
+    intro:
+      "Saitama's problem is not winning a fight; it is finding meaning when winning is automatic. These picks use overwhelming power to create comedy, expose status games or ask what strength cannot solve.",
+    updated: "2026-10-22",
+    heading: "If winning is the setup rather than the payoff",
+    picks: [
+      [
+        "Mob Psycho 100",
+        "Another adaptation of ONE's work makes an immensely powerful boy's emotional development the real challenge. The absurd mentors and spectacular psychic battles are familiar, but the character growth is more central.",
+      ],
+      [
+        "The Disastrous Life of Saiki K.",
+        "A psychic could solve almost anything except the problem of being left alone. Rapid everyday sketches replace sustained fights, making it the strongest pick for deadpan reactions to unreasonable abilities.",
+      ],
+      [
+        "Mashle: Magic and Muscles",
+        "A boy without magic uses ridiculous physical strength to break the assumptions of an elite magic school. It turns power-system rules into punchlines, with a more conventional underdog-and-friends framework.",
+      ],
+      [
+        "The Eminence in Shadow",
+        "An overpowered role-player treats a real conspiracy as the stage for his imagined secret persona. The joke rests on dramatic irony and theatrical self-importance rather than Saitama's boredom, with more fanservice.",
+      ],
+      [
+        "Tiger & Bunny",
+        "Corporate-sponsored heroes compete for points and television attention while two mismatched professionals learn to cooperate. Its public rankings echo the Hero Association, but the leads must actually work for their victories.",
+      ],
+    ],
+    choose:
+      "Start with Mob Psycho 100 for action plus an emotional arc. Saiki K. is the pure sketch-comedy choice, while Mashle keeps physical punchlines inside a battle-school story. Choose Tiger & Bunny for hero-industry satire or The Eminence in Shadow for an extravagant power fantasy.",
+    genres: ["Action", "Comedy", "Supernatural"],
+  }),
+  extraGuide({
+    slug: "anime-like-mob-psycho-100",
+    title: "Anime like Mob Psycho 100: 5 strange, heartfelt comedies",
+    description:
+      "Find five anime that connect to Mob Psycho 100's psychic absurdity, awkward kindness and belief that personal growth matters more than power.",
+    intro:
+      "Mob Psycho 100 gives its strongest character ordinary goals: make friends, understand feelings and become a better person. These picks keep the oddball humour or that generous view of imperfect people, not necessarily the psychic battles.",
+    updated: "2026-10-22",
+    heading: "If you want absurd powers and ordinary human needs",
+    picks: [
+      [
+        "One Punch Man",
+        "ONE's other famous overpowered hero struggles with boredom and recognition instead of adolescent emotions. It shares the deadpan timing and explosive action, but spends more time satirising heroes than tracing personal change.",
+      ],
+      [
+        "Hinamatsuri",
+        "A psychic girl upends a yakuza member's life while a wider cast finds unexpected forms of family. The action is occasional; deadpan comedy and remarkably tender stories about belonging do most of the work.",
+      ],
+      [
+        "The Disastrous Life of Saiki K.",
+        "A reserved psychic's attempts to avoid attention are defeated by an oblivious group of classmates. It supplies the supernatural social awkwardness in short gags, without Mob's sustained dramatic escalation.",
+      ],
+      [
+        "FLCL",
+        "A boy's confusion about growing up erupts into bizarre machinery, frantic animation and intrusive adults. Its experimental visuals suit Mob fans, but the storytelling is shorter, more sexual and deliberately less literal.",
+      ],
+      [
+        "Ranking of Kings",
+        "An underestimated prince tries to become worthy of others' trust in a deceptively storybook world. It shares the refusal to equate kindness with weakness, trading modern psychic comedy for dangerous fantasy politics.",
+      ],
+    ],
+    choose:
+      "Pick Hinamatsuri for the closest blend of psychic nonsense and warmth. One Punch Man serves action satire, Saiki K. serves quick gags, and FLCL serves visual experimentation. Ranking of Kings is the best thematic detour if Mob's kindness mattered more than his powers.",
+    genres: ["Comedy", "Supernatural", "Drama"],
+  }),
+  extraGuide({
+    slug: "anime-like-blue-lock",
+    title: "Anime like Blue Lock: 5 high-pressure rivalry picks",
+    description:
+      "These five anime share Blue Lock's ruthless selection, competitive psychology and evolving rivals, from football tactics to gambling-like baseball.",
+    intro:
+      "Blue Lock treats sport as a battle over identity: players must understand what makes them indispensable before someone else takes their place. These picks distinguish that pressure from ordinary team camaraderie, and not all share its exaggerated philosophy.",
+    updated: "2026-10-22",
+    heading: "If you want competition that exposes a player's mindset",
+    picks: [
+      [
+        "Aoashi",
+        "A young footballer enters a youth academy and must learn to see the whole pitch. Selection pressure and tactical discovery are familiar, but positional responsibility matters more than proving that one striker deserves everything.",
+      ],
+      [
+        "Kuroko's Basketball",
+        "Former prodigies clash through signature abilities and increasingly spectacular matches. The heightened rivalries are a close tonal match, although its argument favours cooperation over Blue Lock's celebration of ego.",
+      ],
+      [
+        "One Outs",
+        "A pitcher uses probability, provocation and a punishing performance contract to manipulate baseball games. It is the best match for cold competitive calculation, with less training and more psychological traps.",
+      ],
+      [
+        "Ping Pong the Animation",
+        "Talented players confront the gap between winning, personal identity and loving their sport. Its visual exaggeration expresses pressure rather than superhuman techniques, and its short run reaches a more reflective conclusion.",
+      ],
+      [
+        "Kaiji: Ultimate Survivor",
+        "Debt-strapped contestants face contests where reading opponents and exploiting rules can matter more than teamwork. There is no sport, but elimination anxiety and desperate strategic reversals make the connection precise.",
+      ],
+    ],
+    choose:
+      "Choose Aoashi if you want more football and credible tactics. Kuroko's Basketball keeps the superpowered-match energy, while One Outs sharpens the mind games. Try Ping Pong for identity under competition or Kaiji for elimination tension without a playing field.",
+    genres: ["Sports", "Drama", "Thriller"],
+  }),
+  extraGuide({
+    slug: "anime-like-kaguya-sama",
+    title: "Anime like Kaguya-sama: 5 romantic comedy mind games",
+    description:
+      "Follow Kaguya-sama: Love Is War with five romances about pride, misunderstood signals and comic ensembles that gradually become emotionally honest.",
+    intro:
+      "Kaguya-sama makes a tiny romantic gesture feel like a military operation, then lets genuine vulnerability puncture the performance. These picks preserve the verbal sparring, the overthinking or the friends who make a romance more than a two-person contest.",
+    updated: "2026-10-22",
+    heading: "If admitting your feelings is the hardest move",
+    picks: [
+      [
+        "Monthly Girls' Nozaki-kun",
+        "A confession is mistaken for a request to help draw romance manga. Its ensemble constantly misreads romantic conventions, delivering sharper sketch comedy but less forward movement for the central relationship.",
+      ],
+      [
+        "Toradora!",
+        "Two intimidating classmates form an alliance to help each other pursue different crushes. Defensive behaviour slowly gives way to vulnerability, with more family drama and fewer narrated tactical battles.",
+      ],
+      [
+        "Teasing Master Takagi-san",
+        "A boy treats each encounter with his classmate as a contest he might finally win. It miniaturises romantic warfare into gentle teasing, with a quieter pace and much lower emotional stakes.",
+      ],
+      [
+        "Ouran High School Host Club",
+        "An outsider joins a club of wealthy students whose polished personas conceal insecurities. Class differences and ensemble absurdity are strong connections, though reverse-harem conventions shape the comedy.",
+      ],
+      [
+        "My Teen Romantic Comedy SNAFU",
+        "A cynical student and a guarded high achiever solve classmates' problems while avoiding their own needs. Choose it for pride and difficult emotional honesty rather than Kaguya-sama's rapid-fire comic presentation.",
+      ],
+    ],
+    choose:
+      "For maximum joke density, start with Nozaki-kun. Toradora! offers the clearest move from comic alliance to emotional drama. Takagi-san is the gentlest contest, Ouran the broadest ensemble farce, and SNAFU the most introspective option.",
+    genres: ["Comedy", "Romance", "Drama"],
+  }),
+  extraGuide({
+    slug: "anime-like-bocchi-the-rock",
+    title: "Anime like Bocchi the Rock!: 5 music and belonging picks",
+    description:
+      "These five anime connect to Bocchi the Rock!'s band practice, social anxiety and small steps towards belonging, with different balances of comedy and drama.",
+    intro:
+      "Bocchi the Rock! turns a guitarist's private catastrophes into visual jokes while taking the work of joining a band seriously. These picks cover both the music-making and the awkward process of allowing other people into your life.",
+    updated: "2026-10-22",
+    heading: "If you want another imperfect group finding its rhythm",
+    picks: [
+      [
+        "K-On!",
+        "A school music club becomes a place to spend time together before anyone is a polished performer. It is warmer and less anxiety-driven, with daily friendship taking priority over live-house ambition.",
+      ],
+      [
+        "Girls Band Cry",
+        "A young dropout forms a band with other frustrated musicians and struggles to compromise without betraying herself. It keeps the live-performance stakes but replaces Bocchi's comic inwardness with confrontational drama and CG animation.",
+      ],
+      [
+        "BanG Dream! It's MyGO!!!!!",
+        "A new band forms around girls carrying incompatible memories of an earlier group's collapse. Rehearsals expose communication failures and fragile trust; expect sustained interpersonal tension rather than a reassuring gag rhythm.",
+      ],
+      [
+        "Hitoribocchi no Marumaru Seikatsu",
+        "A painfully shy schoolgirl sets out to befriend her entire class through tiny, difficult steps. There is no band, but the affectionate treatment of social fear makes it a strong character-based match.",
+      ],
+      [
+        "Keep Your Hands Off Eizouken!",
+        "Three students combine imagination, practical craft and hard negotiation to make animation. It swaps instruments for storyboards while preserving the joy and friction of turning private obsession into collaborative work.",
+      ],
+    ],
+    choose:
+      "Pick K-On! for comfort or Girls Band Cry for music with sharper conflict. MyGO!!!!! suits viewers ready for an emotionally tangled band story. Hitoribocchi keeps the shy-girl comedy without music; Eizouken keeps the creative teamwork without the concert stage.",
+    genres: ["Music", "Comedy", "Slice of Life"],
+  }),
+  extraGuide({
+    slug: "anime-like-nana",
+    title: "Anime like Nana: 5 messy relationship and music dramas",
+    description:
+      "These five anime share Nana's creative ambition, fragile friendships and difficult romantic choices, with clear distinctions between adult drama and younger ensembles.",
+    intro:
+      "Nana lets love, friendship and artistic ambition interfere with one another instead of resolving them into a tidy fantasy. These recommendations follow those competing needs; none should be mistaken for a continuation of its unfinished anime story.",
+    updated: "2026-10-22",
+    heading: "If you want relationships with competing ambitions",
+    picks: [
+      [
+        "Paradise Kiss",
+        "A student enters an independent fashion circle and becomes entangled with its charismatic designer. Another Ai Yazawa adaptation, it shares Nana's style and attraction to complicated people, but trades music for fashion.",
+      ],
+      [
+        "Beck: Mongolian Chop Squad",
+        "A teenager discovers a voice and a place in a struggling rock band. The rehearsal rooms and industry compromises connect directly, though the perspective is younger and the romance less central.",
+      ],
+      [
+        "Given",
+        "A band gains a new singer whose unresolved grief changes its music and relationships. It links performance to things characters cannot easily say, with a more focused boys' love romance and a smaller ensemble.",
+      ],
+      [
+        "Honey and Clover",
+        "Art-school students negotiate unrequited love, money and uncertainty about their futures. It shares Nana's ensemble interest in unequal emotional investments, with more drifting comedy and less music-industry pressure.",
+      ],
+      [
+        "Showa Genroku Rakugo Shinju",
+        "Performers' friendships and romances shape the inheritance of a traditional storytelling art. Its adult relationships and consuming vocation fit Nana's deeper concerns, but the historical setting and tragic register are very different.",
+      ],
+    ],
+    choose:
+      "Paradise Kiss is the closest authorial companion. Choose Beck for building a band, Given for grief expressed through music, or Honey and Clover for uncertain young-adult futures. Rakugo Shinju is the slower, heavier option about an art form consuming a life.",
+    genres: ["Drama", "Romance", "Music"],
+  }),
+  extraGuide({
+    slug: "anime-like-fruits-basket",
+    title: "Anime like Fruits Basket: 5 healing relationship stories",
+    description:
+      "These anime share Fruits Basket's family wounds, supernatural bonds and gradual trust, from gentle yokai encounters to more intense relationship drama.",
+    intro:
+      "Fruits Basket uses a family curse to make isolation, obligation and inherited pain visible. With the 2019 adaptation as the reference point, these picks focus on earning trust and building a life beyond the roles a family imposes.",
+    updated: "2026-10-22",
+    heading: "If you want kindness that does not ignore the hurt",
+    picks: [
+      [
+        "Natsume's Book of Friends",
+        "A boy who sees yokai learns to accept a home and relationships without treating himself as a burden. It shares the supernatural expression of loneliness, but offers gentler episodic healing and little romance.",
+      ],
+      [
+        "Kamisama Kiss",
+        "A girl without a home becomes responsible for a shrine and clashes with its fox familiar. Found family and supernatural romance are the main connections, with more overt romantic comedy and less sustained examination of abuse.",
+      ],
+      [
+        "The Ancient Magus' Bride",
+        "A neglected girl enters a magical household and gradually develops boundaries and a sense of her own worth. Folklore gives emotional wounds physical form, though the unequal central relationship and darker situations deserve care.",
+      ],
+      [
+        "March Comes in Like a Lion",
+        "A young professional shogi player slowly accepts the care of a welcoming family. There is no curse or central romance; depression, bereavement and everyday kindness supply the emotional connection.",
+      ],
+      [
+        "My Happy Marriage",
+        "A young woman mistreated by her family begins to question her low self-worth within an arranged engagement. It shares family cruelty and tentative trust, with a more concentrated romance and historical supernatural setting.",
+      ],
+    ],
+    choose:
+      "Choose Natsume for the gentlest supernatural recovery, or Kamisama Kiss for playful romance. March Comes in Like a Lion offers grounded emotional repair. The Ancient Magus' Bride and My Happy Marriage fit the family-trauma thread, but both retain difficult power imbalances and distressing material.",
+    genres: ["Drama", "Romance", "Supernatural"],
+  }),
+  extraGuide({
+    slug: "anime-like-made-in-abyss",
+    title: "Anime like Made in Abyss: 5 beautiful, dangerous worlds",
+    description:
+      "These five anime combine Made in Abyss's dangerous discovery, hidden histories and vulnerable travellers, with explicit notes on their darker material.",
+    intro:
+      "Made in Abyss makes exploration irresistible before asking what curiosity can cost a body or a friendship. These picks share the tension between wonder and dread, not the assumption that a young cast makes a story suitable for children.",
+    updated: "2026-10-22",
+    heading: "If every discovery changes the cost of going further",
+    body: [
+      "Expect threats to children, disturbing experiments or body horror in several of these stories. The quieter options still explore loss and human cruelty; choose by tolerance for distress as well as world-building.",
+    ],
+    picks: [
+      [
+        "From the New World",
+        "Children grow up inside a seemingly orderly society whose rules conceal a disturbing history. Ecological detail and incremental revelations are the match, with slower social horror rather than a dungeon descent.",
+      ],
+      [
+        "Heavenly Delusion",
+        "Young travellers explore a ruined landscape while a separate institutional story raises unsettling questions. It combines warm banter with bodily danger and mystery, and includes sexual violence that may rule it out for some viewers.",
+      ],
+      [
+        "The Promised Neverland",
+        "Children notice that the comforts of their home conceal a lethal system. Start with the first season for a concentrated survival mystery; the later anime changes scope and substantially compresses the source material.",
+      ],
+      [
+        "Girls' Last Tour",
+        "Two companions move through the remains of a vast civilisation, finding small pleasures among unanswered questions. It offers the exploration and melancholy with far less graphic violence, but not a conventional mystery payoff.",
+      ],
+      [
+        "Somali and the Forest Spirit",
+        "A golem escorts a human child through a beautiful world where her species is endangered. Strange ecosystems and a protective travelling bond fit, with a gentler presentation that still includes persecution and loss.",
+      ],
+    ],
+    choose:
+      "For slow revelations about a whole society, choose From the New World. Heavenly Delusion is the rougher road mystery; The Promised Neverland's first season is the contained escape story. Girls' Last Tour and Somali offer wonder and vulnerability with less graphic bodily horror.",
+    genres: ["Adventure", "Fantasy", "Mystery"],
+  }),
+  extraGuide({
+    slug: "anime-like-re-zero",
+    title: "Anime like Re:Zero: 5 loops and costly second chances",
+    description:
+      "These anime connect to Re:Zero's repeated attempts, hard-won information and emotional toll, with options for fantasy, science fiction and horror.",
+    intro:
+      "Re:Zero makes a second chance frightening because knowledge survives even when a successful outcome does not. These picks focus on repeated failure, dependence on others and the work of understanding a hostile situation rather than effortless isekai power.",
+    updated: "2026-10-22",
+    heading: "If another attempt means another responsibility",
+    picks: [
+      [
+        "Steins;Gate",
+        "A group's playful experiments become a struggle to prevent consequences only one member fully remembers. It shares the loneliness of accumulated knowledge, but takes time to build its modern-day friendships before tightening the trap.",
+      ],
+      [
+        "Summertime Rendering",
+        "A return to an island hometown becomes a battle to gather information before each reset loses its usefulness. It offers clearer tactical escalation and a more concentrated mystery than Re:Zero's sprawling fantasy politics.",
+      ],
+      [
+        "Higurashi: When They Cry",
+        "A rural friendship story fractures into recurring violence and contradictory accounts. It rewards attention to trust and patterns, but is more horror-driven; begin with the 2006 series rather than treating Gou as a remake.",
+      ],
+      [
+        "Puella Magi Madoka Magica",
+        "A magical contract forces young people to confront the hidden price of heroic promises. Its connection is the burden of trying to save others under cruel rules; avoid detailed summaries if you want its structure to unfold naturally.",
+      ],
+      [
+        "Grimgar: Ashes and Illusions",
+        "Inexperienced strangers struggle to survive ordinary encounters in another world. There is no reset mechanic, but grief, dependence on a party and slow-earned competence make it an alternative to wish-fulfilment isekai.",
+      ],
+    ],
+    choose:
+      "Pick Steins;Gate for emotional accumulation or Summertime Rendering for tactical loops. Higurashi is the horror commitment, while Madoka offers a shorter examination of costly rescue. Grimgar fits if vulnerability in another world matters more than returning to an earlier point.",
+    genres: ["Fantasy", "Thriller", "Drama"],
+  }),
+  extraGuide({
+    slug: "anime-like-dandadan",
+    title: "Anime like Dandadan: 5 occult action-comedy collisions",
+    description:
+      "These five anime mix Dandadan's paranormal chaos, awkward attraction and sudden sincerity, with notes on explicit content and tonal differences.",
+    intro:
+      "Dandadan makes aliens, ghosts, teenage embarrassment and unexpected grief feel like parts of the same conversation. These picks follow that tonal collision instead of matching only the monsters or only the romance.",
+    updated: "2026-10-22",
+    heading: "If you want paranormal chaos with an emotional centre",
+    picks: [
+      [
+        "Mob Psycho 100",
+        "Psychic confrontations swing from ridiculous scams to deeply personal emotional crises. It matches the elastic visuals and compassion beneath the chaos, but romance is a secondary concern rather than the main pair's engine.",
+      ],
+      [
+        "FLCL",
+        "An adolescent's life is invaded by a bizarre woman, impossible machinery and barely processed desire. The frantic visual language and embarrassment fit, though its short, metaphor-heavy story is less straightforward.",
+      ],
+      [
+        "Chainsaw Man",
+        "Devil-hunting co-workers stumble through crude desires, grotesque fights and moments of fragile intimacy. The emotional whiplash is familiar, but the violence and sexual material are harsher and the outlook less reassuring.",
+      ],
+      [
+        "Toilet-Bound Hanako-kun",
+        "A girl becomes involved with a school ghost and discovers that supernatural rumours hide painful personal histories. It combines teasing chemistry with occult sadness, with more stylised mystery and less kinetic combat.",
+      ],
+      [
+        "Blood Blockade Battlefront",
+        "A newcomer joins eccentric specialists in a city where supernatural beings and human life collide daily. It keeps the crowded absurdity, action and sudden sentiment, but follows an urban ensemble rather than a central teen romance.",
+      ],
+    ],
+    choose:
+      "Mob Psycho 100 is the strongest action-and-heart match. Choose Hanako-kun for ghost lore and teasing chemistry, FLCL for adolescent visual chaos, or Blood Blockade Battlefront for an eccentric supernatural city. Chainsaw Man is the more explicit, abrasive option.",
+    genres: ["Action", "Comedy", "Supernatural"],
+  }),
+  extraGuide({
+    slug: "anime-like-the-apothecary-diaries",
+    title: "Anime like The Apothecary Diaries: 5 court and clue mysteries",
+    description:
+      "These five anime share The Apothecary Diaries' observant heroines, specialist knowledge or court intrigue, while distinguishing deduction from supernatural solutions.",
+    intro:
+      "The Apothecary Diaries lets Maomao's practical curiosity expose the machinery behind palace appearances. These picks preserve the pleasure of a capable observer reading a restrictive society, even when the tools change from medicine to folklore or language.",
+    updated: "2026-10-22",
+    heading: "If you want expertise that reveals a hidden social world",
+    picks: [
+      [
+        "Raven of the Inner Palace",
+        "A secluded palace consort investigates supernatural troubles tied to the court's unspoken history. The inner-palace setting is a close match, but spirits and ritual replace Maomao's preference for material explanations.",
+      ],
+      [
+        "The Story of Saiunkoku",
+        "A talented young woman works towards public service in a court shaped by rank and faction. Choose it for competence confronting institutional barriers and a larger political canvas, not a steady sequence of medical cases.",
+      ],
+      [
+        "Gosick",
+        "A brilliant, isolated girl solves mysteries through close observation while a companion helps her navigate the outside world. The deduction and prickly partnership fit, but the setting is a fictional European academy.",
+      ],
+      [
+        "Snow White with the Red Hair",
+        "An herbalist builds a professional life near a royal court without surrendering her independence. It shares medicinal expertise and social boundaries, with a warmer romance and much less emphasis on criminal investigation.",
+      ],
+      [
+        "Undead Murder Farce",
+        "An unusual detective trio investigates supernatural crimes through testimony, contradictions and the rules governing monsters. The pleasure lies in informed deduction and barbed dialogue, with a more violent, theatrical European setting.",
+      ],
+    ],
+    choose:
+      "Start with Raven of the Inner Palace for court atmosphere, or Saiunkoku for a woman's struggle within court institutions. Gosick supplies the closest detective partnership; Snow White with the Red Hair emphasises vocation and romance. Undead Murder Farce is the sharper, stranger deduction pick.",
+    genres: ["Mystery", "Drama", "Romance"],
+  }),
+  extraGuide({
+    slug: "anime-like-delicious-in-dungeon",
+    title: "Anime like Delicious in Dungeon: 5 practical fantasy adventures",
+    description:
+      "These anime share Delicious in Dungeon's practical world-building, unusual meals and complementary companions, from dangerous ecosystems to comfortable kitchens.",
+    intro:
+      "Delicious in Dungeon makes a fantasy world convincing by asking what its creatures eat and how an adventuring party survives. These picks follow that practical curiosity, while making clear which retain danger and which mostly offer a relaxing meal.",
+    updated: "2026-10-22",
+    heading: "If the best fantasy detail is how the world works",
+    picks: [
+      [
+        "Drifting Dragons",
+        "A crew hunts dragons from an airship and turns its catches into food and income. Work routines, cooking and unusual animals make it a close practical match, though its hunting premise and CG style may divide viewers.",
+      ],
+      [
+        "Golden Kamuy",
+        "Travellers trade survival knowledge, regional food and competing stories during a dangerous treasure hunt. Its historical setting has no dungeon, but detailed meals sit beside grotesque comedy and sudden, graphic violence.",
+      ],
+      [
+        "Campfire Cooking in Another World with My Absurd Skill",
+        "A traveller's access to modern groceries becomes the basis of meals, bargains and powerful companions. It keeps the food logistics and party banter while replacing hard survival questions with a much easiergoing power fantasy.",
+      ],
+      [
+        "Hakumei and Mikochi",
+        "Tiny residents navigate crafts, jobs, meals and travel in a carefully scaled woodland society. It suits viewers who loved the attention to everyday systems, but offers almost none of the rescue urgency or dungeon danger.",
+      ],
+      [
+        "Made in Abyss",
+        "Travellers descend through an ecosystem whose creatures and physical rules cannot be ignored. It matches the sense of a dungeon as a real environment, but is far more graphic and distressing, especially in its treatment of children.",
+      ],
+    ],
+    choose:
+      "Drifting Dragons is the closest creature-and-cooking companion. Choose Golden Kamuy for food amid dangerous ensemble adventure, Campfire Cooking for comfort, or Hakumei and Mikochi for meticulous daily-life world-building. Made in Abyss is only for viewers seeking a much harsher descent.",
+    genres: ["Fantasy", "Adventure", "Comedy"],
+  }),
+  extraGuide({
+    slug: "anime-like-cyberpunk-edgerunners",
+    title: "Anime like Cyberpunk: Edgerunners: 5 neon survival stories",
+    description:
+      "These five anime connect to Cyberpunk: Edgerunners' disposable workers, dangerous body upgrades and fragile bonds, with alternatives beyond neon aesthetics.",
+    intro:
+      "Cyberpunk: Edgerunners makes bodily power feel like something rented from a city that can reclaim it at any time. These picks explore compromised freedom, precarious crews or technological identity; not all reproduce its speed or tragic romance.",
+    updated: "2026-10-22",
+    heading: "If the city treats people as replaceable parts",
+    picks: [
+      [
+        "Akudama Drive",
+        "A civilian is swept into a job with specialist criminals inside an aggressively unequal futuristic society. Its compact escalation, saturated visuals and expendable crew are close matches, with less attention to gradual cybernetic change.",
+      ],
+      [
+        "Ghost in the Shell",
+        "A cyborg investigator follows a case that challenges the boundary between a person and a manufactured body. The 1995 film is slower and more philosophical, ideal if identity under augmentation mattered more than the crew's rise.",
+      ],
+      [
+        "Psycho-Pass",
+        "Police enforce an apparently orderly society that turns human judgement into a technical classification. It extends the institutional critique, but follows investigators inside the system rather than mercenaries trying to survive outside it.",
+      ],
+      [
+        "Texhnolyze",
+        "A damaged fighter receives artificial limbs in an underground city divided by rival powers. Body modification and social collapse are central, with much slower pacing, sparse dialogue and an even more punishing atmosphere.",
+      ],
+      [
+        "Akira",
+        "Alienated young riders become entangled with state experiments and power that outstrips bodily control. Its dense film-length story connects through urban unrest and catastrophic transformation rather than a found-family heist structure.",
+      ],
+    ],
+    choose:
+      "Choose Akudama Drive for the closest fast-moving criminal ensemble. The Ghost in the Shell film is the identity-focused option; Psycho-Pass examines the governing system. Akira delivers concentrated urban catastrophe, while Texhnolyze demands patience and a high tolerance for despair.",
+    genres: ["Sci-Fi", "Action", "Drama"],
+  }),
+  extraGuide({
+    slug: "anime-like-hellsing-ultimate",
+    title: "Anime like Hellsing Ultimate: 5 operatic horror-action picks",
+    description:
+      "These five anime share Hellsing Ultimate's monstrous antiheroes, excessive violence and gothic spectacle, with distinctions between camp, tragedy and restraint.",
+    intro:
+      "Hellsing Ultimate treats a battle as a declaration of identity: monsters, zealots and soldiers announce what they believe through overwhelming violence. These picks keep the gothic menace or extravagant confrontation, not a promise of subtle scares.",
+    updated: "2026-10-22",
+    heading: "If you want monsters who dominate the battlefield",
+    body: [
+      "This is the most explicitly violent end of the recommendation list. Expect gore throughout, with sexual violence or other disturbing sexual material in some picks; lighter presentation does not necessarily mean lighter content.",
+    ],
+    picks: [
+      [
+        "Drifters",
+        "Historical warriors are recruited into a fantasy war where military ingenuity meets monstrous force. Another adaptation of Kouta Hirano's work, it shares the vicious humour and grinning combatants, but its anime leaves the larger conflict open.",
+      ],
+      [
+        "Vampire Hunter D: Bloodlust",
+        "A remote half-vampire hunter pursues a noble vampire across a lavishly decaying world. The film supplies gothic design and imposing supernatural fighters, with more melancholy romance and less sustained carnage.",
+      ],
+      [
+        "Devilman Crybaby",
+        "A human-demon hybrid becomes the centre of escalating panic and violence. It matches the bodily excess and apocalyptic scope, but its emotional purpose is tragic vulnerability rather than Alucard's dominant theatricality.",
+      ],
+      [
+        "Black Lagoon",
+        "Mercenaries navigate a criminal port where ideology and survival repeatedly collide at gunpoint. There are no vampires, but the profanity, outsized gunfights and morally compromised professionals retain the abrasive adult-action energy.",
+      ],
+      [
+        "Bastard!! -Heavy Metal, Dark Fantasy-",
+        "An overwhelmingly powerful sorcerer confronts enemies through extravagant spells and outrageous self-regard. It keeps the operatic power display, but shifts towards heavy-metal fantasy, crude comedy and much more sexual fanservice.",
+      ],
+    ],
+    choose:
+      "Drifters is the closest creator-and-tone companion. Choose Vampire Hunter D: Bloodlust for a single gothic film, Black Lagoon for gunfights without supernatural powers, or Devilman Crybaby for apocalyptic tragedy. Bastard!! suits viewers specifically seeking flamboyant excess and fanservice.",
+    genres: ["Action", "Horror", "Supernatural"],
+  }),
+  extraGuide({
+    slug: "anime-like-gintama",
+    title: "Anime like Gintama: 5 unruly ensemble comedies",
+    description:
+      "These anime share Gintama's odd-job ensembles, parody and sudden sincerity, with options for sketch comedy, supernatural workplaces and historical anachronism.",
+    intro:
+      "Gintama earns its dramatic turns by spending so much time letting its cast be ridiculous together. No short substitute recreates that accumulated history, so these picks separate its parody, improvised family and ability to become serious without warning.",
+    updated: "2026-10-22",
+    heading: "If you want a cast that can ruin a job and save the day",
+    picks: [
+      [
+        "Sket Dance",
+        "A school support club takes on odd requests that expose its members' quirks and personal histories. Created by a former Gintama assistant, it is the closest everyday-job ensemble, with less violence and a smaller setting.",
+      ],
+      [
+        "The Disastrous Life of Saiki K.",
+        "A psychic attempts to maintain a quiet routine while classmates repeatedly force him into comic disasters. It matches rapid jokes and genre mockery, but largely avoids Gintama's extended serious battle arcs.",
+      ],
+      [
+        "Hinamatsuri",
+        "Psychic interruptions turn a yakuza household into an improvised family with unpredictable responsibilities. Its deadpan jokes can suddenly reveal poverty, care or loneliness, though the story is far shorter and less referential.",
+      ],
+      [
+        "Space Dandy",
+        "An unreliable alien hunter and his companions drift through jobs that change genre from episode to episode. It shares the freedom to turn stupidity into unexpected feeling, with science-fiction experimentation instead of a long historical parody.",
+      ],
+      [
+        "Samurai Champloo",
+        "Three mismatched travellers take jobs and stumble into trouble in an intentionally anachronistic historical Japan. It provides bickering companionship and sudden serious swordplay, but tells a tighter road story with fewer outright gag episodes.",
+      ],
+    ],
+    choose:
+      "Start with Sket Dance for the odd-job group and emotional backstories. Saiki K. is best for concentrated jokes; Hinamatsuri for deadpan found family. Choose Space Dandy for genre-hopping freedom or Samurai Champloo for anachronistic travel and sharper action.",
+    genres: ["Comedy", "Action", "Slice of Life"],
+  }),
+];
+
+const guideData: GuideDraft[] = [...builtInGuides, ...extraGuides, ...newGuides];
 
 export const guides: Guide[] = guideData.map((guide) => ({
   ...guide,
