@@ -215,6 +215,7 @@ header {
   font-size: 23px;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   letter-spacing: -1px;
 }
 .desktop-nav {
@@ -1767,17 +1768,36 @@ html[dir="rtl"] .home-scene-controls {
   height: auto;
   flex-shrink: 0;
 }
+.brand .brand-mark {
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
 .footer-top .brand .brand-logo {
   width: 175px;
 }
+.footer-top .brand .brand-mark {
+  width: 40px;
+  height: 40px;
+}
 @media (max-width: 760px) {
+  .brand {
+    gap: 6px;
+  }
   .brand .brand-logo {
     width: 132px;
+  }
+  .brand .brand-mark {
+    width: 32px;
+    height: 32px;
   }
 }
 @media (max-width: 360px) {
   .header-inner { gap: 8px; }
   .brand .brand-logo { width: 112px; }
+  .brand .brand-mark { width: 28px; height: 28px; }
   .header-actions { gap: 8px; }
 }
 

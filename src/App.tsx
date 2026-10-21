@@ -15,6 +15,7 @@ import {
 } from "./analytics";
 import logo from "./assets/aniworth-logo-360.webp";
 import logoLarge from "./assets/aniworth-logo-720.webp";
+import catMark from "./assets/aniworth-cat-mark.png";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -216,6 +217,13 @@ function Shell() {
           <div className="header-brand-search">
             <Link className="brand" to="/" aria-label={tr("AniWorth accueil")}>
               <img
+                className="brand-mark"
+                src={catMark}
+                alt=""
+                width="512"
+                height="512"
+              />
+              <img
                 className="brand-logo"
                 src={logo}
                 srcSet={`${logo} 360w, ${logoLarge} 720w`}
@@ -328,6 +336,14 @@ function Shell() {
                   className="brand"
                   aria-label={tr("AniWorth accueil")}
                 >
+                  <img
+                    className="brand-mark"
+                    src={catMark}
+                    alt=""
+                    width="512"
+                    height="512"
+                    loading="lazy"
+                  />
                   <img
                     className="brand-logo"
                     src={logo}
