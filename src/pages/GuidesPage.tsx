@@ -5,6 +5,7 @@ import {
   guideCardMeta,
   guides,
 } from "../shared/guides";
+import { GuideArtwork } from "./GuideArtwork";
 
 const petals = Array.from({ length: 18 }, (_, index) => index);
 
@@ -114,6 +115,10 @@ export default function GuidesPage() {
                     height="630"
                     loading="lazy"
                     decoding="async"
+                  />
+                  <GuideArtwork
+                    className="guides-poster-anime"
+                    title={meta.name}
                   />
                   <span className="guides-poster-shade" aria-hidden="true" />
                   <span className="guides-poster-glow" aria-hidden="true" />

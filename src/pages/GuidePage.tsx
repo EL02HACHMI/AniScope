@@ -10,6 +10,7 @@ import {
   type AffiliateConfig,
 } from "../shared/affiliate";
 import { guideBySlug } from "../shared/guides";
+import { GuideArtwork } from "./GuideArtwork";
 
 function initialAffiliate(): AffiliateConfig | undefined {
   try {
@@ -72,6 +73,10 @@ export default function GuidePage() {
           height="630"
           loading="eager"
         />
+        <GuideArtwork
+          className="guide-hero-anime"
+          title={guide.title.replace(/^Anime like\s+/i, "").split(":")[0]}
+        />
       </header>
       {guide.sections.map((section) => (
         <section className="guide-section" key={section.heading}>
@@ -86,52 +91,55 @@ export default function GuidePage() {
                 const crunchyrollHref = crunchyrollSearchUrl(pick.title);
                 return (
                   <li className="guide-pick" key={pick.title}>
-                    <h3>
-                      <Link to={pick.href}>{pick.title}</Link>
-                    </h3>
-                    <p>{pick.reason}</p>
-                    <div className="guide-pick-actions">
-                      {affiliate && (
+                    <GuideArtwork className="guide-pick-art" title={pick.title} />
+                    <div className="guide-pick-copy">
+                      <h3>
+                        <Link to={pick.href}>{pick.title}</Link>
+                      </h3>
+                      <p>{pick.reason}</p>
+                      <div className="guide-pick-actions">
+                        {affiliate && (
+                          <a
+                            className="guide-pick-action guide-pick-buy"
+                            href={amazonHref}
+                            target="_blank"
+                            rel={
+                              amazonAffiliate
+                                ? "sponsored nofollow noopener noreferrer"
+                                : "noopener noreferrer"
+                            }
+                            onClick={() =>
+                              trackOutboundEvent("amazon", {
+                                animeId: `guide:${guide.slug}`,
+                                placement: "guide",
+                              })
+                            }
+                          >
+                            {amazonAffiliate
+                              ? "Buy on Amazon"
+                              : "Search on Amazon"}
+                            {amazonAffiliate && (
+                              <span className="affiliate-badge">Affiliate</span>
+                            )}
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        )}
                         <a
-                          className="guide-pick-action guide-pick-buy"
-                          href={amazonHref}
+                          className="guide-pick-action"
+                          href={crunchyrollHref}
                           target="_blank"
-                          rel={
-                            amazonAffiliate
-                              ? "sponsored nofollow noopener noreferrer"
-                              : "noopener noreferrer"
-                          }
+                          rel="noopener noreferrer"
                           onClick={() =>
-                            trackOutboundEvent("amazon", {
+                            trackOutboundEvent("crunchyroll", {
                               animeId: `guide:${guide.slug}`,
                               placement: "guide",
                             })
                           }
                         >
-                          {amazonAffiliate
-                            ? "Buy on Amazon"
-                            : "Search on Amazon"}
-                          {amazonAffiliate && (
-                            <span className="affiliate-badge">Affiliate</span>
-                          )}
+                          Search Crunchyroll
                           <span aria-hidden="true">↗</span>
                         </a>
-                      )}
-                      <a
-                        className="guide-pick-action"
-                        href={crunchyrollHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() =>
-                          trackOutboundEvent("crunchyroll", {
-                            animeId: `guide:${guide.slug}`,
-                            placement: "guide",
-                          })
-                        }
-                      >
-                        Search Crunchyroll
-                        <span aria-hidden="true">↗</span>
-                      </a>
+                      </div>
                     </div>
                   </li>
                 );
