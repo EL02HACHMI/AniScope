@@ -100,6 +100,9 @@ export function WatchOptions({
               {amazonAffiliate
                 ? tr("Acheter sur Amazon")
                 : tr("Chercher sur Amazon")}
+              {amazonAffiliate && (
+                <span className="affiliate-badge">{tr("Affilié")}</span>
+              )}
             </strong>
             <small>
               {tr(
@@ -113,15 +116,10 @@ export function WatchOptions({
       {amazonAffiliate && (
         <p className="small muted watch-disclosure">
           {tr(
-            "Certains liens sont des liens affiliés. AniWorth peut percevoir une commission sur les achats éligibles, sans surcoût pour vous.",
+            "En tant que Partenaire Amazon, AniWorth perçoit une commission sur les achats éligibles.",
           )}
         </p>
       )}
-      <p className="small muted watch-disclosure">
-        {tr(
-          "AniWorth ne diffuse pas d’anime. Vérifiez la disponibilité dans votre pays.",
-        )}
-      </p>
     </section>
   );
 }

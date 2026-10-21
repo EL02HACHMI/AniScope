@@ -20,8 +20,11 @@ describe("guide affiliate links", () => {
     expect(page!.html).toContain(
       'rel="sponsored nofollow noopener noreferrer"',
     );
-    expect(page!.html).toContain("Some links are affiliate links");
+    expect(page!.html).toContain(
+      "As an Amazon Associate, AniWorth earns from qualifying purchases.",
+    );
     expect(page!.html).toContain("Buy on Amazon");
+    expect(page!.html).toContain('class="affiliate-badge">Affiliate</span>');
     expect(page!.html).toContain("Search Crunchyroll");
   });
 
@@ -36,6 +39,6 @@ describe("guide affiliate links", () => {
     expect(page!.html).toContain("Search on Amazon");
     expect(page!.html).toContain('rel="noopener noreferrer"');
     expect(page!.html).not.toContain("sponsored");
-    expect(page!.html).not.toContain("Some links are affiliate links");
+    expect(page!.html).not.toContain("As an Amazon Associate");
   });
 });

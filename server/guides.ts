@@ -13,6 +13,9 @@ const absolute = (origin: string, path: string) =>
 
 function picksHTML(guide: Guide, affiliate: AffiliateConfig) {
   const amazonAffiliate = Boolean(affiliate.amazonTag);
+  const disclosure = amazonAffiliate
+    ? `<p class="guide-disclosure">As an Amazon Associate, AniWorth earns from qualifying purchases.</p>`
+    : "";
   return guide.sections
     .map((section) => {
       const body = section.body.map((paragraph) => `<p>${e(paragraph)}</p>`).join("");
@@ -21,9 +24,9 @@ function picksHTML(guide: Guide, affiliate: AffiliateConfig) {
             .map((pick) => {
               const amazon = amazonSearchUrl(pick.title, affiliate);
               const crunchyroll = crunchyrollSearchUrl(pick.title);
-              return `<li class="guide-pick"><h3><a href="${e(pick.href)}">${e(pick.title)}</a></h3><p>${e(pick.reason)}</p><div class="guide-pick-actions"><a class="guide-pick-action guide-pick-buy" href="${e(amazon)}" target="_blank" rel="${amazonAffiliate ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"}">${amazonAffiliate ? "Buy on Amazon" : "Search on Amazon"}<span aria-hidden="true">&#8599;</span></a><a class="guide-pick-action" href="${e(crunchyroll)}" target="_blank" rel="noopener noreferrer">Search Crunchyroll<span aria-hidden="true">&#8599;</span></a></div></li>`;
+              return `<li class="guide-pick"><h3><a href="${e(pick.href)}">${e(pick.title)}</a></h3><p>${e(pick.reason)}</p><div class="guide-pick-actions"><a class="guide-pick-action guide-pick-buy" href="${e(amazon)}" target="_blank" rel="${amazonAffiliate ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"}">${amazonAffiliate ? "Buy on Amazon" : "Search on Amazon"}${amazonAffiliate ? '<span class="affiliate-badge">Affiliate</span>' : ""}<span aria-hidden="true">&#8599;</span></a><a class="guide-pick-action" href="${e(crunchyroll)}" target="_blank" rel="noopener noreferrer">Search Crunchyroll<span aria-hidden="true">&#8599;</span></a></div></li>`;
             })
-            .join("")}</ol>`
+            .join("")}</ol>${disclosure}`
         : "";
       return `<section class="guide-section"><h2>${e(section.heading)}</h2>${body}${picks}</section>`;
     })
@@ -73,9 +76,6 @@ export function guidePageSEO(
   const guide = guideBySlug(slug);
   if (!guide) return null;
   const canonical = absolute(origin, `/guides/${guide.slug}`);
-  const disclosure = affiliate.amazonTag
-    ? `<p class="guide-disclosure">Some links are affiliate links. AniWorth may earn a commission on qualifying purchases at no extra cost to you.</p>`
-    : "";
   const head = `<script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Article",
@@ -95,6 +95,6 @@ export function guidePageSEO(
     indexable: true,
     head,
     affiliate,
-    html: `<main class="container page guide-article"><a class="guide-back" href="/guides">All guides</a><header class="guide-header"><div class="eyebrow">ANIWORTH / GUIDE</div><h1>${e(guide.title)}</h1><p class="lead">${e(guide.intro)}</p><p class="guide-meta">Updated ${e(guide.updated)}</p></header>${disclosure}${picksHTML(guide, affiliate)}<aside class="guide-callout"><p>Open any anime page to see its sourced verdict, audience context and legal watch or purchase links. AniWorth does not host or stream anime.</p><a class="button secondary" href="/discover">Explore the catalogue</a></aside>${relatedHTML(guide)}</main>`,
+    html: `<main class="container page guide-article"><a class="guide-back" href="/guides">All guides</a><header class="guide-header"><div class="eyebrow">ANIWORTH / GUIDE</div><h1>${e(guide.title)}</h1><p class="lead">${e(guide.intro)}</p><p class="guide-meta">Updated ${e(guide.updated)}</p></header>${picksHTML(guide, affiliate)}<aside class="guide-callout"><p>Open any anime page to see its sourced verdict, audience context and legal watch or purchase links.</p><a class="button secondary" href="/discover">Explore the catalogue</a></aside>${relatedHTML(guide)}</main>`,
   };
 }

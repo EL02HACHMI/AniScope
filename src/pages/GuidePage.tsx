@@ -64,12 +64,6 @@ export default function GuidePage() {
         <p className="lead">{guide.intro}</p>
         <p className="guide-meta">Updated {guide.updated}</p>
       </header>
-      {amazonAffiliate && (
-        <p className="guide-disclosure">
-          Some links are affiliate links. AniWorth may earn a commission on
-          qualifying purchases at no extra cost to you.
-        </p>
-      )}
       {guide.sections.map((section) => (
         <section className="guide-section" key={section.heading}>
           <h2>{section.heading}</h2>
@@ -102,6 +96,9 @@ export default function GuidePage() {
                           {amazonAffiliate
                             ? "Buy on Amazon"
                             : "Search on Amazon"}
+                          {amazonAffiliate && (
+                            <span className="affiliate-badge">Affiliate</span>
+                          )}
                           <span aria-hidden="true">↗</span>
                         </a>
                       )}
@@ -120,12 +117,17 @@ export default function GuidePage() {
               })}
             </ol>
           )}
+          {section.picks && amazonAffiliate && (
+            <p className="guide-disclosure">
+              As an Amazon Associate, AniWorth earns from qualifying purchases.
+            </p>
+          )}
         </section>
       ))}
       <aside className="guide-callout">
         <p>
           Open any anime page to see its sourced verdict, audience context and
-          legal watch or purchase links. AniWorth does not host or stream anime.
+          legal watch or purchase links.
         </p>
         <Link className="button secondary" to="/discover">
           Explore the catalogue
