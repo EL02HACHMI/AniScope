@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="guide-title">
+  <title id="guide-title">Anime like Cowboy Bebop: 5 stylish space adventures</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101b16"/>
+      <stop offset="1" stop-color="#1d3c2f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".8" cy=".2" r=".7">
+      <stop offset="0" stop-color="#7ee0a3" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#7ee0a3" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".045"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="1040" cy="120" r="220" fill="#7ee0a3" fill-opacity=".16"/><circle cx="1040" cy="120" r="150" fill="none" stroke="#d9f99d" stroke-opacity=".2" stroke-width="1"/><path d="M760 630C860 470 1090 430 1200 520V630Z" fill="#7ee0a3" fill-opacity=".22"/>
+  <rect x="76" y="92" width="28" height="3" rx="1.5" fill="#7ee0a3"/>
+  
+  
+  
+  
+  <rect x="0" y="626" width="1200" height="4" fill="#7ee0a3"/>
+</svg>

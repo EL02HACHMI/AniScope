@@ -1,4 +1,10 @@
-import { guideBySlug, guides, type Guide } from "../src/shared/guides.js";
+import {
+  guideBySlug,
+  guideCardBackground,
+  guideCardMeta,
+  guides,
+  type Guide,
+} from "../src/shared/guides.js";
 import {
   amazonSearchUrl,
   crunchyrollSearchUrl,
@@ -41,16 +47,20 @@ function relatedHTML(guide: Guide) {
     .join("")}</nav>`;
 }
 
+function guideIndexEntry(guide: Guide, index: number) {
+  const meta = guideCardMeta(guide);
+  return `<li class="guides-poster-item" style="--i:${index}"><a class="guides-poster" href="/guides/${e(guide.slug)}" aria-label="${e(guide.title)}"><img class="guides-poster-art" src="${e(guideCardBackground(guide))}" alt="" width="1200" height="630" loading="lazy" decoding="async"/><span class="guides-poster-shade" aria-hidden="true"></span><span class="guides-poster-glow" aria-hidden="true"></span><span class="guides-poster-content"><span class="guides-poster-heading"><span class="guides-poster-kicker"><span>Anime like</span><span>Updated ${e(guide.updated.slice(0, 4))}</span></span><span class="guides-poster-title">${e(meta.name)}</span><span class="guides-poster-subtitle">${e(meta.subtitle)}</span></span><span class="guides-poster-tags">${e(meta.genres.join(" · "))}</span></span><span class="guides-poster-arrow" aria-hidden="true"></span></a></li>`;
+}
+
 export function guideIndexSEO(origin: string) {
   const title = "Anime guides — AniWorth";
   const description =
     "Practical anime guides: find shows like the ones you loved, compare tones and decide what to watch next.";
-  const cards = guides
-    .map(
-      (guide) =>
-        `<article class="guide-card"><img class="guide-card-image" src="${e(guide.image)}" alt="${e(guide.imageAlt)}" width="1200" height="630" loading="lazy"/><h2><a href="/guides/${e(guide.slug)}">${e(guide.title)}</a></h2><p>${e(guide.description)}</p></article>`,
-    )
-    .join("");
+  const petals = Array.from(
+    { length: 18 },
+    (_, index) => `<span class="guides-petal" style="--i:${index}"></span>`,
+  ).join("");
+  const entries = guides.map(guideIndexEntry).join("");
   return {
     title,
     description,
@@ -64,7 +74,7 @@ export function guideIndexSEO(origin: string) {
       url: absolute(origin, "/guides"),
       inLanguage: "en",
     }).replace(/</g, "\\u003c")}</script>`,
-    html: `<main class="container page guides-page"><header class="guides-hero"><div class="eyebrow">ANIWORTH / GUIDES</div><h1>Find the next show without guessing</h1><p class="lead">Short, opinionated guides built around what you actually liked: tone, pacing, setting and the kind of story you want next.</p></header><section class="guides-grid" aria-label="Anime guides">${cards}</section></main>`,
+    html: `<main class="guides-page"><section class="guides-world"><div class="guides-world-art" aria-hidden="true"></div><div class="guides-aurora" aria-hidden="true"></div><div class="guides-stars" aria-hidden="true"></div><div class="guides-petals" aria-hidden="true">${petals}</div><div class="container guides-hero"><div class="guides-hero-copy"><div class="eyebrow">ANIWORTH / THE NIGHT GARDEN</div><h1>Find the next show <span class="guides-title-accent">without guessing</span></h1><p class="lead">Short, opinionated guides built around what you actually liked: tone, pacing, setting and the kind of story you want next.</p><div class="guides-hero-actions"><a class="guides-enter" href="#guide-archive">Enter the archive<span aria-hidden="true">&darr;</span></a><span class="guides-hero-note">${guides.length} curated routes &middot; spoiler-aware</span></div></div><div class="guides-sigil" aria-hidden="true"><span class="guides-sigil-ring"></span><span class="guides-sigil-ring guides-sigil-ring-inner"></span><span class="guides-sigil-moon"></span><span class="guides-sigil-flower guides-sigil-flower-a"></span><span class="guides-sigil-flower guides-sigil-flower-b"></span><span class="guides-sigil-flower guides-sigil-flower-c"></span><span class="guides-sigil-core"><strong>${guides.length}</strong><small>routes</small></span></div></div></section><section class="container guides-archive" id="guide-archive" aria-labelledby="guides-archive-title"><header class="guides-library-head"><div><div class="eyebrow">THE ARCHIVE</div><h2 id="guides-archive-title">Guides</h2></div><div class="guides-library-meta"><span>${guides.length} routes</span><span>Updated October 2026</span></div></header><p class="guides-library-intro">Start with the show you already love. Each card opens a spoiler-aware route to what to watch next.</p><ol class="guides-poster-list">${entries}</ol><aside class="guides-archive-cta"><div><div class="eyebrow">NOT SURE YET?</div><h2>Start with a memory, not a title.</h2><p>Describe a scene you remember and let the catalogue narrow the field.</p></div><a class="guides-enter" href="/memory-search">Open memory search<span aria-hidden="true">&#8599;</span></a></aside></section></main>`,
   };
 }
 

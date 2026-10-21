@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="guide-title">
+  <title id="guide-title">Anime like Sword Art Online: 5 virtual-world picks</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".8" cy=".2" r=".7">
+      <stop offset="0" stop-color="#60a5fa" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#60a5fa" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".045"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <circle cx="950" cy="310" r="270" fill="none" stroke="#60a5fa" stroke-opacity=".36" stroke-width="2"/><circle cx="950" cy="310" r="190" fill="none" stroke="#f8fafc" stroke-opacity=".14"/><circle cx="950" cy="310" r="70" fill="#60a5fa" fill-opacity=".18"/><path d="M0 500L560 0" stroke="#f8fafc" stroke-opacity=".08" stroke-width="80"/>
+  <rect x="76" y="92" width="28" height="3" rx="1.5" fill="#60a5fa"/>
+  
+  
+  
+  
+  <rect x="0" y="626" width="1200" height="4" fill="#60a5fa"/>
+</svg>

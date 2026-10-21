@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="guide-title">
+  <title id="guide-title">Anime like One Piece: 5 adventure picks</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d120f"/>
+      <stop offset="1" stop-color="#432019"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".8" cy=".2" r=".7">
+      <stop offset="0" stop-color="#ff9e57" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ff9e57" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".045"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <path d="M760 630L1040 210L1200 340V630Z" fill="#ff9e57" fill-opacity=".17"/><path d="M860 630L1120 250" stroke="#f7d08a" stroke-opacity=".18" stroke-width="2"/><circle cx="780" cy="130" r="12" fill="#ff9e57"/><circle cx="850" cy="90" r="7" fill="#f7d08a" fill-opacity=".55"/><circle cx="940" cy="150" r="5" fill="#ff9e57"/>
+  <rect x="76" y="92" width="28" height="3" rx="1.5" fill="#ff9e57"/>
+  
+  
+  
+  
+  <rect x="0" y="626" width="1200" height="4" fill="#ff9e57"/>
+</svg>

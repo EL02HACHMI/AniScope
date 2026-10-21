@@ -146,6 +146,21 @@ try {
     });
     assert.equal(response.statusCode, 200, path);
   }
+  const guideIndex = await app.inject({
+    url: "/guides",
+    headers: { accept: "text/html" },
+  });
+  assert.match(guideIndex.body, /class="guides-world"/);
+  assert.match(guideIndex.body, /class="guides-poster-list"/);
+  assert.match(
+    guideIndex.body,
+    /href="\/guides\/anime-like-attack-on-titan"/,
+  );
+  assert.match(guideIndex.body, /class="guides-poster-art"/);
+  assert.match(
+    guideIndex.body,
+    /\/guides\/backgrounds\/anime-like-attack-on-titan\.svg/,
+  );
   const guide = await app.inject({
     url: "/guides/anime-like-frieren",
     headers: { accept: "text/html" },

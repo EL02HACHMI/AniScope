@@ -24,6 +24,32 @@ export interface Guide {
 
 export type GuideDraft = Omit<Guide, "image" | "imageAlt">;
 
+export interface GuideCardMeta {
+  name: string;
+  subtitle: string;
+  genres: string[];
+}
+
+export function guideCardBackground(guide: Guide) {
+  return `/guides/backgrounds/${guide.slug}.svg`;
+}
+
+export function guideCardMeta(guide: Guide): GuideCardMeta {
+  const splitAt = guide.title.lastIndexOf(":");
+  const source = splitAt > 0 ? guide.title.slice(0, splitAt) : guide.title;
+  const subtitle = splitAt > 0 ? guide.title.slice(splitAt + 1).trim() : "";
+  const name = source.replace(/^Anime like\s+/i, "").trim() || guide.title;
+  const genres = guide.related
+    .map((item) => item.label.replace(/\s+anime$/i, "").trim())
+    .filter(
+      (label) =>
+        label.length > 0 &&
+        !/^(explore the catalogue|all guides)$/i.test(label),
+    )
+    .slice(0, 3);
+  return { name, subtitle, genres };
+}
+
 const search = (title: string) =>
   `/search?q=${encodeURIComponent(title)}`;
 

@@ -36,8 +36,10 @@ describe("guide affiliate links", () => {
   it("publishes artwork on guide cards and in the guide index", () => {
     expect(guides.length).toBeGreaterThanOrEqual(20);
     const index = guideIndexSEO("https://aniworth.example");
-    expect(index.html).toContain('class="guide-card-image"');
-    expect(index.html).toContain("/guides/anime-like-frieren.svg");
+    expect(index.html).toContain('class="guides-poster-art"');
+    expect(index.html).toContain(
+      "/guides/backgrounds/anime-like-frieren.svg",
+    );
   });
 
   it("keeps Amazon links non-sponsored when no tag is configured", () => {
