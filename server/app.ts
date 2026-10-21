@@ -163,6 +163,7 @@ export async function buildApp() {
         connectSrc: [
           "'self'",
           "https://www.google-analytics.com",
+          "https://*.google-analytics.com",
           "https://www.googletagmanager.com",
         ],
         objectSrc: ["'none'"],
@@ -335,6 +336,9 @@ export async function buildApp() {
         memoryAiEnabled: memoryAIConfigured(),
         translationEnabled: translationConfigured(),
         affiliate: affiliateConfig(),
+        analytics: {
+          measurementId: env.GA_MEASUREMENT_ID || null,
+        },
         stripeEnabled: stripeConfigured(),
         contactEmail: env.CONTACT_EMAIL,
         genres: (await providers

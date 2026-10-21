@@ -1,37 +1,12 @@
 import { ArrowUpRight, Play, ShoppingBag } from "lucide-react";
 import { tr, useLocale } from "../i18n";
+import { trackOutboundEvent } from "../analytics";
 import {
   amazonSearchUrl,
   crunchyrollSearchUrl,
   type AffiliateConfig,
 } from "../shared/affiliate";
 import type { Anime } from "../shared/types";
-
-type OutboundProvider = "amazon" | "crunchyroll";
-
-function trackOutbound(
-  provider: OutboundProvider,
-  animeId: string,
-  language: string,
-) {
-  // Keep the click useful even when analytics is blocked or unavailable.
-  try {
-    void fetch("/api/v1/events/outbound", {
-      method: "POST",
-      credentials: "same-origin",
-      keepalive: true,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider,
-        animeId,
-        language,
-        placement: "detail-watch",
-      }),
-    }).catch(() => undefined);
-  } catch {
-    // Outbound navigation must never depend on tracking.
-  }
-}
 
 /**
  * High-intent links shown on every anime page. Amazon is commission-bearing
@@ -70,7 +45,13 @@ export function WatchOptions({
           href={crunchyrollHref}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => trackOutbound("crunchyroll", anime.id, language)}
+          onClick={() =>
+            trackOutboundEvent("crunchyroll", {
+              animeId: anime.id,
+              language,
+              placement: "detail-watch",
+            })
+          }
         >
           <span className="watch-option-icon" aria-hidden="true">
             <Play size={18} />
@@ -90,7 +71,13 @@ export function WatchOptions({
           href={amazonHref}
           target="_blank"
           rel={amazonAffiliate ? "sponsored noopener noreferrer" : "noopener noreferrer"}
-          onClick={() => trackOutbound("amazon", anime.id, language)}
+          onClick={() =>
+            trackOutboundEvent("amazon", {
+              animeId: anime.id,
+              language,
+              placement: "detail-watch",
+            })
+          }
         >
           <span className="watch-option-icon" aria-hidden="true">
             <ShoppingBag size={18} />

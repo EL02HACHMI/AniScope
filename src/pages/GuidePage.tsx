@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useAPI, type Config } from "../api";
+import { trackOutboundEvent } from "../analytics";
 import { Empty } from "../components";
 import {
   amazonSearchUrl,
@@ -63,6 +64,14 @@ export default function GuidePage() {
         <h1>{guide.title}</h1>
         <p className="lead">{guide.intro}</p>
         <p className="guide-meta">Updated {guide.updated}</p>
+        <img
+          className="guide-hero"
+          src={guide.image}
+          alt={guide.imageAlt}
+          width="1200"
+          height="630"
+          loading="eager"
+        />
       </header>
       {guide.sections.map((section) => (
         <section className="guide-section" key={section.heading}>
@@ -92,6 +101,12 @@ export default function GuidePage() {
                               ? "sponsored nofollow noopener noreferrer"
                               : "noopener noreferrer"
                           }
+                          onClick={() =>
+                            trackOutboundEvent("amazon", {
+                              animeId: `guide:${guide.slug}`,
+                              placement: "guide",
+                            })
+                          }
                         >
                           {amazonAffiliate
                             ? "Buy on Amazon"
@@ -107,6 +122,12 @@ export default function GuidePage() {
                         href={crunchyrollHref}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={() =>
+                          trackOutboundEvent("crunchyroll", {
+                            animeId: `guide:${guide.slug}`,
+                            placement: "guide",
+                          })
+                        }
                       >
                         Search Crunchyroll
                         <span aria-hidden="true">↗</span>

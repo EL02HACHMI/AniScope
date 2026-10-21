@@ -85,9 +85,7 @@ test("deterministic fixture journey: search, authentic-source presentation, char
     "Une équipe voyage à travers l’espace",
   );
   await expect(introduction.locator("p").first()).not.toHaveText(longSynopsis);
-  await introduction
-    .getByText("Read the full synopsis", { exact: true })
-    .click();
+  await introduction.getByText("Read more", { exact: true }).click();
   await expect(introduction.locator("details p")).toHaveText(longSynopsis);
   await expect(
     page.locator(".hero-score-value").first(),

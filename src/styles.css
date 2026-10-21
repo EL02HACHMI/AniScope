@@ -2773,12 +2773,14 @@ header.has-search .header-inner {
   box-shadow:
     0 12px 30px #0008,
     inset 0 1px 0 #ffffff26;
-  animation: float-drift 6.4s ease-in-out infinite;
-  animation-delay: calc(var(--index) * -1.9s);
   transition:
     transform 0.22s ease,
     box-shadow 0.22s ease,
     background 0.22s ease;
+}
+.float-tool > svg {
+  animation: float-drift 6.4s ease-in-out infinite;
+  animation-delay: calc(var(--index) * -1.9s);
 }
 .float-tool[data-key="fate"] {
   width: 60px;
@@ -2794,9 +2796,12 @@ header.has-search .header-inner {
   animation: float-ping 3.8s ease-out infinite;
   animation-delay: calc(var(--index) * -1.3s);
 }
+.float-tool:hover > svg,
+.float-tool:focus-visible > svg {
+  animation: none;
+}
 .float-tool:hover,
 .float-tool:focus-visible {
-  animation: none;
   transform: translateY(-4px) scale(1.08);
   color: #fff;
   background:
@@ -3115,7 +3120,6 @@ dialog.fun-dialog[open] {
   box-shadow:
     0 12px 30px #0008,
     inset 0 1px 0 #ffffff20;
-  animation: premium-orb-bob 4.6s ease-in-out infinite;
   transition:
     transform 0.22s ease,
     box-shadow 0.22s ease,
@@ -3226,6 +3230,7 @@ dialog.fun-dialog[open] {
 
 @media (prefers-reduced-motion: reduce) {
   .float-tool,
+  .float-tool > svg,
   .float-tool::after,
   .float-tool-label,
   .fun-dialog,

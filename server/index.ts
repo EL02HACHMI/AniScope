@@ -47,6 +47,8 @@ app.get("/sitemap.xml", async (_req, reply) => {
     ...guides.map((guide) => `/guides/${guide.slug}`),
     "/about",
     "/sources",
+    "/contact",
+    "/affiliate-disclosure",
   ].flatMap(
     (path) =>
       (["en"] as const).map((language) =>
@@ -99,6 +101,11 @@ if (existsSync(root)) {
         "/memory-search",
         "/support",
         "/premium",
+        "/privacy",
+        "/legal",
+        "/terms",
+        "/contact",
+        "/affiliate-disclosure",
       ].includes(requestPath) ||
       ANIME_PAGE.test(requestPath) ||
       GUIDE_PAGE.test(requestPath);
@@ -134,6 +141,10 @@ if (existsSync(root)) {
             ),
           );
       const ogType = path === "/guides" ? "website" : "article";
+      const guideImage =
+        "image" in guide && typeof guide.image === "string"
+          ? guide.image
+          : undefined;
       const affiliateBootstrap =
         "affiliate" in guide
           ? `<script type="application/json" id="aniworth-affiliate">${JSON.stringify(guide.affiliate).replace(/</g, "\\u003c")}</script>`
@@ -157,7 +168,7 @@ if (existsSync(root)) {
         )
         .replace(
           "</head>",
-          `${guide.head}<link rel="alternate" hreflang="en" href="${xml(guide.canonical)}"/><link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/></head>`,
+          `${guide.head}<link rel="alternate" hreflang="en" href="${xml(guide.canonical)}"/><link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/>${guideImage ? `<meta property="og:image" content="${xml(guideImage)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/>${guideImage ? `<meta name="twitter:image" content="${xml(guideImage)}"/>` : ""}</head>`,
         );
       return reply
         .header("Cache-Control", "public, max-age=60, s-maxage=300")
@@ -255,6 +266,7 @@ if (existsSync(root)) {
       "/privacy": "Privacy policy — AniWorth",
       "/legal": "Legal notices — AniWorth",
       "/contact": "Contact AniWorth",
+      "/affiliate-disclosure": "Affiliate disclosure — AniWorth",
       "/terms": "Terms of use — AniWorth",
     };
     const title = titles[path] || "AniWorth";
@@ -264,6 +276,8 @@ if (existsSync(root)) {
       "/guides",
       "/about",
       "/sources",
+      "/contact",
+      "/affiliate-disclosure",
     ].includes(path);
     const descriptions: Record<string, string> = {
       "/":
@@ -279,6 +293,8 @@ if (existsSync(root)) {
       "/privacy": "Read the AniWorth privacy policy.",
       "/legal": "Read the AniWorth legal notices.",
       "/contact": "Contact AniWorth with a question, suggestion or issue.",
+      "/affiliate-disclosure":
+        "How AniWorth uses affiliate links, including Amazon Associates, and what that means for you.",
       "/terms": "Read the AniWorth terms of use.",
     };
     const description =
@@ -295,7 +311,7 @@ if (existsSync(root)) {
       .join("");
     const known =
       path in titles ||
-      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/guides"].includes(path) ||
+      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/memory-search", "/guides"].includes(path) ||
       ANIME_PAGE.test(path) ||
       GUIDE_PAGE.test(path);
     if (!known) reply.code(404);
@@ -325,7 +341,7 @@ if (existsSync(root)) {
   };
   // Explicit page routes receive the same compression hooks as APIs/assets.
   // A Fastify not-found handler alone does not receive onRoute compression.
-  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/support", "/premium", "/memory-search", "/account"])
+  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/memory-search", "/account"])
     app.get(path, renderPage);
   app.setNotFoundHandler(renderPage);
 }

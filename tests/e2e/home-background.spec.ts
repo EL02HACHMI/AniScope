@@ -95,21 +95,24 @@ test("home offers horizontal discovery rails and story-based suggestions", async
       },
     }),
   );
+  await page.addInitScript(() =>
+    localStorage.setItem("cookie-consent", "denied"),
+  );
   await page.goto("/?lang=fr");
   await expect(page.locator(".home-rail")).toHaveCount(4);
   await expect(page.locator(".home-rail-track").first()).toHaveCSS(
     "overflow-x",
     "auto",
   );
-  await page
-    .getByRole("textbox", { name: "Your preferences" })
+  await page.locator('.float-tool[data-key="story"]').click();
+  const story = page.locator(".fun-dialog");
+  await expect(story).toBeVisible();
+  await story
+    .getByRole("textbox", { name: "Your description" })
     .fill("Une aventure fantastique avec une héroïne déterminée.");
-  await page.getByRole("button", { name: "Suggest anime" }).click();
-  await expect(page.locator(".home-suggestion-card")).toContainText(
+  await story.getByRole("button", { name: "Find my next story" }).click();
+  await expect(story.locator(".fun-result").first()).toContainText(
     "Cette histoire correspond",
   );
-  await expect(page.getByRole("link", { name: "I forgot the title" })).toHaveAttribute(
-    "href",
-    "/memory-search",
-  );
+  await expect(page.locator('.float-tool[data-key="memory"]')).toBeVisible();
 });

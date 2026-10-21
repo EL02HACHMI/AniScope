@@ -7,6 +7,12 @@ import { AnimeRoulette } from "./AnimeRoulette";
 import { FloatingTools } from "./FloatingTools";
 import { useAccount } from "./auth";
 import { useAPI, type Config } from "./api";
+import {
+  configureAnalytics,
+  denyAnalyticsConsent,
+  grantAnalyticsConsent,
+  trackPageView,
+} from "./analytics";
 import logo from "./assets/aniworth-logo-360.webp";
 import logoLarge from "./assets/aniworth-logo-720.webp";
 import { Component, lazy, Suspense, useEffect, useState } from "react";
@@ -25,6 +31,9 @@ const DetailPage = lazy(() => import("./pages/DetailPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
 const MemorySearchPage = lazy(() => import("./pages/MemorySearchPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
+const AffiliateDisclosurePage = lazy(
+  () => import("./pages/AffiliateDisclosurePage"),
+);
 const SupportPage = lazy(() => import("./pages/SupportPage"));
 const PremiumPage = lazy(() => import("./pages/PremiumPage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
@@ -77,7 +86,7 @@ function ConsentNotice() {
         <button
           className="button secondary"
           onClick={() => {
-            localStorage.setItem("cookie-consent", "denied");
+            denyAnalyticsConsent();
             setVisible(false);
           }}
         >
@@ -86,7 +95,7 @@ function ConsentNotice() {
         <button
           className="button primary"
           onClick={() => {
-            localStorage.setItem("cookie-consent", "accepted");
+            grantAnalyticsConsent();
             setVisible(false);
           }}
         >
@@ -121,6 +130,13 @@ function Shell() {
   const config = useAPI<Config>("/config");
   const location = useLocation();
   const navigate = useNavigate();
+  const measurementId = config.data?.analytics?.measurementId;
+  useEffect(() => {
+    configureAnalytics(measurementId);
+  }, [measurementId]);
+  useEffect(() => {
+    trackPageView(location.pathname + location.search);
+  }, [location.pathname, location.search, measurementId]);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (params.has("lang")) {
@@ -262,6 +278,10 @@ function Shell() {
               <Route path="/guides" element={<GuidesPage />} />
               <Route path="/guides/:slug" element={<GuidePage />} />
               <Route path="/contact" element={<ContactPage />} />
+              <Route
+                path="/affiliate-disclosure"
+                element={<AffiliateDisclosurePage />}
+              />
               <Route path="/support" element={<SupportPage />} />
               <Route path="/premium" element={<PremiumPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
@@ -317,6 +337,9 @@ function Shell() {
                 <Link to="/guides">{tr("Guides")}</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>
+                <Link to="/affiliate-disclosure">
+                  {tr("Divulgation d’affiliation")}
+                </Link>
                 <Link to="/legal">{tr("Mentions légales")}</Link>
                 <Link to="/sources">{tr("Sources")}</Link>
                 <Link to="/privacy">{tr("Confidentialit\u00E9")}</Link>

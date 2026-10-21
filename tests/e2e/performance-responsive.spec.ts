@@ -5,8 +5,13 @@ test("secondary home posters load on approach and the free verdict remains reada
   await page.addInitScript(() => localStorage.setItem("cookie-consent", "denied"));
   await page.route("**/api/v1/search?*", (route) => route.fulfill({ json: { items: [{ ...anime, poster: "/assets/anime-search-bg.jpg" }], page: 1, hasNextPage: false, warnings: [], availability: "available" } }));
   await page.goto("/");
-  const poster = page.locator(".home-rail .poster img").first();
+  const poster = page
+    .locator(".home-rail")
+    .last()
+    .locator(".poster img")
+    .first();
   await expect(poster).toBeAttached();
+  await expect(poster).toHaveAttribute("loading", "lazy");
   await expect(poster).not.toHaveAttribute("src");
   await poster.scrollIntoViewIfNeeded();
   await expect(poster).toHaveAttribute("src", "/assets/anime-search-bg.jpg");

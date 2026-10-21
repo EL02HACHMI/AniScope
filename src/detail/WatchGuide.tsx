@@ -138,6 +138,13 @@ export function WatchGuide({
               )}
         </p>
       )}
+      {result?.aiUnavailable && (
+        <p className="verdict-warning watch-guide-ai-note">
+          {tr(
+            "AI writing is temporarily unavailable. This is a provisional verdict from extracted review themes.",
+          )}
+        </p>
+      )}
       {current.confidence !== null && (
         <div className="verdict-metrics">
           <div className="verdict-metric verdict-metric-meter">

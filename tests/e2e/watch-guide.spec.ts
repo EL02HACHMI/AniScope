@@ -95,10 +95,9 @@ for (const state of ["success", "quota", "outage"] as const) {
       await expect(card).toContainText("Strengths");
       await expect(card).toContainText("Weaknesses");
       if (state === "quota") {
-        await card.locator(".watch-guide-method summary").click();
-        await expect(card).toContainText(
-          "AI writing is temporarily unavailable",
-        );
+        await expect(
+          card.getByText(/AI writing is temporarily unavailable/),
+        ).toBeVisible();
       }
     }
     await page.getByRole("button",{name:"Read audience reviews",exact:true}).click();

@@ -57,6 +57,7 @@ export interface Config {
   memoryAiEnabled?: boolean;
   translationEnabled?: boolean;
   affiliate?: AffiliateConfig;
+  analytics?: { measurementId: string | null };
   contactEmail: string;
   genres: string[];
 }

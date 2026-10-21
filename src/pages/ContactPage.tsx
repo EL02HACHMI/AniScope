@@ -1,18 +1,24 @@
 import { FormEvent, useState } from "react";
+import { useAPI, type Config } from "../api";
 import { tr } from "../i18n";
 
-type Submission = "idle" | "sending" | "success" | "error";
+type Submission = "idle" | "sending" | "success" | "mailto" | "error";
 const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT as string | undefined;
 
 export default function ContactPage() {
+  const config = useAPI<Config>("/config");
+  const email = config.data?.contactEmail || "contact@aniworth.com";
   const [status, setStatus] = useState<Submission>("idle");
   const [error, setError] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!endpoint) {
-      setError(tr("Le formulaire de contact n’est pas encore configuré."));
-      setStatus("error");
+      const data = new FormData(event.currentTarget);
+      const subject = String(data.get("subject") || "AniWorth contact");
+      const body = `From: ${data.get("name")} <${data.get("email")}>\n\n${data.get("message")}`;
+      window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      setStatus("mailto");
       return;
     }
     setStatus("sending");
@@ -42,8 +48,8 @@ export default function ContactPage() {
         )}
       </p>
       <p>
-        <a className="text-link" href="mailto:contact@aniworth.com">
-          contact@aniworth.com
+        <a className="text-link" href={`mailto:${email}`}>
+          {email}
         </a>{" "}
         · {tr("Nous répondons sous 48h.")}
       </p>
@@ -80,6 +86,14 @@ export default function ContactPage() {
         <div aria-live="polite" role={status === "error" ? "alert" : "status"}>
           {status === "success" && (
             <p className="form-success">{tr("Message envoyé. Merci !")}</p>
+          )}
+          {status === "mailto" && (
+            <p className="form-success">
+              {tr(
+                "Votre application e-mail devrait s’ouvrir. Sinon, écrivez à {0}.",
+                [email],
+              )}
+            </p>
           )}
           {status === "error" && <p className="form-error">{error}</p>}
         </div>

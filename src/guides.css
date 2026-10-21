@@ -56,6 +56,22 @@
   font-size: 13px;
   line-height: 1.65;
 }
+.guide-card-image,
+.guide-hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border: 1px solid #ffffff14;
+  border-radius: 13px;
+  background: #131419;
+}
+.guide-hero {
+  max-width: 760px;
+  margin-top: 22px;
+  border-radius: 18px;
+}
 .guide-card .button {
   align-self: flex-start;
   margin-top: auto;
@@ -218,7 +234,9 @@
     color: #30343d;
   }
   .guide-card,
-  .guide-pick {
+  .guide-pick,
+  .guide-card-image,
+  .guide-hero {
     background: #ffffff;
     border-color: #d8dce5;
   }

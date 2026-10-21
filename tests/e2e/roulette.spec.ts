@@ -10,8 +10,11 @@ const contenders = Array.from({ length: 8 }, (_, index) => ({
   episodes: 12,
 }));
 async function start(page: import("@playwright/test").Page) {
+  await page.addInitScript(() =>
+    localStorage.setItem("cookie-consent", "denied"),
+  );
   await page.goto("/");
-  await page.getByRole("button", { name: "Find my next anime" }).click();
+  await page.locator('.float-tool[data-key="fate"]').click();
   const dialog = page.locator(".roulette-dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Action", exact: true }).click();
@@ -74,7 +77,7 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
     true,
   );
   await dialog.getByRole("button", { name: "Close anime roulette" }).click();
-  await page.getByRole("button", { name: "Find my next anime" }).click();
+  await page.locator('.float-tool[data-key="fate"]').click();
   await page.getByRole("button", { name: "Change my taste" }).click();
   await expect(
     page.getByRole("button", { name: "Action", exact: true }),

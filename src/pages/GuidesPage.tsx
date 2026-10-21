@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { guides } from "../shared/guides";
 
 export default function GuidesPage() {
@@ -27,7 +27,14 @@ export default function GuidesPage() {
       <section className="guides-grid" aria-label="Anime guides">
         {guides.map((guide) => (
           <article className="guide-card" key={guide.slug}>
-            <BookOpen size={20} aria-hidden="true" />
+            <img
+              className="guide-card-image"
+              src={guide.image}
+              alt=""
+              width="1200"
+              height="630"
+              loading="lazy"
+            />
             <h2>{guide.title}</h2>
             <p>{guide.description}</p>
             <Link className="button secondary" to={`/guides/${guide.slug}`}>

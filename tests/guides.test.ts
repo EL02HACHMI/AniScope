@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { guidePageSEO } from "../server/guides";
+import { guideIndexSEO, guidePageSEO } from "../server/guides";
+import { guides } from "../src/shared/guides";
 
 describe("guide affiliate links", () => {
   it("adds tagged Amazon links and a disclosure when a tag is configured", () => {
@@ -26,6 +27,17 @@ describe("guide affiliate links", () => {
     expect(page!.html).toContain("Buy on Amazon");
     expect(page!.html).toContain('class="affiliate-badge">Affiliate</span>');
     expect(page!.html).toContain("Search Crunchyroll");
+    expect(page!.html).toContain('class="guide-hero"');
+    expect(page!.image).toBe(
+      "https://aniworth.example/guides/anime-like-frieren.svg",
+    );
+  });
+
+  it("publishes artwork on guide cards and in the guide index", () => {
+    expect(guides.length).toBeGreaterThanOrEqual(20);
+    const index = guideIndexSEO("https://aniworth.example");
+    expect(index.html).toContain('class="guide-card-image"');
+    expect(index.html).toContain("/guides/anime-like-frieren.svg");
   });
 
   it("keeps Amazon links non-sponsored when no tag is configured", () => {

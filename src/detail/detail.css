@@ -943,6 +943,13 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   letter-spacing: 0.08em;
   color: #9d8e85;
 }
+.chart-caption {
+  margin: 4px 0 14px;
+  color: #c8c4bd;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
 .cinema-page .graph-grid h3.chart-label {
   margin: 0 0 4px;
   color: #9d8e85;

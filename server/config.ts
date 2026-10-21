@@ -117,6 +117,13 @@ export const env = z
       .trim()
       .regex(AMAZON_DOMAIN_PATTERN)
       .default("www.amazon.com"),
+    // Optional GA4 measurement ID. Analytics stays disabled until the visitor
+    // accepts measurement cookies.
+    GA_MEASUREMENT_ID: z
+      .string()
+      .trim()
+      .regex(/^(?:|G-[A-Z0-9]+)$/)
+      .default(""),
     STRIPE_SECRET_KEY: z.string().default(""),
     STRIPE_PUBLISHABLE_KEY: z.string().default(""),
     STRIPE_WEBHOOK_SECRET: z.string().default(""),

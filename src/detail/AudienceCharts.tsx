@@ -172,6 +172,12 @@ export function AudienceCharts({
                     </tbody>
                   </table>
                 </details>
+                <p className="chart-provenance">
+                  {tr(
+                    "{0} notes fournies par {1}, distinctes des avis écrits.",
+                    [number(votes, 0), provider],
+                  )}
+                </p>
               </>
             ) : (
               <p className="muted">
@@ -183,6 +189,9 @@ export function AudienceCharts({
           </section>
           <section className="audience-recommendations panel">
             <h3 className="chart-label">{tr("LES AVIS ÉCRITS")}</h3>
+            <h4 className="chart-caption">
+              {tr("Recommander, nuancer, déconseiller.")}
+            </h4>
             {classified > 0 ? (
               <>
                 <div className="audience-category-top">

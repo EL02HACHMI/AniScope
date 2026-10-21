@@ -131,6 +131,10 @@ try {
   for (const path of [
     "/",
     "/discover",
+    "/guides",
+    "/guides/anime-like-frieren",
+    "/contact",
+    "/affiliate-disclosure",
     "/api/docs/json",
     "/sitemap.xml",
     "/robots.txt",
@@ -142,8 +146,21 @@ try {
     });
     assert.equal(response.statusCode, 200, path);
   }
+  const guide = await app.inject({
+    url: "/guides/anime-like-frieren",
+    headers: { accept: "text/html" },
+  });
+  assert.match(guide.body, /class="guide-hero"/);
+  assert.match(guide.body, /\/guides\/anime-like-frieren\.svg/);
+  const sitemap = await app.inject("/sitemap.xml");
+  for (const path of [
+    "/guides/anime-like-frieren",
+    "/contact",
+    "/affiliate-disclosure",
+  ])
+    assert.match(sitemap.body, new RegExp(path.replace(/\//g, "\\/")));
   console.log(
-    "PASS built frontend routes, documentation, sitemap, robots and readiness without sockets",
+    "PASS built frontend routes, guide artwork, sitemap, robots and readiness without sockets",
   );
 } finally {
   await app.close();
