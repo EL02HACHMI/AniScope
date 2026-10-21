@@ -1,4 +1,4 @@
-import type { Anime } from "./types";
+import type { Anime } from "./types.js";
 
 const normalize = (title: string) => title.toLowerCase().replace(/[^a-z0-9]/g, "");
 
