@@ -6,6 +6,7 @@ const mocked = vi.hoisted(() => ({
   customers: { create: vi.fn() },
   checkout: { sessions: { create: vi.fn(), retrieve: vi.fn() } },
   subscriptions: { retrieve: vi.fn(), list: vi.fn() },
+  paymentIntents: { retrieve: vi.fn() },
   billingPortal: { sessions: { create: vi.fn() } },
   webhooks: { constructEvent: vi.fn() },
   database: {
@@ -18,6 +19,7 @@ vi.mock("stripe", () => ({
     customers = mocked.customers;
     checkout = mocked.checkout;
     subscriptions = mocked.subscriptions;
+    paymentIntents = mocked.paymentIntents;
     billingPortal = mocked.billingPortal;
     webhooks = mocked.webhooks;
   },
@@ -49,15 +51,15 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
     pending = new Map();
     subscriptionStatus = "active";
     checkout = {
-      id: "cs_test_123", mode: "subscription", status: "complete", payment_status: "paid",
-      customer: "cus_test", subscription: "sub_test", client_reference_id: accountId,
-      metadata: { kind: "premium", aniworthUserId: accountId },
+      id: "cs_test_123", mode: "payment", status: "complete", payment_status: "paid",
+      customer: "cus_test", payment_intent: "pi_test", client_reference_id: accountId,
+      metadata: { kind: "premium-one-time", aniworthUserId: accountId },
     };
     event = { type: "noop" };
     for (const [name, value] of Object.entries({
       STRIPE_SECRET_KEY: fakeKey,
       PUBLIC_URL: "https://aniworth.example",
-      STRIPE_PREMIUM_PRICE_ID: "price_premium_monthly",
+      STRIPE_PREMIUM_PRICE_ID: "price_premium_lifetime",
       STRIPE_DONATION_PRICE_2_ID: "price_don_2",
       STRIPE_DONATION_PRICE_5_ID: "price_don_5",
       STRIPE_DONATION_PRICE_10_ID: "price_don_10",
@@ -75,8 +77,9 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
     });
     mocked.database.user.updateMany.mockImplementation(async ({ where, data }) => {
       const user = users.get(where.id);
-      if (!user || user.stripeCustomerId !== where.stripeCustomerId) return { count: 0 };
-      if ([...users.values()].some((entry) => entry.id !== user.id && entry.stripeCustomerId === data.stripeCustomerId))
+      if (!user || (where.stripeCustomerId !== undefined && user.stripeCustomerId !== where.stripeCustomerId) ||
+        (where.premiumPurchasedAt === null && user.premiumPurchasedAt != null)) return { count: 0 };
+      if (data.stripeCustomerId && [...users.values()].some((entry) => entry.id !== user.id && entry.stripeCustomerId === data.stripeCustomerId))
         throw { code: "P2002" };
       users.set(user.id, { ...user, ...data });
       return { count: 1 };
@@ -102,10 +105,12 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
     mocked.checkout.sessions.retrieve.mockImplementation(async () => checkout);
     const subscription = (customer = "cus_test") => ({
       id: "sub_test", customer, status: subscriptionStatus,
+      metadata: { product: "aniworth_premium" },
       items: { data: [{ price: { id: "price_premium_monthly" } }] },
     });
     mocked.subscriptions.retrieve.mockImplementation(async () => subscription());
     mocked.subscriptions.list.mockImplementation(async ({ customer }) => ({ data: [subscription(customer)], has_more: false }));
+    mocked.paymentIntents.retrieve.mockResolvedValue({ status: "succeeded", latest_charge: "ch_test" });
     mocked.billingPortal.sessions.create.mockResolvedValue({ url: "https://billing.stripe.com/test-portal" });
     mocked.webhooks.constructEvent.mockImplementation((_payload, signature) => {
       if (signature === "invalid") throw new Error("Invalid signature");
@@ -117,7 +122,7 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
 
   afterEach(() => { vi.unstubAllEnvs(); });
 
-  it("requires account and webhook configuration for subscriptions while donations remain independent", async () => {
+  it("requires account and webhook configuration for Premium while donations remain independent", async () => {
     expect(billing.stripeConfigured()).toBe(true);
     env.AUTH_ENABLED = false;
     expect(billing.stripeConfigured()).toBe(false);
@@ -132,10 +137,10 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
       amount: "5",
       accessHash: createHash("sha256").update("browser-token-test").digest("hex"),
     });
-    expect(params.success_url).toBe("https://aniworth.example/support?stripe=success&session_id={CHECKOUT_SESSION_ID}");
+    expect(params.success_url).toBe("https://aniworth.example/premium?stripe=donation-success&session_id={CHECKOUT_SESSION_ID}");
   });
 
-  it("creates a customer once and binds checkout and subscription metadata to the logged-in account", async () => {
+  it("creates a customer once and binds one-time checkout metadata to the logged-in account", async () => {
     users.set(accountId, { ...account(), stripeCustomerId: null });
     subscriptionStatus = "canceled";
     const session = await billing.createSubscriptionSession({ language: "en" }, account());
@@ -147,10 +152,10 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
     );
     const [params, options] = mocked.checkout.sessions.create.mock.calls[0];
     expect(params).toMatchObject({
-      mode: "subscription", customer: "cus_test", client_reference_id: accountId,
-      line_items: [{ price: "price_premium_monthly", quantity: 1 }],
-      metadata: { kind: "premium", aniworthUserId: accountId },
-      subscription_data: { metadata: { product: "aniworth_premium", aniworthUserId: accountId } },
+      mode: "payment", customer: "cus_test", client_reference_id: accountId,
+      line_items: [{ price: "price_premium_lifetime", quantity: 1 }],
+      metadata: { kind: "premium-one-time", aniworthUserId: accountId },
+      payment_intent_data: { metadata: { product: "aniworth_premium_lifetime", aniworthUserId: accountId } },
       success_url: "https://aniworth.example/premium?stripe=success&session_id={CHECKOUT_SESSION_ID}",
       cancel_url: "https://aniworth.example/premium?stripe=cancel",
     });
@@ -201,15 +206,16 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
     expect(mocked.checkout.sessions.create).not.toHaveBeenCalled();
   });
 
-  it("rejects a second subscription when Stripe already reports an active Premium subscription", async () => {
-    await expect(billing.createSubscriptionSession({}, account())).rejects.toMatchObject({ statusCode: 409, code: "SUBSCRIPTION_EXISTS" });
+  it("prevents a duplicate purchase when the account already has Premium access", async () => {
+    users.set(accountId, { ...account(), premiumPurchasedAt: new Date() });
+    await expect(billing.createSubscriptionSession({}, account())).rejects.toMatchObject({ statusCode: 409, code: "PREMIUM_ALREADY_ACTIVE" });
     expect(mocked.checkout.sessions.create).not.toHaveBeenCalled();
   });
 
   it("refuses missing price and webhook configuration before opening a subscription", async () => {
     env.STRIPE_PREMIUM_PRICE_ID = "";
     await expect(billing.createSubscriptionSession({}, account())).rejects.toMatchObject({ statusCode: 503, code: "STRIPE_PRICE_NOT_CONFIGURED" });
-    env.STRIPE_PREMIUM_PRICE_ID = "price_premium_monthly";
+    env.STRIPE_PREMIUM_PRICE_ID = "price_premium_lifetime";
     env.STRIPE_WEBHOOK_SECRET = "";
     await expect(billing.createSubscriptionSession({}, account())).rejects.toMatchObject({ statusCode: 503, code: "STRIPE_WEBHOOK_NOT_CONFIGURED" });
     expect(mocked.checkout.sessions.create).not.toHaveBeenCalled();
@@ -229,9 +235,10 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
 
   it("confirms ownership and paid status before verifying checkout, then live-checks access", async () => {
     expect(await billing.verifyPremiumCheckout({ sessionId: "cs_test_123" }, account())).toMatchObject({ active: true, authenticated: true });
-    expect(mocked.subscriptions.retrieve).toHaveBeenCalledWith("sub_test");
-    expect(mocked.subscriptions.list).toHaveBeenCalled();
+    expect(mocked.paymentIntents.retrieve).toHaveBeenCalledWith("pi_test", { expand: ["latest_charge"] });
+    expect(users.get(accountId)?.premiumPurchasedAt).toBeInstanceOf(Date);
     subscriptionStatus = "canceled";
+    users.set(accountId, { ...account(), premiumPurchasedAt: null, stripeCustomerId: null });
     expect(await billing.premiumAccess(account())).toMatchObject({ active: false, authenticated: true });
   });
 
@@ -276,14 +283,15 @@ describe("Stripe account billing with mocked SDK and database (no real charges o
     expect(await billing.handleStripeWebhook(Buffer.from("fixture"), "valid-test-signature")).toEqual({ received: true });
     expect(pending.size).toBe(0);
     expect(await billing.handleStripeWebhook(Buffer.from("fixture"), "valid-test-signature")).toEqual({ received: true });
-    expect(mocked.database.user.updateMany).not.toHaveBeenCalled();
+    expect(mocked.database.user.updateMany).toHaveBeenCalledTimes(2);
+    expect(users.get(accountId)?.premiumPurchasedAt).toBeInstanceOf(Date);
     checkout.customer = "cus_wrong_owner";
     await expect(billing.handleStripeWebhook(Buffer.from("fixture"), "valid-test-signature")).rejects.toMatchObject({ statusCode: 400, code: "CHECKOUT_OWNER_MISMATCH" });
   });
 
   it("requires the original browser secret when attaching a legacy checkout to a new account", async () => {
     users.set(accountId, { ...account(), stripeCustomerId: null });
-    checkout.metadata = { kind: "premium", accessHash: createHash("sha256").update("original-browser-token").digest("hex") };
+    checkout = { ...checkout, mode: "subscription", subscription: "sub_test", metadata: { kind: "premium", accessHash: createHash("sha256").update("original-browser-token").digest("hex") } };
     await expect(billing.verifyPremiumCheckout({ sessionId: checkout.id }, account(), "other-browser")).rejects.toMatchObject({ code: "CHECKOUT_BROWSER_REQUIRED" });
     expect(await billing.verifyPremiumCheckout({ sessionId: checkout.id }, account(), "original-browser-token")).toMatchObject({ active: true });
     expect(users.get(accountId)?.stripeCustomerId).toBe("cus_test");

@@ -59,7 +59,7 @@ try {
 
 type PriceCheck = { label: string; envVar: string; donationAmount?: number };
 const checks: PriceCheck[] = [
-  { label: "Premium monthly", envVar: "STRIPE_PREMIUM_PRICE_ID" },
+  { label: "Premium one-time", envVar: "STRIPE_PREMIUM_PRICE_ID" },
   {
     label: "Donation EUR 2",
     envVar: "STRIPE_DONATION_PRICE_2_ID",
@@ -103,12 +103,7 @@ for (const check of checks) {
     const correctAmount = donation
       ? price.unit_amount === check.donationAmount
       : Number.isInteger(price.unit_amount) && (price.unit_amount || 0) > 0;
-    const correctBilling = donation
-      ? price.type === "one_time" && !price.recurring
-      : price.type === "recurring" &&
-        price.recurring?.interval === "month" &&
-        price.recurring.interval_count === 1 &&
-        price.recurring.usage_type === "licensed";
+    const correctBilling = price.type === "one_time" && !price.recurring;
     const ok = Boolean(
       price.active &&
       productActive &&
@@ -166,6 +161,7 @@ try {
     "checkout.session.completed",
     "checkout.session.async_payment_succeeded",
     "checkout.session.async_payment_failed",
+      "charge.refunded",
   ];
   const matching = endpoints.data.filter(
     (endpoint) =>
@@ -185,7 +181,7 @@ try {
         required.every((type) => endpoint.enabled_events.includes(type)),
     ),
     "Webhook events",
-    "requires checkout.session.completed, checkout.session.async_payment_succeeded and checkout.session.async_payment_failed on the matching endpoint",
+    "requires checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed and charge.refunded on the matching endpoint",
   );
 } catch (error) {
   result(false, "Webhook endpoint", safeFailure(error));
@@ -226,6 +222,6 @@ if (failures) {
   process.exitCode = 1;
 } else {
   console.log(
-    "Stripe read-only configuration checks passed. Complete a sandbox checkout before accepting live subscriptions.",
+    "Stripe read-only configuration checks passed. Complete a sandbox checkout before accepting live one-time purchases.",
   );
 }

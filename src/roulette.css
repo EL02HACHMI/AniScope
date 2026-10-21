@@ -317,6 +317,18 @@
   color: #ffbb9d;
   border-color: #ff946cbb;
 }
+.roulette-mood {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  background: #0d0d16;
+  padding: 11px 12px;
+  color: #fff5e9;
+  font: inherit;
+}
+.roulette-mood:focus-visible { outline: 2px solid #ffab91; outline-offset: 2px; }
+.roulette-ai-reason { color: #ffceb9; font-size: 13px; }
 .roulette-quiz-actions {
   display: flex;
   align-items: center;

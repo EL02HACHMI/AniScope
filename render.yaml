@@ -74,7 +74,7 @@ services:
         value: "20"
       - key: AI_API_KEY
         sync: false
-      # AgentRouter powers verdicts, translations, "By memory" and "Your next story".
+      # AgentRouter powers verdicts, translations, floating tools and roulette mood ranking.
       # Set AI_API_KEY and MEMORY_AI_API_KEY manually to the rotated AgentRouter key.
       - key: MEMORY_AI_BASE_URL
         value: https://agentrouter.org/v1

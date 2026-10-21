@@ -62,7 +62,7 @@ export const env = z
     AI_MODEL: z.string().default(""),
     // AgentRouter requires its Responses API and client-identifying headers.
     AI_CLIENT: z.enum(["generic", "agentrouter"]).default("generic"),
-    // Optional AI ranking for the "By memory" and "Your next story" tools.
+    // Optional AI ranking for the floating memory/story tools and roulette mood.
     // Leaving the base URL empty keeps the local/keyword search path.
     MEMORY_AI_BASE_URL: z.union([z.literal(""), z.string().url()]).default(""),
     MEMORY_AI_API_KEY: z.string().default(""),

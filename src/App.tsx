@@ -19,6 +19,7 @@ import { Component, lazy, Suspense, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Link,
+  Navigate,
   NavLink,
   Route,
   Routes,
@@ -29,12 +30,10 @@ import { Empty, Loading, SearchBox } from "./components";
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
-const MemorySearchPage = lazy(() => import("./pages/MemorySearchPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const AffiliateDisclosurePage = lazy(
   () => import("./pages/AffiliateDisclosurePage"),
 );
-const SupportPage = lazy(() => import("./pages/SupportPage"));
 const PremiumPage = lazy(() => import("./pages/PremiumPage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
 const GuidesPage = lazy(() => import("./pages/GuidesPage"));
@@ -124,6 +123,19 @@ export function Home() {
     </>
   );
 }
+
+function SupportRedirect() {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const previousResult = params.get("stripe");
+  if (previousResult === "success" || previousResult === "cancel") {
+    params.set("stripe", `donation-${previousResult}`);
+    params.delete("session_id");
+  }
+  const search = params.toString();
+  return <Navigate to={`/premium${search ? `?${search}` : ""}`} replace />;
+}
+
 function Shell() {
   const selectedLocale = useLocale();
   const account = useAccount();
@@ -221,7 +233,6 @@ function Shell() {
             <NavLink to="/discover">{t("discover")}</NavLink>
             <NavLink to="/guides">{tr("Guides")}</NavLink>
             <NavLink to="/premium">{tr("Premium")}</NavLink>
-            <NavLink to="/memory-search">{tr("Par souvenir")}</NavLink>
             {account.enabled && (
               <NavLink to="/account" className="account-nav-link">
                 {tr(account.user ? "My account" : "Sign in")}
@@ -251,7 +262,6 @@ function Shell() {
             <Link to="/discover">{tr("Explorer")}</Link>
             <Link to="/guides">{tr("Guides")}</Link>
             <Link to="/premium">{tr("Premium")}</Link>
-            <Link to="/memory-search">{tr("Par souvenir")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
             {account.enabled && (
               <Link to="/account">
@@ -274,7 +284,6 @@ function Shell() {
               <Route path="/" element={<Home />} />
               <Route path="/search" element={<SearchPage />} />
               <Route path="/discover" element={<SearchPage discover />} />
-              <Route path="/memory-search" element={<MemorySearchPage />} />
               <Route path="/guides" element={<GuidesPage />} />
               <Route path="/guides/:slug" element={<GuidePage />} />
               <Route path="/contact" element={<ContactPage />} />
@@ -282,7 +291,7 @@ function Shell() {
                 path="/affiliate-disclosure"
                 element={<AffiliateDisclosurePage />}
               />
-              <Route path="/support" element={<SupportPage />} />
+              <Route path="/support" element={<SupportRedirect />} />
               <Route path="/premium" element={<PremiumPage />} />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<AccountPage />} />
@@ -333,7 +342,7 @@ function Shell() {
                 <p>{tr("Chaque avis ouvre une nouvelle perspective.")}</p>
               </div>
               <div className="footer-links">
-                <Link to="/support">{tr("Support AniWorth")}</Link>
+                <Link to="/premium">{tr("Support AniWorth")}</Link>
                 <Link to="/guides">{tr("Guides")}</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>

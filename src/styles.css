@@ -2651,6 +2651,26 @@ html[dir="rtl"] .editorial-kicker {
   gap: 6px;
   margin-top: 22px;
 }
+.premium-support {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 24px;
+  padding: 24px;
+}
+.premium-support > svg {
+  color: var(--accent);
+  margin-top: 3px;
+}
+.premium-support h2 { margin: 0; font-size: 18px; }
+.premium-support p { line-height: 1.65; }
+.premium-support .support-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 14px;
+}
+.premium-support > div > a { text-decoration: underline; text-underline-offset: 3px; }
 .account-page { max-width: 840px; }
 .account-page .lead { max-width: 660px; line-height: 1.75; color: var(--muted); }
 .account-panel { max-width: 560px; padding: clamp(20px, 4vw, 32px); margin-top: 28px; }

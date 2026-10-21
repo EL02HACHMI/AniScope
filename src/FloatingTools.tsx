@@ -249,6 +249,12 @@ export function FloatingTools() {
     };
   }, [active]);
 
+  useEffect(() => {
+    const handler = () => setActive("memory");
+    window.addEventListener("aniworth:memory", handler);
+    return () => window.removeEventListener("aniworth:memory", handler);
+  }, []);
+
   function close() {
     dialog.current?.close();
     setActive(null);

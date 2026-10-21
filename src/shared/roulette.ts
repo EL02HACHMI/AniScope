@@ -6,7 +6,8 @@ export const rouletteRequestSchema = z
     genres: z.array(z.string().trim().min(1).max(50)).min(1).max(3),
     format: z.enum(["any", "series", "movie"]).default("any"),
     length: z.enum(["any", "short", "long"]).default("any"),
-    priority: z.enum(["popular", "score"]).default("popular"),
+    priority: z.enum(["popular", "score", "wildcard"]).default("popular"),
+    mood: z.string().trim().max(400).default(""),
     excludeIds: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
   })
   .strict();
@@ -86,7 +87,11 @@ export function selectRouletteCandidates(
       const metric = preferences.priority === "score" ? "rating" : "popularity";
       if ((a[metric] === null) !== (b[metric] === null))
         return a[metric] === null ? 1 : -1;
-      const difference = (b[metric] ?? 0) - (a[metric] ?? 0);
+      const difference =
+        preferences.priority === "wildcard"
+          ? (b.popularity ?? -1) - (a.popularity ?? -1) ||
+            (b.rating ?? -1) - (a.rating ?? -1)
+          : (b[metric] ?? 0) - (a[metric] ?? 0);
       return (
         difference ||
         (b.votes ?? 0) - (a.votes ?? 0) ||

@@ -37,15 +37,17 @@ Les vrais synopsis et extraits d’avis sont traduits dans la langue choisie, av
 
 Interface RTL en arabe, polices locales Sora et Changa. URL partageables : `?lang=fr`, `?lang=en`, `?lang=ar`.
 
-## Recherche par souvenir
+## Outils flottants
 
-`/memory-search` permet de décrire librement une scène ou un souvenir sans connaître le titre. Le serveur récupère un ensemble réel du catalogue actif et le classe avec le modèle sémantique local multilingue lorsqu’il est disponible. Sans ce modèle, il passe explicitement à une correspondance lexicale limitée et l’indique à l’utilisateur ; aucun titre ou synopsis n’est inventé. L’API `POST /api/v1/memory-search` accepte `{description, language, mode}` et est limitée par le rate limit général et sa limite dédiée.
+La bulle d’outils donne accès à « By memory » et « Your next story » sans page dédiée. Décrivez une scène oubliée ou l’ambiance souhaitée ; le serveur ne recherche et ne classe que des titres réellement présents dans le catalogue. Le classement IA facultatif utilise `MEMORY_AI_BASE_URL`, `MEMORY_AI_API_KEY` et `MEMORY_AI_MODEL`. En cas d’indisponibilité, la recherche locale ou lexicale reste disponible.
 
-Un classement IA facultatif peut être activé avec `MEMORY_AI_BASE_URL`, `MEMORY_AI_API_KEY` et `MEMORY_AI_MODEL` (voir `.env.example`). Le client affiche d’abord les résultats locaux de `/memory-search`, puis demande `/memory-search/refine` : le modèle reçoit la description et une liste bornée de titres réellement récupérés, et ses identifiants sont vérifiés contre cette liste. Il ne peut donc pas ajouter un titre absent du catalogue. Le rerangement peut prendre plusieurs dizaines de secondes ; en cas d’indisponibilité ou de délai dépassé, les résultats locaux restent affichés. La clé reste exclusivement sur le serveur.
+« The Next Episode Is Fate » permet de choisir genres, format, durée et priorité, puis tire un titre au hasard dans la sélection du catalogue. Une ambiance facultative permet à l’IA de classer cette sélection réelle ; la roue choisit ensuite le titre gagnant. Sans IA configurée, le tirage classique reste disponible.
 
 ## Affiliation et achats
 
 Chaque fiche propose désormais des liens sortants vers la recherche officielle Crunchyroll et Amazon. Le lien Amazon porte le tag Associates uniquement lorsque `AFFILIATE_AMAZON_TAG` est configuré ; sinon il reste une recherche normale et la mention d'affiliation est masquée. Le domaine du magasin se règle avec `AFFILIATE_AMAZON_DOMAIN` (par exemple `www.amazon.fr`). Les clics sont envoyés à `POST /api/v1/events/outbound`, qui écrit un événement structuré dans les logs sans stocker d'IP, de cookie ni de texte de recherche. Aucun anime n'est hébergé ou diffusé par AniWorth.
+
+La page Premium regroupe l’achat unique donnant un accès permanent aux outils personnalisés, les contributions ponctuelles et les options de gestion de facturation des anciens abonnements. Le renouvellement automatique n’est plus proposé. Configurez `STRIPE_PREMIUM_PRICE_ID` avec un prix Stripe unique en EUR, puis exécutez `npm run stripe:check`.
 
 ## Guides
 

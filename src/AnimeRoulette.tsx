@@ -14,6 +14,7 @@ const defaultPreferences: RoulettePreferences = {
   format: "any",
   length: "any",
   priority: "popular",
+  mood: "",
   excludeIds: [],
 };
 const genres = [
@@ -43,7 +44,7 @@ const palette = [
 const storageKey = "aniworth.roulette.preferences.v1";
 type Stage =
   "quiz" | "loading" | "ready" | "spinning" | "result" | "empty" | "error";
-type Selection = { items: Anime[]; considered: number; partial: boolean };
+type Selection = { items: Anime[]; considered: number; partial: boolean; aiAssisted?: boolean; aiFallback?: boolean; reasons?: Record<string, string> };
 function randomIndex(count: number) {
   const values = new Uint32Array(1),
     limit = Math.floor(4294967296 / count) * count;
@@ -78,6 +79,9 @@ function RouletteDialog() {
     [rotation, setRotation] = useState(0),
     [error, setError] = useState(""),
     [partial, setPartial] = useState(false),
+    [aiAssisted, setAiAssisted] = useState(false),
+    [aiFallback, setAiFallback] = useState(false),
+    [reasons, setReasons] = useState<Record<string, string>>({}),
     [reduced, setReduced] = useState(false);
   const config = useAPI<Config>("/config");
   const duration = reduced ? 180 : 5200;
@@ -112,13 +116,14 @@ function RouletteDialog() {
         ) &&
         ["any", "series", "movie"].includes(stored.format) &&
         ["any", "short", "long"].includes(stored.length) &&
-        ["popular", "score"].includes(stored.priority)
+        ["popular", "score", "wildcard"].includes(stored.priority)
       )
         setPreferences({
           genres: stored.genres,
           format: stored.format,
           length: stored.length,
           priority: stored.priority,
+          mood: typeof stored.mood === "string" ? stored.mood.slice(0, 400) : "",
           excludeIds: [],
         });
     } catch {
@@ -186,6 +191,9 @@ function RouletteDialog() {
       if (controller.signal.aborted) return;
       setPool(result.items);
       setPartial(result.partial);
+      setAiAssisted(result.aiAssisted === true);
+      setAiFallback(result.aiFallback === true);
+      setReasons(result.reasons || {});
       setRotation(0);
       try {
         localStorage.setItem(
@@ -388,7 +396,7 @@ function RouletteDialog() {
                     ? tr("Which worlds pull you in?")
                     : step === 1
                       ? tr("How much time have you got?")
-                      : tr("Crowd favourite or top rated?")}
+                      : tr("Crowd favourite, top rated, or wild card?")}
                 </h2>
                 <p className="roulette-question-help">
                   {step === 0
@@ -402,23 +410,38 @@ function RouletteDialog() {
                         )}
                 </p>
                 {step === 0 ? (
-                  <div className="roulette-genres">
-                    {options.map((g) => (
-                      <button
-                        type="button"
-                        key={g}
-                        aria-pressed={preferences.genres.includes(g)}
-                        disabled={
-                          preferences.genres.length === 3 &&
-                          !preferences.genres.includes(g)
-                        }
-                        onClick={() => chooseGenre(g)}
-                      >
-                        {preferences.genres.includes(g) && <Check size={13} />}{" "}
-                        {tr(g)}
-                      </button>
-                    ))}
-                  </div>
+                  <>
+                    <div className="roulette-genres">
+                      {options.map((g) => (
+                        <button
+                          type="button"
+                          key={g}
+                          aria-pressed={preferences.genres.includes(g)}
+                          disabled={
+                            preferences.genres.length === 3 &&
+                            !preferences.genres.includes(g)
+                          }
+                          onClick={() => chooseGenre(g)}
+                        >
+                          {preferences.genres.includes(g) && <Check size={13} />}{" "}
+                          {tr(g)}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="roulette-option-label" htmlFor="roulette-mood">
+                      {tr("OPTIONAL MOOD")}
+                    </label>
+                    <textarea
+                      id="roulette-mood"
+                      className="roulette-mood"
+                      rows={2}
+                      maxLength={400}
+                      value={preferences.mood}
+                      onChange={(event) => setPreferences((current) => ({ ...current, mood: event.target.value }))}
+                      placeholder={tr("A clever mystery with a warm found-family feeling…")}
+                    />
+                <p className="small muted">{tr("If AI ranking is available, it uses this mood to rank real catalogue titles. Leave it blank for pure chance.")}</p>
+                  </>
                 ) : step === 1 ? (
                   <div className="roulette-options">
                     <span className="roulette-option-label">
@@ -476,7 +499,7 @@ function RouletteDialog() {
                   </div>
                 ) : (
                   <div className="roulette-priorities">
-                    {(["popular", "score"] as const).map((v) => (
+                    {(["popular", "score", "wildcard"] as const).map((v) => (
                       <button
                         type="button"
                         key={v}
@@ -490,16 +513,18 @@ function RouletteDialog() {
                           <strong>
                             {v === "popular"
                               ? tr("The crowd favourites")
-                              : tr("The highest rated")}
+                              : v === "score"
+                                ? tr("The highest rated")
+                                : tr("The unexpected pick")}
                           </strong>
                           <small>
                             {v === "popular"
                               ? tr(
                                   "Prioritise titles with the largest source audience.",
                                 )
-                              : tr(
-                                  "Prioritise the highest available audience ratings.",
-                                )}
+                              : v === "score"
+                                ? tr("Prioritise the highest available audience ratings.")
+                                : tr("Look beyond the most watched titles, while keeping audience ratings in view.")}
                           </small>
                         </span>
                       </button>
@@ -581,6 +606,9 @@ function RouletteDialog() {
                       {tr("YOUR NEXT ANIME")}
                     </span>
                     <h3>{winner.title}</h3>
+                    {reasons[winner.id] && (
+                      <p className="roulette-ai-reason">{reasons[winner.id]}</p>
+                    )}
                     <p>{winner.genres.slice(0, 3).join(" · ")}</p>
                     <small>
                       {winner.episodes
@@ -615,7 +643,11 @@ function RouletteDialog() {
                   {tr("Change my taste")}
                 </button>
                 <p className="roulette-guest-note">
-                  {partial
+                  {aiAssisted
+                    ? tr("The AI ranked real catalogue titles from your mood. The wheel chose the winner.")
+                    : aiFallback
+                    ? tr("AI ranking was unavailable, so fate used the catalogue shortlist.")
+                    : partial
                     ? tr(
                         "Some catalogues were unavailable; this pick uses the titles received.",
                       )

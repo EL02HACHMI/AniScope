@@ -9,6 +9,7 @@ export interface BillingUser {
   id: string;
   email: string;
   stripeCustomerId: string | null;
+  premiumPurchasedAt?: Date | null;
 }
 
 const donationSchema = z.object({
@@ -16,7 +17,7 @@ const donationSchema = z.object({
   language: z.enum(["fr", "en", "ar"]).default("en"),
 });
 
-const subscriptionSchema = z.object({
+const premiumPurchaseSchema = z.object({
   language: z.enum(["fr", "en", "ar"]).default("en"),
 });
 
@@ -51,16 +52,12 @@ function requirePrice(value: string, label: string) {
 }
 
 function returnUrl(
-  kind: "donation" | "subscription",
+  kind: "donation" | "premium",
   status: "success" | "cancel",
 ) {
   // Stripe must send people back to a route the app actually serves:
-  // /support for one-off contributions, /premium for subscriptions.
-  const url = new URL(
-    kind === "donation" ? "/support" : "/premium",
-    env.PUBLIC_URL,
-  );
-  url.searchParams.set("stripe", status);
+  const url = new URL("/premium", env.PUBLIC_URL);
+  url.searchParams.set("stripe", kind === "donation" ? `donation-${status}` : status);
   return url.toString();
 }
 
@@ -91,15 +88,15 @@ export async function createDonationSession(body: unknown, browserToken: string)
   });
 }
 
-export async function createSubscriptionSession(
+export async function createPremiumSession(
   body: unknown,
   user: BillingUser,
 ) {
-  subscriptionSchema.parse(body);
+  premiumPurchaseSchema.parse(body);
   const client = requireStripe();
   const price = requirePrice(env.STRIPE_PREMIUM_PRICE_ID, "Premium");
   if (!env.STRIPE_WEBHOOK_SECRET)
-    throw new AppError(503, "The payment webhook must be configured before subscribing.", "STRIPE_WEBHOOK_NOT_CONFIGURED");
+    throw new AppError(503, "The payment webhook must be configured before selling Premium.", "STRIPE_WEBHOOK_NOT_CONFIGURED");
   const prisma = requireDatabase();
   let customer = user.stripeCustomerId;
   if (!customer) {
@@ -112,10 +109,10 @@ export async function createSubscriptionSession(
     customer = (await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).stripeCustomerId;
   }
   if (!customer) throw new AppError(503, "Account billing is unavailable.", "BILLING_UNAVAILABLE");
-  if ((await customerAccess(customer)).active)
-    throw new AppError(409, "Your account already has Premium. Open billing to manage it.", "SUBSCRIPTION_EXISTS");
+  if (user.premiumPurchasedAt || (await customerAccess(customer)).active)
+    throw new AppError(409, "Your account already has Premium access.", "PREMIUM_ALREADY_ACTIVE");
   // A unique row per user and Stripe idempotency key prevent simultaneous
-  // clicks/retries from opening multiple subscriptions, across server instances.
+  // clicks/retries from opening multiple purchases, across server instances.
   await prisma.billingCheckout.deleteMany({ where: { userId: user.id, expiresAt: { lte: new Date() } } });
   const pending = await prisma.billingCheckout.upsert({
     where: { userId: user.id }, update: {},
@@ -128,32 +125,35 @@ export async function createSubscriptionSession(
     if (existing.status === "open" && existing.url) return existing;
     if (existing.status === "expired") {
       await prisma.billingCheckout.deleteMany({ where: { userId: user.id, token: pending.token } });
-      return createSubscriptionSession(body, { ...user, stripeCustomerId: customer });
+      return createPremiumSession(body, { ...user, stripeCustomerId: customer });
     }
     throw new AppError(409, "Checkout is complete. Refresh your Premium status or open billing.", "CHECKOUT_COMPLETE");
   }
   if (pending.expiresAt.getTime() - Date.now() < 1800000)
     throw new AppError(503, "An earlier checkout is still resolving. Retry after it expires or contact support.", "CHECKOUT_PENDING");
   const session = await client.checkout.sessions.create({
-    mode: "subscription",
+    mode: "payment",
     customer,
     allow_promotion_codes: true,
     client_reference_id: user.id,
     line_items: [{ price, quantity: 1 }],
     success_url:
-      returnUrl("subscription", "success") + "&session_id={CHECKOUT_SESSION_ID}",
-    cancel_url: returnUrl("subscription", "cancel"),
+      returnUrl("premium", "success") + "&session_id={CHECKOUT_SESSION_ID}",
+    cancel_url: returnUrl("premium", "cancel"),
     metadata: {
-      kind: "premium",
+      kind: "premium-one-time",
       aniworthUserId: user.id,
     },
-    subscription_data: { metadata: { product: "aniworth_premium", aniworthUserId: user.id } },
+    payment_intent_data: { metadata: { product: "aniworth_premium_lifetime", aniworthUserId: user.id } },
     expires_at: Math.floor(pending.expiresAt.getTime() / 1000),
   }, { idempotencyKey: `aniworth-premium:${user.id}:${pending.token}` });
   await prisma.billingCheckout.updateMany({ where: { userId: user.id, token: pending.token }, data: { sessionId: session.id } });
   if (!session.url) throw new AppError(503, "Checkout is no longer available. Refresh your Premium status.", "CHECKOUT_UNAVAILABLE");
   return session;
 }
+
+/** @deprecated Kept for existing integrations; new code uses createPremiumSession. */
+export const createSubscriptionSession = createPremiumSession;
 
 export async function handleStripeWebhook(
   payload: Buffer,
@@ -183,16 +183,26 @@ export async function handleStripeWebhook(
     event.type === "checkout.session.async_payment_succeeded"
   ) {
     const session = event.data.object as Stripe.Checkout.Session;
-    if (session.mode === "subscription" && session.metadata?.aniworthUserId && env.AUTH_ENABLED) {
+    if (session.mode === "payment" && session.metadata?.kind === "premium-one-time" && session.metadata?.aniworthUserId && env.AUTH_ENABLED) {
       const user = await requireDatabase().user.findUnique({ where: { id: session.metadata.aniworthUserId } });
       if (!user || session.client_reference_id !== user.id || stripeId(session.customer) !== user.stripeCustomerId)
         throw new AppError(400, "Checkout account does not match.", "CHECKOUT_OWNER_MISMATCH");
-      if (["paid", "no_payment_required"].includes(session.payment_status)) {
+      if (session.payment_status === "paid") {
         // Same fulfillment as the browser return. Replays perform the same
         // ownership checks/live validation; no additive credits or cached rights.
         await validateCheckout(session, user, false);
         await requireDatabase().billingCheckout.deleteMany({ where: { userId: user.id, sessionId: session.id } });
       }
+    }
+  }
+  if (event.type === "charge.refunded") {
+    const charge = event.data.object as Stripe.Charge;
+    const paymentIntent = stripeId(charge.payment_intent);
+    if (paymentIntent && charge.amount_refunded >= charge.amount) {
+      await requireDatabase().user.updateMany({
+        where: { premiumPaymentIntentId: paymentIntent },
+        data: { premiumPurchasedAt: null, premiumPaymentIntentId: null },
+      });
     }
   }
   if (event.type === "checkout.session.async_payment_failed")
@@ -202,8 +212,8 @@ export async function handleStripeWebhook(
   return { received: true };
 }
 
-// A browser return URL is not proof of payment. These cookies carry a signed
-// Stripe reference only; every access check confirms the subscription at Stripe.
+// A browser return URL is not proof of payment. Existing subscription references
+// remain signed for account recovery during the transition to one-time Premium.
 export const premiumCookie = "aniworth_premium";
 export const checkoutCookie = "aniworth_checkout";
 export const donationCookie = "aniworth_donation";
@@ -258,40 +268,44 @@ async function activeSubscription(subscriptionId: string, customer: string, requ
   return (
     owner === customer &&
     (!requireActive || ["active", "trialing"].includes(subscription.status)) &&
-    subscription.items.data.some(
-      (item) => item.price.id === env.STRIPE_PREMIUM_PRICE_ID,
-    )
+    (subscription.metadata?.product === "aniworth_premium" ||
+      subscription.items.data.some((item) => item.price.id === env.STRIPE_PREMIUM_PRICE_ID))
   );
 }
 const stripeId = (value: string | { id: string } | null) => typeof value === "string" ? value : value?.id;
 
 async function customerAccess(customer: string) {
   let after: string | undefined;
+  let hasSubscription = false;
   do {
     const page = await requireStripe().subscriptions.list({ customer, status: "all", limit: 100, ...(after ? { starting_after: after } : {}) });
-    if (page.data.some((subscription) => stripeId(subscription.customer) === customer &&
-      ["active", "trialing"].includes(subscription.status) &&
-      subscription.items.data.some((item) => item.price.id === env.STRIPE_PREMIUM_PRICE_ID))) return { active: true };
+    const legacy = page.data.filter((subscription) =>
+      stripeId(subscription.customer) === customer &&
+      subscription.metadata?.product === "aniworth_premium",
+    );
+    hasSubscription ||= legacy.length > 0;
+    if (legacy.some((subscription) => ["active", "trialing"].includes(subscription.status)))
+      return { active: true, hasSubscription: true };
     after = page.has_more ? page.data.at(-1)?.id : undefined;
   } while (after);
-  return { active: false };
+  return { active: false, hasSubscription };
 }
 
 export async function premiumAccess(user: BillingUser | null, legacyToken?: string) {
   const base = {
-    active: false,
+    active: Boolean(user?.premiumPurchasedAt),
     authenticated: Boolean(user),
     authenticationRequired: true,
-    hasSubscription: Boolean(user?.stripeCustomerId),
+    hasSubscription: false,
     legacyAvailable: Boolean(readAccess(legacyToken)),
   };
-  if (!user?.stripeCustomerId) return base;
+  if (user?.premiumPurchasedAt || !user?.stripeCustomerId) return base;
   try {
     return { ...base, ...await customerAccess(user.stripeCustomerId) };
   } catch {
     throw new AppError(
       503,
-      "Subscription verification is temporarily unavailable.",
+      "Billing verification is temporarily unavailable.",
       "BILLING_UNAVAILABLE",
     );
   }
@@ -330,10 +344,36 @@ async function validateCheckout(session: Stripe.Checkout.Session, user: BillingU
     typeof session.customer === "string"
       ? session.customer
       : session.customer?.id;
-  const subscription =
-    typeof session.subscription === "string"
-      ? session.subscription
-      : session.subscription?.id;
+  if (session.mode === "payment") {
+    const paymentIntentId = stripeId(session.payment_intent);
+    if (
+      session.mode !== "payment" ||
+      session.status !== "complete" ||
+      session.payment_status !== "paid" ||
+      session.metadata?.kind !== "premium-one-time" ||
+      session.metadata?.aniworthUserId !== user.id ||
+      session.client_reference_id !== user.id ||
+      customer !== user.stripeCustomerId ||
+      !customer ||
+      !paymentIntentId
+    ) throw new AppError(403, "A completed one-time Premium purchase could not be verified.", "PREMIUM_REQUIRED");
+    const payment = await requireStripe().paymentIntents.retrieve(paymentIntentId, {
+      expand: ["latest_charge"],
+    });
+    const latestCharge = payment.latest_charge;
+    const fullyRefunded =
+      typeof latestCharge !== "string" &&
+      latestCharge !== null &&
+      latestCharge.amount_refunded >= latestCharge.amount;
+    if (payment.status !== "succeeded" || fullyRefunded)
+      throw new AppError(403, "This Premium payment is not eligible for account access.", "PREMIUM_REQUIRED");
+    await requireDatabase().user.updateMany({
+      where: { id: user.id, premiumPurchasedAt: null },
+      data: { premiumPurchasedAt: new Date(), premiumPaymentIntentId: paymentIntentId },
+    });
+    return;
+  }
+  const subscription = typeof session.subscription === "string" ? session.subscription : session.subscription?.id;
   if (
     session.mode !== "subscription" ||
     session.status !== "complete" ||

@@ -41,7 +41,7 @@ import type { Review, ReviewSort } from "../src/shared/types.js";
 import { eligibleReviews } from "../src/shared/review-filter.js";
 import {
   createDonationSession,
-  createSubscriptionSession,
+  createPremiumSession,
   handleStripeWebhook,
   stripeConfigured,
   premiumAccess,
@@ -330,7 +330,7 @@ export async function buildApp() {
       });
       api.get("/config", async () => ({
         authEnabled: env.AUTH_ENABLED,
-        billing: { subscriptionEnabled: stripeConfigured(), donations: configuredDonations() },
+        billing: { premiumPurchaseEnabled: stripeConfigured(), subscriptionEnabled: stripeConfigured(), donations: configuredDonations() },
         aiEnabled: aiConfigured(),
         aiProvider: env.AI_PROVIDER,
         memoryAiEnabled: memoryAIConfigured(),
@@ -393,7 +393,7 @@ export async function buildApp() {
         "/billing/subscription-session",
         { config: { rateLimit: { max: 5, timeWindow: "1 hour" } } },
         async (req, reply) => {
-          const session = await createSubscriptionSession(
+          const session = await createPremiumSession(
             req.body,
             await currentUser(req),
           );

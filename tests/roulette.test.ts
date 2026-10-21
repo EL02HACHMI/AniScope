@@ -29,6 +29,7 @@ describe("roulette request and observed catalogue selection", () => {
       format: "any",
       length: "any",
       priority: "popular",
+      mood: "",
       excludeIds: [],
     });
     for (const input of [

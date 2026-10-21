@@ -5,6 +5,7 @@ import {
   type RoulettePreferences,
 } from "../src/shared/roulette.js";
 import type { Anime } from "../src/shared/types.js";
+import { rankMemoryCandidates } from "./memory-ai.js";
 
 export interface RouletteSelection {
   items: Anime[];
@@ -12,6 +13,8 @@ export interface RouletteSelection {
   priority: RoulettePreferences["priority"];
   collectedAt: string;
   partial: boolean;
+  aiAssisted: boolean;
+  reasons: Record<string, string>;
 }
 const cache = new Cache<RouletteSelection>(90000, 40);
 const flights = new Map<string, Promise<RouletteSelection>>();
@@ -38,7 +41,7 @@ export async function rouletteSelection(
         try {
           const result = await search({
             genre,
-            sort: preferences.priority,
+            sort: preferences.priority === "popular" ? "popular" : "score",
             page,
             limit: 24,
             ...(preferences.format === "movie" ? { format: "MOVIE" } : {}),
@@ -64,13 +67,36 @@ export async function rouletteSelection(
         "The anime catalogues are temporarily unavailable. Try again shortly.",
         "ROULETTE_UNAVAILABLE",
       );
+    let selected = selectRouletteCandidates(items, preferences);
+    let aiAssisted = false;
+    let aiFallback = false;
+    const reasons: Record<string, string> = {};
+    if (preferences.mood.length >= 10 && selected.length) {
+      const ranking = await rankMemoryCandidates(
+        { description: preferences.mood, language: "en", mode: "story" },
+        selected,
+      );
+      if (ranking && ranking.picks.length >= 2) {
+        const byId = new Map(selected.map((anime) => [anime.id, anime]));
+        selected = ranking.picks.flatMap((pick) => {
+          const anime = byId.get(pick.id);
+          if (!anime) return [];
+          reasons[pick.id] = pick.reason;
+          return [anime];
+        });
+        aiAssisted = selected.length > 0;
+      } else aiFallback = true;
+    }
     const result = {
-      items: selectRouletteCandidates(items, preferences),
+      items: selected,
       considered: new Set(items.map((a) => (a.malId ? "mal:" + a.malId : a.id)))
         .size,
       priority: preferences.priority,
       collectedAt: new Date().toISOString(),
       partial,
+      aiAssisted,
+      aiFallback,
+      reasons,
     };
     cache.set(key, result);
     return result;

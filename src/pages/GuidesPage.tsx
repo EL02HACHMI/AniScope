@@ -148,10 +148,14 @@ export default function GuidesPage() {
               field.
             </p>
           </div>
-          <Link className="guides-enter" to="/memory-search">
+          <button
+            className="guides-enter"
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("aniworth:memory"))}
+          >
             Open memory search
             <span aria-hidden="true">&#8599;</span>
-          </Link>
+          </button>
         </aside>
       </section>
     </main>

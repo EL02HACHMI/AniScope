@@ -51,7 +51,7 @@ export function useAPI<T>(path: string, enabled = true) {
 }
 export interface Config {
   authEnabled: boolean;
-  billing?: { subscriptionEnabled: boolean };
+  billing?: { premiumPurchaseEnabled?: boolean; subscriptionEnabled?: boolean; donations: string[] };
   aiEnabled: boolean;
   aiProvider?: "local" | "disabled" | "openai-compatible" | "ollama";
   memoryAiEnabled?: boolean;

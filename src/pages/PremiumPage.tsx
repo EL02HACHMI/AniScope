@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { tr } from "../i18n";
-import { api, useAPI } from "../api";
+import { api, useAPI, type Config } from "../api";
 import { accountLink, useAccount, type PremiumAccess } from "../auth";
 import { PremiumGate } from "../PremiumGate";
 
@@ -24,6 +24,7 @@ export default function PremiumPage() {
   const queryClient = useQueryClient();
   const account = useAccount();
   const access = useAPI<PremiumAccess>("/billing/access");
+  const config = useAPI<Config>("/config");
   const location = useLocation();
   const navigate = useNavigate();
   const [action, setAction] = useState<
@@ -31,13 +32,15 @@ export default function PremiumPage() {
   >("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [donation, setDonation] = useState("");
   const stripeParams = new URLSearchParams(location.search);
   const stripeStatus = stripeParams.get("stripe");
   const sessionId = stripeParams.get("session_id");
   const userId = account.user?.id;
   const unlocked = !!userId && access.data?.active === true;
   const checkoutAvailable =
-    account.config.data?.billing?.subscriptionEnabled === true;
+    (account.config.data?.billing?.premiumPurchaseEnabled ??
+      account.config.data?.billing?.subscriptionEnabled) === true;
   const signInLink = accountLink(location.pathname + location.search);
 
   useEffect(() => {
@@ -73,7 +76,7 @@ export default function PremiumPage() {
         queryClient.setQueryData(["/billing/access"], result);
         if (!result.active)
           setNotice(
-            "Your payment is still being confirmed. Refresh your subscription status shortly before trying another payment.",
+            "Your payment is still being confirmed. Refresh Premium access shortly before trying another payment.",
           );
         setAction("");
         navigate("/premium", { replace: true });
@@ -160,6 +163,21 @@ export default function PremiumPage() {
     }
   }
 
+  async function contribute(amount: string) {
+    setDonation(amount);
+    setError("");
+    try {
+      const result = await api<{ url: string }>("/billing/donation-session", {
+        method: "POST",
+        body: JSON.stringify({ amount, language: "en" }),
+      });
+      window.location.assign(result.url);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Payment temporarily unavailable.");
+      setDonation("");
+    }
+  }
+
   const busy = !!action || account.pending || access.isFetching;
   return (
     <main className="container page premium-page">
@@ -177,6 +195,16 @@ export default function PremiumPage() {
           <Link to="/premium">{tr("Try again")}</Link>
         </p>
       )}
+      {stripeStatus === "donation-success" && (
+        <p className="notice success" role="status">
+          {tr("Thank you for supporting AniWorth.")}
+        </p>
+      )}
+      {stripeStatus === "donation-cancel" && (
+        <p className="notice" role="status">
+          {tr("Contribution cancelled — no payment was made.")}
+        </p>
+      )}
       {action === "verify" && (
         <p role="status">{tr("Verifying your payment…")}</p>
       )}
@@ -188,7 +216,7 @@ export default function PremiumPage() {
             disabled={busy}
             onClick={() => void access.refetch()}
           >
-            {tr("Refresh subscription status")}
+          {tr("Refresh Premium status")}
           </button>
         </p>
       )}
@@ -216,9 +244,9 @@ export default function PremiumPage() {
           <header className="premium-offer-header">
             <Sparkles size={22} aria-hidden="true" />
             <div>
-              <h2>{tr("Premium subscription")}</h2>
+              <h2>{tr("Premium, forever")}</h2>
               <p className="muted">
-                {tr("Cancel anytime. Secured by Stripe.")}
+                {tr("One payment. No automatic renewal. Secured by Stripe.")}
               </p>
             </div>
           </header>
@@ -231,17 +259,17 @@ export default function PremiumPage() {
             ))}
           </ul>
           {account.pending || access.isPending ? (
-            <p role="status">{tr("Checking your subscription…")}</p>
+            <p role="status">{tr("Checking Premium access…")}</p>
           ) : account.error || access.error ? (
             <p role="alert">
               {tr(
-                "We could not check your account or subscription. Please refresh before continuing to payment.",
+                "We could not check your account or Premium access. Please refresh before continuing to payment.",
               )}
             </p>
           ) : !account.enabled ? (
             <p className="notice" role="status">
               {tr(
-                "Premium subscriptions are temporarily unavailable while account services are being configured.",
+                "Premium purchases are temporarily unavailable while account services are being configured.",
               )}
             </p>
           ) : !account.user ? (
@@ -250,7 +278,7 @@ export default function PremiumPage() {
                 {tr(
                   stripeStatus === "success"
                     ? "Sign in to the account used at checkout to verify your payment."
-                    : "Create an account or sign in before subscribing. Your Premium access will follow your account across devices.",
+                    : "Create an account or sign in before purchasing. Your one-time Premium access will follow your account across devices.",
                 )}
               </p>
               <Link className="button primary premium-checkout" to={signInLink}>
@@ -260,7 +288,7 @@ export default function PremiumPage() {
           ) : !checkoutAvailable ? (
             <p className="notice" role="status">
               {tr(
-                "New subscriptions are temporarily unavailable. Existing subscribers can manage their billing below.",
+                "One-time Premium purchases are temporarily unavailable. Existing subscribers can still manage their billing below.",
               )}
             </p>
           ) : !access.data?.legacyAvailable && !notice ? (
@@ -280,7 +308,7 @@ export default function PremiumPage() {
           ) : null}
           <p className="muted small">
             {tr(
-              "Your exact price, currency and billing interval are shown securely at checkout before you pay.",
+            "The exact one-time price and currency are shown securely at checkout before you pay.",
             )}
           </p>
         </section>
@@ -328,11 +356,35 @@ export default function PremiumPage() {
           </button>
           <p className="small muted">
             {tr(
-              "View invoices, update your payment method or manage your subscription in Stripe.",
+              "View invoices, update your payment method or manage your existing subscription in Stripe.",
             )}
           </p>
         </div>
       )}
+
+      <section className="panel premium-support" aria-labelledby="premium-support-title">
+        <Heart size={22} aria-hidden="true" />
+        <div>
+          <h2 id="premium-support-title">{tr("Support AniWorth")}</h2>
+          <p>{tr("One-time contributions help fund anime data, AI and new discovery tools. No account required.")}</p>
+          <div className="support-grid">
+            {(config.data?.billing?.donations || []).map((amount) => (
+              <button
+                className="button secondary"
+                key={amount}
+                disabled={!!donation}
+                onClick={() => void contribute(amount)}
+              >
+                {donation === amount ? tr("Redirecting…") : tr("Contribute {0} €", [amount])}
+              </button>
+            ))}
+          </div>
+          {!config.data?.billing?.donations.length && (
+            <p className="small muted">{tr("Contributions are temporarily unavailable.")}</p>
+          )}
+          <Link to="/contact">{tr("Contact support")}</Link>
+        </div>
+      </section>
 
       {error && (
         <p className="form-error" role="alert">
@@ -357,11 +409,6 @@ export default function PremiumPage() {
           </p>
         </PremiumGate>
       </section>
-      <p className="muted small premium-support-link">
-        <Heart size={13} aria-hidden="true" />{" "}
-        {tr("Prefer a one-time contribution?")}{" "}
-        <Link to="/support">{tr("Support AniWorth")}</Link>
-      </p>
     </main>
   );
 }

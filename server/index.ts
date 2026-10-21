@@ -98,7 +98,6 @@ if (existsSync(root)) {
         "/sources",
         "/privacy",
         "/terms",
-        "/memory-search",
         "/support",
         "/premium",
         "/privacy",
@@ -311,7 +310,7 @@ if (existsSync(root)) {
       .join("");
     const known =
       path in titles ||
-      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/memory-search", "/guides"].includes(path) ||
+      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/guides"].includes(path) ||
       ANIME_PAGE.test(path) ||
       GUIDE_PAGE.test(path);
     if (!known) reply.code(404);
@@ -341,7 +340,7 @@ if (existsSync(root)) {
   };
   // Explicit page routes receive the same compression hooks as APIs/assets.
   // A Fastify not-found handler alone does not receive onRoute compression.
-  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/memory-search", "/account"])
+  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/account"])
     app.get(path, renderPage);
   app.setNotFoundHandler(renderPage);
 }

@@ -81,6 +81,8 @@ model User {
  name String
  passwordHash String
  stripeCustomerId String? @unique
+ premiumPurchasedAt DateTime?
+ premiumPaymentIntentId String? @unique
  createdAt DateTime @default(now())
  preferences UserPreferences?
  sessions Session[]

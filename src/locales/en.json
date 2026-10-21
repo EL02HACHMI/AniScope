@@ -914,5 +914,20 @@
   "En tant que Partenaire Amazon, AniWorth perçoit une commission sur les achats éligibles.": "As an Amazon Associate, AniWorth earns from qualifying purchases.",
   "Divulgation d’affiliation": "Affiliate disclosure",
   "Votre application e-mail devrait s’ouvrir. Sinon, écrivez à {0}.": "Your email app should open. If not, write to {0}.",
-  "Affilié": "Affiliate"
+  "Affilié": "Affiliate",
+  "Thank you for supporting AniWorth.": "Thank you for supporting AniWorth.",
+  "Contribution cancelled — no payment was made.": "Contribution cancelled — no payment was made.",
+  "Refresh Premium status": "Refresh Premium status",
+  "Premium, forever": "Premium, forever",
+  "One payment. No automatic renewal. Secured by Stripe.": "One payment. No automatic renewal. Secured by Stripe.",
+  "Checking Premium access…": "Checking Premium access…",
+  "We could not check your account or Premium access. Please refresh before continuing to payment.": "We could not check your account or Premium access. Please refresh before continuing to payment.",
+  "Premium purchases are temporarily unavailable while account services are being configured.": "Premium purchases are temporarily unavailable while account services are being configured.",
+  "One-time Premium purchases are temporarily unavailable. Existing subscribers can still manage their billing below.": "One-time Premium purchases are temporarily unavailable. Existing subscribers can still manage their billing below.",
+  "The exact one-time price and currency are shown securely at checkout before you pay.": "The exact one-time price and currency are shown securely at checkout before you pay.",
+  "View invoices, update your payment method or manage your existing subscription in Stripe.": "View invoices, update your payment method or manage your existing subscription in Stripe.",
+  "One-time contributions help fund anime data, AI and new discovery tools. No account required.": "One-time contributions help fund anime data, AI and new discovery tools. No account required.",
+  "Contribute {0} €": "Contribute {0} €",
+  "Contributions are temporarily unavailable.": "Contributions are temporarily unavailable.",
+  "Contact support": "Contact support"
 }
