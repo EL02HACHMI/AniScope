@@ -1,6 +1,7 @@
 import { search } from "./catalog.js";
 import { AppError, Cache } from "./lib.js";
 import {
+  ROULETTE_SLOTS,
   selectRouletteCandidates,
   type RoulettePreferences,
 } from "../src/shared/roulette.js";
@@ -36,7 +37,7 @@ export async function rouletteSelection(
     let successful = false,
       partial = false;
     // A bounded shortlist from actual source responses, not an invented full catalogue.
-    for (let page = 1; page <= 2; page++) {
+    for (let page = 1; page <= 3; page++) {
       for (const genre of preferences.genres) {
         try {
           const result = await search({
@@ -57,7 +58,8 @@ export async function rouletteSelection(
       }
       if (
         !successful ||
-        selectRouletteCandidates(items, preferences).length >= 8
+        selectRouletteCandidates(items, preferences, { franchise: true })
+          .length >= ROULETTE_SLOTS
       )
         break;
     }
@@ -67,7 +69,9 @@ export async function rouletteSelection(
         "The anime catalogues are temporarily unavailable. Try again shortly.",
         "ROULETTE_UNAVAILABLE",
       );
-    let selected = selectRouletteCandidates(items, preferences);
+    let selected = selectRouletteCandidates(items, preferences, {
+      franchise: true,
+    });
     let aiAssisted = false;
     let aiFallback = false;
     const reasons: Record<string, string> = {};

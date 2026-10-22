@@ -24,12 +24,16 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+const nato = [
+  "Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot",
+  "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima",
+];
 function item(id: number, overrides: Partial<Anime> = {}): Anime {
   return {
     ...anime,
     id: `anilist:${id}`,
     malId: id,
-    title: `TEST FIXTURE — Roulette ${id}`,
+    title: `TEST FIXTURE — Roulette ${nato[id - 1] ?? nato[0]}`,
     genres: ["Action"],
     episodes: 12,
     popularity: id * 100,
@@ -48,7 +52,7 @@ const preferences = (overrides: Record<string, unknown> = {}) =>
 
 describe("roulette catalogue service with explicit fixtures and no network", () => {
   it.each(["popular", "score"])(
-    "forwards %s priority and returns at most eight sorted source records",
+    "forwards %s priority and returns at most twelve sorted source records",
     async (priority) => {
       const items = Array.from({ length: 12 }, (_, index) =>
         item(index + 1, { popularity: (12 - index) * 1000 }),
@@ -62,12 +66,11 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
         limit: 24,
       });
       expect(result.items.map((entry) => entry.id)).toEqual(
-        (priority === "score"
-          ? items.slice(4).reverse()
-          : items.slice(0, 8)
-        ).map((entry) => entry.id),
+        priority === "score"
+          ? items.slice().reverse().map((entry) => entry.id)
+          : items.map((entry) => entry.id),
       );
-      expect(result.items).toHaveLength(8);
+      expect(result.items).toHaveLength(12);
       expect(result.items[0]).toBe(priority === "score" ? items[11] : items[0]);
       expect(result.considered).toBe(12);
       expect(result.priority).toBe(priority);
@@ -96,7 +99,7 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
       true,
     );
     expect(result.items).not.toContain(unrelated);
-    expect(searchMock).toHaveBeenCalledTimes(4);
+    expect(searchMock).toHaveBeenCalledTimes(6);
     expect(
       searchMock.mock.calls.map(([query]) => [query.genre, query.page]),
     ).toEqual([
@@ -104,6 +107,8 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
       ["Drama", 1],
       ["Action", 2],
       ["Drama", 2],
+      ["Action", 3],
+      ["Drama", 3],
     ]);
   });
 
@@ -140,7 +145,7 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
       }),
     );
     expect(cached).toBe(left);
-    expect(searchMock).toHaveBeenCalledTimes(2);
+    expect(searchMock).toHaveBeenCalledTimes(6);
   });
 
   it("expires the shortlist cache instead of presenting it as fresh indefinitely", async () => {
@@ -153,7 +158,7 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
     const first = await rouletteSelection(input);
     vi.advanceTimersByTime(90001);
     const refreshed = await rouletteSelection(input);
-    expect(searchMock).toHaveBeenCalledTimes(2);
+    expect(searchMock).toHaveBeenCalledTimes(6);
     expect(refreshed.collectedAt).not.toBe(first.collectedAt);
   });
 
@@ -193,7 +198,7 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
       preferences({ excludeIds: [first.id] }),
     );
     expect(next.items).toEqual([second]);
-    expect(searchMock).toHaveBeenCalledTimes(4);
+    expect(searchMock).toHaveBeenCalledTimes(6);
   });
 
   it("preserves partial availability when an upstream result explicitly reports it", async () => {

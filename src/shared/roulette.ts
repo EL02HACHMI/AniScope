@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { Anime, Score } from "./types.js";
 
+export const ROULETTE_SLOTS = 12;
+
 export const rouletteRequestSchema = z
   .object({
     genres: z.array(z.string().trim().min(1).max(50)).min(1).max(3),
@@ -9,6 +11,11 @@ export const rouletteRequestSchema = z
     priority: z.enum(["popular", "score", "wildcard"]).default("popular"),
     mood: z.string().trim().max(400).default(""),
     excludeIds: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
+    /** Anime the viewer has already seen; never suggested again. */
+    watchedIds: z.array(z.string().trim().min(1).max(100)).max(600).default([]),
+    /** Inclusive release-year window chosen by the viewer. */
+    yearFrom: z.number().int().min(1960).max(2100).nullish().default(null),
+    yearTo: z.number().int().min(1960).max(2100).nullish().default(null),
   })
   .strict();
 
@@ -33,13 +40,52 @@ const observedCount = (value: number | null | undefined) =>
     ? value
     : null;
 
+const FRANCHISE_STOP_WORDS = new Set([
+  "the", "a", "an", "le", "la", "les", "no", "wa", "ga", "wo",
+  "season", "saison", "part", "cour", "arc", "saga", "chapter", "act",
+  "final", "first", "second", "third", "fourth", "fifth",
+  "1st", "2nd", "3rd", "4th", "5th",
+  "movie", "film", "ova", "ona", "special", "specials",
+  "sequel", "prequel", "remake", "prologue", "epilogue", "continuation",
+]);
+const FRANCHISE_ROMAN = new Set([
+  "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii",
+]);
+
+/**
+ * Collapse season/part/film variants of the same story into one wheel slot.
+ * The key keeps 4-digit years so identically named standalone films stay
+ * distinct from the series they belong to.
+ */
+export function franchiseKey(anime: Pick<Anime, "title" | "titles">): string {
+  for (const raw of [anime.title, ...anime.titles]) {
+    const tokens = raw
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .split(/\s+/)
+      .filter(Boolean)
+      .filter(
+        (token) =>
+          !FRANCHISE_STOP_WORDS.has(token) &&
+          !FRANCHISE_ROMAN.has(token) &&
+          !/^\d{1,3}$/.test(token) &&
+          token.length > 1,
+      );
+    const key = [...new Set(tokens)].sort().join(" ");
+    if (key) return key;
+  }
+  return "";
+}
+
 /** Filter and rank observed catalogue records; the caller owns random selection. */
 export function selectRouletteCandidates(
   items: Anime[],
   preferences: RoulettePreferences,
+  options: { franchise?: boolean } = {},
 ): Anime[] {
   const genres = new Set(preferences.genres.map(canonicalGenre));
-  const excludedIds = new Set(preferences.excludeIds);
+  const excludedIds = new Set([...preferences.excludeIds, ...preferences.watchedIds]);
   // Exclude another provider's edition only when this batch supplies its MAL link.
   const excludedMalIds = new Set(
     items
@@ -47,6 +93,7 @@ export function selectRouletteCandidates(
       .map(observedMalId)
       .filter((id): id is number => id !== undefined),
   );
+  const hasYearWindow = preferences.yearFrom !== null || preferences.yearTo !== null;
   const ranked = items
     .filter((anime) => {
       if (
@@ -63,13 +110,28 @@ export function selectRouletteCandidates(
         return false;
       if (preferences.format === "movie" && anime.format !== "MOVIE")
         return false;
-      if (preferences.length === "any") return true;
-      if (anime.format === "MOVIE") return preferences.length === "short";
-      if (!Number.isSafeInteger(anime.episodes) || anime.episodes! <= 0)
+      if (preferences.length === "any") {
+        /* year window check below */
+      } else if (anime.format === "MOVIE") {
+        if (preferences.length !== "short") return false;
+      } else {
+        if (!Number.isSafeInteger(anime.episodes) || anime.episodes! <= 0)
+          return false;
+        if (
+          preferences.length === "short"
+            ? anime.episodes! > 26
+            : anime.episodes! <= 26
+        )
+          return false;
+      }
+      if (
+        hasYearWindow &&
+        (anime.year === null ||
+          (preferences.yearFrom !== null && anime.year < preferences.yearFrom) ||
+          (preferences.yearTo !== null && anime.year > preferences.yearTo))
+      )
         return false;
-      return preferences.length === "short"
-        ? anime.episodes! <= 26
-        : anime.episodes! > 26;
+      return true;
     })
     .map((anime) => {
       // Keep the provider's primary valid score; do not average distinct audiences.
@@ -101,15 +163,22 @@ export function selectRouletteCandidates(
 
   const ids = new Set<string>();
   const malIds = new Set<number>();
+  const franchises = new Set<string>();
   const selected: Anime[] = [];
   for (const { anime } of ranked) {
     const malId = observedMalId(anime);
     if (ids.has(anime.id) || (malId !== undefined && malIds.has(malId)))
       continue;
+    if (options.franchise) {
+      const key = franchiseKey(anime);
+      // Unresolvable keys never dedupe: an unknown story is not a duplicate.
+      if (key && franchises.has(key)) continue;
+      if (key) franchises.add(key);
+    }
     ids.add(anime.id);
     if (malId !== undefined) malIds.add(malId);
     selected.push(anime);
-    if (selected.length === 8) break;
+    if (selected.length === ROULETTE_SLOTS) break;
   }
   return selected;
 }

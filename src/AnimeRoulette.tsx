@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowLeft, RotateCw, X, Check } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  RotateCw,
+  X,
+  Check,
+  Eye,
+  Search,
+  Plus,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { api, useAPI, type Config } from "./api";
 import { tr } from "./i18n";
 import { animeHref } from "./shared/slug";
-import type { Anime } from "./shared/types";
+import type { Anime, SearchResult } from "./shared/types";
 import type { RoulettePreferences } from "./shared/roulette";
+import { playSpinStart, playWinFanfare } from "./rouletteSound";
 import "./roulette.css";
 
 const defaultPreferences: RoulettePreferences = {
@@ -16,6 +28,9 @@ const defaultPreferences: RoulettePreferences = {
   priority: "popular",
   mood: "",
   excludeIds: [],
+  watchedIds: [],
+  yearFrom: null,
+  yearTo: null,
 };
 const genres = [
   "Action",
@@ -31,6 +46,20 @@ const genres = [
   "Sports",
   "Slice of Life",
 ];
+const placeholderLabels = [
+  "Action",
+  "Fantasy",
+  "Mystery",
+  "Romance",
+  "Sci-Fi",
+  "Adventure",
+  "Comedy",
+  "Drama",
+  "Sports",
+  "Thriller",
+  "Horror",
+  "Slice of Life",
+];
 const palette = [
   "#f06b45",
   "#543d68",
@@ -40,11 +69,19 @@ const palette = [
   "#4f4a70",
   "#914859",
   "#423b58",
+  "#7d4a3d",
+  "#5c5273",
+  "#8a5a4e",
+  "#3d3a55",
 ];
 const storageKey = "aniworth.roulette.preferences.v1";
+const watchedKey = "aniworth.roulette.watched.v1";
+const soundKey = "aniworth.roulette.sound.v1";
 type Stage =
   "quiz" | "loading" | "ready" | "spinning" | "result" | "empty" | "error";
 type Selection = { items: Anime[]; considered: number; partial: boolean; aiAssisted?: boolean; aiFallback?: boolean; reasons?: Record<string, string> };
+type WatchedEntry = { id: string; title: string };
+type Era = { from: string; to: string };
 function randomIndex(count: number) {
   const values = new Uint32Array(1),
     limit = Math.floor(4294967296 / count) * count;
@@ -55,14 +92,113 @@ function randomIndex(count: number) {
 }
 function point(angle: number, radius: number) {
   const radians = (angle * Math.PI) / 180;
-  return [200 + Math.cos(radians) * radius, 200 + Math.sin(radians) * radius];
+  return [250 + Math.cos(radians) * radius, 250 + Math.sin(radians) * radius];
 }
 function sector(index: number, count: number) {
   const start = -90 + (index * 360) / count,
     end = start + 360 / count;
-  const a = point(start, 191),
-    b = point(end, 191);
-  return `M200,200 L${a[0]},${a[1]} A191,191 0 ${360 / count > 180 ? 1 : 0} 1 ${b[0]},${b[1]} Z`;
+  const a = point(start, 244),
+    b = point(end, 244);
+  return `M250,250 L${a[0]},${a[1]} A244,244 0 ${360 / count > 180 ? 1 : 0} 1 ${b[0]},${b[1]} Z`;
+}
+function loadWatched(): WatchedEntry[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(watchedKey) || "[]");
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (entry): entry is WatchedEntry =>
+          !!entry &&
+          typeof entry === "object" &&
+          typeof (entry as WatchedEntry).id === "string" &&
+          typeof (entry as WatchedEntry).title === "string",
+      )
+      .slice(0, 600);
+  } catch {
+    return [];
+  }
+}
+function saveWatched(entries: WatchedEntry[]) {
+  try {
+    localStorage.setItem(watchedKey, JSON.stringify(entries.slice(0, 600)));
+  } catch {
+    /* Storage is optional. */
+  }
+}
+
+function Fireworks({ burstKey }: { burstKey: string }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const context = element.getContext("2d");
+    if (!context) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = element.clientWidth,
+      height = element.clientHeight;
+    element.width = width * dpr;
+    element.height = height * dpr;
+    context.scale(dpr, dpr);
+    type Particle = {
+      x: number; y: number; vx: number; vy: number;
+      life: number; decay: number; hue: number; size: number;
+    };
+    let particles: Particle[] = [];
+    let raf = 0;
+    let last = performance.now();
+    const start = last;
+    const hues = [18, 35, 320, 265, 8];
+    const burst = () => {
+      const x = width * (0.15 + Math.random() * 0.7),
+        y = height * (0.1 + Math.random() * 0.45),
+        hue = hues[randomIndex(hues.length)];
+      for (let i = 0; i < 44; i++) {
+        const angle = (Math.PI * 2 * i) / 44 + Math.random() * 0.2,
+          speed = 60 + Math.random() * 140;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: 0.55 + Math.random() * 0.5,
+          hue: hue + Math.random() * 30 - 15,
+          size: 1.2 + Math.random() * 2.2,
+        });
+      }
+    };
+    burst();
+    const schedule = [400, 850, 1300, 1750, 2200].map((offset) => start + offset);
+    const frame = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      context.clearRect(0, 0, width, height);
+      context.globalCompositeOperation = "lighter";
+      while (schedule.length && now >= schedule[0]) {
+        schedule.shift();
+        burst();
+      }
+      particles = particles.filter((p) => p.life > 0);
+      for (const p of particles) {
+        p.life -= dt * p.decay * 0.85;
+        p.vy += 160 * dt;
+        p.vx *= 0.985;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        context.globalAlpha = Math.max(p.life, 0);
+        context.fillStyle = `hsl(${p.hue} 100% ${55 + p.life * 25}%)`;
+        context.beginPath();
+        context.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        context.fill();
+      }
+      context.globalAlpha = 1;
+      context.globalCompositeOperation = "source-over";
+      if (now - start < 3400) raf = requestAnimationFrame(frame);
+      else context.clearRect(0, 0, width, height);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [burstKey]);
+  return <canvas ref={canvas} className="roulette-fireworks" aria-hidden="true" />;
 }
 
 function RouletteDialog() {
@@ -72,7 +208,8 @@ function RouletteDialog() {
   const [step, setStep] = useState(0),
     [stage, setStage] = useState<Stage>("quiz"),
     [preferences, setPreferences] =
-      useState<RoulettePreferences>(defaultPreferences);
+      useState<RoulettePreferences>(defaultPreferences),
+    [era, setEra] = useState<Era>({ from: "", to: "" });
   const [pool, setPool] = useState<Anime[]>([]),
     [drawn, setDrawn] = useState<string[]>([]),
     [winner, setWinner] = useState<Anime | null>(null),
@@ -82,9 +219,24 @@ function RouletteDialog() {
     [aiAssisted, setAiAssisted] = useState(false),
     [aiFallback, setAiFallback] = useState(false),
     [reasons, setReasons] = useState<Record<string, string>>({}),
-    [reduced, setReduced] = useState(false);
+    [reduced, setReduced] = useState(false),
+    [watched, setWatched] = useState<WatchedEntry[]>(() => loadWatched()),
+    [watchedSearch, setWatchedSearch] = useState(""),
+    [watchedResults, setWatchedResults] = useState<Anime[]>([]),
+    [soundOn, setSoundOn] = useState(() => {
+      try {
+        return localStorage.getItem(soundKey) !== "off";
+      } catch {
+        return true;
+      }
+    });
   const config = useAPI<Config>("/config");
   const duration = reduced ? 180 : 5200;
+  const currentYear = new Date().getFullYear() + 1;
+  const years = Array.from(
+    { length: currentYear - 1960 + 1 },
+    (_, i) => currentYear - i,
+  );
   const options = genres.filter(
     (g) =>
       !config.data?.genres.length ||
@@ -102,6 +254,25 @@ function RouletteDialog() {
       request.current?.abort();
     };
   }, []);
+  // Catalogue-wide search that feeds the watched-anime library.
+  useEffect(() => {
+    if (stage !== "quiz" || step !== 0) return;
+    const controller = new AbortController();
+    const launch = setTimeout(() => {
+      api<SearchResult>(
+        `/search?q=${encodeURIComponent(watchedSearch.trim())}&limit=8&sort=popular`,
+        { signal: controller.signal },
+      )
+        .then((result) => setWatchedResults(result.items || []))
+        .catch(() => {
+          /* The library keeps whatever is already selected. */
+        });
+    }, 320);
+    return () => {
+      clearTimeout(launch);
+      controller.abort();
+    };
+  }, [watchedSearch, stage, step]);
   function open() {
     try {
       const stored = JSON.parse(localStorage.getItem(storageKey) || "null");
@@ -117,7 +288,7 @@ function RouletteDialog() {
         ["any", "series", "movie"].includes(stored.format) &&
         ["any", "short", "long"].includes(stored.length) &&
         ["popular", "score", "wildcard"].includes(stored.priority)
-      )
+      ) {
         setPreferences({
           genres: stored.genres,
           format: stored.format,
@@ -125,7 +296,25 @@ function RouletteDialog() {
           priority: stored.priority,
           mood: typeof stored.mood === "string" ? stored.mood.slice(0, 400) : "",
           excludeIds: [],
+          watchedIds: [],
+          yearFrom: null,
+          yearTo: null,
         });
+        setEra({
+          from:
+            Number.isInteger(stored.yearFrom) &&
+            stored.yearFrom >= 1960 &&
+            stored.yearFrom <= currentYear
+              ? String(stored.yearFrom)
+              : "",
+          to:
+            Number.isInteger(stored.yearTo) &&
+            stored.yearTo >= 1960 &&
+            stored.yearTo <= currentYear
+              ? String(stored.yearTo)
+              : "",
+        });
+      }
     } catch {
       /* A guest can still use the picker without storage. */
     }
@@ -169,10 +358,12 @@ function RouletteDialog() {
         (reduced ? 0 : 360 * (5 + randomIndex(3))) +
         (reduced && delta > 180 ? delta - 360 : delta),
     );
+    if (soundOn) playSpinStart();
     timer.current = setTimeout(() => {
       setWinner(chosen.a);
       setDrawn((previous) => [...previous, chosen.a.id].slice(-50));
       setStage("result");
+      if (soundOn) playWinFanfare();
     }, duration + 40);
   }
   async function prepare() {
@@ -185,7 +376,13 @@ function RouletteDialog() {
     try {
       const result = await api<Selection>("/roulette", {
         method: "POST",
-        body: JSON.stringify({ ...preferences, excludeIds: drawn }),
+        body: JSON.stringify({
+          ...preferences,
+          excludeIds: drawn,
+          watchedIds: watched.map((entry) => entry.id),
+          ...(era.from ? { yearFrom: Number(era.from) } : {}),
+          ...(era.to ? { yearTo: Number(era.to) } : {}),
+        }),
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
@@ -198,7 +395,12 @@ function RouletteDialog() {
       try {
         localStorage.setItem(
           storageKey,
-          JSON.stringify({ ...preferences, excludeIds: [] }),
+          JSON.stringify({
+            ...preferences,
+            excludeIds: [],
+            ...(era.from ? { yearFrom: Number(era.from) } : {}),
+            ...(era.to ? { yearTo: Number(era.to) } : {}),
+          }),
         );
       } catch {
         /* Storage is optional. */
@@ -226,18 +428,10 @@ function RouletteDialog() {
     return () => clearTimeout(launch);
   }, [stage, pool, drawn, reduced]);
   const busy = stage === "loading" || stage === "spinning" || stage === "ready";
-  const labels = pool.length
-    ? pool.map((a) => a.title)
-    : [
-        "Action",
-        "Fantasy",
-        "Mystery",
-        "Romance",
-        "Sci-Fi",
-        "Adventure",
-        "Comedy",
-        "Drama",
-      ];
+  const wheelItems = pool.length ? pool : null;
+  const labels = wheelItems
+    ? wheelItems.map((a) => a.title)
+    : placeholderLabels;
   function edit() {
     if (timer.current) clearTimeout(timer.current);
     setStage("quiz");
@@ -257,6 +451,46 @@ function RouletteDialog() {
           : p.genres,
     }));
   }
+  function toggleWatched(anime: Anime) {
+    setWatched((current) => {
+      if (current.some((entry) => entry.id === anime.id)) {
+        const next = current.filter((entry) => entry.id !== anime.id);
+        saveWatched(next);
+        return next;
+      }
+      const next = [...current, { id: anime.id, title: anime.title }];
+      saveWatched(next);
+      return next;
+    });
+  }
+  // A winner the viewer has actually seen leaves the wheel and is replaced
+  // until an unseen title lands, or the catalogue sends a fresh shortlist.
+  function markWatchedAndReplace() {
+    if (!winner) return;
+    const entry = { id: winner.id, title: winner.title };
+    setWatched((current) => {
+      if (current.some((w) => w.id === entry.id)) return current;
+      const next = [...current, entry];
+      saveWatched(next);
+      return next;
+    });
+    const remaining = pool.filter((a) => a.id !== winner.id);
+    setPool(remaining);
+    const eligible = remaining.filter((a) => !drawn.includes(a.id));
+    if (eligible.length >= 2) spin(remaining, drawn);
+    else void prepare();
+  }
+  function toggleSound() {
+    setSoundOn((current) => {
+      const next = !current;
+      try {
+        localStorage.setItem(soundKey, next ? "on" : "off");
+      } catch {
+        /* Storage is optional. */
+      }
+      return next;
+    });
+  }
   return (
     <dialog
       ref={dialog}
@@ -271,6 +505,9 @@ function RouletteDialog() {
       }}
     >
         <div className="roulette-shell">
+          {stage === "result" && winner && !reduced && (
+            <Fireworks key={winner.id} burstKey={winner.id} />
+          )}
           <button
             type="button"
             className="roulette-close"
@@ -278,6 +515,18 @@ function RouletteDialog() {
             onClick={close}
           >
             <X size={20} />
+          </button>
+          <button
+            type="button"
+            className="roulette-sound"
+            aria-label={
+              soundOn
+                ? tr("Mute the roulette sounds")
+                : tr("Unmute the roulette sounds")
+            }
+            onClick={toggleSound}
+          >
+            {soundOn ? <Volume2 size={16} /> : <VolumeX size={16} />}
           </button>
           <div className="roulette-stage">
             <div className="roulette-brand">
@@ -302,51 +551,71 @@ function RouletteDialog() {
                   } as CSSProperties
                 }
               >
-                <svg viewBox="0 0 400 400" aria-hidden="true">
+                <svg viewBox="0 0 500 500" aria-hidden="true">
                   <defs>
                     <radialGradient id="roulette-shade">
                       <stop offset="0" stopColor="#08090f" stopOpacity=".7" />
                       <stop offset="1" stopColor="#08090f" stopOpacity="0" />
                     </radialGradient>
+                    {wheelItems?.map((anime, i) => (
+                      <clipPath key={anime.id} id={`roulette-clip-${i}`}>
+                        <path d={sector(i, wheelItems.length)} />
+                      </clipPath>
+                    ))}
                   </defs>
-                  {labels.map((label, i) => (
-                    <g key={i}>
-                      <path
-                        d={sector(i, labels.length)}
-                        fill={palette[i % palette.length]}
-                        stroke="#11121b"
-                        strokeWidth="2"
-                      />
-                      <g
-                        transform={`rotate(${((i + 0.5) * 360) / labels.length} 200 200)`}
-                      >
-                        <text
-                          x="200"
-                          y="44"
-                          textAnchor="middle"
-                          fill="#fff5e9"
-                          fontSize="10"
-                          fontWeight="600"
-                        >
-                          {label.length > 21 ? label.slice(0, 19) + "…" : label}
-                        </text>
-                        <text
-                          x="200"
-                          y="92"
-                          textAnchor="middle"
-                          fill="#ffffff80"
-                          fontSize="27"
-                          fontWeight="300"
-                        >
-                          {String(i + 1).padStart(2, "0")}
-                        </text>
+                  {labels.map((label, i) => {
+                    const anime = wheelItems?.[i];
+                    const mid = ((i + 0.5) * 360) / labels.length;
+                    return (
+                      <g key={anime ? anime.id : label}>
+                        <path
+                          d={sector(i, labels.length)}
+                          fill={palette[i % palette.length]}
+                          stroke="#11121b"
+                          strokeWidth="2"
+                        />
+                        <g transform={`rotate(${mid} 250 250)`}>
+                          {anime?.poster ? (
+                            <image
+                              href={anime.posterSmall || anime.poster}
+                              x="217"
+                              y="33"
+                              width="66"
+                              height="99"
+                              preserveAspectRatio="xMidYMid slice"
+                              clipPath={`url(#roulette-clip-${i})`}
+                            />
+                          ) : null}
+                          <text
+                            x="250"
+                            y={anime?.poster ? 152 : 60}
+                            textAnchor="middle"
+                            fill="#fff5e9"
+                            fontSize="10.5"
+                            fontWeight="600"
+                          >
+                            {label.length > 18 ? label.slice(0, 16) + "…" : label}
+                          </text>
+                          {!anime && (
+                            <text
+                              x="250"
+                              y="110"
+                              textAnchor="middle"
+                              fill="#ffffff80"
+                              fontSize="27"
+                              fontWeight="300"
+                            >
+                              {String(i + 1).padStart(2, "0")}
+                            </text>
+                          )}
+                        </g>
                       </g>
-                    </g>
-                  ))}
+                    );
+                  })}
                   <circle
-                    cx="200"
-                    cy="200"
-                    r="190"
+                    cx="250"
+                    cy="250"
+                    r="243"
                     fill="url(#roulette-shade)"
                   />
                 </svg>
@@ -369,7 +638,9 @@ function RouletteDialog() {
               <span className="roulette-status-dot" />
               {stage === "spinning"
                 ? tr("Your next obsession is on its way.")
-                : tr("Good picks. Equal chances. One winner.")}
+                : stage === "result"
+                  ? tr("Fate has spoken. Fireworks included.")
+                  : tr("Good picks. Equal chances. One winner.")}
             </div>
             <div className="roulette-stage-bottom">
               {tr("YOUR TASTE SETS THE STAGE.")}
@@ -382,9 +653,9 @@ function RouletteDialog() {
               <>
                 <div
                   className="roulette-progress"
-                  aria-label={tr("Question {0} of 3", [step + 1])}
+                  aria-label={tr("Question {0} of 4", [step + 1])}
                 >
-                  {[0, 1, 2].map((i) => (
+                  {[0, 1, 2, 3].map((i) => (
                     <span key={i} className={i <= step ? "active" : ""} />
                   ))}
                 </div>
@@ -393,23 +664,105 @@ function RouletteDialog() {
                 </div>
                 <h2 id="roulette-title">
                   {step === 0
-                    ? tr("Which worlds pull you in?")
+                    ? tr("Which era should fate explore?")
                     : step === 1
-                      ? tr("How much time have you got?")
-                      : tr("Crowd favourite, top rated, or wild card?")}
+                      ? tr("Which worlds pull you in?")
+                      : step === 2
+                        ? tr("How much time have you got?")
+                        : tr("Crowd favourite, top rated, or wild card?")}
                 </h2>
                 <p className="roulette-question-help">
                   {step === 0
                     ? tr(
-                        "Pick up to three genres. A match can belong to any of them.",
+                        "Choose the release-year window of the wheel, and pin everything you have already seen so it never comes back.",
                       )
                     : step === 1
-                      ? tr("Choose the kind of watch that fits your plans.")
-                      : tr(
-                          "We shortlist the strongest matches. Then chance makes the final call.",
-                        )}
+                      ? tr(
+                          "Pick up to three genres. A match can belong to any of them.",
+                        )
+                      : step === 2
+                        ? tr("Choose the kind of watch that fits your plans.")
+                        : tr(
+                            "We shortlist the strongest matches. Then chance makes the final call.",
+                          )}
                 </p>
                 {step === 0 ? (
+                  <>
+                    <span className="roulette-option-label">
+                      {tr("RELEASE-YEAR WINDOW")}
+                    </span>
+                    <div className="roulette-era-row">
+                      <select
+                        aria-label={tr("From year")}
+                        value={era.from}
+                        onChange={(event) =>
+                          setEra((current) => ({ ...current, from: event.target.value }))
+                        }
+                      >
+                        <option value="">{tr("Any start")}</option>
+                        {years.map((year) => (
+                          <option key={year} value={year} disabled={!!era.to && year > Number(era.to)}>
+                            {year}
+                          </option>
+                        ))}
+                      </select>
+                      <span className="roulette-era-arrow">→</span>
+                      <select
+                        aria-label={tr("To year")}
+                        value={era.to}
+                        onChange={(event) =>
+                          setEra((current) => ({ ...current, to: event.target.value }))
+                        }
+                      >
+                        <option value="">{tr("Any end")}</option>
+                        {years.map((year) => (
+                          <option key={year} value={year} disabled={!!era.from && year < Number(era.from)}>
+                            {year}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <span className="roulette-option-label">
+                      {tr("ALREADY SEEN")} · {watched.length}
+                    </span>
+                    <div className="roulette-watched-search">
+                      <Search size={14} />
+                      <input
+                        type="search"
+                        value={watchedSearch}
+                        maxLength={100}
+                        placeholder={tr("Search any anime you have watched…")}
+                        onChange={(event) => setWatchedSearch(event.target.value)}
+                      />
+                    </div>
+                    <div className="roulette-watched-results">
+                      {watchedResults.map((anime) => {
+                        const seen = watched.some((entry) => entry.id === anime.id);
+                        return (
+                          <button
+                            type="button"
+                            key={anime.id}
+                            aria-pressed={seen}
+                            onClick={() => toggleWatched(anime)}
+                          >
+                            <span className="roulette-watched-thumb">
+                              {anime.poster ? (
+                                <img src={anime.posterSmall || anime.poster} alt="" loading="lazy" width="30" height="43" />
+                              ) : (
+                                <span>AW</span>
+                              )}
+                            </span>
+                            <span className="roulette-watched-meta">
+                              <b>{anime.title}</b>
+                              <small>{anime.year || "—"}</small>
+                            </span>
+                            {seen ? <Check size={15} /> : <Plus size={15} />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                ) : step === 1 ? (
                   <>
                     <div className="roulette-genres">
                       {options.map((g) => (
@@ -442,7 +795,7 @@ function RouletteDialog() {
                     />
                 <p className="small muted">{tr("If AI ranking is available, it uses this mood to rank real catalogue titles. Leave it blank for pure chance.")}</p>
                   </>
-                ) : step === 1 ? (
+                ) : step === 2 ? (
                   <div className="roulette-options">
                     <span className="roulette-option-label">
                       {tr("FORMAT")}
@@ -543,18 +896,20 @@ function RouletteDialog() {
                     </button>
                   ) : (
                     <span className="roulette-genre-count">
-                      {preferences.genres.length}/3
+                      {watched.length
+                        ? tr("{0} seen pinned", [watched.length])
+                        : tr("No era limit")}
                     </span>
                   )}
                   <button
                     type="button"
                     className="roulette-primary"
-                    disabled={!preferences.genres.length}
+                    disabled={step === 1 && !preferences.genres.length}
                     onClick={() =>
-                      step < 2 ? setStep((s) => s + 1) : void prepare()
+                      step < 3 ? setStep((s) => s + 1) : void prepare()
                     }
                   >
-                    {step === 2 ? tr("Let fate choose") : tr("Continue")}
+                    {step === 3 ? tr("Let fate choose") : tr("Continue")}
                     <ArrowRight size={17} />
                   </button>
                 </div>
@@ -590,7 +945,7 @@ function RouletteDialog() {
                 )}
               </div>
             ) : stage === "result" && winner ? (
-              <div className="roulette-result" aria-live="polite">
+              <div className="roulette-result" aria-live="polite" key={winner.id}>
                 <div className="eyebrow">{tr("FATE HAS GOOD TASTE")}</div>
                 <h2 id="roulette-title">{tr("Tonight, you're watching…")}</h2>
                 <div className="roulette-winner">
@@ -627,6 +982,14 @@ function RouletteDialog() {
                   {tr("Is it worth my time?")}
                   <ArrowRight size={17} />
                 </Link>
+                <button
+                  type="button"
+                  className="roulette-seen"
+                  onClick={markWatchedAndReplace}
+                >
+                  <Eye size={15} />
+                  {tr("Already seen — swap it out")}
+                </button>
                 <button
                   type="button"
                   className="roulette-again"

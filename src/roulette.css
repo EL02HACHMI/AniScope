@@ -30,7 +30,7 @@
   padding: 0;
   border: 1px solid #ffffff21;
   border-radius: 22px;
-  width: min(1080px, calc(100vw - 32px));
+  width: min(1220px, calc(100vw - 32px));
   max-height: calc(100dvh - 40px);
   background: #16141d;
   color: #f7f0e9;
@@ -39,7 +39,7 @@
   inset: 0;
   margin: auto;
   transform: none;
-  max-width: 1080px;
+  max-width: 1220px;
   height: fit-content;
 }
 .roulette-dialog:not([open]) {
@@ -51,11 +51,37 @@
 }
 .roulette-shell {
   display: grid;
-  grid-template-columns: 1.02fr 1fr;
-  min-height: 650px;
+  grid-template-columns: 1.08fr 1fr;
+  min-height: 680px;
   position: relative;
   overflow: hidden;
   border-radius: 21px;
+}
+.roulette-fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+.roulette-sound {
+  position: absolute;
+  right: 58px;
+  top: 16px;
+  z-index: 5;
+  background: #ffffff0a;
+  color: #ddd2e1;
+  border: 1px solid #ffffff15;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.roulette-sound:hover {
+  background: #ffffff1a;
 }
 .roulette-close {
   position: absolute;
@@ -110,10 +136,10 @@
   margin-inline-start: 10px;
 }
 .roulette-wheel-frame {
-  width: min(100%, 430px);
+  width: min(100%, 520px);
   aspect-ratio: 1;
   position: relative;
-  margin: 35px 0 10px;
+  margin: 26px 0 10px;
   isolation: isolate;
 }
 .roulette-wheel-glow {
@@ -169,6 +195,32 @@
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   z-index: 3;
   filter: drop-shadow(0 3px 5px #0008);
+  transform-origin: 50% 15%;
+}
+.is-spinning .roulette-pointer {
+  animation: roulette-pointer-wiggle 0.14s linear infinite alternate;
+}
+@keyframes roulette-pointer-wiggle {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.has-winner .roulette-pointer {
+  animation: roulette-pointer-land 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes roulette-pointer-land {
+  0% {
+    transform: rotate(-14deg);
+  }
+  55% {
+    transform: rotate(9deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
 }
 .roulette-hub {
   position: absolute;
@@ -205,6 +257,26 @@
 }
 .has-winner .roulette-hub {
   box-shadow: 0 0 30px #ff946c55;
+  animation: roulette-hub-win 1.4s ease-in-out infinite alternate;
+}
+@keyframes roulette-hub-win {
+  from {
+    box-shadow: 0 0 24px #ff946c44;
+  }
+  to {
+    box-shadow: 0 0 55px #ff946caa;
+  }
+}
+.has-winner .roulette-disk {
+  animation: roulette-win-flash 0.9s ease-out 1;
+}
+@keyframes roulette-win-flash {
+  0% {
+    filter: brightness(2.1) saturate(1.4);
+  }
+  100% {
+    filter: brightness(1);
+  }
 }
 .roulette-stage-caption {
   font-size: 10px;
@@ -328,6 +400,137 @@
   font: inherit;
 }
 .roulette-mood:focus-visible { outline: 2px solid #ffab91; outline-offset: 2px; }
+.roulette-era-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.roulette-era-row select {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  background: #0d0d16;
+  padding: 11px 12px;
+  color: #fff5e9;
+  font: inherit;
+  cursor: pointer;
+}
+.roulette-era-row select:focus-visible { outline: 2px solid #ffab91; outline-offset: 2px; }
+.roulette-era-arrow {
+  color: #b39cae;
+  flex: none;
+}
+.roulette-watched-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #ffffff24;
+  border-radius: 9px;
+  background: #0d0d16;
+  padding: 10px 12px;
+  color: #b39cae;
+  margin-bottom: 12px;
+}
+.roulette-watched-search:focus-within { border-color: #ff946cbb; }
+.roulette-watched-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: #fff5e9;
+  font: inherit;
+}
+.roulette-watched-search input:focus-visible { outline: none; }
+.roulette-watched-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  max-height: 190px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  scrollbar-width: thin;
+}
+.roulette-watched-results button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: start;
+  border: 1px solid #ffffff19;
+  border-radius: 9px;
+  background: #ffffff03;
+  color: #d9cddd;
+  padding: 7px 9px;
+  font: inherit;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.roulette-watched-results button:hover {
+  border-color: #ffab9180;
+}
+.roulette-watched-results button[aria-pressed="true"] {
+  background: #ff704817;
+  border-color: #ff946cbb;
+  color: #ffbb9d;
+}
+.roulette-watched-thumb {
+  width: 30px;
+  height: 43px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #2e2334;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  color: #e8b599;
+}
+.roulette-watched-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.roulette-watched-meta {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.roulette-watched-meta b {
+  font-weight: 400;
+  font-size: 10.5px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.roulette-watched-meta small {
+  font-size: 9px;
+  color: #968799;
+}
+.roulette-seen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #ff946c66;
+  border-radius: 9px;
+  background: #ff70480d;
+  color: #ffceb9;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.roulette-seen:hover {
+  background: #ff70481f;
+  border-color: #ff946caa;
+}
 .roulette-ai-reason { color: #ffceb9; font-size: 13px; }
 .roulette-quiz-actions {
   display: flex;
@@ -546,7 +749,7 @@
     padding: 23px 22px 17px;
   }
   .roulette-wheel-frame {
-    width: 280px;
+    width: min(100%, 330px);
     margin: 14px 0 8px;
   }
   .roulette-stage-bottom {
@@ -590,7 +793,7 @@
     padding-top: 22px;
   }
   .roulette-wheel-frame {
-    width: 245px;
+    width: min(100%, 280px);
   }
   .roulette-panel {
     padding: 25px 23px 27px;
@@ -624,5 +827,14 @@
   }
   .roulette-primary {
     transition: none;
+  }
+  .is-spinning .roulette-pointer,
+  .has-winner .roulette-pointer,
+  .has-winner .roulette-hub,
+  .has-winner .roulette-disk {
+    animation: none;
+  }
+  .roulette-fireworks {
+    display: none;
   }
 }

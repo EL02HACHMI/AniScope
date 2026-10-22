@@ -31,6 +31,9 @@ describe("roulette request and observed catalogue selection", () => {
       priority: "popular",
       mood: "",
       excludeIds: [],
+      watchedIds: [],
+      yearFrom: null,
+      yearTo: null,
     });
     for (const input of [
       {},
@@ -40,9 +43,58 @@ describe("roulette request and observed catalogue selection", () => {
       { genres: ["Action"], format: "OVA" },
       { genres: ["Action"], length: "medium" },
       { genres: ["Action"], excludeIds: Array(51).fill("anilist:1") },
+      { genres: ["Action"], watchedIds: Array(601).fill("anilist:1") },
+      { genres: ["Action"], yearFrom: 1959 },
+      { genres: ["Action"], yearFrom: "old" },
       { genres: ["Action"], inventedScore: 99 },
     ])
       expect(rouletteRequestSchema.safeParse(input).success).toBe(false);
+  });
+
+  it("honours the release-year window and the pinned watched list", () => {
+    const old = item(1, { year: 1988 });
+    const recent = item(2, { year: 2023 });
+    const undated = item(3, { year: null });
+    expect(
+      ids(
+        selectRouletteCandidates(
+          [old, recent, undated],
+          preferences({ yearFrom: 2000, yearTo: 2025 }),
+        ),
+      ),
+    ).toEqual([recent.id]);
+    expect(
+      ids(
+        selectRouletteCandidates(
+          [old, recent, undated],
+          preferences({ watchedIds: [recent.id] }),
+        ),
+      ),
+    ).toEqual([old.id, undated.id]);
+  });
+
+  it("collapses seasons and films of one story into a single slot", () => {
+    const series = item(1, { title: "Attack on Titan", year: 2013 });
+    const season2 = item(2, {
+      title: "Attack on Titan Season 2",
+      year: 2017,
+    });
+    const final = item(3, {
+      title: "Attack on Titan: The Final Season",
+      year: 2020,
+    });
+    const unrelated = item(4, { title: "Cowboy Bebop", year: 1998 });
+    expect(
+      ids(
+        selectRouletteCandidates([series, season2, final, unrelated], preferences(), {
+          franchise: true,
+        }),
+      ),
+    ).toEqual([series.id, unrelated.id]);
+    // Without the option the raw ranked records are kept.
+    expect(
+      selectRouletteCandidates([series, season2, final, unrelated], preferences()),
+    ).toHaveLength(4);
   });
 
   it("matches any selected genre rather than demanding all of them", () => {
@@ -190,14 +242,14 @@ describe("roulette request and observed catalogue selection", () => {
     expect(selectRouletteCandidates([future], preferences())).toEqual([]);
   });
 
-  it("returns at most eight original records without changing input order or data", () => {
-    const items = Array.from({ length: 12 }, (_, i) =>
-      item(i + 1, { popularity: i + 1 }),
+  it("returns at most twelve original records without changing input order or data", () => {
+    const items = Array.from({ length: 16 }, (_, i) =>
+      item(i + 1, { popularity: i + 1, title: `Title ${i + 1}` }),
     );
     const snapshot = structuredClone(items);
     const selected = selectRouletteCandidates(items, preferences());
-    expect(selected).toHaveLength(8);
-    expect(selected[0]).toBe(items[11]);
+    expect(selected).toHaveLength(12);
+    expect(selected[0]).toBe(items[15]);
     expect(items).toEqual(snapshot);
     expect(selectRouletteCandidates(items, preferences())).toEqual(selected);
   });
