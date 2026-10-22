@@ -7,6 +7,58 @@ const agentRouter = () =>
   env.AI_CLIENT === "agentrouter" ||
   /(^|\.)agentrouter\./i.test(new URL(env.AI_BASE_URL).hostname);
 
+async function geminiJSON(
+  instructions: string,
+  data: unknown,
+  model: string,
+  maxTokens: number,
+): Promise<unknown> {
+  const base = env.AI_BASE_URL.replace(/\/$/, "");
+  const response = await fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${env.AI_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: instructions },
+        { role: "user", content: JSON.stringify({ outputFormat: "json", data }) },
+      ],
+      temperature: 0,
+      max_tokens: maxTokens,
+      response_format: { type: "json_object" },
+    }),
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!response.ok) {
+    const status = response.status === 429 ? 429 : 502;
+    const code =
+      response.status === 401 || response.status === 403
+        ? "AI_AUTH"
+        : response.status === 429
+          ? "AI_QUOTA"
+          : "AI_PROVIDER_ERROR";
+    const message =
+      code === "AI_AUTH"
+        ? "The AI provider refused authentication or authorization."
+        : code === "AI_QUOTA"
+          ? "The AI provider quota or credit is exhausted."
+          : `AI provider: HTTP ${response.status}.`;
+    throw new AppError(status, message, code);
+  }
+  const body = await response.json();
+  const output = body?.choices?.[0]?.message?.content;
+  if (typeof output !== "string")
+    throw new AppError(502, "Invalid AI response.", "AI_INVALID_OUTPUT");
+  try {
+    return JSON.parse(output);
+  } catch {
+    throw new AppError(502, "Invalid AI response.", "AI_INVALID_OUTPUT");
+  }
+}
+
 // Credentials and model configuration stay exclusively on the server.
 export async function openAIJSON(
   instructions: string,
@@ -20,6 +72,10 @@ export async function openAIJSON(
       "AI is unavailable: configure an API key on the server.",
       "TRANSLATION_NOT_CONFIGURED",
     );
+  if (
+    new URL(env.AI_BASE_URL).hostname === "generativelanguage.googleapis.com"
+  )
+    return geminiJSON(instructions, data, model, maxTokens);
   const useAgentRouter = agentRouter();
   return responsesJSON(instructions, data, {
     baseUrl: env.AI_BASE_URL,
