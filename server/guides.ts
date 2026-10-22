@@ -11,7 +11,8 @@ import {
   type AffiliateConfig,
 } from "../src/shared/affiliate.js";
 import { affiliateConfig } from "./affiliate.js";
-import { escapeHTML } from "./seo.js";
+import { escapeHTML, languageURL } from "./seo.js";
+import type { ContentLanguage } from "../src/shared/localization.js";
 
 const e = escapeHTML;
 const absolute = (origin: string, path: string) =>
@@ -53,7 +54,7 @@ function guideIndexEntry(guide: Guide, index: number) {
   return `<li class="guides-poster-item" style="--i:${index % 6}"><a class="guides-poster" href="/guides/${e(guide.slug)}" aria-label="${e(guide.title)}"><img class="guides-poster-art" src="${e(guideCardBackground(guide))}" alt="" width="1200" height="630" loading="lazy" decoding="async"/><span class="guides-poster-shade" aria-hidden="true"></span><span class="guides-poster-watermark" aria-hidden="true">${e(meta.name)}</span><span class="guides-poster-content"><span class="guides-poster-kicker"><span>IF YOU LOVED</span><span>${String(index + 1).padStart(2, "0")} / FIELD NOTES</span></span><span class="guides-poster-heading"><span class="guides-poster-title">${e(meta.name)}</span><span class="guides-poster-subtitle">${e(meta.subtitle)}</span></span><span class="guides-poster-footer"><span class="guides-poster-tags">${e(meta.genres.join(" / "))}</span><span class="guides-poster-count">${picks} picks <span aria-hidden="true">&#8599;</span></span></span></span></a></li>`;
 }
 
-export function guideIndexSEO(origin: string) {
+export function guideIndexSEO(origin: string, language: ContentLanguage = "en") {
   const title = "Anime guides — AniWorth";
   const description =
     `Find your next anime with ${guides.length} spoiler-aware guides. Explore curated recommendations by show, genre and mood.`;
@@ -63,7 +64,7 @@ export function guideIndexSEO(origin: string) {
   return {
     title,
     description,
-    canonical: absolute(origin, "/guides"),
+    canonical: languageURL(origin, "/guides", language),
     indexable: true,
     head: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
@@ -81,10 +82,11 @@ export function guidePageSEO(
   slug: string,
   origin: string,
   affiliate: AffiliateConfig = affiliateConfig(),
+  language: ContentLanguage = "en",
 ) {
   const guide = guideBySlug(slug);
   if (!guide) return null;
-  const canonical = absolute(origin, `/guides/${guide.slug}`);
+  const canonical = languageURL(origin, `/guides/${guide.slug}`, language);
   const image = absolute(origin, guide.image);
   const head = `<script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",

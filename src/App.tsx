@@ -1,5 +1,4 @@
-import { tr } from "./i18n";
-import { t, useLocale } from "./i18n";
+import { isLocale, setLocale, tr, t, useLocale } from "./i18n";
 import { LanguageSelector } from "./LanguageSelector";
 import { DiscoveryNav } from "./DiscoveryNav";
 import { HomeBackdrop } from "./HomeBackdrop";
@@ -155,14 +154,27 @@ function Shell() {
   }, [location.pathname, location.search, measurementId]);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    if (params.has("lang")) {
-      params.delete("lang");
+    const requested = params.get("lang");
+    const pageLocale = isLocale(requested) ? requested : selectedLocale;
+    if (requested && !isLocale(requested)) {
+      params.set("lang", selectedLocale);
+      navigate(
+        { pathname: location.pathname, search: params.toString() },
+        { replace: true },
+      );
+    } else if (requested && requested !== selectedLocale) {
+      // URL language is crawlable and takes precedence over the saved preference.
+      if (isLocale(requested)) setLocale(requested);
+    } else if (!requested) {
+      params.set("lang", selectedLocale);
       navigate(
         { pathname: location.pathname, search: params.toString() },
         { replace: true },
       );
     }
     const canonical = new URL(location.pathname, window.location.origin);
+    if (pageLocale === "en") canonical.searchParams.delete("lang");
+    else canonical.searchParams.set("lang", pageLocale);
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) {
       link = document.createElement("link");
@@ -371,6 +383,9 @@ function Shell() {
                 <Link to="/pulse">Anime Pulse</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>
+                <a href={`mailto:${config.data?.contactEmail || "contact@aniworth.com"}`}>
+                  {config.data?.contactEmail || "contact@aniworth.com"}
+                </a>
                 <Link to="/affiliate-disclosure">
                   {tr("Divulgation d’affiliation")}
                 </Link>

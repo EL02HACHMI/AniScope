@@ -59,7 +59,7 @@ app.get("/sitemap.xml", async (_req, reply) => {
     "/affiliate-disclosure",
   ].flatMap(
     (path) =>
-      (["en"] as const).map((language) =>
+      (["en", "fr", "ar"] as const).map((language) =>
         languageURL(env.PUBLIC_URL, path, language),
       ),
   );
@@ -130,7 +130,7 @@ if (existsSync(root)) {
     reply.header("Cache-Control", "no-cache");
     const language = requestLanguage(req.url);
     const local = (message: string) => serverMessage(message, language);
-    const pageUrl = env.PUBLIC_URL + path;
+    const pageUrl = languageURL(env.PUBLIC_URL, path, language);
     reply.header("Content-Language", language);
     const animeMatch = ANIME_PAGE.exec(path);
     const isAniwa = pulsePage;
@@ -139,9 +139,11 @@ if (existsSync(root)) {
       const rawSlug = (isAniwa ? PULSE_PAGE : GUIDE_PAGE).exec(path)?.[1];
       const slug = rawSlug ? decodeSlug(rawSlug) : null;
       const guide = path === base
-        ? (isAniwa ? aniwaIndexSEO : guideIndexSEO)(env.PUBLIC_URL)
+        ? (isAniwa ? aniwaIndexSEO : guideIndexSEO)(env.PUBLIC_URL, language)
         : slug
-          ? (isAniwa ? aniwaPageSEO : guidePageSEO)(slug, env.PUBLIC_URL)
+          ? isAniwa
+            ? aniwaPageSEO(slug, env.PUBLIC_URL, language)
+            : guidePageSEO(slug, env.PUBLIC_URL, undefined, language)
           : null;
       if (!guide)
         return reply
@@ -182,7 +184,7 @@ if (existsSync(root)) {
         )
         .replace(
           "</head>",
-          `${guide.head}<link rel="alternate" hreflang="en" href="${xml(guide.canonical)}"/><link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/>${guideImage ? `<meta property="og:image" content="${xml(guideImage)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/>${guideImage ? `<meta name="twitter:image" content="${xml(guideImage)}"/>` : ""}</head>`,
+          `${guide.head}${(["en", "fr", "ar"] as const).map((code) => `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`).join("")}<link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/>${guideImage ? `<meta property="og:image" content="${xml(guideImage)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/>${guideImage ? `<meta name="twitter:image" content="${xml(guideImage)}"/>` : ""}</head>`,
         );
       return reply
         .header("Cache-Control", "public, max-age=60, s-maxage=300")
@@ -317,10 +319,10 @@ if (existsSync(root)) {
     const noScript = local(
       "AniWorth présente des notes identifiées par source, des avis accessibles et des analyses limitées à leur échantillon. Aucun avis ni score n’est inventé. Activez JavaScript pour rechercher et explorer les anime.",
     );
-    const alternates = ["en"]
+    const alternates = (["en", "fr", "ar"] as const)
       .map(
         (code) =>
-          `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, "en"))}"/>`,
+          `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`,
       )
       .join("");
     const known =

@@ -45,7 +45,7 @@ import {
 } from "./roulette-quota.js";
 import { buildWatchGuide } from "./watch-guide.js";
 import { externalReviews } from "./review-sources.js";
-import type { Review, ReviewSort } from "../src/shared/types.js";
+import type { Review, ReviewSort, Source } from "../src/shared/types.js";
 import { eligibleReviews } from "../src/shared/review-filter.js";
 import {
   createDonationSession,
@@ -79,12 +79,20 @@ export async function reviewPage(
   key: string,
   page: number,
   sort: ReviewSort = "recent",
+  source?: Source,
 ) {
-  const external = await externalReviews(key, page, sort);
+  const external =
+    source === "community"
+      ? { items: [] as Review[], hasNextPage: false, warnings: [] as string[] }
+      : await externalReviews(key, page, sort, source);
   const warnings = external.warnings;
   let community: Review[] = [];
   let communityNext = false;
-  if (env.AUTH_ENABLED && !env.CATALOG_ONLY) {
+  if (
+    (source === undefined || source === "community") &&
+    env.AUTH_ENABLED &&
+    !env.CATALOG_ONLY
+  ) {
     const rows = await db.userReview.findMany({
       where: { animeId: key, hidden: false },
       include: { user: { select: { name: true } } },
@@ -536,12 +544,24 @@ export async function buildApp() {
               .enum(["all", "positive", "mixed", "negative", "unclassified"])
               .default("all"),
             sort: z.enum(["recent", "highest", "lowest"]).default("recent"),
+            source: z
+              .enum([
+                "all",
+                "anilist",
+                "myanimelist",
+                "jikan",
+                "tenrai",
+                "kitsu",
+                "community",
+              ])
+              .default("all"),
           })
           .parse(req.query);
         const result = await reviewPage(
           await requestedAnimeKey(req),
           query.page,
           query.sort,
+          query.source === "all" ? undefined : (query.source as Source),
         );
         let items = eligibleReviews(result.items);
         if (query.sentiment !== "all")

@@ -81,8 +81,13 @@ export async function animeSnapshot(key: string): Promise<Snapshot> {
 export const languageURL = (
   origin: string,
   path: string,
-  _language: ContentLanguage,
-) => origin.replace(/\/$/, "") + path;
+  language: ContentLanguage,
+) => {
+  const url = new URL(path, origin);
+  if (language === "en") url.searchParams.delete("lang");
+  else url.searchParams.set("lang", language);
+  return url.href;
+};
 const copy = {
   fr: {
     title: (title: string) =>
@@ -142,7 +147,7 @@ export async function animeSEO(
     snapshot.anime,
     snapshot.reviews.items,
     language,
-    false,
+    true,
   );
   const page = renderAnimeSEO(
     snapshot,
@@ -175,14 +180,21 @@ export function renderAnimeSEO(
       : anime.format === "TV" || anime.format === "TV_SHORT"
         ? "anime series"
         : "anime";
-  const seoTitle =
-    language === "en"
-      ? `${content.title}: ${genrePhrase} ${formatPhrase} review — AniWorth`
-      : c.title(content.title);
-  const seoDescription =
-    language === "en"
-      ? `Should you watch ${content.title}? Explore its ${genrePhrase.toLowerCase()} story, audience ratings, sourced anime reviews and similar titles before you decide.`
-      : c.description(content.title);
+  const localFormat = {
+    fr: anime.format === "MOVIE" ? "film anime" : "anime",
+    en: formatPhrase,
+    ar: anime.format === "MOVIE" ? "فيلم أنمي" : "أنمي",
+  }[language];
+  const seoTitle = {
+    en: `${content.title}: ${genrePhrase} ${formatPhrase} review — AniWorth`,
+    fr: `${content.title} : avis, notes et ${localFormat} — AniWorth`,
+    ar: `${content.title}: مراجعة وتقييمات ${localFormat} — AniWorth`,
+  }[language];
+  const seoDescription = {
+    en: `Should you watch ${content.title}? Explore its ${genrePhrase.toLowerCase()} story, audience ratings, sourced anime reviews and similar titles before you decide.`,
+    fr: `Faut-il regarder ${content.title} ? Consultez son histoire, les notes du public, des avis sourcés et des anime similaires avant de choisir.`,
+    ar: `هل يستحق ${content.title} المشاهدة؟ اكتشف القصة وتقييمات الجمهور وآراء موثقة واقتراحات أنمي مشابهة قبل الاختيار.`,
+  }[language];
   const path = publicPath,
     canonical = languageURL(origin, path, language);
   const indexable =
@@ -238,12 +250,11 @@ export function renderAnimeSEO(
         name: seoTitle,
         description: seoDescription,
         inLanguage: language,
-        keywords: [
-          `${content.title} review`,
-          `should I watch ${content.title}`,
-          `${genrePhrase} anime`,
-          "anime recommendations",
-        ],
+        keywords: {
+          en: [`${content.title} review`, `should I watch ${content.title}`, `${genrePhrase} anime`, "anime recommendations", "anime audience ratings"],
+          fr: [`${content.title} avis`, `faut-il regarder ${content.title}`, `anime ${genrePhrase}`, "avis anime", "recommandation anime"],
+          ar: [`مراجعة ${content.title}`, `هل يستحق ${content.title} المشاهدة`, `أنمي ${localFormat}`, "تقييمات الأنمي", "أنميات مشابهة"],
+        }[language],
         mainEntity: {
           "@type":
             anime.format === "MOVIE"

@@ -14,13 +14,15 @@ type FormTool = Exclude<ToolKey, "fate">;
 const tools: {
   key: ToolKey;
   label: string;
+  translation: string;
   hint: string;
   icon: typeof Dices;
   tone: string;
 }[] = [
   {
     key: "fate",
-    label: "THE NEXT EPISODE IS FATE",
+    label: "ROULETTE",
+    translation: "ROULETTE",
     hint: "One spin. One wild card.",
     icon: Dices,
     tone: "#ff7a52",
@@ -28,6 +30,7 @@ const tools: {
   {
     key: "story",
     label: "YOUR NEXT STORY",
+    translation: "YOUR NEXT STORY",
     hint: "Describe what you want to watch.",
     icon: Sparkles,
     tone: "#e9bd78",
@@ -35,6 +38,7 @@ const tools: {
   {
     key: "memory",
     label: "BY MEMORY",
+    translation: "BY MEMORY",
     hint: "Find a half-remembered title.",
     icon: Brain,
     tone: "#7fd0bc",
@@ -277,13 +281,16 @@ export function FloatingTools() {
                   "--tone": tool.tone,
                 } as CSSProperties
               }
-              aria-label={`${tr(tool.label)} — ${tr(tool.hint)}`}
+              aria-label={`${tool.label} — ${tr(tool.translation)} — ${tr(tool.hint)}`}
               aria-haspopup="dialog"
               onClick={() => launch(tool.key)}
             >
               <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
               <span className="float-tool-label">
-                <strong>{tr(tool.label)}</strong>
+                <strong>{tool.label}</strong>
+                <small className="float-tool-translation">
+                  {tr(tool.translation)}
+                </small>
                 <small>{tr(tool.hint)}</small>
               </span>
             </button>
@@ -330,7 +337,10 @@ export function FloatingTools() {
                 <Brain size={24} />
               )}
             </span>
-            <span className="eyebrow">{tr(formCopy[active].eyebrow)}</span>
+            <span className="eyebrow">{formCopy[active].eyebrow}</span>
+            <span className="eyebrow-translation">
+              {tr(active === "story" ? "YOUR NEXT STORY" : "BY MEMORY")}
+            </span>
             <h2 id={`fun-${active}-title`}>{tr(formCopy[active].title)}</h2>
             <p>{tr(formCopy[active].description)}</p>
             <ToolForm

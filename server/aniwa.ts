@@ -8,7 +8,8 @@ import {
 import type { AniwaPost } from "../src/shared/aniwa-types.js";
 import { crunchyrollSearchUrl } from "../src/shared/affiliate.js";
 import { guideCardMeta, guides } from "../src/shared/guides.js";
-import { escapeHTML as e } from "./seo.js";
+import { escapeHTML as e, languageURL } from "./seo.js";
+import type { ContentLanguage } from "../src/shared/localization.js";
 
 const absolute = (origin: string, path: string) => new URL(path, origin).href;
 const structuredData = (data: object) =>
@@ -28,9 +29,9 @@ function card(post: AniwaPost) {
   return `<article class="aniwa-card"><a href="${e(postPath(post))}"><img class="aniwa-card-art" src="${e(post.image)}" alt="${e(post.imageAlt)}" width="1200" height="630" loading="lazy" decoding="async"/><div class="aniwa-card-copy"><span class="aniwa-label">${e(post.category)}</span><h2>${e(post.title)}</h2><p>${e(post.excerpt)}</p><p><time datetime="${e(post.published)}">${e(post.published)}</time> · ${aniwaReadingMinutes(post)} min read</p></div></a></article>`;
 }
 
-export function aniwaIndexSEO(origin: string) {
+export function aniwaIndexSEO(origin: string, language: ContentLanguage = "en") {
   const title = "Anime Pulse — Curated anime conversations — AniWorth";
-  const canonical = absolute(origin, "/pulse");
+  const canonical = languageURL(origin, "/pulse", language);
   const image = absolute(origin, aniwaShareImage(aniwaPosts[0]!));
   return {
     title,
@@ -62,10 +63,14 @@ export function aniwaIndexSEO(origin: string) {
   };
 }
 
-export function aniwaPageSEO(slug: string, origin: string) {
+export function aniwaPageSEO(
+  slug: string,
+  origin: string,
+  language: ContentLanguage = "en",
+) {
   const post = aniwaPostBySlug(slug);
   if (!post) return null;
-  const canonical = absolute(origin, postPath(post));
+  const canonical = languageURL(origin, postPath(post), language);
   const image = absolute(origin, aniwaShareImage(post));
   const sections = post.sections
     .map(

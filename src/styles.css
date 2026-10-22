@@ -2890,6 +2890,11 @@ header.has-search .header-inner {
   font-size: 10px;
   line-height: 1.45;
 }
+.float-tool-label .float-tool-translation {
+  color: #f3ece5b8;
+  font-size: 9px;
+  text-transform: lowercase;
+}
 .float-tool:hover .float-tool-label,
 .float-tool:focus-visible .float-tool-label {
   opacity: 1;
@@ -2999,6 +3004,14 @@ dialog.fun-dialog[open] {
 }
 .fun-dialog .eyebrow {
   color: var(--tone, #ff7a52);
+}
+.fun-dialog .eyebrow-translation {
+  display: block;
+  margin-top: 2px;
+  color: #d7dbe2a6;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: lowercase;
 }
 .fun-dialog h2 {
   margin: 10px 0 12px;

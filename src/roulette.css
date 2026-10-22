@@ -78,6 +78,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
+  padding: 0;
+  line-height: 0;
   cursor: pointer;
 }
 .roulette-sound:hover {
@@ -96,6 +98,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
+  padding: 0;
+  line-height: 0;
   cursor: pointer;
 }
 .roulette-close:hover {

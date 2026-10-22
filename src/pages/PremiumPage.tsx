@@ -442,6 +442,12 @@ export default function PremiumPage() {
                   <span aria-hidden="true">·</span>
                   <span>{tr("No account required")}</span>
                 </div>
+                <a
+                  className="premium-support-contact"
+                  href={`mailto:${config.data?.contactEmail || "contact@aniworth.com"}`}
+                >
+                  {config.data?.contactEmail || "contact@aniworth.com"}
+                </a>
                 <Link className="premium-support-contact" to="/contact">
                   {tr("Contact support")}{" "}
                   <ArrowUpRight size={13} aria-hidden="true" />

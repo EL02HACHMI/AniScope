@@ -1,12 +1,13 @@
 import { parseId, providers } from "./catalog.js";
 import { deduplicate } from "../src/shared/analytics.js";
-import type { Review, ReviewSort } from "../src/shared/types.js";
+import type { Review, ReviewSort, Source } from "../src/shared/types.js";
 
 /** Join only by verified MAL identity; a similar title is not sufficient. */
 export async function externalReviews(
   key: string,
   page: number,
   sort: ReviewSort = "recent",
+  source?: Source,
 ) {
   const { provider, id } = parseId(key);
   const targets = [{ provider, id }];
@@ -45,8 +46,11 @@ export async function externalReviews(
       "Cross-source review matching is unavailable; retaining the original source.",
     );
   }
+  const selectedTargets = source
+    ? targets.filter((target) => target.provider.name === source)
+    : targets;
   const results = await Promise.allSettled(
-    targets.map(({ provider, id }) => provider.reviews(id, page, sort)),
+    selectedTargets.map(({ provider, id }) => provider.reviews(id, page, sort)),
   );
   const items: Review[] = [];
   let hasNextPage = false;
@@ -58,7 +62,7 @@ export async function externalReviews(
       hasNextPage ||= result.value.hasNextPage;
     } else {
       warnings.push(
-        `${targets[index].provider.name}: ${result.reason instanceof Error ? result.reason.message : "reviews unavailable"}`,
+        `${selectedTargets[index].provider.name}: ${result.reason instanceof Error ? result.reason.message : "reviews unavailable"}`,
       );
     }
   });

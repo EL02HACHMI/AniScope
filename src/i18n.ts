@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import english from "./locales/en.json";
+import frenchOverrides from "./locales/fr.json";
 import arabic from "./locales/ar.json";
 import genreLabels from "./locales/genre-labels.json";
 export const locales = ["fr", "en", "ar"] as const;
@@ -28,6 +29,7 @@ const listeners = new Set<() => void>();
 const french: Record<string, string> = Object.fromEntries(
   Object.entries(english).map(([source, translated]) => [translated, source]),
 );
+Object.assign(french, frenchOverrides);
 const dictionaries: Record<Locale, Record<string, string>> = {
   fr: french,
   en: english,

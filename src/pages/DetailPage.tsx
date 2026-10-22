@@ -8,10 +8,11 @@ import { AffinityPanel } from "../AffinityPanel";
 import { EditorialAnalysis } from "../EditorialAnalysis";
 import { AnimeHero } from "../detail/AnimeHero";
 import { AudienceCharts, type AudienceStats } from "../detail/AudienceCharts";
+import { SourceComparison } from "../detail/SourceComparison";
 import { ReviewCard } from "../detail/ReviewCard";
 import { WatchOptions } from "../detail/WatchOptions";
-import { number } from "../detail/format";
-import type { Anime, Review } from "../shared/types";
+import { number, source as sourceLabel } from "../detail/format";
+import type { Anime, Review, ProviderStatus } from "../shared/types";
 import type { LocalizedContent } from "../shared/localization";
 import { balancedReviews } from "../shared/review-filter";
 import "../detail/detail.css";
@@ -22,6 +23,7 @@ const detailSections = [
   ["overview", "Verdict"],
   ["watch", "Où regarder"],
   ["editorial", "Analyse"],
+  ["source-scores", "Scores by source"],
   ["charts", "Chiffres du public"],
   ["opinions", "Avis"],
   ["for-you", "Pour vous"],
@@ -34,6 +36,7 @@ export default function DetailPage() {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState("all");
+  const [sourceFilter, setSourceFilter] = useState("all");
   const [sort, setSort] = useState("recent");
   const [reviewLimit, setReviewLimit] = useState(6);
   const [showReviews, setShowReviews] = useState(false);
@@ -45,10 +48,11 @@ export default function DetailPage() {
   }, [anime.data?.publicPath, id, navigate]);
   useEffect(() => {
     setReviewLimit(6);
-  }, [id, page, filter]);
+  }, [id, page, filter, sourceFilter]);
   useEffect(() => {
     setPage(1);
     setFilter("all");
+    setSourceFilter("all");
     setSort("recent");
   }, [id]);
   // Highlight the section currently in view inside the sticky navigation.
@@ -73,8 +77,12 @@ export default function DetailPage() {
     return () => observer.disconnect();
   }, [anime.data, showReviews]);
   const config = useAPI<Config>("/config");
+  const providerStatus = useAPI<{
+    providers: ProviderStatus[];
+    community: { enabled: boolean };
+  }>("/providers/status");
   const reviews = useAPI<ReviewPage>(
-    `/anime/${id}/reviews?page=${page}&sentiment=all&sort=${sort}`,
+    `/anime/${id}/reviews?page=${page}&sentiment=all&sort=${sort}&source=${sourceFilter}`,
     !!anime.data && showReviews,
   );
   // The headline verdict always describes page one, independently of reader filters.
@@ -155,6 +163,15 @@ export default function DetailPage() {
     mixed: tr("Avis partagés"),
     negative: tr("Non recommandés"),
   };
+  const reviewSources = [
+    ...new Set([
+      ...(providerStatus.data?.providers || [])
+        .filter((provider) => provider.enabled && provider.capabilities.includes("reviews"))
+        .map((provider) => provider.name),
+      ...(verdictReviews.data?.items || []).map((review) => review.provider),
+      ...(providerStatus.data?.community.enabled ? ["community"] : []),
+    ]),
+  ];
   const displayed = (reviews.data?.items || []).filter(
     (review) => filter === "all" || review.sentiment === filter,
   );
@@ -212,6 +229,7 @@ export default function DetailPage() {
           }
           affiliate={config.data?.affiliate}
         />
+        <SourceComparison scores={a.scores} />
         <EditorialAnalysis
           key={`editorial:${id}:${language}`}
           id={id}
@@ -254,6 +272,24 @@ export default function DetailPage() {
             </div>
             <div className="section-toolbar">
               <SlidersHorizontal size={15} aria-hidden="true" />
+              <label>
+                {tr("Review source")}
+                <select
+                  aria-label={tr("Filter reviews by source")}
+                  value={sourceFilter}
+                  onChange={(event) => {
+                    setPage(1);
+                    setSourceFilter(event.target.value);
+                  }}
+                >
+                  <option value="all">{tr("All sources")}</option>
+                  {reviewSources.map((provider) => (
+                    <option value={provider} key={provider}>
+                      {sourceLabel(provider)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 {tr("Sentiment")}
                 <select

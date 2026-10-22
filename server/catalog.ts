@@ -116,10 +116,18 @@ export async function detail(key: string) {
   const { provider, id } = parseId(key);
   const anime = await provider.detail(id);
   const warnings: string[] = [];
-  if (provider.name === "anilist" && anime.scores.length === 0 && anime.malId) {
+  const hasScoreFrom = (name: string) =>
+    anime.scores.some((score) =>
+      ["jikan", "tenrai", "myanimelist"].includes(name)
+        ? ["jikan", "tenrai", "myanimelist"].includes(score.provider)
+        : score.provider === name,
+    );
+  if (anime.malId && !hasScoreFrom("myanimelist") && jikan.status().enabled) {
     try {
       const fallback = await jikan.detail(anime.malId);
-      anime.scores.push(...fallback.scores);
+      anime.scores.push(
+        ...fallback.scores.filter((score) => !hasScoreFrom(score.provider)),
+      );
       if (!anime.distribution.length)
         anime.distribution = fallback.distribution;
     } catch {
@@ -127,13 +135,15 @@ export async function detail(key: string) {
     }
   }
   if (
-    provider.name === "anilist" &&
     anime.malId &&
-    myanimelist.status().enabled
+    myanimelist.status().enabled &&
+    !hasScoreFrom("myanimelist")
   ) {
     try {
       const mal = await myanimelist.detail(anime.malId);
-      anime.scores.push(...mal.scores);
+      anime.scores.push(
+        ...mal.scores.filter((score) => !hasScoreFrom(score.provider)),
+      );
     } catch {
       warnings.push("Note MyAnimeList temporairement indisponible.");
     }
@@ -154,6 +164,18 @@ export async function detail(key: string) {
       }
     } catch {
       warnings.push("Note Kitsu temporairement indisponible.");
+    }
+  }
+  if (provider.name !== "anilist" && anilist.status().enabled && anilist.match) {
+    try {
+      const matched = await anilist.match(anime);
+      if (matched && matched.malId === anime.malId && matched.scores.length) {
+        anime.scores.push(
+          ...matched.scores.filter((score) => !hasScoreFrom(score.provider)),
+        );
+      }
+    } catch {
+      warnings.push("Note AniList temporairement indisponible.");
     }
   }
   return { ...anime, warnings };
