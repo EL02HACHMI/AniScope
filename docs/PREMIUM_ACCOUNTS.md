@@ -1,13 +1,13 @@
 # Comptes Premium et Stripe
 
-La consultation du catalogue reste publique. Un compte est demandé avant l’achat unique de Premium ; les contributions ponctuelles restent ouvertes sans compte. Les favoris et la communauté ne sont pas réactivés : conserver `CATALOG_ONLY=true`.
+La consultation du catalogue reste publique. Un compte est demandé avant l’achat unique de Premium ; les contributions ponctuelles restent ouvertes sans compte. Premium donne aussi accès à un nombre illimité de sessions Roulette ; sans Premium, un navigateur peut lancer une session gratuite tous les sept jours. Le quota est signé côté serveur et stocké dans un cookie `HttpOnly` propre au navigateur. Effacer les cookies du site réinitialise cette limite par appareil. Les favoris et la communauté ne sont pas réactivés : conserver `CATALOG_ONLY=true`.
 
 ## Configuration sur Render
 
 L'environnement local inspecté le 20 octobre 2026 n'a ni clé Stripe, ni base PostgreSQL, ni secret de session suffisant. Les variables du compte Render n'ont pas été consultées ou modifiées. Les étapes ci-dessous sont nécessaires **avant** d'annoncer les paiements opérationnels.
 
 1. Fournir une base PostgreSQL persistante et sa connexion dans `DATABASE_URL` (jamais une base locale éphémère de test). Utiliser les paramètres TLS recommandés par votre hébergeur PostgreSQL.
-2. Définir `AUTH_ENABLED=true`, `CATALOG_ONLY=true`, et un `SESSION_SECRET` aléatoire d'au moins 32 caractères. Le Blueprint Render génère ce secret pour les nouveaux services ; sur un service existant, le générer une seule fois, le stocker dans les secrets, puis le conserver. Sa rotation révoque les sessions.
+2. Définir `AUTH_ENABLED=true`, `CATALOG_ONLY=true`, et un `SESSION_SECRET` aléatoire d'au moins 32 caractères. Le Blueprint Render génère ce secret pour les nouveaux services ; sur un service existant, le générer une seule fois, le stocker dans les secrets, puis le conserver. Sa rotation révoque les sessions et invalide les quotas Roulette en cours.
 3. Conserver `NODE_ENV=production`, `PUBLIC_URL=https://aniworth.com` et `CORS_ORIGIN=https://aniworth.com` (ou leur domaine public exact). HTTPS est obligatoire pour les cookies de production. Ne pas ajouter les domaines de Stripe à la liste des origines d'écriture.
 4. Configurer `STRIPE_SECRET_KEY`, `STRIPE_PREMIUM_PRICE_ID` (un prix unique en EUR) et `STRIPE_WEBHOOK_SECRET`, tous issus du même mode Stripe. Ne jamais utiliser de variables `VITE_*` pour ces secrets. La clé publique n'est pas nécessaire pour la redirection vers Checkout hébergé.
 5. Sur le service existant, définir la commande de démarrage **`npm run db:migrate && npm start`**, comme dans `render.yaml`. La migration ajoute le statut d’achat Premium permanent, l'identifiant client Stripe unique et la table de Checkout en cours, sans effacer les utilisateurs. Sauvegarder la base existante avant migration.

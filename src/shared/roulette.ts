@@ -16,6 +16,8 @@ export const rouletteRequestSchema = z
     /** Inclusive release-year window chosen by the viewer. */
     yearFrom: z.number().int().min(1960).max(2100).nullish().default(null),
     yearTo: z.number().int().min(1960).max(2100).nullish().default(null),
+    /** Keeps pool refreshes inside the viewer's current weekly free session. */
+    sessionId: z.string().regex(/^[a-f0-9]{36}$/).optional(),
   })
   .strict();
 

@@ -11,6 +11,7 @@ const server = spawn(process.execPath, ["dist/server/server/index.js"], {
     CORS_ORIGIN: "https://aniscope.example.invalid",
     AUTH_ENABLED: "false",
     DATABASE_URL: "",
+    SESSION_SECRET: "TEST FIXTURE — production smoke secret with 32 chars",
     ANILIST_ENABLED: "false",
     MAL_ENABLED: "false",
     JIKAN_ENABLED: "false",
@@ -21,6 +22,7 @@ const server = spawn(process.execPath, ["dist/server/server/index.js"], {
   },
 });
 let output = "";
+let healthFailure = "No successful health response was received.";
 server.stdout.on("data", (chunk) => (output += chunk));
 server.stderr.on("data", (chunk) => (output += chunk));
 try {
@@ -32,12 +34,17 @@ try {
         ready = true;
         break;
       }
-    } catch {
-      /* Startup polling only. */
+      healthFailure = `Health endpoint returned HTTP ${response.status}: ${await response.text()}`;
+    } catch (error) {
+      healthFailure =
+        error instanceof Error ? error.message : String(error);
     }
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
-  assert(ready, "Production server failed to start: " + output);
+  assert(
+    ready,
+    `Production server failed to start (${healthFailure}): ${output}`,
+  );
   for (const path of [
     "/",
     "/discover",

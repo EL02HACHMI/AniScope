@@ -12,8 +12,9 @@ import {
   Plus,
   Volume2,
   VolumeX,
+  LoaderCircle,
 } from "lucide-react";
-import { api, useAPI, type Config } from "./api";
+import { api, ApiError, useAPI, type Config } from "./api";
 import { tr } from "./i18n";
 import { animeHref } from "./shared/slug";
 import type { Anime, SearchResult } from "./shared/types";
@@ -79,7 +80,7 @@ const watchedKey = "aniworth.roulette.watched.v1";
 const soundKey = "aniworth.roulette.sound.v1";
 type Stage =
   "quiz" | "loading" | "ready" | "spinning" | "result" | "empty" | "error";
-type Selection = { items: Anime[]; considered: number; partial: boolean; aiAssisted?: boolean; aiFallback?: boolean; reasons?: Record<string, string> };
+type Selection = { items: Anime[]; considered: number; partial: boolean; aiAssisted?: boolean; aiFallback?: boolean; reasons?: Record<string, string>; sessionId?: string | null };
 type WatchedEntry = { id: string; title: string };
 type Era = { from: string; to: string };
 function randomIndex(count: number) {
@@ -215,6 +216,8 @@ function RouletteDialog() {
     [winner, setWinner] = useState<Anime | null>(null),
     [rotation, setRotation] = useState(0),
     [error, setError] = useState(""),
+    [errorCode, setErrorCode] = useState(""),
+    [rouletteSessionId, setRouletteSessionId] = useState<string | null>(null),
     [partial, setPartial] = useState(false),
     [aiAssisted, setAiAssisted] = useState(false),
     [aiFallback, setAiFallback] = useState(false),
@@ -331,6 +334,7 @@ function RouletteDialog() {
   function close() {
     if (timer.current) clearTimeout(timer.current);
     request.current?.abort();
+    setRouletteSessionId(null);
     if (stage === "spinning" || stage === "loading" || stage === "ready") {
       setStage("quiz");
       setStep(0);
@@ -345,7 +349,7 @@ function RouletteDialog() {
       .map((a, i) => ({ a, i }))
       .filter(({ a }) => !already.includes(a.id));
     if (!eligible.length) {
-      void prepare();
+      void prepare(true);
       return;
     }
     const chosen = eligible[randomIndex(eligible.length)];
@@ -366,12 +370,13 @@ function RouletteDialog() {
       if (soundOn) playWinFanfare();
     }, duration + 40);
   }
-  async function prepare() {
+  async function prepare(continueSession = false) {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
     setStage("loading");
     setError("");
+    setErrorCode("");
     setWinner(null);
     try {
       const result = await api<Selection>("/roulette", {
@@ -380,6 +385,9 @@ function RouletteDialog() {
           ...preferences,
           excludeIds: drawn,
           watchedIds: watched.map((entry) => entry.id),
+          ...(continueSession && rouletteSessionId
+            ? { sessionId: rouletteSessionId }
+            : {}),
           ...(era.from ? { yearFrom: Number(era.from) } : {}),
           ...(era.to ? { yearTo: Number(era.to) } : {}),
         }),
@@ -387,6 +395,7 @@ function RouletteDialog() {
       });
       if (controller.signal.aborted) return;
       setPool(result.items);
+      setRouletteSessionId(result.sessionId || null);
       setPartial(result.partial);
       setAiAssisted(result.aiAssisted === true);
       setAiFallback(result.aiFallback === true);
@@ -417,6 +426,7 @@ function RouletteDialog() {
             ? e.message
             : tr("The selection is unavailable. Try again."),
         );
+        setErrorCode(e instanceof ApiError ? e.code : "");
         setStage("error");
       }
     }
@@ -435,6 +445,8 @@ function RouletteDialog() {
   function edit() {
     if (timer.current) clearTimeout(timer.current);
     setStage("quiz");
+    setRouletteSessionId(null);
+    setErrorCode("");
     setStep(0);
     setPool([]);
     setDrawn([]);
@@ -478,7 +490,7 @@ function RouletteDialog() {
     setPool(remaining);
     const eligible = remaining.filter((a) => !drawn.includes(a.id));
     if (eligible.length >= 2) spin(remaining, drawn);
-    else void prepare();
+    else void prepare(true);
   }
   function toggleSound() {
     setSoundOn((current) => {
@@ -943,6 +955,13 @@ function RouletteDialog() {
                     ))}
                   </div>
                 )}
+                {stage === "loading" && (
+                  <LoaderCircle
+                    className="roulette-loader-icon"
+                    size={34}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
             ) : stage === "result" && winner ? (
               <div className="roulette-result" aria-live="polite" key={winner.id}>
@@ -1028,12 +1047,26 @@ function RouletteDialog() {
                     : tr("Let's widen the possibilities.")}
                 </h2>
                 <p>
-                  {stage === "error"
-                    ? error
-                    : tr(
-                        "Not enough matching titles were found. Try a different genre or a wider episode range.",
-                      )}
+                  {errorCode === "ROULETTE_WEEKLY_LIMIT"
+                    ? tr(
+                        "Your free roulette pick is used for this week. Premium gives you unlimited picks.",
+                      )
+                    : stage === "error"
+                      ? error
+                      : tr(
+                          "Not enough matching titles were found. Try a different genre or a wider episode range.",
+                        )}
                 </p>
+                {errorCode === "ROULETTE_WEEKLY_LIMIT" && (
+                  <Link
+                    className="roulette-primary roulette-premium-link"
+                    to="/premium"
+                    onClick={close}
+                  >
+                    {tr("Get Premium for unlimited picks")}
+                    <ArrowRight size={17} />
+                  </Link>
+                )}
                 <button
                   type="button"
                   className="roulette-primary"

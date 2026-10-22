@@ -633,6 +633,21 @@
   font-weight: 300;
   line-height: 1;
 }
+.roulette-loader-icon {
+  display: block;
+  margin: 20px 0 0 2px;
+  color: #ff9a76;
+  filter: drop-shadow(0 0 10px #ff714c55);
+  animation: roulette-loader-spin 0.9s linear infinite;
+}
+@keyframes roulette-loader-spin {
+  to { transform: rotate(360deg); }
+}
+.roulette-premium-link {
+  width: fit-content;
+  margin: 8px 0 18px;
+  text-decoration: none;
+}
 .roulette-contenders {
   display: grid;
   gap: 10px;
@@ -827,6 +842,9 @@
   }
   .roulette-primary {
     transition: none;
+  }
+  .roulette-loader-icon {
+    animation: none;
   }
   .is-spinning .roulette-pointer,
   .has-winner .roulette-pointer,

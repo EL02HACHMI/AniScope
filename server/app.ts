@@ -35,6 +35,14 @@ import { memorySearchRequestSchema } from "../src/shared/memory-search.js";
 import { watchGuideRequestSchema } from "../src/shared/watch-guide.js";
 import { rouletteRequestSchema } from "../src/shared/roulette.js";
 import { rouletteSelection } from "./roulette.js";
+import {
+  createRouletteSessionId,
+  readRouletteUsage,
+  rouletteFreePeriodMs,
+  rouletteUsageCookie,
+  rouletteUsageCookieOptions,
+  signRouletteUsage,
+} from "./roulette-quota.js";
 import { buildWatchGuide } from "./watch-guide.js";
 import { externalReviews } from "./review-sources.js";
 import type { Review, ReviewSort } from "../src/shared/types.js";
@@ -746,8 +754,53 @@ export async function buildApp() {
       api.post(
         "/roulette",
         { config: { rateLimit: { max: 12, timeWindow: "1 hour" } } },
-        async (req) =>
-          rouletteSelection(rouletteRequestSchema.parse(req.body || {})),
+        async (req, reply) => {
+          const parsed = rouletteRequestSchema.parse(req.body || {});
+          const { sessionId, ...preferences } = parsed;
+          const now = Date.now();
+          const usage = readRouletteUsage(
+            req.cookies[rouletteUsageCookie],
+            now,
+          );
+          const access = await premiumAccess(
+            await optionalUser(req),
+            req.cookies[premiumCookie],
+          );
+          const isCurrentFreeSession =
+            usage !== null && sessionId === usage.sessionId;
+          if (!access.active && usage && !isCurrentFreeSession)
+            throw new AppError(
+              429,
+              "Your free roulette pick is used for this week. Premium gives you unlimited picks.",
+              "ROULETTE_WEEKLY_LIMIT",
+            );
+
+          const result = await rouletteSelection(preferences);
+          if (access.active)
+            return { ...result, sessionId: null, quota: { premium: true, resetsAt: null } };
+
+          const currentUsage =
+            usage ||
+            (result.items.length >= 2
+              ? { usedAt: now, sessionId: createRouletteSessionId() }
+              : null);
+          if (currentUsage && !usage)
+            reply.setCookie(
+              rouletteUsageCookie,
+              signRouletteUsage(currentUsage),
+              rouletteUsageCookieOptions(currentUsage.usedAt),
+            );
+          return {
+            ...result,
+            sessionId: currentUsage?.sessionId || null,
+            quota: {
+              premium: false,
+              resetsAt: currentUsage
+                ? new Date(currentUsage.usedAt + rouletteFreePeriodMs).toISOString()
+                : null,
+            },
+          };
+        },
       );
       await authRoutes(api);
       if (!env.CATALOG_ONLY) await communityRoutes(api);

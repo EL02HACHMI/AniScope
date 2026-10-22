@@ -4,10 +4,63 @@ import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 import { buildApp } from "../server/app";
 import { providers } from "../server/catalog";
 import { anime, review } from "./fixtures";
+import {
+  createRouletteSessionId,
+  rouletteUsageCookie,
+  signRouletteUsage,
+} from "../server/roulette-quota";
 const app = await buildApp();
 beforeAll(async () => { vi.spyOn(billingAccess, "premiumAccess").mockResolvedValue({ active: true, authenticated: true, authenticationRequired: true, hasSubscription: true, legacyAvailable: false }); await app.ready(); });
 afterAll(async () => app.close());
 describe("public API and graceful configuration", () => {
+  it("enforces the weekly free roulette limit while allowing Premium and the active session", async () => {
+    const accessSpy = vi.spyOn(billingAccess, "premiumAccess");
+    accessSpy.mockResolvedValue({
+      active: false,
+      authenticated: false,
+      authenticationRequired: true,
+      hasSubscription: false,
+      legacyAvailable: false,
+    });
+    const usage = {
+      usedAt: Date.now() - 1000,
+      sessionId: createRouletteSessionId(),
+    };
+    const cookie = `${rouletteUsageCookie}=${signRouletteUsage(usage)}`;
+    const base = {
+      method: "POST" as const,
+      url: "/api/v1/roulette",
+      payload: { genres: ["Action"] },
+      headers: { origin: "http://localhost:5173", cookie },
+    };
+    const blocked = await app.inject(base);
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json().error.code).toBe("ROULETTE_WEEKLY_LIMIT");
+
+    const continuation = await app.inject({
+      ...base,
+      payload: { genres: ["Action"], sessionId: usage.sessionId },
+    });
+    expect(continuation.json().error.code).toBe("ROULETTE_UNAVAILABLE");
+
+    accessSpy.mockResolvedValue({
+      active: true,
+      authenticated: true,
+      authenticationRequired: true,
+      hasSubscription: true,
+      legacyAvailable: false,
+    });
+    const premium = await app.inject(base);
+    expect(premium.json().error.code).toBe("ROULETTE_UNAVAILABLE");
+
+    accessSpy.mockResolvedValue({
+      active: true,
+      authenticated: true,
+      authenticationRequired: true,
+      hasSubscription: true,
+      legacyAvailable: false,
+    });
+  });
   it("keeps Premium auth separate from retired favourites and community endpoints", async () => {
     const previous = env.CATALOG_ONLY;
     env.CATALOG_ONLY = true;

@@ -41,7 +41,7 @@ Interface RTL en arabe, polices locales Sora et Changa. URL partageables : `?lan
 
 La bulle d’outils donne accès à « By memory » et « Your next story » sans page dédiée. Décrivez une scène oubliée ou l’ambiance souhaitée ; le serveur ne recherche et ne classe que des titres réellement présents dans le catalogue. Le classement IA facultatif utilise `MEMORY_AI_BASE_URL`, `MEMORY_AI_API_KEY` et `MEMORY_AI_MODEL`. En cas d’indisponibilité, la recherche locale ou lexicale reste disponible.
 
-« The Next Episode Is Fate » permet de choisir genres, format, durée et priorité, puis tire un titre au hasard dans la sélection du catalogue. Une ambiance facultative permet à l’IA de classer cette sélection réelle ; la roue choisit ensuite le titre gagnant. Sans IA configurée, le tirage classique reste disponible.
+« The Next Episode Is Fate » permet de choisir époque, genres, format, durée et priorité, puis tire un titre au hasard dans la sélection du catalogue. Une liste « déjà vu » exclut les anime marqués sur l’appareil. Une sélection gratuite est disponible par navigateur tous les sept jours ; Premium donne un accès illimité. Le quota repose sur un cookie signé `HttpOnly`, renouvelé après sept jours. Une ambiance facultative permet à l’IA de classer cette sélection réelle ; la roue choisit ensuite le titre gagnant. Sans IA configurée, le tirage classique reste disponible.
 
 ## Affiliation et achats
 

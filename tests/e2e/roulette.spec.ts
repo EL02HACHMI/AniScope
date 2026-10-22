@@ -55,11 +55,16 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
     }),
   );
   const requests: unknown[] = [];
+  let finishSelection!: () => void;
+  const selectionGate = new Promise<void>((resolve) => {
+    finishSelection = resolve;
+  });
   await page.route("**/api/v1/search*", (route) =>
     route.fulfill({ json: { items: contenders.slice(0, 1) } }),
   );
-  await page.route("**/api/v1/roulette", (route) => {
+  await page.route("**/api/v1/roulette", async (route) => {
     requests.push(route.request().postDataJSON());
+    await selectionGate;
     return route.fulfill({
       json: { items: contenders, considered: 48, partial: false },
     });
@@ -70,6 +75,8 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
     animations: "disabled",
   });
   await dialog.getByRole("button", { name: "Let fate choose" }).click();
+  await expect(dialog.locator(".roulette-loader-icon")).toBeVisible();
+  finishSelection();
   await expect(dialog.locator(".roulette-winner h3")).toHaveText("TEST PICK 1");
   await dialog.screenshot({
     path: ".local/review-decision/roulette-result-mobile.png",
@@ -151,6 +158,32 @@ test("watched anime stay excluded from the roulette request and winner", async (
     dialog.locator(".roulette-winner h3"),
   ).not.toHaveText("TEST PICK 1");
 });
+
+test("a browser that used its weekly free session is offered Premium", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/roulette", (route) =>
+    route.fulfill({
+      status: 429,
+      json: {
+        error: {
+          code: "ROULETTE_WEEKLY_LIMIT",
+          message:
+            "Your free roulette pick is used for this week. Premium gives you unlimited picks.",
+        },
+      },
+    }),
+  );
+  const dialog = await start(page);
+  await dialog.getByRole("button", { name: "Let fate choose" }).click();
+  await expect(dialog.locator(".roulette-empty")).toContainText(
+    "Your free roulette pick is used for this week.",
+  );
+  await expect(
+    dialog.getByRole("link", { name: "Get Premium for unlimited picks" }),
+  ).toHaveAttribute("href", "/premium");
+});
+
 test("desktop wheel rotates then lands on the exact selected segment", async ({
   page,
 }) => {

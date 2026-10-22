@@ -56,7 +56,7 @@ cd AniWorth
 cp .env.example .env
 ```
 
-Modifier `.env` localement avec `DOMAIN=ton-domaine.example`, `PUBLIC_URL=https://ton-domaine.example`, `CORS_ORIGIN=https://ton-domaine.example`, `CONTACT_EMAIL=ton-contact`, la clé et `CATALOG_ONLY=true`, `AUTH_ENABLED=false`. Laisser `AI_PROVIDER=local` pour l’analyse locale, ou choisir le mode OpenAI. `DOMAIN` doit être un nom de domaine seul, sans `https://`.
+Modifier `.env` localement avec `DOMAIN=ton-domaine.example`, `PUBLIC_URL=https://ton-domaine.example`, `CORS_ORIGIN=https://ton-domaine.example`, `CONTACT_EMAIL=ton-contact`, un `SESSION_SECRET` aléatoire d'au moins 32 caractères, la clé et `CATALOG_ONLY=true`, `AUTH_ENABLED=false`. Ce secret signe aussi la limite Roulette d'une session gratuite par navigateur tous les sept jours ; gardez-le stable entre les redémarrages. Laisser `AI_PROVIDER=local` pour l’analyse locale, ou choisir le mode OpenAI. `DOMAIN` doit être un nom de domaine seul, sans `https://`.
 
 ```sh
 docker compose -f compose.public.yaml up -d --build

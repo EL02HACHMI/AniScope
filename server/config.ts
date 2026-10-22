@@ -140,6 +140,10 @@ if (env.AUTH_ENABLED && (!env.DATABASE_URL || env.SESSION_SECRET.length < 32))
   throw new Error(
     "AUTH_ENABLED requires DATABASE_URL and SESSION_SECRET (32+ characters)",
   );
+if (env.NODE_ENV === "production" && env.SESSION_SECRET.length < 32)
+  throw new Error(
+    "Production requires a stable SESSION_SECRET of at least 32 characters for the weekly roulette limit",
+  );
 if (
   env.NODE_ENV === "production" &&
   (!env.PUBLIC_URL.startsWith("https://") ||
