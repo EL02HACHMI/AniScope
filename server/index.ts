@@ -166,7 +166,7 @@ if (existsSync(root)) {
       html = html
         .replace(
           '<html lang="fr">',
-          `<html lang="${language}" dir="ltr">`,
+          `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
         )
         .replace(
           /<title>.*?<\/title>/,
@@ -221,7 +221,7 @@ if (existsSync(root)) {
         html = html
           .replace(
             '<html lang="fr">',
-            `<html lang="${language}" dir="ltr">`,
+            `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
           )
           .replace(
             /<title>.*?<\/title>/,
@@ -336,7 +336,7 @@ if (existsSync(root)) {
     html = html
       .replace(
         '<html lang="fr">',
-        `<html lang="${language}" dir="ltr">`,
+        `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
       )
       .replace(
         /<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/,

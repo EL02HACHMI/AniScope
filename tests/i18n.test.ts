@@ -10,11 +10,24 @@ afterEach(() => {
 });
 it("updates document language, direction and stored preference", () => {
   setLocale("en");
+  setLocale("fr");
+  expect(locale).toBe("fr");
+  expect(document.documentElement.lang).toBe("fr");
+  expect(document.documentElement.dir).toBe("ltr");
+  expect(localStorage.getItem("aniscope.language")).toBe("fr");
+  expect(intlLocale()).toBe("fr-FR");
+  setLocale("en");
   expect(locale).toBe("en");
   expect(document.documentElement.lang).toBe("en");
   expect(document.documentElement.dir).toBe("ltr");
-  expect(localStorage.getItem("aniscope.language")).toBeNull();
+  expect(localStorage.getItem("aniscope.language")).toBe("en");
   expect(intlLocale()).toBe("en-GB");
+  setLocale("ar");
+  expect(locale).toBe("ar");
+  expect(document.documentElement.lang).toBe("ar");
+  expect(document.documentElement.dir).toBe("rtl");
+  expect(localStorage.getItem("aniscope.language")).toBe("ar");
+  expect(intlLocale()).toBe("ar");
 });
 it("translates static text, interpolation and server-authored messages", () => {
   setLocale("en");

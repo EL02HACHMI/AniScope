@@ -11,7 +11,7 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { tr } from "../i18n";
+import { tr, useLocale } from "../i18n";
 import { api, useAPI, type Config } from "../api";
 import { accountLink, useAccount, type PremiumAccess } from "../auth";
 import { PremiumGate } from "../PremiumGate";
@@ -29,6 +29,7 @@ const premiumFeatures = [
 ];
 
 export default function PremiumPage() {
+  const language = useLocale();
   const queryClient = useQueryClient();
   const account = useAccount();
   const access = useAPI<PremiumAccess>("/billing/access");
@@ -115,7 +116,7 @@ export default function PremiumPage() {
         "/billing/subscription-session",
         {
           method: "POST",
-          body: JSON.stringify({ language: "en" }),
+          body: JSON.stringify({ language }),
         },
       );
       window.location.assign(result.url);
@@ -177,7 +178,7 @@ export default function PremiumPage() {
     try {
       const result = await api<{ url: string }>("/billing/donation-session", {
         method: "POST",
-        body: JSON.stringify({ amount, language: "en" }),
+        body: JSON.stringify({ amount, language }),
       });
       window.location.assign(result.url);
     } catch (cause) {

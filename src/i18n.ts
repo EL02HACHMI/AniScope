@@ -1,32 +1,44 @@
 import { useSyncExternalStore } from "react";
 import english from "./locales/en.json";
+import arabic from "./locales/ar.json";
 import genreLabels from "./locales/genre-labels.json";
-export const locales = ["en"] as const;
+export const locales = ["fr", "en", "ar"] as const;
 export type Locale = (typeof locales)[number];
 export const localeNames: Record<Locale, string> = {
+  fr: "Français",
   en: "English",
+  ar: "العربية",
 };
 export const isLocale = (value: string | null): value is Locale =>
   locales.includes(value as Locale);
 function initialLocale(): Locale {
   if (typeof window === "undefined") return "en";
   try {
-    localStorage.removeItem("aniscope.language");
+    const queryLanguage = new URLSearchParams(window.location.search).get("lang");
+    if (isLocale(queryLanguage)) return queryLanguage;
+    const savedLanguage = localStorage.getItem("aniscope.language");
+    if (isLocale(savedLanguage)) return savedLanguage;
   } catch {
-    // The application remains English-only when storage is unavailable.
+    // Use French when browser storage or URL access is unavailable.
   }
-  return "en";
+  return "fr";
 }
 export let locale: Locale = initialLocale();
 const listeners = new Set<() => void>();
-const dictionaries: Record<"en", Record<string, string>> = {
+const french: Record<string, string> = Object.fromEntries(
+  Object.entries(english).map(([source, translated]) => [translated, source]),
+);
+const dictionaries: Record<Locale, Record<string, string>> = {
+  fr: french,
   en: english,
+  ar: arabic,
 };
-export const intlLocale = () => "en-GB";
+export const intlLocale = () =>
+  locale === "fr" ? "fr-FR" : locale === "ar" ? "ar" : "en-GB";
 function documentLanguage() {
   if (typeof document === "undefined") return;
   document.documentElement.lang = locale;
-  document.documentElement.dir = "ltr";
+  document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
 }
 documentLanguage();
 export function setLocale(next: Locale) {
@@ -49,7 +61,7 @@ export function useLocale() {
       };
     },
     () => locale,
-    () => "en" as Locale,
+    () => "fr" as Locale,
   );
 }
 const escapeRegex = (value: string) =>
@@ -143,7 +155,10 @@ export function tr(message: string, values?: unknown[]): string {
   const genre = genreLabels[key as keyof typeof genreLabels];
   const translated = genre
     ? key
-    : dictionaries[locale][key] || frenchLabels[key] || key;
+    : dictionaries[locale][key] ||
+      (locale === "ar" ? dictionaries.en[key] : undefined) ||
+      frenchLabels[key] ||
+      key;
   return argumentsToUse
     ? translated.replace(/\{(\d+)\}/g, (match, index) =>
         String(argumentsToUse![Number(index)] ?? match),
