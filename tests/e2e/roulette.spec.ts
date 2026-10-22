@@ -9,7 +9,10 @@ const contenders = Array.from({ length: 8 }, (_, index) => ({
   genres: ["Action"],
   episodes: 12,
 }));
-async function start(page: import("@playwright/test").Page) {
+async function start(
+  page: import("@playwright/test").Page,
+  options: { markFirstAsSeen?: boolean } = {},
+) {
   await page.addInitScript(() =>
     localStorage.setItem("cookie-consent", "denied"),
   );
@@ -17,6 +20,17 @@ async function start(page: import("@playwright/test").Page) {
   await page.locator('.float-tool[data-key="fate"]').click();
   const dialog = page.locator(".roulette-dialog");
   await expect(dialog).toBeVisible();
+  await dialog.getByLabel("From year").selectOption("2000");
+  await dialog.getByLabel("To year").selectOption("2025");
+  if (options.markFirstAsSeen) {
+    const first = dialog
+      .locator(".roulette-watched-results")
+      .getByRole("button", { name: /TEST PICK 1/ });
+    await expect(first).toBeVisible();
+    await first.click();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+  }
+  await dialog.getByRole("button", { name: "Continue", exact: true }).click();
   await dialog.getByRole("button", { name: "Action", exact: true }).click();
   await dialog.getByRole("button", { name: "Continue", exact: true }).click();
   await dialog.getByRole("button", { name: "Series", exact: true }).click();
@@ -41,6 +55,9 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
     }),
   );
   const requests: unknown[] = [];
+  await page.route("**/api/v1/search*", (route) =>
+    route.fulfill({ json: { items: contenders.slice(0, 1) } }),
+  );
   await page.route("**/api/v1/roulette", (route) => {
     requests.push(route.request().postDataJSON());
     return route.fulfill({
@@ -64,7 +81,11 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
       format: "series",
       length: "short",
       priority: "score",
+      mood: "",
       excludeIds: [],
+      watchedIds: [],
+      yearFrom: 2000,
+      yearTo: 2025,
     },
   ]);
   await expect(
@@ -79,9 +100,56 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
   await dialog.getByRole("button", { name: "Close anime roulette" }).click();
   await page.locator('.float-tool[data-key="fate"]').click();
   await page.getByRole("button", { name: "Change my taste" }).click();
+  await page
+    .locator(".roulette-dialog")
+    .getByRole("button", { name: "Continue", exact: true })
+    .click();
   await expect(
     page.getByRole("button", { name: "Action", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("watched anime stay excluded from the roulette request and winner", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() =>
+    Object.defineProperty(window.crypto, "getRandomValues", {
+      value: (array: Uint32Array) => {
+        array.fill(0);
+        return array;
+      },
+    }),
+  );
+  await page.route("**/api/v1/search*", (route) =>
+    route.fulfill({ json: { items: contenders.slice(0, 1) } }),
+  );
+  const requests: Array<Record<string, unknown>> = [];
+  await page.route("**/api/v1/roulette", (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    requests.push(body);
+    const watchedIds = body.watchedIds as string[];
+    return route.fulfill({
+      json: {
+        items: contenders.filter((anime) => !watchedIds.includes(anime.id)),
+        considered: contenders.length,
+        partial: false,
+      },
+    });
+  });
+
+  const dialog = await start(page, { markFirstAsSeen: true });
+  await dialog.getByRole("button", { name: "Let fate choose" }).click();
+  await expect(dialog.locator(".roulette-winner h3")).toHaveText(
+    "TEST PICK 2",
+  );
+  expect(requests).toHaveLength(1);
+  expect(requests[0].watchedIds).toEqual(["tenrai:100"]);
+  expect(requests[0].yearFrom).toBe(2000);
+  expect(requests[0].yearTo).toBe(2025);
+  await expect(
+    dialog.locator(".roulette-winner h3"),
+  ).not.toHaveText("TEST PICK 1");
 });
 test("desktop wheel rotates then lands on the exact selected segment", async ({
   page,
