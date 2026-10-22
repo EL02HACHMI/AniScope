@@ -17,8 +17,14 @@ import {
 import { canonicalPathFor, resolveAnimeKey } from "./anime-url.js";
 import { guideIndexSEO, guidePageSEO } from "./guides.js";
 import { guides } from "../src/shared/guides.js";
+import { aniwaIndexSEO, aniwaPageSEO } from "./aniwa.js";
+import { aniwaPosts } from "../src/shared/aniwa.js";
 const ANIME_PAGE = /^\/anime\/([^/]+)$/;
 const GUIDE_PAGE = /^\/guides\/([^/]+)$/;
+const PULSE_PAGE = /^\/pulse\/([^/]+)$/;
+const decodeSlug = (slug: string) => {
+  try { return decodeURIComponent(slug); } catch { return null; }
+};
 export const app = await buildApp();
 const root = resolve("dist/client");
 const xml = (x: string) =>
@@ -45,6 +51,8 @@ app.get("/sitemap.xml", async (_req, reply) => {
     "/discover",
     "/guides",
     ...guides.map((guide) => `/guides/${guide.slug}`),
+    "/pulse",
+    ...aniwaPosts.map((post) => `/pulse/${post.slug}`),
     "/about",
     "/sources",
     "/contact",
@@ -89,11 +97,14 @@ if (existsSync(root)) {
         .code(404)
         .send({ error: { code: "NOT_FOUND", message: "Route introuvable." } });
     const requestPath = req.url.split("?")[0];
+    const pulsePage = requestPath === "/pulse" || requestPath.startsWith("/pulse/");
     const publicPage =
+      pulsePage ||
       requestPath === "/" ||
       [
         "/discover",
         "/guides",
+        "/pulse",
         "/about",
         "/sources",
         "/privacy",
@@ -107,9 +118,10 @@ if (existsSync(root)) {
         "/affiliate-disclosure",
       ].includes(requestPath) ||
       ANIME_PAGE.test(requestPath) ||
-      GUIDE_PAGE.test(requestPath);
+      GUIDE_PAGE.test(requestPath) ||
+      PULSE_PAGE.test(requestPath);
     if (
-      requestPath.includes(".") ||
+      (requestPath.includes(".") && !pulsePage) ||
       (!req.headers.accept?.includes("text/html") && !publicPage)
     )
       return reply.code(404).send("Not found");
@@ -121,25 +133,28 @@ if (existsSync(root)) {
     const pageUrl = env.PUBLIC_URL + path;
     reply.header("Content-Language", language);
     const animeMatch = ANIME_PAGE.exec(path);
-    if (path === "/guides" || GUIDE_PAGE.test(path)) {
-      const slug = GUIDE_PAGE.exec(path)?.[1];
-      const guide =
-        path === "/guides"
-          ? guideIndexSEO(env.PUBLIC_URL)
-          : slug
-            ? guidePageSEO(decodeURIComponent(slug), env.PUBLIC_URL)
-            : null;
+    const isAniwa = pulsePage;
+    if (isAniwa || path === "/guides" || GUIDE_PAGE.test(path)) {
+      const base = isAniwa ? "/pulse" : "/guides";
+      const rawSlug = (isAniwa ? PULSE_PAGE : GUIDE_PAGE).exec(path)?.[1];
+      const slug = rawSlug ? decodeSlug(rawSlug) : null;
+      const guide = path === base
+        ? (isAniwa ? aniwaIndexSEO : guideIndexSEO)(env.PUBLIC_URL)
+        : slug
+          ? (isAniwa ? aniwaPageSEO : guidePageSEO)(slug, env.PUBLIC_URL)
+          : null;
       if (!guide)
         return reply
           .code(404)
+          .header("X-Robots-Tag", "noindex")
           .type("text/html")
           .send(
-            html.replace(
+            html.replace("</head>", '<meta name="robots" content="noindex,follow"/></head>').replace(
               '<div id="root"></div>',
-              '<div id="root"><main class="container page"><h1>Guide not found</h1><p><a href="/guides">Browse all guides</a></p></main></div>',
+              `<div id="root"><main class="${isAniwa ? "aniwa-page" : "container page"}"><h1>${isAniwa ? "Article" : "Guide"} not found</h1><p><a href="${base}">Browse all ${isAniwa ? "Anime Pulse articles" : "guides"}</a></p></main></div>`,
             ),
           );
-      const ogType = path === "/guides" ? "website" : "article";
+      const ogType = path === base ? "website" : "article";
       const guideImage =
         "image" in guide && typeof guide.image === "string"
           ? guide.image
@@ -338,9 +353,16 @@ if (existsSync(root)) {
       );
     return reply.type("text/html").send(html);
   };
+  // Bad percent escapes bypass Fastify's hooks and error handler. Normalize
+  // only malformed Pulse requests before routing so they receive our HTML 404.
+  app.server.prependListener("request", (req) => {
+    const path = req.url?.split("?")[0];
+    if (path?.startsWith("/pulse/") && decodeSlug(path) === null)
+      req.url = "/pulse/__invalid-uri__";
+  });
   // Explicit page routes receive the same compression hooks as APIs/assets.
   // A Fastify not-found handler alone does not receive onRoute compression.
-  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/account"])
+  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/pulse", "/pulse/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/account"])
     app.get(path, renderPage);
   app.setNotFoundHandler(renderPage);
 }

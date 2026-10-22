@@ -1,6 +1,7 @@
 import { tr } from "./i18n";
 import { t, useLocale } from "./i18n";
 import { LanguageSelector } from "./LanguageSelector";
+import { DiscoveryNav } from "./DiscoveryNav";
 import { HomeBackdrop } from "./HomeBackdrop";
 import { HomeDiscovery } from "./HomeDiscovery";
 import { AnimeRoulette } from "./AnimeRoulette";
@@ -39,6 +40,8 @@ const PremiumPage = lazy(() => import("./pages/PremiumPage"));
 const AccountPage = lazy(() => import("./pages/AccountPage"));
 const GuidesPage = lazy(() => import("./pages/GuidesPage"));
 const GuidePage = lazy(() => import("./pages/GuidePage"));
+const PulsePage = lazy(() => import("./pages/PulsePage"));
+const PulseArticlePage = lazy(() => import("./pages/PulseArticlePage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -169,7 +172,10 @@ function Shell() {
     link.href = canonical.href;
   }, [location.pathname, location.search, selectedLocale, navigate]);
   useEffect(() => {
-    if (location.pathname.startsWith("/anime/")) return;
+    if (
+      location.pathname.startsWith("/anime/") ||
+      /^\/(guides|pulse)(\/|$)/.test(location.pathname)
+    ) return;
     const description = tr(
       "Explorez les avis du public, découvrez des notes sourcées et trouvez votre prochain anime.",
     );
@@ -239,7 +245,7 @@ function Shell() {
               {tr("Accueil") + " "}
             </NavLink>
             <NavLink to="/discover">{t("discover")}</NavLink>
-            <NavLink to="/guides">{tr("Guides")}</NavLink>
+            <DiscoveryNav />
             <NavLink to="/premium">{tr("Premium")}</NavLink>
             {account.enabled && (
               <NavLink to="/account" className="account-nav-link">
@@ -267,8 +273,8 @@ function Shell() {
         {menu && (
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
             <Link to="/">{tr("Accueil")}</Link>
-            <Link to="/discover">{tr("Explorer")}</Link>
-            <Link to="/guides">{tr("Guides")}</Link>
+            <Link to="/discover">{t("discover")}</Link>
+            <DiscoveryNav mobile />
             <Link to="/premium">{tr("Premium")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
             {account.enabled && (
@@ -294,6 +300,8 @@ function Shell() {
               <Route path="/discover" element={<SearchPage discover />} />
               <Route path="/guides" element={<GuidesPage />} />
               <Route path="/guides/:slug" element={<GuidePage />} />
+              <Route path="/pulse" element={<PulsePage />} />
+              <Route path="/pulse/:slug" element={<PulseArticlePage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route
                 path="/affiliate-disclosure"
@@ -360,6 +368,7 @@ function Shell() {
               <div className="footer-links">
                 <Link to="/premium">{tr("Support AniWorth")}</Link>
                 <Link to="/guides">{tr("Guides")}</Link>
+                <Link to="/pulse">Anime Pulse</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>
                 <Link to="/affiliate-disclosure">

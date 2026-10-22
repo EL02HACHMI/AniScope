@@ -1,0 +1,139 @@
+.discovery-nav {
+  position: relative;
+  height: 100%;
+  color: #969aa6;
+}
+
+.discovery-nav .discovery-nav-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  height: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.discovery-nav
+  .discovery-nav-trigger:is(:hover, .active, [aria-expanded="true"]) {
+  color: #fff;
+  background: transparent;
+}
+
+.discovery-nav-trigger.active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+.discovery-nav-trigger[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+
+.discovery-nav .discovery-nav-panel {
+  position: absolute;
+  inset-inline-start: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  width: 320px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #13151c;
+  color: #eeeff4;
+  box-shadow: 0 18px 45px #0006;
+}
+
+[dir="rtl"] .discovery-nav .discovery-nav-panel {
+  transform: translateX(50%);
+}
+
+.discovery-nav .discovery-nav-panel[hidden] {
+  display: none;
+}
+
+.discovery-nav .discovery-nav-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  height: auto;
+  min-height: 72px;
+  padding: 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #eeeff4;
+  text-decoration: none;
+}
+
+.discovery-nav .discovery-nav-card:is(:hover, .active) {
+  background: #ffffff08;
+  border-color: #ff6b354d;
+  color: #fff;
+}
+
+.discovery-nav .discovery-nav-card.active::after {
+  display: none;
+}
+
+.discovery-nav-card > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.discovery-nav-card > span {
+  display: grid;
+  gap: 5px;
+}
+
+.discovery-nav-card strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.discovery-nav-card span > span {
+  color: #aeb3c1;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.discovery-nav :is(button, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.mobile-nav .discovery-nav--mobile {
+  width: 100%;
+  height: auto;
+  color: inherit;
+}
+
+.discovery-nav--mobile .discovery-nav-trigger {
+  width: 100%;
+  justify-content: space-between;
+  text-align: start;
+}
+
+.discovery-nav--mobile .discovery-nav-trigger.active::after {
+  display: none;
+}
+
+.discovery-nav.discovery-nav--mobile .discovery-nav-panel {
+  position: static;
+  width: 100%;
+  margin-top: 8px;
+  transform: none;
+  box-shadow: none;
+}

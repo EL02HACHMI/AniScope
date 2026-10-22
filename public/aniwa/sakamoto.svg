@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Corner-store velocity: green grocery geometry swept by motion arcs</title>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#edf0ca"/><stop offset="1" stop-color="#a0c8a2"/></linearGradient><linearGradient id="counter" x2="0" y2="1"><stop stop-color="#3b8965"/><stop offset="1" stop-color="#174c42"/></linearGradient><pattern id="tiles" width="92" height="92" patternUnits="userSpaceOnUse"><path d="M92 0H0v92" fill="none" stroke="#467b61" stroke-opacity=".16"/></pattern></defs>
+<path fill="url(#bg)" d="M0 0h1200v630H0z"/><path fill="url(#tiles)" d="M0 0h1200v630H0z"/>
+<path d="M110 117h478v320H110Z" fill="#255e4e"/><path d="M132 139h434v84H132Zm0 108h434v84H132Zm0 108h434v60H132Z" fill="#d4dfad"/>
+<g fill="#649869"><path d="M156 166h38v57h-38zm58-10h31v67h-31zm92 8h47v59h-47zm67-8h31v67h-31zm95 11h54v56h-54zM151 278h66v53h-66zm92-16h39v69h-39zm62 8h60v61h-60zm89 4h37v57h-37zm67-12h64v69h-64z"/></g>
+<path d="M658 367h410v180H658Z" fill="url(#counter)"/><path d="M640 351h446v25H640Z" fill="#f6eac2"/><path d="m887 351 15-85h91l22 85Z" fill="#285746"/><path d="M918 282h60v42h-60Z" fill="#b0dca9"/>
+<g fill="none" stroke-linecap="round"><path d="M217 511C605 624 1034 343 944 113" stroke="#f9f3d6" stroke-width="19"/><path d="M272 548C701 632 1117 313 991 83" stroke="#e8a452" stroke-width="5"/><path d="m603 178 144-37m-128 69 95-22" stroke="#397b5c" stroke-width="8"/></g>
+<g transform="translate(764 231) rotate(-24)"><path d="M-32-38h64v76h-64Z" fill="#f2d183"/><path d="M-32-18h64v17h-64Z" fill="#398563"/></g></svg>

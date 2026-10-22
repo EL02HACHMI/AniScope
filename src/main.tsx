@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./App";
 import "./styles.css";
 import "./guides.css";
+import "./pulse.css";
 const client = new QueryClient();
 try {
   const serialized = document.getElementById("aniworth-data")?.textContent;

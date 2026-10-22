@@ -16,6 +16,9 @@ const titleAliases: string[][] = [
   ["My Hero Academia", "Boku no Hero Academia"],
   ["Your Lie in April", "Shigatsu wa Kimi no Uso"],
   ["Solo Leveling", "Ore dake Level Up na Ken"],
+  ["Legend of the Galactic Heroes", "Ginga Eiyuu Densetsu"],
+  ["Oshi no Ko", "[Oshi no Ko]"],
+  ["You and I Are Polar Opposites", "Seihantai na Kimi to Boku"],
 ];
 
 export function findGuideAnime(title: string, items: Anime[]): Anime | undefined {
