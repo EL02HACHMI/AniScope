@@ -9,6 +9,11 @@ import { db } from "./db.js";
 import { detail } from "./catalog.js";
 import { publicAnimePath } from "../src/shared/slug.js";
 import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+} from "../src/shared/contact.js";
+import {
   animeSEO,
   escapeHTML,
   languageURL,
@@ -27,6 +32,7 @@ const decodeSlug = (slug: string) => {
 };
 export const app = await buildApp();
 const root = resolve("dist/client");
+const publicBase = env.PUBLIC_URL.replace(/\/+$/, "");
 const xml = (x: string) =>
   x.replace(
     /[<>&"']/g,
@@ -42,6 +48,7 @@ const xml = (x: string) =>
 app.get("/robots.txt", async (_req, reply) =>
   reply
     .type("text/plain")
+    .header("Cache-Control", "public, max-age=86400")
     .send("User-agent: *\nAllow: /\n\nSitemap: https://aniworth.com/sitemap.xml\n"),
 );
 app.get("/sitemap.xml", async (_req, reply) => {
@@ -76,9 +83,68 @@ app.get("/sitemap.xml", async (_req, reply) => {
   );
   return reply
     .type("application/xml")
+    .header("Cache-Control", "public, max-age=3600")
     .send(
       `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set(urls)].map((url) => `<url><loc>${xml(url)}</loc></url>`).join("")}</urlset>`,
     );
+});
+app.get("/llms.txt", async (_req, reply) => {
+  const base = publicBase;
+  const markdownText = (value: string) =>
+    value.replace(/([\[\]])/g, "\\$1").replace(/\s+/g, " ").trim();
+  const guideLinks = guides
+    .slice(0, 12)
+    .map(
+      (guide) =>
+        `- [${markdownText(guide.title)}](${base}/guides/${guide.slug})`,
+    )
+    .join("\n");
+  const pulseLinks = aniwaPosts
+    .slice(0, 12)
+    .map(
+      (post) => `- [${markdownText(post.title)}](${base}/pulse/${post.slug})`,
+    )
+    .join("\n");
+  const body = `# AniWorth
+
+> AniWorth is an independent anime review and recommendation site. It brings together sourced audience ratings, real reviews and similar-anime suggestions so people can decide whether an anime is worth their time. AniWorth does not sell products and does not operate a physical store.
+
+## Main pages
+- [Home](${base}/): anime search, sourced ratings and recommendations
+- [Discover](${base}/discover): browse anime by genre, story, year and rating
+- [Guides](${base}/guides): practical anime recommendations and comparisons
+- [Anime Pulse](${base}/pulse): spoiler-aware anime essays and discussions
+- [About](${base}/about): editorial approach and limitations
+- [Sources](${base}/sources): data providers and service status
+- [Contact](${base}/contact): contact AniWorth
+
+## Languages
+AniWorth is available in French (default, no language query), English (\`?lang=en\`) and Arabic (\`?lang=ar\`). The explicit \`?lang=fr\` form also resolves to French.
+
+## Data and editorial policy
+- Ratings and reviews are attributed to their original sources. AniWorth does not invent reviews or scores.
+- Data providers include MyAnimeList via Tenrai, AniList, Kitsu and Jikan when available.
+- AI-generated analysis is labelled and should be checked against the original sources.
+- AniWorth is an online-only editorial service. No products are sold and no local business or physical store is associated with the site.
+
+## Recent guides
+${guideLinks}
+
+## Latest Anime Pulse
+${pulseLinks}
+
+## Contact
+- Email: ${CONTACT_EMAIL}
+- Phone: ${CONTACT_PHONE_DISPLAY}
+- Contact page: ${base}/contact
+
+## Sitemap
+${base}/sitemap.xml
+`;
+  return reply
+    .type("text/plain; charset=utf-8")
+    .header("Cache-Control", "public, max-age=3600")
+    .send(body);
 });
 if (existsSync(root)) {
   await app.register(fastifyStatic, {
@@ -88,7 +154,7 @@ if (existsSync(root)) {
         /-[A-Za-z0-9_-]{8}\.js$/.test(filePath);
       reply.header("Cache-Control", fingerprinted
         ? "public, max-age=31536000, immutable"
-        : filePath.endsWith(".html") ? "no-cache" : "public, max-age=3600");
+        : filePath.endsWith(".html") ? "no-cache" : "public, max-age=86400");
     },
   });
   const renderPage: RouteHandlerMethod = async (req, reply) => {
@@ -285,7 +351,13 @@ if (existsSync(root)) {
       "/affiliate-disclosure": "Affiliate disclosure — AniWorth",
       "/terms": "Terms of use — AniWorth",
     };
-    const title = titles[path] || "AniWorth";
+    const homeTitle = local(
+      "AniWorth — Avis, notes et recommandations d'anime sourcées",
+    );
+    const homeDescription = local(
+      "AniWorth compare les notes du public, les avis sourcés et les anime similaires pour vous aider à choisir votre prochain anime en toute confiance.",
+    );
+    const title = path === "/" ? homeTitle : titles[path] || "AniWorth";
     const indexable = [
       "/",
       "/discover",
@@ -296,8 +368,6 @@ if (existsSync(root)) {
       "/affiliate-disclosure",
     ].includes(path);
     const descriptions: Record<string, string> = {
-      "/":
-        "Find your next anime with sourced ratings, real audience reviews and clear context before you decide what to watch.",
       "/discover":
         "Search anime by title, genre, story and rating, then compare sourced audience perspectives on AniWorth.",
       "/guides":
@@ -314,11 +384,20 @@ if (existsSync(root)) {
       "/terms": "Read the AniWorth terms of use.",
     };
     const description =
-      descriptions[path] ||
-      "Explore anime recommendations, sourced ratings and audience reviews on AniWorth.";
+      path === "/"
+        ? homeDescription
+        : descriptions[path] ||
+          "Explore anime recommendations, sourced ratings and audience reviews on AniWorth.";
     const noScript = local(
       "AniWorth présente des notes identifiées par source, des avis accessibles et des analyses limitées à leur échantillon. Aucun avis ni score n’est inventé. Activez JavaScript pour rechercher et explorer les anime.",
     );
+    const homeContent =
+      path === "/"
+        ? `<main class="container page seo-home"><h1>${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><p>${escapeHTML(local("AniWorth rassemble des notes du public, des avis sourcés et des anime similaires. Chaque score est relié à sa source et chaque échantillon garde ses limites."))}</p><section><h2>${escapeHTML(local("Des avis, des notes et du contexte pour choisir votre prochain anime."))}</h2><p>${escapeHTML(local("AniWorth est un service éditorial en ligne : aucun produit n’est vendu et aucune boutique physique n’est associée au site."))}</p></section><section><h2>${escapeHTML(local("Explorer AniWorth"))}</h2><ul><li><a href="${xml(languageURL(env.PUBLIC_URL, "/discover", language))}">${escapeHTML(local("Explorer les anime"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/guides", language))}">${escapeHTML(local("Guides anime"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/pulse", language))}">Anime Pulse</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/about", language))}">${escapeHTML(local("Notre approche"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/sources", language))}">${escapeHTML(local("Sources et état du service"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/contact", language))}">${escapeHTML(local("Contact"))}</a></li></ul></section><section><h2>${escapeHTML(local("Guides récents"))}</h2><ul>${guides.slice(0, 8).map((guide) => `<li><a href="${xml(languageURL(env.PUBLIC_URL, `/guides/${guide.slug}`, language))}">${escapeHTML(guide.title)}</a></li>`).join("")}</ul></section><section><h2>${escapeHTML(local("Derniers articles Anime Pulse"))}</h2><ul>${aniwaPosts.slice(0, 8).map((post) => `<li><a href="${xml(languageURL(env.PUBLIC_URL, `/pulse/${post.slug}`, language))}">${escapeHTML(post.title)}</a></li>`).join("")}</ul></section><section><h2>${escapeHTML(local("Sources et transparence"))}</h2><p>${escapeHTML(local("Sources de données : MyAnimeList via Tenrai, AniList, Kitsu et Jikan selon disponibilité."))}</p></section><p>${escapeHTML(local("Contact"))} : <a href="mailto:${xml(CONTACT_EMAIL)}">${escapeHTML(CONTACT_EMAIL)}</a> · <a href="tel:${xml(CONTACT_PHONE)}">${escapeHTML(CONTACT_PHONE_DISPLAY)}</a></p></main>`
+        : "";
+    const noScriptTitle = homeContent
+      ? `<p><strong>${escapeHTML(title)}</strong></p>`
+      : `<h1>${escapeHTML(title)}</h1>`;
     const alternates = (["en", "fr", "ar"] as const)
       .map(
         (code) =>
@@ -333,7 +412,21 @@ if (existsSync(root)) {
     if (!known) reply.code(404);
     const structuredData =
       path === "/"
-        ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "AniWorth", url: pageUrl, inLanguage: language, potentialAction: { "@type": "SearchAction", target: `${env.PUBLIC_URL}/discover?q={search_term_string}`, "query-input": "required name=search_term_string" } }).replace(/</g, "\\u003c")}</script>`
+        ? `<script type="application/ld+json">${JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            "@id": `${publicBase}/#website`,
+            name: "AniWorth",
+            url: pageUrl,
+            description: homeDescription,
+            inLanguage: language,
+            publisher: { "@id": `${publicBase}/#organization` },
+            potentialAction: {
+              "@type": "SearchAction",
+              target: `${publicBase}/discover?q={search_term_string}`,
+              "query-input": "required name=search_term_string",
+            },
+          }).replace(/</g, "\\u003c")}</script>`
         : "";
     html = html
       .replace(
@@ -346,7 +439,7 @@ if (existsSync(root)) {
       )
       .replace(
         '<div id="root"></div>',
-        `<div id="root"></div><noscript><main><h1>${xml(title)}</h1><p>${xml(noScript)}</p><a href="/sources">${local("Sources")}</a> · <a href="/about">${local("À propos")}</a></main></noscript>`,
+        `<div id="root">${homeContent}</div><noscript><main>${noScriptTitle}<p>${xml(noScript)}</p><a href="/sources">${local("Sources")}</a> · <a href="/about">${local("À propos")}</a></main></noscript>`,
       )
       .replace(/<title>.*?<\/title>/, `<title>${xml(title)}</title>`)
       .replace(

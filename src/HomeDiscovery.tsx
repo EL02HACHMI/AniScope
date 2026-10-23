@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
-import { useAPI } from "./api";
+import { useAPI, type Config } from "./api";
 import { AnimeCard, Loading, Notice } from "./components";
 import { tr } from "./i18n";
 import type { SearchResult } from "./shared/types";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+} from "./shared/contact";
 import { DeferredImage } from "./DeferredImage";
 
 type RailProps = {
@@ -56,6 +61,8 @@ function Rail({ title, query, award = false }: RailProps) {
 
 export function HomeDiscovery() {
   const year = new Date().getFullYear();
+  const config = useAPI<Config>("/config");
+  const email = config.data?.contactEmail || CONTACT_EMAIL;
   return (
     <div className="home-discovery">
       <Rail
@@ -75,6 +82,63 @@ export function HomeDiscovery() {
         query="sort=score&genre=Award%20Winning"
         award
       />
+      <section className="home-about" aria-labelledby="home-about-title">
+        <div className="home-about-grid">
+          <div>
+            <p className="eyebrow">{tr("ANIWORTH / TRANSPARENCE")}</p>
+            <h2 id="home-about-title">
+              {tr(
+                "Des avis, des notes et du contexte pour choisir votre prochain anime.",
+              )}
+            </h2>
+            <p>
+              {tr(
+                "AniWorth rassemble des notes du public, des avis sourcés et des anime similaires. Chaque score est relié à sa source et chaque échantillon garde ses limites.",
+              )}
+            </p>
+            <p>
+              {tr(
+                "AniWorth est un service éditorial en ligne : aucun produit n’est vendu et aucune boutique physique n’est associée au site.",
+              )}
+            </p>
+            <Link to="/about" className="text-link">
+              {tr("Notre approche")}
+            </Link>
+          </div>
+          <div className="home-about-links">
+            <h2>{tr("Explorer AniWorth")}</h2>
+            <ul>
+              <li>
+                <Link to="/discover">{tr("Explorer les anime")}</Link>
+              </li>
+              <li>
+                <Link to="/guides">{tr("Guides anime")}</Link>
+              </li>
+              <li>
+                <Link to="/pulse">Anime Pulse</Link>
+              </li>
+              <li>
+                <Link to="/about">{tr("Notre approche")}</Link>
+              </li>
+              <li>
+                <Link to="/sources">{tr("Sources et état du service")}</Link>
+              </li>
+              <li>
+                <Link to="/contact">{tr("Contact")}</Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="home-contact">
+          <p>
+            <a href={`mailto:${email}`}>{email}</a>
+            <span aria-hidden="true"> · </span>
+            <a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_DISPLAY}</a>
+          </p>
+          <p>{tr("Nous répondons sous 48h.")}</p>
+          <p>{tr("Données fournies par MyAnimeList via Tenrai.")}</p>
+        </div>
+      </section>
     </div>
   );
 }

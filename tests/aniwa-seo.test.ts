@@ -38,10 +38,11 @@ const dom = (html: string) => {
   root.innerHTML = html;
   return root;
 };
-const schema = (head: string) =>
-  JSON.parse(
-    dom(head).querySelector('script[type="application/ld+json"]')!.textContent!,
-  );
+const schema = (head: string) => {
+  const schemas = [...dom(head).querySelectorAll('script[type="application/ld+json"]')]
+    .map((script) => JSON.parse(script.textContent!));
+  return schemas.find((value) => value["@type"] !== "Organization") ?? schemas[0];
+};
 const { app } = await import("../server/index.js");
 const address = await app.listen({ port: 0, host: "127.0.0.1" });
 afterAll(async () => {
@@ -439,16 +440,18 @@ describe("Anime Pulse production routes", () => {
     ).toContain("noindex");
   });
 
-  it("decodes valid slugs safely and strips query strings from canonical URLs", async () => {
+  it("decodes valid slugs safely and strips non-language query strings from canonical URLs", async () => {
     const post = aniwaPosts[0];
     const encoded = `%${post.slug.charCodeAt(0).toString(16)}${post.slug.slice(1)}`;
-    const response = await app.inject(`/pulse/${encoded}?lang=en`);
+    const response = await app.inject(
+      `/pulse/${encoded}?lang=en&utm_source=test`,
+    );
     expect(response.statusCode).toBe(200);
     expect(
       dom(response.body)
         .querySelector('link[rel="canonical"]')
         ?.getAttribute("href"),
-    ).toBe(new URL(`/pulse/${post.slug}`, env.PUBLIC_URL).href);
+    ).toBe(new URL(`/pulse/${post.slug}?lang=en`, env.PUBLIC_URL).href);
   });
 
   it("lists the hub and all articles once in the sitemap while preserving guides", async () => {

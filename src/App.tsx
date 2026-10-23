@@ -8,6 +8,11 @@ import { FloatingTools } from "./FloatingTools";
 import { useAccount } from "./auth";
 import { useAPI, type Config } from "./api";
 import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+} from "./shared/contact";
+import {
   configureAnalytics,
   denyAnalyticsConsent,
   grantAnalyticsConsent,
@@ -110,7 +115,7 @@ function ConsentNotice() {
 export function Home() {
   const language = useLocale();
   useEffect(() => {
-    document.title = tr("AniWorth — Cet anime vaut-il votre temps ?");
+    document.title = tr("AniWorth — Avis, notes et recommandations d'anime sourcées");
   }, [language]);
   return (
     <>
@@ -118,7 +123,9 @@ export function Home() {
         <HomeBackdrop />
         <div className="search-shade" aria-hidden="true" />
         <div className="search-stage">
-          <h1 className="sr-only">{tr("Rechercher un anime")}</h1>
+          <h1 className="sr-only">
+            {tr("Avis, notes et recommandations d'anime")}
+          </h1>
           <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
         </div>
       </section>
@@ -166,14 +173,15 @@ function Shell() {
       // URL language is crawlable and takes precedence over the saved preference.
       if (isLocale(requested)) setLocale(requested);
     } else if (!requested) {
-      params.set("lang", selectedLocale);
+      if (selectedLocale === "fr") params.delete("lang");
+      else params.set("lang", selectedLocale);
       navigate(
         { pathname: location.pathname, search: params.toString() },
         { replace: true },
       );
     }
     const canonical = new URL(location.pathname, window.location.origin);
-    if (pageLocale === "en") canonical.searchParams.delete("lang");
+    if (pageLocale === "fr") canonical.searchParams.delete("lang");
     else canonical.searchParams.set("lang", pageLocale);
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) {
@@ -188,9 +196,27 @@ function Shell() {
       location.pathname.startsWith("/anime/") ||
       /^\/(guides|pulse)(\/|$)/.test(location.pathname)
     ) return;
-    const description = tr(
-      "Explorez les avis du public, découvrez des notes sourcées et trouvez votre prochain anime.",
-    );
+    const description = {
+      "/": tr(
+        "AniWorth compare les notes du public, les avis sourcés et les anime similaires pour vous aider à choisir votre prochain anime en toute confiance.",
+      ),
+      "/discover": tr(
+        "Recherchez des anime par titre, genre, histoire et note, puis comparez les perspectives du public et les sources sur AniWorth.",
+      ),
+      "/guides": tr(
+        "Guides pratiques pour trouver des anime similaires à ceux que vous aimez, comparer les tons et choisir votre prochain visionnage.",
+      ),
+      "/about": tr(
+        "AniWorth vous aide à décider si un anime mérite votre temps grâce à des sources transparentes et au contexte du public.",
+      ),
+      "/sources": tr(
+        "Découvrez d'où viennent les notes, les avis et les informations du catalogue AniWorth, ainsi que les limites actuelles des données.",
+      ),
+      "/contact": tr(
+        "Contactez AniWorth par email ou téléphone pour une question, une suggestion ou un problème. Nous répondons sous 48 heures.",
+      ),
+    }[location.pathname];
+    if (!description) return;
     const meta = document.querySelector('meta[name="description"]');
     meta?.setAttribute("content", description);
     document
@@ -383,9 +409,10 @@ function Shell() {
                 <Link to="/pulse">Anime Pulse</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>
-                <a href={`mailto:${config.data?.contactEmail || "contact@aniworth.com"}`}>
-                  {config.data?.contactEmail || "contact@aniworth.com"}
+                <a href={`mailto:${config.data?.contactEmail || CONTACT_EMAIL}`}>
+                  {config.data?.contactEmail || CONTACT_EMAIL}
                 </a>
+                <a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_DISPLAY}</a>
                 <Link to="/affiliate-disclosure">
                   {tr("Divulgation d’affiliation")}
                 </Link>

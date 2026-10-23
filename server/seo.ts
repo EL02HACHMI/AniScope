@@ -84,7 +84,7 @@ export const languageURL = (
   language: ContentLanguage,
 ) => {
   const url = new URL(path, origin);
-  if (language === "en") url.searchParams.delete("lang");
+  if (language === "fr") url.searchParams.delete("lang");
   else url.searchParams.set("lang", language);
   return url.href;
 };

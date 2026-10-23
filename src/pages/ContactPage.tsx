@@ -1,13 +1,18 @@
 import { FormEvent, useState } from "react";
 import { useAPI, type Config } from "../api";
 import { tr } from "../i18n";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE,
+  CONTACT_PHONE_DISPLAY,
+} from "../shared/contact";
 
 type Submission = "idle" | "sending" | "success" | "mailto" | "error";
 const endpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT as string | undefined;
 
 export default function ContactPage() {
   const config = useAPI<Config>("/config");
-  const email = config.data?.contactEmail || "contact@aniworth.com";
+  const email = config.data?.contactEmail || CONTACT_EMAIL;
   const [status, setStatus] = useState<Submission>("idle");
   const [error, setError] = useState("");
 
@@ -50,6 +55,10 @@ export default function ContactPage() {
       <p>
         <a className="text-link" href={`mailto:${email}`}>
           {email}
+        </a>{" "}
+        ·{" "}
+        <a className="text-link" href={`tel:${CONTACT_PHONE}`}>
+          {CONTACT_PHONE_DISPLAY}
         </a>{" "}
         · {tr("Nous répondons sous 48h.")}
       </p>

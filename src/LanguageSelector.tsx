@@ -21,7 +21,8 @@ export function LanguageSelector() {
           if (!isLocale(next)) return;
           setLocale(next);
           const params = new URLSearchParams(location.search);
-          params.set("lang", next);
+          if (next === "fr") params.delete("lang");
+          else params.set("lang", next);
           navigate(
             { pathname: location.pathname, search: params.toString() },
             { replace: true },

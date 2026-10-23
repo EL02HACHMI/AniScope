@@ -29,7 +29,7 @@ function card(post: AniwaPost) {
   return `<article class="aniwa-card"><a href="${e(postPath(post))}"><img class="aniwa-card-art" src="${e(post.image)}" alt="${e(post.imageAlt)}" width="1200" height="630" loading="lazy" decoding="async"/><div class="aniwa-card-copy"><span class="aniwa-label">${e(post.category)}</span><h2>${e(post.title)}</h2><p>${e(post.excerpt)}</p><p><time datetime="${e(post.published)}">${e(post.published)}</time> · ${aniwaReadingMinutes(post)} min read</p></div></a></article>`;
 }
 
-export function aniwaIndexSEO(origin: string, language: ContentLanguage = "en") {
+export function aniwaIndexSEO(origin: string, language: ContentLanguage = "fr") {
   const title = "Anime Pulse — Curated anime conversations — AniWorth";
   const canonical = languageURL(origin, "/pulse", language);
   const image = absolute(origin, aniwaShareImage(aniwaPosts[0]!));
@@ -66,7 +66,7 @@ export function aniwaIndexSEO(origin: string, language: ContentLanguage = "en") 
 export function aniwaPageSEO(
   slug: string,
   origin: string,
-  language: ContentLanguage = "en",
+  language: ContentLanguage = "fr",
 ) {
   const post = aniwaPostBySlug(slug);
   if (!post) return null;

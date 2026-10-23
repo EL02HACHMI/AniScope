@@ -171,6 +171,7 @@ export async function buildApp() {
         defaultSrc: ["'self'"],
         scriptSrc: [
           "'self'",
+          "https://analytics.ahrefs.com",
           "https://www.googletagmanager.com",
           "https://scripts.simpleanalyticscdn.com",
           "'sha256-dwXUMTZFILBc1TmVK/Gg3mPAH9vBDqhDQ2Y7SG31cYE='",
@@ -179,6 +180,7 @@ export async function buildApp() {
         imgSrc: ["'self'", "https:", "data:"],
         connectSrc: [
           "'self'",
+          "https://analytics.ahrefs.com",
           "https://www.google-analytics.com",
           "https://*.google-analytics.com",
           "https://www.googletagmanager.com",

@@ -54,7 +54,7 @@ function guideIndexEntry(guide: Guide, index: number) {
   return `<li class="guides-poster-item" style="--i:${index % 6}"><a class="guides-poster" href="/guides/${e(guide.slug)}" aria-label="${e(guide.title)}"><img class="guides-poster-art" src="${e(guideCardBackground(guide))}" alt="" width="1200" height="630" loading="lazy" decoding="async"/><span class="guides-poster-shade" aria-hidden="true"></span><span class="guides-poster-watermark" aria-hidden="true">${e(meta.name)}</span><span class="guides-poster-content"><span class="guides-poster-kicker"><span>IF YOU LOVED</span><span>${String(index + 1).padStart(2, "0")} / FIELD NOTES</span></span><span class="guides-poster-heading"><span class="guides-poster-title">${e(meta.name)}</span><span class="guides-poster-subtitle">${e(meta.subtitle)}</span></span><span class="guides-poster-footer"><span class="guides-poster-tags">${e(meta.genres.join(" / "))}</span><span class="guides-poster-count">${picks} picks <span aria-hidden="true">&#8599;</span></span></span></span></a></li>`;
 }
 
-export function guideIndexSEO(origin: string, language: ContentLanguage = "en") {
+export function guideIndexSEO(origin: string, language: ContentLanguage = "fr") {
   const title = "Anime guides — AniWorth";
   const description =
     `Find your next anime with ${guides.length} spoiler-aware guides. Explore curated recommendations by show, genre and mood.`;
@@ -82,7 +82,7 @@ export function guidePageSEO(
   slug: string,
   origin: string,
   affiliate: AffiliateConfig = affiliateConfig(),
-  language: ContentLanguage = "en",
+  language: ContentLanguage = "fr",
 ) {
   const guide = guideBySlug(slug);
   if (!guide) return null;

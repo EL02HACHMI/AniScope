@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   act,
   cleanup,
@@ -14,6 +14,7 @@ import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import PremiumPage from "../src/pages/PremiumPage";
+import { setLocale } from "../src/i18n";
 import type { Config } from "../src/api";
 import type { PremiumAccess } from "../src/auth";
 
@@ -36,8 +37,14 @@ const defaultConfig: Config = {
 };
 const clients: QueryClient[] = [];
 
+beforeEach(() => {
+  setLocale("en");
+});
+
 afterEach(() => {
   cleanup();
+  setLocale("fr");
+  localStorage.removeItem("aniscope.language");
   for (const client of clients.splice(0)) client.clear();
   vi.unstubAllGlobals();
   sessionStorage.clear();

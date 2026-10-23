@@ -993,5 +993,22 @@
   "{0} votes": "{0} votes",
   "Scores are normalized to 10 only for comparison; the original score is shown for each source.": "Scores are normalized to 10 only for comparison; the original score is shown for each source.",
   "No sourced audience scores are available for this anime.": "No sourced audience scores are available for this anime.",
-  "Close": "Close"
+  "Close": "Close",
+  "AniWorth — Avis, notes et recommandations d'anime sourcées": "AniWorth — Anime reviews, ratings and recommendations",
+  "AniWorth compare les notes du public, les avis sourcés et les anime similaires pour vous aider à choisir votre prochain anime en toute confiance.": "AniWorth brings together sourced audience ratings, honest reviews and similar anime so you can choose your next anime with confidence.",
+  "Recherchez des anime par titre, genre, histoire et note, puis comparez les perspectives du public et les sources sur AniWorth.": "Search anime by title, genre, story and rating, then compare audience perspectives and sources on AniWorth for free.",
+  "Guides pratiques pour trouver des anime similaires à ceux que vous aimez, comparer les tons et choisir votre prochain visionnage.": "Practical guides to find anime similar to the ones you love, compare tones and choose what to watch next with confidence.",
+  "AniWorth vous aide à décider si un anime mérite votre temps grâce à des sources transparentes et au contexte du public.": "AniWorth helps you decide whether an anime is worth your time using transparent sources and real audience context.",
+  "Découvrez d'où viennent les notes, les avis et les informations du catalogue AniWorth, ainsi que les limites actuelles des données.": "See where AniWorth ratings, reviews and catalogue information come from, including the current limits of each data source.",
+  "Contactez AniWorth par email ou téléphone pour une question, une suggestion ou un problème. Nous répondons sous 48 heures.": "Contact AniWorth by email or phone with a question, suggestion or issue. We reply within 48 hours, often much sooner.",
+  "Avis, notes et recommandations d'anime": "Anime reviews, ratings and recommendations",
+  "Des avis, des notes et du contexte pour choisir votre prochain anime.": "Reviews, ratings and context to choose your next anime.",
+  "AniWorth rassemble des notes du public, des avis sourcés et des anime similaires. Chaque score est relié à sa source et chaque échantillon garde ses limites.": "AniWorth brings together audience ratings, sourced reviews and similar anime. Every score is linked to its source and every sample keeps its limits.",
+  "AniWorth est un service éditorial en ligne : aucun produit n’est vendu et aucune boutique physique n’est associée au site.": "AniWorth is an online editorial service: no products are sold and no physical store is associated with the site.",
+  "Explorer AniWorth": "Explore AniWorth",
+  "Guides anime": "Anime guides",
+  "Guides récents": "Recent guides",
+  "Derniers articles Anime Pulse": "Latest Anime Pulse articles",
+  "Sources et transparence": "Sources and transparency",
+  "Sources de données : MyAnimeList via Tenrai, AniList, Kitsu et Jikan selon disponibilité.": "Data sources: MyAnimeList via Tenrai, AniList, Kitsu and Jikan when available."
 }
