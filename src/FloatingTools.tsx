@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Brain, Dices, Sparkles, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { api, ApiError, useAPI, type Config } from "./api";
 import { tr, useLocale } from "./i18n";
 import { animeHref } from "./shared/slug";
 import type { MemorySearchResponse } from "./shared/memory-search";
 import { Notice } from "./components";
+import byMemoryAvatar from "./assets/tools/by-memory-avatar.webp";
+import byMemoryLogo from "./assets/tools/by-memory-logo.webp";
+import nextStoryAvatar from "./assets/tools/next-story-avatar.webp";
+import nextStoryLogo from "./assets/tools/next-story-logo.webp";
+import rouletteAvatar from "./assets/tools/roulette-avatar.webp";
 
 type ToolKey = "fate" | "story" | "memory";
 type FormTool = Exclude<ToolKey, "fate">;
@@ -16,7 +21,7 @@ const tools: {
   label: string;
   translation: string;
   hint: string;
-  icon: typeof Dices;
+  avatar: string;
   tone: string;
 }[] = [
   {
@@ -24,7 +29,7 @@ const tools: {
     label: "ROULETTE",
     translation: "ROULETTE",
     hint: "One spin. One wild card.",
-    icon: Dices,
+    avatar: rouletteAvatar,
     tone: "#ff7a52",
   },
   {
@@ -32,7 +37,7 @@ const tools: {
     label: "YOUR NEXT STORY",
     translation: "YOUR NEXT STORY",
     hint: "Describe what you want to watch.",
-    icon: Sparkles,
+    avatar: nextStoryAvatar,
     tone: "#e9bd78",
   },
   {
@@ -40,7 +45,7 @@ const tools: {
     label: "BY MEMORY",
     translation: "BY MEMORY",
     hint: "Find a half-remembered title.",
-    icon: Brain,
+    avatar: byMemoryAvatar,
     tone: "#7fd0bc",
   },
 ];
@@ -268,7 +273,6 @@ export function FloatingTools() {
     <>
       <div className="floating-tools" role="group" aria-label={tr("Fun tools")}>
         {tools.map((tool, index) => {
-          const Icon = tool.icon;
           return (
             <button
               key={tool.key}
@@ -285,7 +289,13 @@ export function FloatingTools() {
               aria-haspopup="dialog"
               onClick={() => launch(tool.key)}
             >
-              <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
+              <img
+                className="float-tool-avatar"
+                src={tool.avatar}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
               <span className="float-tool-label">
                 <strong>{tool.label}</strong>
                 <small className="float-tool-translation">
@@ -330,13 +340,14 @@ export function FloatingTools() {
             <X size={19} aria-hidden="true" />
           </button>
           <div className="fun-dialog-shell">
-            <span className="fun-dialog-mark" aria-hidden="true">
-              {active === "story" ? (
-                <Sparkles size={24} />
-              ) : (
-                <Brain size={24} />
-              )}
-            </span>
+            <img
+              className="fun-dialog-logo"
+              src={active === "story" ? nextStoryLogo : byMemoryLogo}
+              alt={tr(active === "story" ? "YOUR NEXT STORY" : "BY MEMORY")}
+              width={active === "story" ? 400 : 387}
+              height={active === "story" ? 464 : 512}
+              decoding="async"
+            />
             <span className="eyebrow">{formCopy[active].eyebrow}</span>
             <span className="eyebrow-translation">
               {tr(active === "story" ? "YOUR NEXT STORY" : "BY MEMORY")}

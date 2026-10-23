@@ -20,6 +20,7 @@ import { animeHref } from "./shared/slug";
 import type { Anime, SearchResult } from "./shared/types";
 import type { RoulettePreferences } from "./shared/roulette";
 import { playSpinStart, playWinFanfare } from "./rouletteSound";
+import rouletteLogo from "./assets/tools/roulette-logo.webp";
 import "./roulette.css";
 
 const defaultPreferences: RoulettePreferences = {
@@ -542,7 +543,18 @@ function RouletteDialog() {
           </button>
           <div className="roulette-stage">
             <div className="roulette-brand">
-              ANIWORTH <span>/ {tr("AFTER HOURS")}</span>
+              <img
+                className="roulette-brand-logo"
+                src={rouletteLogo}
+                alt=""
+                width={388}
+                height={478}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="roulette-brand-copy">
+                ANIWORTH <span>/ {tr("AFTER HOURS")}</span>
+              </div>
             </div>
             <div
               className={

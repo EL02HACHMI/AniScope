@@ -127,12 +127,25 @@
 }
 .roulette-brand {
   width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1;
+}
+.roulette-brand-logo {
+  flex: 0 0 auto;
+  width: auto;
+  height: 64px;
+  user-select: none;
+  filter: drop-shadow(0 10px 24px #0008);
+}
+.roulette-brand-copy {
   font-size: 13px;
   letter-spacing: 0.08em;
   font-weight: 800;
-  z-index: 1;
+  line-height: 1.2;
 }
-.roulette-brand span {
+.roulette-brand-copy span {
   font-size: 9px;
   color: #af99ac;
   font-weight: 400;
@@ -791,8 +804,11 @@
     width: 75px;
     height: 75px;
   }
-  .roulette-brand {
+  .roulette-brand-copy {
     font-size: 11px;
+  }
+  .roulette-brand-logo {
+    height: 54px;
   }
   .roulette-progress {
     margin-bottom: 18px;
@@ -820,8 +836,11 @@
   .roulette-panel h2 {
     font-size: 28px;
   }
-  .roulette-brand span {
+  .roulette-brand-copy span {
     font-size: 8px;
+  }
+  .roulette-brand-logo {
+    height: 48px;
   }
   .roulette-stage-caption {
     font-size: 9px;
