@@ -10,7 +10,6 @@ import { detail } from "./catalog.js";
 import { publicAnimePath } from "../src/shared/slug.js";
 import {
   CONTACT_EMAIL,
-  CONTACT_PHONE,
   CONTACT_PHONE_DISPLAY,
 } from "../src/shared/contact.js";
 import {
@@ -53,13 +52,15 @@ app.get("/robots.txt", async (_req, reply) =>
 );
 app.get("/sitemap.xml", async (_req, reply) => {
   const entries = await seoEntries();
-  const urls = [
-    "/",
-    "/discover",
+  const editorialPaths = [
     "/guides",
     ...guides.map((guide) => `/guides/${guide.slug}`),
     "/pulse",
     ...aniwaPosts.map((post) => `/pulse/${post.slug}`),
+  ];
+  const urls = [
+    "/",
+    "/discover",
     "/about",
     "/sources",
     "/contact",
@@ -69,6 +70,9 @@ app.get("/sitemap.xml", async (_req, reply) => {
       (["en", "fr", "ar"] as const).map((language) =>
         languageURL(env.PUBLIC_URL, path, language),
       ),
+  );
+  urls.push(
+    ...editorialPaths.map((path) => new URL(path, env.PUBLIC_URL).href),
   );
   urls.push(
     ...entries.flatMap((entry) =>
@@ -91,7 +95,11 @@ app.get("/sitemap.xml", async (_req, reply) => {
 app.get("/llms.txt", async (_req, reply) => {
   const base = publicBase;
   const markdownText = (value: string) =>
-    value.replace(/([\[\]])/g, "\\$1").replace(/\s+/g, " ").trim();
+    value
+      .replace(/\[/g, "\\[")
+      .replace(/]/g, "\\]")
+      .replace(/\s+/g, " ")
+      .trim();
   const guideLinks = guides
     .slice(0, 12)
     .map(
@@ -197,7 +205,15 @@ if (existsSync(root)) {
     const language = requestLanguage(req.url);
     const local = (message: string) => serverMessage(message, language);
     const pageUrl = languageURL(env.PUBLIC_URL, path, language);
-    reply.header("Content-Language", language);
+    const socialImage = new URL(
+      "/social/aniworth-default.jpg",
+      env.PUBLIC_URL,
+    ).href;
+    const socialImageAlt =
+      "AniWorth wordmark on a dark editorial background";
+    const editorialPage =
+      path === "/guides" || GUIDE_PAGE.test(path) || pulsePage;
+    reply.header("Content-Language", editorialPage ? "en" : language);
     const animeMatch = ANIME_PAGE.exec(path);
     const isAniwa = pulsePage;
     if (isAniwa || path === "/guides" || GUIDE_PAGE.test(path)) {
@@ -227,6 +243,11 @@ if (existsSync(root)) {
         "image" in guide && typeof guide.image === "string"
           ? guide.image
           : undefined;
+      const guideImageAlt =
+        "imageAlt" in guide && typeof guide.imageAlt === "string"
+          ? guide.imageAlt
+          : "AniWorth editorial illustration";
+      const editorialAlternates = `<link rel="alternate" hreflang="en" href="${xml(guide.canonical)}"/><link rel="alternate" hreflang="x-default" href="${xml(guide.canonical)}"/>`;
       const affiliateBootstrap =
         "affiliate" in guide
           ? `<script type="application/json" id="aniworth-affiliate">${JSON.stringify(guide.affiliate).replace(/</g, "\\u003c")}</script>`
@@ -234,7 +255,7 @@ if (existsSync(root)) {
       html = html
         .replace(
           '<html lang="fr">',
-          `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
+          '<html lang="en" dir="ltr">',
         )
         .replace(
           /<title>.*?<\/title>/,
@@ -250,7 +271,7 @@ if (existsSync(root)) {
         )
         .replace(
           "</head>",
-          `${guide.head}${(["en", "fr", "ar"] as const).map((code) => `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`).join("")}<link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/>${guideImage ? `<meta property="og:image" content="${xml(guideImage)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/>${guideImage ? `<meta name="twitter:image" content="${xml(guideImage)}"/>` : ""}</head>`,
+          `${guide.head}${editorialAlternates}<link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:site_name" content="AniWorth"/><meta property="og:locale" content="en_US"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/>${guideImage ? `<meta property="og:image" content="${xml(guideImage)}"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${escapeHTML(guideImageAlt)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/>${guideImage ? `<meta name="twitter:image" content="${xml(guideImage)}"/><meta name="twitter:image:alt" content="${escapeHTML(guideImageAlt)}"/>` : ""}</head>`,
         );
       return reply
         .header("Cache-Control", "public, max-age=60, s-maxage=300")
@@ -391,9 +412,15 @@ if (existsSync(root)) {
     const noScript = local(
       "AniWorth présente des notes identifiées par source, des avis accessibles et des analyses limitées à leur échantillon. Aucun avis ni score n’est inventé. Activez JavaScript pour rechercher et explorer les anime.",
     );
+    const recentGuides = [...guides]
+      .sort((a, b) => b.updated.localeCompare(a.updated))
+      .slice(0, 8);
+    const recentPulse = aniwaPosts.slice(0, 8);
+    const editorialHref = (path: string) =>
+      xml(new URL(path, env.PUBLIC_URL).href);
     const homeContent =
       path === "/"
-        ? `<main class="container page seo-home"><h1>${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><p>${escapeHTML(local("AniWorth rassemble des notes du public, des avis sourcés et des anime similaires. Chaque score est relié à sa source et chaque échantillon garde ses limites."))}</p><section><h2>${escapeHTML(local("Des avis, des notes et du contexte pour choisir votre prochain anime."))}</h2><p>${escapeHTML(local("AniWorth est un service éditorial en ligne : aucun produit n’est vendu et aucune boutique physique n’est associée au site."))}</p></section><section><h2>${escapeHTML(local("Explorer AniWorth"))}</h2><ul><li><a href="${xml(languageURL(env.PUBLIC_URL, "/discover", language))}">${escapeHTML(local("Explorer les anime"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/guides", language))}">${escapeHTML(local("Guides anime"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/pulse", language))}">Anime Pulse</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/about", language))}">${escapeHTML(local("Notre approche"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/sources", language))}">${escapeHTML(local("Sources et état du service"))}</a></li><li><a href="${xml(languageURL(env.PUBLIC_URL, "/contact", language))}">${escapeHTML(local("Contact"))}</a></li></ul></section><section><h2>${escapeHTML(local("Guides récents"))}</h2><ul>${guides.slice(0, 8).map((guide) => `<li><a href="${xml(languageURL(env.PUBLIC_URL, `/guides/${guide.slug}`, language))}">${escapeHTML(guide.title)}</a></li>`).join("")}</ul></section><section><h2>${escapeHTML(local("Derniers articles Anime Pulse"))}</h2><ul>${aniwaPosts.slice(0, 8).map((post) => `<li><a href="${xml(languageURL(env.PUBLIC_URL, `/pulse/${post.slug}`, language))}">${escapeHTML(post.title)}</a></li>`).join("")}</ul></section><section><h2>${escapeHTML(local("Sources et transparence"))}</h2><p>${escapeHTML(local("Sources de données : MyAnimeList via Tenrai, AniList, Kitsu et Jikan selon disponibilité."))}</p></section><p>${escapeHTML(local("Contact"))} : <a href="mailto:${xml(CONTACT_EMAIL)}">${escapeHTML(CONTACT_EMAIL)}</a> · <a href="tel:${xml(CONTACT_PHONE)}">${escapeHTML(CONTACT_PHONE_DISPLAY)}</a></p></main>`
+        ? `<main class="container page seo-home"><header><p class="eyebrow">ANIWORTH / EDITORIAL</p><h1>${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><p class="lead">${escapeHTML(local("AniWorth rassemble des notes du public, des avis sourcés et des anime similaires. Chaque score est relié à sa source et chaque échantillon garde ses limites."))}</p><p>${escapeHTML(local("AniWorth est un guide éditorial indépendant pour choisir des anime, pas un classement automatique."))}</p></header><section aria-labelledby="home-method"><h2 id="home-method">${escapeHTML(local("Comment AniWorth fait une recommandation"))}</h2><ol><li><strong>${escapeHTML(local("Les faits du catalogue d'abord."))}</strong> ${escapeHTML(local("Nous partons des faits du catalogue : titre, format, épisodes, genres et disponibilité. Les données incertaines sont signalées, pas inventées."))}</li><li><strong>${escapeHTML(local("Le contexte du public, pas un score unique."))}</strong> ${escapeHTML(local("Les notes du public restent séparées par source. Aucun score combiné ne masque les échelles, les populations ou les méthodes différentes."))}</li><li><strong>${escapeHTML(local("Un jugement éditorial assumé."))}</strong> ${escapeHTML(local("Nos classements et verdicts sont des jugements éditoriaux. Ils sont datés, expliqués et reliés à des sources lorsque des faits sont en jeu."))}</li><li><strong>${escapeHTML(local("Des dates et des corrections."))}</strong> ${escapeHTML(local("Chaque guide indique sa date de mise à jour et sa méthode. Une erreur factuelle peut être signalée via la page contact ; les corrections sont intégrées dans le fichier source."))}</li></ol><p><a href="${xml(languageURL(env.PUBLIC_URL, "/about", language))}">${escapeHTML(local("Lire la méthodologie complète"))}</a> · <a href="${xml(languageURL(env.PUBLIC_URL, "/sources", language))}">${escapeHTML(local("Sources et état du service"))}</a> · <a href="${xml(languageURL(env.PUBLIC_URL, "/contact", language))}">${escapeHTML(local("Contact"))}</a></p></section><section aria-labelledby="home-start"><h2 id="home-start">${escapeHTML(local("Commencer par une question"))}</h2><p>${escapeHTML(local("Les guides et Anime Pulse sont publiés en anglais. Chaque page indique ses sources, sa date de vérification et les limites de son échantillon."))}</p><ul><li><a href="${editorialHref("/guides/100-best-anime-of-all-time")}">The 100 Best Anime of All Time, Ranked</a> — ${escapeHTML(local("100 séries classées, avec des critères transparents, le contexte des genres et des épisodes, et une note de public pour chaque entrée."))}</li><li><a href="${editorialHref("/guides/is-naruto-worth-watching")}">Is Naruto Worth Watching in 2026?</a> — ${escapeHTML(local("Un verdict sans spoiler sur le rythme, les épisodes filler et le meilleur point d'entrée en 2026."))}</li><li><a href="${editorialHref("/guides/the-boxer-anime-worth-watching")}">The Boxer Anime: Is It Worth Watching?</a> — ${escapeHTML(local("Ce que le webtoon réussit, ce que l'adaptation doit préserver, et pourquoi aucune date de sortie n'est confirmée."))}</li><li><a href="${editorialHref("/pulse/naruto-x-ninku-crossover-explained")}">Naruto x Ninku: what the crossover is — and isn't</a> — ${escapeHTML(local("Les faits confirmés à NYCC 2026, la réunion du studio et les détails qui manquent encore."))}</li><li><a href="${editorialHref("/pulse/dr-stone-terraforming-what-comes-next")}">Dr. Stone Terraforming: what comes after the finale</a> — ${escapeHTML(local("Ce que la suite du volume 27 peut raconter, et ce que l'annonce ne dit pas encore."))}</li><li><a href="${editorialHref("/pulse/the-boxer-anime-adaptation-what-to-expect")}">The Boxer anime: what the adaptation has to get right</a> — ${escapeHTML(local("Pourquoi l'intériorité et le silence du webtoon sont difficiles à adapter."))}</li><li><a href="${editorialHref("/pulse/are-overpowered-anime-protagonists-boring")}">Are overpowered anime protagonists getting boring?</a> — ${escapeHTML(local("Le problème n'est pas la puissance, mais la question que l'histoire cesse de poser."))}</li></ul></section><section aria-labelledby="home-guides"><h2 id="home-guides">${escapeHTML(local("Guides récemment mis à jour"))}</h2><ul>${recentGuides.map((guide) => `<li><a href="${editorialHref(`/guides/${guide.slug}`)}">${escapeHTML(guide.title)}</a> — <time datetime="${escapeHTML(guide.updated)}">${escapeHTML(guide.updated)}</time></li>`).join("")}</ul><p><a href="/guides">${escapeHTML(local("Tous les guides"))}</a></p></section><section aria-labelledby="home-pulse"><h2 id="home-pulse">${escapeHTML(local("Derniers articles Anime Pulse"))}</h2><ul>${recentPulse.map((post) => `<li><a href="${editorialHref(`/pulse/${post.slug}`)}">${escapeHTML(post.title)}</a> — <time datetime="${escapeHTML(post.published)}">${escapeHTML(post.published)}</time></li>`).join("")}</ul><p><a href="/pulse">${escapeHTML(local("Tous les articles Anime Pulse"))}</a></p></section><section aria-labelledby="home-trust"><h2 id="home-trust">${escapeHTML(local("Ce que nous ne faisons pas"))}</h2><p>${escapeHTML(local("Nous n'inventons ni avis, ni auteurs, ni dates de sortie. Nous ne présentons pas un score unique comme une vérité. Les liens affiliés sont signalés et ne changent pas nos recommandations."))}</p></section><section aria-labelledby="home-corrections"><h2 id="home-corrections">${escapeHTML(local("Une erreur à signaler ?"))}</h2><p>${escapeHTML(local("Écrivez-nous à"))} <a href="mailto:${escapeHTML(CONTACT_EMAIL)}">${escapeHTML(CONTACT_EMAIL)}</a>. ${escapeHTML(local("Les corrections factuelles sont examinées et intégrées dans la source éditoriale."))}</p></section><section aria-labelledby="home-sources"><h2 id="home-sources">${escapeHTML(local("Sources et transparence"))}</h2><p>${escapeHTML(local("Sources de données : MyAnimeList via Tenrai, AniList, Kitsu et Jikan. Les notes et les avis restent attribués à leur source ; les classements et verdicts AniWorth sont éditoriaux."))}</p></section></main>`
         : "";
     const noScriptTitle = homeContent
       ? `<p><strong>${escapeHTML(title)}</strong></p>`
@@ -444,7 +471,7 @@ if (existsSync(root)) {
       .replace(/<title>.*?<\/title>/, `<title>${xml(title)}</title>`)
       .replace(
         "</head>",
-        `${structuredData}${alternates}<link rel="canonical" href="${xml(pageUrl)}"/><meta property="og:title" content="${xml(title)}"/><meta property="og:type" content="website"/><meta property="og:description" content="${xml(description)}"/>${!indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
+        `${structuredData}${alternates}<link rel="canonical" href="${xml(pageUrl)}"/><meta property="og:site_name" content="AniWorth"/><meta property="og:locale" content="${language === "fr" ? "fr_FR" : language === "ar" ? "ar_AR" : "en_US"}"/><meta property="og:title" content="${xml(title)}"/><meta property="og:type" content="website"/><meta property="og:description" content="${xml(description)}"/><meta property="og:url" content="${xml(pageUrl)}"/><meta property="og:image" content="${xml(socialImage)}"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${xml(socialImageAlt)}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${xml(title)}"/><meta name="twitter:description" content="${xml(description)}"/><meta name="twitter:image" content="${xml(socialImage)}"/><meta name="twitter:image:alt" content="${xml(socialImageAlt)}"/>${!indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
       );
     return reply.type("text/html").send(html);
   };

@@ -8,6 +8,7 @@ export function setPulseMetadata({
   title,
   description,
   image,
+  imageAlt = "AniWorth editorial illustration",
   article = false,
   post,
   collection = false,
@@ -15,6 +16,7 @@ export function setPulseMetadata({
   title: string;
   description: string;
   image: string;
+  imageAlt?: string;
   article?: boolean;
   post?: AniwaPost;
   collection?: boolean;
@@ -44,11 +46,17 @@ export function setPulseMetadata({
     "og:url",
     window.location.origin + window.location.pathname,
   );
+  setMeta("property", "og:site_name", "AniWorth");
+  setMeta("property", "og:locale", "en_US");
   setMeta("property", "og:image", new URL(image, window.location.origin).href);
+  setMeta("property", "og:image:width", "1200");
+  setMeta("property", "og:image:height", "630");
+  setMeta("property", "og:image:alt", imageAlt);
   setMeta("name", "twitter:card", "summary_large_image");
   setMeta("name", "twitter:title", title);
   setMeta("name", "twitter:description", description);
   setMeta("name", "twitter:image", new URL(image, window.location.origin).href);
+  setMeta("name", "twitter:image:alt", imageAlt);
 
   const canonical = new URL(
     post ? `/pulse/${post.slug}` : "/pulse",

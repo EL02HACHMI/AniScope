@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import GuidesPage from "../src/pages/GuidesPage";
-import { guides } from "../src/shared/guides";
+import { guideCardMeta, guides } from "../src/shared/guides";
 
 vi.mock("../src/pages/GuideArtwork", () => ({ GuideArtwork: () => null }));
 afterEach(cleanup);
@@ -19,11 +19,11 @@ function archive() {
 }
 
 describe("guide archive", () => {
-  it("renders all 43 guides and a featured route", () => {
+  it("renders all 46 guides and a featured route", () => {
     renderPage();
-    expect(within(archive()).getAllByRole("listitem")).toHaveLength(43);
+    expect(within(archive()).getAllByRole("listitem")).toHaveLength(46);
     expect(screen.getByRole("link", { name: /Featured guide:/ })).toHaveAttribute("href", "/guides/anime-like-frieren");
-    expect(screen.getByRole("status")).toHaveTextContent("43 guides / All worlds");
+    expect(screen.getByRole("status")).toHaveTextContent("46 guides / All worlds");
   });
 
   it("searches anime titles including names with colons", () => {
@@ -38,7 +38,7 @@ describe("guide archive", () => {
     const fantasy = screen.getByRole("button", { name: "Fantasy" });
     fireEvent.click(fantasy);
     expect(fantasy).toHaveAttribute("aria-pressed", "true");
-    const expected = guides.filter((guide) => guide.related.some((link) => link.label === "Fantasy anime"));
+    const expected = guides.filter((guide) => guideCardMeta(guide).genres.includes("Fantasy"));
     expect(within(archive()).getAllByRole("listitem")).toHaveLength(expected.length);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "no-such-anime" } });
     expect(screen.getByRole("status")).toHaveTextContent("0 guides / Fantasy");
@@ -46,7 +46,7 @@ describe("guide archive", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(screen.getByRole("searchbox")).toHaveValue("");
     expect(screen.getByRole("button", { name: "All guides" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(archive()).getAllByRole("listitem")).toHaveLength(43);
+    expect(within(archive()).getAllByRole("listitem")).toHaveLength(46);
   });
 
   it("opens the existing memory search tool", () => {

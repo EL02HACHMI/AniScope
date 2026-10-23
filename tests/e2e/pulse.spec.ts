@@ -12,11 +12,13 @@ async function loadedIllustration(image: Locator, source: string) {
   await expect(image).toBeVisible();
   await expect(image).toHaveAttribute("src", source);
   await expect
-    .poll(() =>
-      image.evaluate(
-        (node: HTMLImageElement) =>
-          node.complete && node.naturalWidth > 0 && node.naturalHeight > 0,
-      ),
+    .poll(
+      () =>
+        image.evaluate(
+          (node: HTMLImageElement) =>
+            node.complete && node.naturalWidth > 0 && node.naturalHeight > 0,
+        ),
+      { timeout: 10_000 },
     )
     .toBe(true);
 }
@@ -67,6 +69,7 @@ test("desktop Explore exposes Guides and Pulse, closes on Escape, and navigates"
   await explore.click();
   await nav.getByRole("link", { name: "Guides", exact: true }).click();
   await expect(page).toHaveURL(/\/guides$/);
+  await expect(page.locator("#guides-title")).toBeVisible();
   await expect(explore).toHaveAttribute("aria-expanded", "false");
   await explore.click();
   await expect(
@@ -122,7 +125,7 @@ test("Pulse filters and searches actual stories, resets, then opens an article",
   const archive = page.getByRole("region", {
     name: "Less scrolling. More substance.",
   });
-  await expect(archive.getByRole("article")).toHaveCount(20);
+  await expect(archive.getByRole("article")).toHaveCount(24);
   await page
     .getByRole("button", { name: "In the conversation", exact: true })
     .click();
@@ -143,7 +146,7 @@ test("Pulse filters and searches actual stories, resets, then opens an article",
   await expect(archive.getByRole("article")).toHaveCount(0);
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(search).toHaveValue("");
-  await expect(archive.getByRole("article")).toHaveCount(20);
+  await expect(archive.getByRole("article")).toHaveCount(24);
   const card = archive
     .getByRole("article")
     .filter({
@@ -160,7 +163,7 @@ test("Pulse filters and searches actual stories, resets, then opens an article",
   ).toContainText(featured.sections[0].paragraphs[0]);
   await loadedIllustration(page.locator(".aniwa-article-hero"), featured.image);
   await page.getByRole("link", { name: "All Anime Pulse articles" }).click();
-  await expect(archive.getByRole("article")).toHaveCount(20);
+  await expect(archive.getByRole("article")).toHaveCount(24);
 });
 
 test("personal poll persists across reloads, is article-local, and clears persistently", async ({
@@ -213,7 +216,7 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto("/pulse");
-    await expect(page.locator(".aniwa-card")).toHaveCount(20);
+    await expect(page.locator(".aniwa-card")).toHaveCount(24);
     await loadedIllustration(
       page.locator(".aniwa-feature > img"),
       featured.image,
@@ -257,8 +260,8 @@ test("failed remote catalogue artwork leaves the loaded local article illustrati
         items: [
           {
             ...anime,
-            title: "Frieren: Beyond Journey's End",
-            titles: ["Sousou no Frieren"],
+            title: featured.anime,
+            titles: [featured.anime],
             banner: "https://aniworth.test/broken-pulse-cover.jpg",
           },
         ],

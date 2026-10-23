@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUpRight, BookOpen, Search, Sparkles, X } from "lucide-react";
-import { guideCardBackground, guideCardMeta, guides, type Guide } from "../shared/guides";
+import { guideCardBackground, guideCardKicker, guideCardMeta, guides, type Guide } from "../shared/guides";
 import { GuideArtwork } from "./GuideArtwork";
+import { setEditorialMetadata } from "../editorial-metadata";
 
 const moods = ["All guides", "Action", "Fantasy", "Mystery", "Romance", "Comedy", "Sci-Fi", "Sports"];
 const featured = guides.find((guide) => guide.slug === "anime-like-frieren") ?? guides[0];
@@ -14,18 +15,18 @@ function GuideCard({ guide, index }: { guide: Guide; index: number }) {
     <li className="guides-poster-item" style={{ "--i": index % 6 } as CSSProperties}>
       <Link className="guides-poster" to={`/guides/${guide.slug}`} aria-label={guide.title}>
         <img className="guides-poster-art" src={guideCardBackground(guide)} alt="" width="1200" height="630" loading="lazy" decoding="async" />
-        <GuideArtwork className="guides-poster-anime" title={meta.name} landscape />
+        {meta.artTitle && <GuideArtwork className="guides-poster-anime" title={meta.artTitle} landscape />}
         <span className="guides-poster-shade" aria-hidden="true" />
         <span className="guides-poster-watermark" aria-hidden="true">{meta.name}</span>
         <span className="guides-poster-content">
-          <span className="guides-poster-kicker"><span>IF YOU LOVED</span><span>{String(index + 1).padStart(2, "0")} / FIELD NOTES</span></span>
+          <span className="guides-poster-kicker"><span>{guideCardKicker(guide)}</span><span>{String(index + 1).padStart(2, "0")} / FIELD NOTES</span></span>
           <span className="guides-poster-heading">
             <span className="guides-poster-title">{meta.name}</span>
             <span className="guides-poster-subtitle">{meta.subtitle}</span>
           </span>
           <span className="guides-poster-footer">
             <span className="guides-poster-tags">{meta.genres.join(" / ")}</span>
-            <span className="guides-poster-count">{picks} picks <ArrowUpRight size={15} aria-hidden="true" /></span>
+            <span className="guides-poster-count">{picks ? `${picks} picks` : "Read guide"} <ArrowUpRight size={15} aria-hidden="true" /></span>
           </span>
         </span>
       </Link>
@@ -43,8 +44,14 @@ export default function GuidesPage() {
   }), [query, mood]);
 
   useEffect(() => {
-    document.title = "Anime guides — AniWorth";
-    document.querySelector('meta[name="description"]')?.setAttribute("content", `Find your next anime with ${guides.length} spoiler-aware guides. Explore curated recommendations by show, genre and mood.`);
+    setEditorialMetadata({
+      title: "Anime guides — AniWorth",
+      description: `Find your next anime with ${guides.length} spoiler-aware guides. Explore curated recommendations by show, genre and mood.`,
+      image: "/social/aniworth-guides.jpg",
+      imageAlt:
+        "AniWorth Guides wordmark on a dark green editorial background",
+      type: "website",
+    });
   }, []);
 
   function resetFilters() { setQuery(""); setMood("All guides"); }

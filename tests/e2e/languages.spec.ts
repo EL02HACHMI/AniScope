@@ -1,30 +1,29 @@
 import { test, expect } from "./harness";
 
-test("the public interface is English-only", async ({ page }) => {
+test("French pages declare French and keep a left-to-right layout", async ({
+  page,
+}) => {
   await page.goto("/?lang=fr");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(
-    page.getByRole("combobox", { name: "Language", exact: true }),
-  ).toHaveValue("en");
-  await expect(
-    page.getByRole("combobox", { name: "Language", exact: true }).locator("option"),
-  ).toHaveCount(1);
-  await expect(
-    page.getByRole("combobox", { name: "Search for an anime", exact: true }),
-  ).toBeVisible();
-  await expect(page).not.toHaveURL(/lang=/);
+  const language = page.locator(".language-selector select");
+  await expect(language).toHaveValue("fr");
+  await expect(language.locator("option")).toHaveCount(3);
+  await expect(page.locator(".searchbox input").first()).toBeVisible();
 });
 
-test("unsupported language links remain English and mobile pages do not switch to RTL", async ({
+test("Arabic pages switch to RTL on mobile without horizontal overflow", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/discover?lang=ar");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  const language = page.locator(".language-selector select");
+  await expect(language).toHaveValue("ar");
+  await expect(language.locator("option")).toHaveCount(3);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Explore your next world.",
+    "اكتشف عالمك القادم.",
   );
   expect(
     await page.evaluate(

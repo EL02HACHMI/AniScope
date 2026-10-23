@@ -7,6 +7,7 @@ const metadata = (index: number) => ({
   title: aniwaPosts[index].title,
   description: aniwaPosts[index].excerpt,
   image: aniwaShareImage(aniwaPosts[index]),
+  imageAlt: aniwaPosts[index].imageAlt,
   article: true,
   post: aniwaPosts[index],
 });
@@ -38,6 +39,16 @@ describe("Pulse navigation metadata", () => {
     ).toBe(window.location.origin + aniwaShareImage(aniwaPosts[1]));
     expect(
       document
+        .querySelector('meta[property="og:image:alt"]')
+        ?.getAttribute("content"),
+    ).toBe(aniwaPosts[1].imageAlt);
+    expect(
+      document
+        .querySelector('meta[name="twitter:image:alt"]')
+        ?.getAttribute("content"),
+    ).toBe(aniwaPosts[1].imageAlt);
+    expect(
+      document
         .querySelector('meta[name="twitter:card"]')
         ?.getAttribute("content"),
     ).toBe("summary_large_image");
@@ -52,8 +63,8 @@ describe("Pulse navigation metadata", () => {
       collection: true,
     });
     expect(schema()["@type"]).toBe("CollectionPage");
-    expect(schema().mainEntity.numberOfItems).toBe(20);
-    expect(schema().mainEntity.itemListElement).toHaveLength(20);
+    expect(schema().mainEntity.numberOfItems).toBe(24);
+    expect(schema().mainEntity.itemListElement).toHaveLength(24);
     clearPulseSchema();
     expect(document.getElementById("aniworth-pulse-schema")).toBeNull();
   });

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Dr. Stone Terraforming: a green planet with scientific rings and new plants growing from its surface</title>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061416"/><stop offset=".55" stop-color="#0b2b28"/><stop offset="1" stop-color="#10201b"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#8bf0a8" stop-opacity=".5"/><stop offset="1" stop-color="#8bf0a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="planet" x2="1" y2="1"><stop stop-color="#d8ffb0"/><stop offset=".35" stop-color="#56c878"/><stop offset=".7" stop-color="#177a68"/><stop offset="1" stop-color="#0b3947"/></linearGradient>
+<linearGradient id="ring"><stop stop-color="#d9ff9c" stop-opacity=".9"/><stop offset="1" stop-color="#61d7c6" stop-opacity=".2"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="610" cy="310" r="330" fill="url(#glow)" filter="url(#blur)"/>
+<g fill="none" stroke="url(#ring)" stroke-width="2" opacity=".65">
+<ellipse cx="610" cy="315" rx="430" ry="155" transform="rotate(-18 610 315)"/>
+<ellipse cx="610" cy="315" rx="355" ry="248" transform="rotate(24 610 315)"/>
+<ellipse cx="610" cy="315" rx="250" ry="320" transform="rotate(-58 610 315)" stroke-dasharray="3 12"/>
+</g>
+<circle cx="610" cy="315" r="170" fill="url(#planet)"/>
+<path d="M470 348c66-54 141-61 216-14 47 30 87 32 122 14-22 55-82 92-161 92-83 0-145-36-177-92Z" fill="#052d32" opacity=".45"/>
+<g fill="none" stroke="#e9ffc7" stroke-linecap="round">
+<path d="M610 145v-62M610 485v58M440 315h-62M780 315h62" stroke-width="3" opacity=".55"/>
+<path d="M610 172c-22 0-40-18-40-40 30 0 40 18 40 40ZM610 172c22 0 40-18 40-40-30 0-40 18-40 40Z" fill="#b9f58d" stroke-width="2"/>
+</g>
+<g fill="#a8ef9a">
+<path d="M560 310c-27-30-17-66 18-82 9 35-1 63-18 82Z" opacity=".85"/>
+<path d="M640 348c29-24 61-10 70 24-35 2-58-7-70-24Z" opacity=".7"/>
+<path d="M534 362c-30-10-54 8-57 42 34-6 53-19 57-42Z" opacity=".6"/>
+</g>
+<g fill="none" stroke="#d9ff9c" opacity=".7">
+<circle cx="270" cy="178" r="4"/><circle cx="930" cy="474" r="5"/><circle cx="972" cy="178" r="3"/><circle cx="290" cy="478" r="3"/>
+</g>
+</svg>

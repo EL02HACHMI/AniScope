@@ -13,7 +13,6 @@ import {
   aniwaDescription,
   aniwaPosts,
   aniwaReadingMinutes,
-  aniwaShareImage,
   filterAniwaPosts,
   type AniwaPost,
 } from "../shared/aniwa";
@@ -78,7 +77,9 @@ export default function PulsePage() {
     setPulseMetadata({
       title: "Anime Pulse — Curated anime conversations — AniWorth",
       description: aniwaDescription,
-      image: aniwaShareImage(aniwaPosts[0]),
+      image: "/social/aniworth-pulse.jpg",
+      imageAlt:
+        "AniWorth Anime Pulse wordmark on a dark plum editorial background",
       collection: true,
     });
     return clearPulseSchema;
@@ -151,7 +152,7 @@ export default function PulsePage() {
           <span className="aniwa-live-dot" aria-hidden="true" />
           <p>
             Curated, not algorithm-ranked. Sources checked{" "}
-            <time dateTime="2026-10-22">22 October 2026</time>. Release plans
+            <time dateTime="2026-10-23">23 October 2026</time>. Release plans
             and ratings can change.
           </p>
           <span>{aniwaPosts.length} ORIGINAL READS</span>

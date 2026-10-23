@@ -50,10 +50,10 @@ afterAll(async () => {
 });
 
 describe("Anime Pulse editorial catalogue", () => {
-  it("contains 20 unique, substantial articles with metadata, artwork and HTTPS sources", () => {
-    expect(aniwaPosts).toHaveLength(20);
-    expect(new Set(aniwaPosts.map((post) => post.slug)).size).toBe(20);
-    expect(new Set(aniwaPosts.map((post) => post.title)).size).toBe(20);
+  it("contains 24 unique, substantial articles with metadata, artwork and HTTPS sources", () => {
+    expect(aniwaPosts).toHaveLength(24);
+    expect(new Set(aniwaPosts.map((post) => post.slug)).size).toBe(24);
+    expect(new Set(aniwaPosts.map((post) => post.title)).size).toBe(24);
 
     for (const post of aniwaPosts) {
       expect(aniwaPostBySlug(post.slug)).toBe(post);
@@ -97,14 +97,14 @@ describe("Anime Pulse editorial catalogue", () => {
 });
 
 describe("Anime Pulse server-rendered SEO", () => {
-  it("makes all 20 articles discoverable in HTML and CollectionPage data", () => {
+  it("makes all 24 articles discoverable in HTML and CollectionPage data", () => {
     const page = aniwaIndexSEO(`${origin}/`);
     const root = dom(page.html);
     expect(page.canonical).toBe(`${origin}/pulse`);
     expect(page.description).toBe(aniwaDescription);
     expect(page.indexable).toBe(true);
     expect(root.querySelector("h1")?.textContent).toBe("Anime Pulse");
-    expect(root.querySelectorAll(".aniwa-card")).toHaveLength(20);
+    expect(root.querySelectorAll(".aniwa-card")).toHaveLength(24);
     aniwaPosts.forEach((post) => {
       const link = root.querySelector(`a[href="/pulse/${post.slug}"]`)!;
       expect(link.textContent).toContain(post.title);
@@ -116,7 +116,7 @@ describe("Anime Pulse server-rendered SEO", () => {
     expect(data.url).toBe(page.canonical);
     expect(data.description).toBe(aniwaDescription);
     expect(data.image).toBe(page.image);
-    expect(data.mainEntity.numberOfItems).toBe(20);
+    expect(data.mainEntity.numberOfItems).toBe(24);
     expect(
       data.mainEntity.itemListElement.map((item: { url: string }) => item.url),
     ).toEqual(aniwaPosts.map((post) => `${origin}/pulse/${post.slug}`));
@@ -388,6 +388,7 @@ describe("Anime Pulse production routes", () => {
       expect(response.statusCode, path).toBe(200);
       expect(response.headers["content-type"]).toContain("text/html");
       expect(response.headers["cache-control"]).toContain("s-maxage=300");
+      expect(response.headers["content-language"]).toBe("en");
       const root = dom(response.body);
       const expected = new URL(path, env.PUBLIC_URL).href;
       expect(
@@ -396,6 +397,31 @@ describe("Anime Pulse production routes", () => {
       expect(
         root.querySelector('meta[property="og:url"]')?.getAttribute("content"),
       ).toBe(expected);
+      const alternates = [...root.querySelectorAll('link[rel="alternate"]')];
+      expect(
+        alternates.map((link) => [
+          link.getAttribute("hreflang"),
+          link.getAttribute("href"),
+        ]),
+      ).toEqual([
+        ["en", expected],
+        ["x-default", expected],
+      ]);
+      expect(
+        root.querySelector('meta[property="og:site_name"]')?.getAttribute("content"),
+      ).toBe("AniWorth");
+      expect(
+        root.querySelector('meta[property="og:image:width"]')?.getAttribute("content"),
+      ).toBe("1200");
+      expect(
+        root.querySelector('meta[property="og:image:height"]')?.getAttribute("content"),
+      ).toBe("630");
+      expect(
+        root.querySelector('meta[property="og:image:alt"]')?.getAttribute("content"),
+      ).toMatch(/\S/);
+      expect(
+        root.querySelector('meta[name="twitter:image:alt"]')?.getAttribute("content"),
+      ).toMatch(/\S/);
       expect(
         root.querySelector('meta[property="og:type"]')?.getAttribute("content"),
       ).toBe(path === "/pulse" ? "website" : "article");
@@ -451,7 +477,31 @@ describe("Anime Pulse production routes", () => {
       dom(response.body)
         .querySelector('link[rel="canonical"]')
         ?.getAttribute("href"),
-    ).toBe(new URL(`/pulse/${post.slug}?lang=en`, env.PUBLIC_URL).href);
+    ).toBe(new URL(`/pulse/${post.slug}`, env.PUBLIC_URL).href);
+  });
+
+  it("keeps editorial canonicals query-free when a language query is present", async () => {
+    for (const path of [
+      "/guides/100-best-anime-of-all-time",
+      "/pulse/naruto-x-ninku-crossover-explained",
+    ]) {
+      const response = await app.inject(`${path}?lang=fr&utm_source=test`);
+      expect(response.statusCode, path).toBe(200);
+      expect(response.headers["content-language"]).toBe("en");
+      expect(response.body).toContain('<html lang="en" dir="ltr">');
+      const root = dom(response.body);
+      expect(
+        root.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+      ).toBe(new URL(path, env.PUBLIC_URL).href);
+      expect(
+        root.querySelector('meta[property="og:url"]')?.getAttribute("content"),
+      ).toBe(new URL(path, env.PUBLIC_URL).href);
+      expect(
+        [...root.querySelectorAll('link[rel="alternate"]')].map((link) =>
+          link.getAttribute("hreflang"),
+        ),
+      ).toEqual(["en", "x-default"]);
+    }
   });
 
   it("lists the hub and all articles once in the sitemap while preserving guides", async () => {
@@ -466,11 +516,13 @@ describe("Anime Pulse production routes", () => {
       "/pulse",
       ...aniwaPosts.map((post) => `/pulse/${post.slug}`),
       "/guides",
-      "/guides/anime-like-frieren",
+      ...guides.map((guide) => `/guides/${guide.slug}`),
     ]) {
+      const expected = new URL(path, env.PUBLIC_URL).href;
+      expect(locations.filter((url) => url === expected)).toHaveLength(1);
       expect(
-        locations.filter((url) => url === new URL(path, env.PUBLIC_URL).href),
-      ).toHaveLength(1);
+        locations.some((url) => url?.startsWith(`${expected}?`)),
+      ).toBe(false);
     }
     expect(locations.some((url) => url?.includes("/aniwa"))).toBe(false);
   });

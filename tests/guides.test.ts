@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { guideIndexSEO, guidePageSEO } from "../server/guides";
-import { guideCardBackground, guideCardMeta, guides } from "../src/shared/guides";
+import { guideCardBackground, guideCardKicker, guideCardMeta, guides } from "../src/shared/guides";
 
 const newGuideSlugs = [
   "anime-like-berserk",
@@ -28,6 +28,12 @@ const newGuideSlugs = [
   "anime-like-gintama",
 ];
 
+const newEditorialGuideSlugs = [
+  "100-best-anime-of-all-time",
+  "is-naruto-worth-watching",
+  "the-boxer-anime-worth-watching",
+];
+
 function guideIndexDOM() {
   const root = document.createElement("div");
   root.innerHTML = guideIndexSEO("https://aniworth.example").html;
@@ -35,9 +41,9 @@ function guideIndexDOM() {
 }
 
 describe("guide catalogue", () => {
-  it("contains exactly 43 guides with unique slugs", () => {
-    expect(guides).toHaveLength(43);
-    expect(new Set(guides.map((guide) => guide.slug)).size).toBe(43);
+  it("contains exactly 46 guides with unique slugs", () => {
+    expect(guides).toHaveLength(46);
+    expect(new Set(guides.map((guide) => guide.slug)).size).toBe(46);
   });
 
   it("includes exactly the 20 new guides updated on 2026-10-22", () => {
@@ -46,6 +52,32 @@ describe("guide catalogue", () => {
         .map((guide) => guide.slug).sort(),
     ).toEqual([...newGuideSlugs].sort());
     expect(newGuideSlugs).toHaveLength(20);
+  });
+
+  it("includes the three editorial guides updated on 2026-10-23", () => {
+    expect(
+      guides.filter((guide) => guide.updated === "2026-10-23")
+        .map((guide) => guide.slug).sort(),
+    ).toEqual([...newEditorialGuideSlugs].sort());
+  });
+
+  it("publishes 100 unique ranked picks with transparent metadata", () => {
+    const guide = guides.find((item) => item.slug === "100-best-anime-of-all-time")!;
+    expect(guide.sections).toHaveLength(12);
+    expect(guide.sources?.length).toBeGreaterThanOrEqual(3);
+    expect(guide.jumpLinks?.length).toBeGreaterThanOrEqual(6);
+    const picks = guide.sections.flatMap((section) => section.picks ?? []);
+    expect(picks).toHaveLength(100);
+    expect(new Set(picks.map((pick) => pick.title)).size).toBe(100);
+    expect(new Set(picks.map((pick) => pick.rank)).size).toBe(100);
+    expect(picks.map((pick) => pick.rank)).toEqual(
+      Array.from({ length: 100 }, (_, index) => index + 1),
+    );
+    for (const pick of picks) {
+      expect(pick.meta?.trim()).not.toBe("");
+      expect(pick.audience?.trim()).not.toBe("");
+      expect(pick.reason.trim().length).toBeGreaterThanOrEqual(80);
+    }
   });
 
   it.each(newGuideSlugs)("publishes five substantial picks for %s", (slug) => {
@@ -124,9 +156,9 @@ describe("guide index server markup", () => {
     }
   });
 
-  it("renders all 43 guide links with redesigned card details", () => {
+  it("renders all 46 guide links with redesigned card details", () => {
     const cards = guideIndexDOM().querySelectorAll(".guides-poster-list > li");
-    expect(cards).toHaveLength(43);
+    expect(cards).toHaveLength(46);
     guides.forEach((guide, index) => {
       const card = cards[index];
       const meta = guideCardMeta(guide);
@@ -137,7 +169,7 @@ describe("guide index server markup", () => {
         guideCardBackground(guide),
       );
       expect(card.querySelector(".guides-poster-kicker")?.textContent).toBe(
-        `IF YOU LOVED${String(index + 1).padStart(2, "0")} / FIELD NOTES`,
+        `${guideCardKicker(guide)}${String(index + 1).padStart(2, "0")} / FIELD NOTES`,
       );
       expect(card.querySelector(".guides-poster-title")?.textContent).toBe(meta.name);
       expect(card.querySelector(".guides-poster-subtitle")?.textContent).toBe(meta.subtitle);
@@ -149,7 +181,7 @@ describe("guide index server markup", () => {
       );
       const picks = guide.sections.flatMap((section) => section.picks ?? []).length;
       expect(card.querySelector(".guides-poster-footer .guides-poster-count")?.textContent).toContain(
-        `${picks} picks`,
+        picks ? `${picks} picks` : "Read guide",
       );
     });
   });
@@ -187,7 +219,7 @@ describe("guide affiliate links", () => {
   });
 
   it("publishes artwork on guide cards and in the guide index", () => {
-    expect(guides).toHaveLength(43);
+    expect(guides).toHaveLength(46);
     const index = guideIndexSEO("https://aniworth.example");
     expect(index.html).toContain('class="guides-poster-art"');
     expect(index.html).toContain(

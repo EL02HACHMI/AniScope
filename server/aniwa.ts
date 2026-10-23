@@ -8,7 +8,7 @@ import {
 import type { AniwaPost } from "../src/shared/aniwa-types.js";
 import { crunchyrollSearchUrl } from "../src/shared/affiliate.js";
 import { guideCardMeta, guides } from "../src/shared/guides.js";
-import { escapeHTML as e, languageURL } from "./seo.js";
+import { escapeHTML as e } from "./seo.js";
 import type { ContentLanguage } from "../src/shared/localization.js";
 
 const absolute = (origin: string, path: string) => new URL(path, origin).href;
@@ -30,14 +30,18 @@ function card(post: AniwaPost) {
 }
 
 export function aniwaIndexSEO(origin: string, language: ContentLanguage = "fr") {
+  void language;
   const title = "Anime Pulse — Curated anime conversations — AniWorth";
-  const canonical = languageURL(origin, "/pulse", language);
-  const image = absolute(origin, aniwaShareImage(aniwaPosts[0]!));
+  const canonical = absolute(origin, "/pulse");
+  const image = absolute(origin, "/social/aniworth-pulse.jpg");
+  const imageAlt =
+    "AniWorth Anime Pulse wordmark on a dark plum editorial background";
   return {
     title,
     description: aniwaDescription,
     canonical,
     image,
+    imageAlt,
     indexable: true,
     head: structuredData({
       "@type": "CollectionPage",
@@ -70,7 +74,8 @@ export function aniwaPageSEO(
 ) {
   const post = aniwaPostBySlug(slug);
   if (!post) return null;
-  const canonical = languageURL(origin, postPath(post), language);
+  void language;
+  const canonical = absolute(origin, postPath(post));
   const image = absolute(origin, aniwaShareImage(post));
   const sections = post.sections
     .map(
@@ -106,6 +111,7 @@ export function aniwaPageSEO(
     description: post.excerpt,
     canonical,
     image,
+    imageAlt: post.imageAlt,
     indexable: true,
     head: structuredData({
       "@type": "BlogPosting",

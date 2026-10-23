@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Naruto x Ninku crossover: an orange spiral and a teal wind scroll meet under a crescent moon</title>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07161b"/><stop offset=".55" stop-color="#0d2630"/><stop offset="1" stop-color="#24120d"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ff9a5c" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a5c" stop-opacity="0"/></radialGradient>
+<linearGradient id="orange" x2="1" y2="1"><stop stop-color="#ffd18d"/><stop offset=".5" stop-color="#ff8a4c"/><stop offset="1" stop-color="#c8411d"/></linearGradient>
+<linearGradient id="teal" x2="1" y2="1"><stop stop-color="#b8fff0"/><stop offset=".5" stop-color="#39cdb7"/><stop offset="1" stop-color="#0b6b70"/></linearGradient>
+<filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="600" cy="315" r="300" fill="url(#glow)" opacity=".55"/>
+<g fill="none" stroke-linecap="round">
+<path d="M180 492c138-42 171-190 285-239 111-48 214 0 243 84 24 70-25 139-99 146-66 6-111-39-107-90 4-45 45-72 87-58 32 11 46 42 39 69" stroke="#ff8a4c" stroke-width="28" opacity=".22" filter="url(#soft)"/>
+<path d="M180 492c138-42 171-190 285-239 111-48 214 0 243 84 24 70-25 139-99 146-66 6-111-39-107-90 4-45 45-72 87-58 32 11 46 42 39 69" stroke="url(#orange)" stroke-width="14"/>
+<path d="M1020 138c-132 37-171 181-283 228-108 45-204-6-223-87-17-68 34-126 101-126 61 0 99 43 93 88-5 38-40 59-75 43" stroke="#52e5d1" stroke-width="22" opacity=".18" filter="url(#soft)"/>
+<path d="M1020 138c-132 37-171 181-283 228-108 45-204-6-223-87-17-68 34-126 101-126 61 0 99 43 93 88-5 38-40 59-75 43" stroke="url(#teal)" stroke-width="11"/>
+</g>
+<path d="M742 96a128 128 0 1 0 86 222 108 108 0 1 1-86-222Z" fill="#f6e8c9" opacity=".86"/>
+<g fill="#ffcf8a" opacity=".9">
+<path d="M210 150c44 4 78 32 88 74-46-2-80-30-88-74Z"/><path d="M910 510c-38-12-64-42-67-83 40 10 64 40 67 83Z"/>
+</g>
+<g fill="#9cf7e8" opacity=".55"><circle cx="330" cy="170" r="5"/><circle cx="860" cy="450" r="4"/><circle cx="405" cy="445" r="3"/><circle cx="786" cy="182" r="3"/></g>
+</svg>

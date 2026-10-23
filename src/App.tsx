@@ -163,6 +163,30 @@ function Shell() {
     const params = new URLSearchParams(location.search);
     const requested = params.get("lang");
     const pageLocale = isLocale(requested) ? requested : selectedLocale;
+    const editorialPage = /^\/(guides|pulse)(\/|$)/.test(location.pathname);
+    document.documentElement.lang = editorialPage ? "en" : pageLocale;
+    document.documentElement.dir =
+      editorialPage || pageLocale !== "ar" ? "ltr" : "rtl";
+    if (editorialPage) {
+      // Guides and Anime Pulse are English-only editorial. Keep the canonical
+      // URL query-free and do not add a language parameter while browsing.
+      if (params.has("lang")) {
+        params.delete("lang");
+        navigate(
+          { pathname: location.pathname, search: params.toString() },
+          { replace: true },
+        );
+      }
+      const canonical = new URL(location.pathname, window.location.origin);
+      let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = "canonical";
+        document.head.append(link);
+      }
+      link.href = canonical.href;
+      return;
+    }
     if (requested && !isLocale(requested)) {
       params.set("lang", selectedLocale);
       navigate(

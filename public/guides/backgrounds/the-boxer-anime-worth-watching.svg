@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" aria-hidden="true">
+  
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17121f"/>
+      <stop offset="1" stop-color="#3a1e3c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".8" cy=".2" r=".7">
+      <stop offset="0" stop-color="#e879f9" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#e879f9" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".045"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <path d="M720 0H1200V430C1050 390 900 280 820 120Z" fill="#e879f9" fill-opacity=".18"/><path d="M840 0V330M920 0V390M1000 0V430" stroke="#fbcfe8" stroke-opacity=".14"/><circle cx="1040" cy="460" r="130" fill="none" stroke="#e879f9" stroke-opacity=".45" stroke-width="2"/>
+  
+  <rect x="0" y="626" width="1200" height="4" fill="#e879f9"/>
+</svg>

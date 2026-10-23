@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title">
+<title id="title">Overpowered protagonists: a towering glowing silhouette looms over tiny challengers in a violet arena</title>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#0b0716"/><stop offset=".5" stop-color="#1b1034"/><stop offset="1" stop-color="#08151c"/></linearGradient>
+<radialGradient id="aura"><stop stop-color="#f7b1ff" stop-opacity=".55"/><stop offset=".45" stop-color="#8c6bff" stop-opacity=".25"/><stop offset="1" stop-color="#8c6bff" stop-opacity="0"/></radialGradient>
+<linearGradient id="body" x2="0" y2="1"><stop stop-color="#2b2349"/><stop offset=".55" stop-color="#110d21"/><stop offset="1" stop-color="#05060a"/></linearGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
+<filter id="smallblur"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="660" cy="270" r="330" fill="url(#aura)" filter="url(#blur)"/>
+<g fill="none" stroke="#c7a8ff" stroke-opacity=".35" stroke-width="2">
+<circle cx="660" cy="275" r="210"/><circle cx="660" cy="275" r="280" stroke-dasharray="3 14"/><circle cx="660" cy="275" r="350" stroke-dasharray="2 20"/>
+</g>
+<path d="M548 630c5-132 16-220 55-292 23-42 55-75 57-123 1-38-20-64-20-96 0-51 36-88 80-88 48 0 84 39 84 92 0 38-22 64-22 101 0 46 41 76 61 128 30 75 34 166 38 278Z" fill="url(#body)" stroke="#a68cff" stroke-opacity=".35" stroke-width="3"/>
+<path d="M660 165c-36 0-64-27-64-62 0-36 28-64 64-64s64 28 64 64c0 35-28 62-64 62Z" fill="#18112f" stroke="#bca4ff" stroke-opacity=".45" stroke-width="3"/>
+<g fill="#f3c8ff">
+<path d="M648 175c-10 13-10 25 2 34 13-10 12-23 4-34Z"/>
+<path d="M674 175c10 13 10 25-2 34-13-10-12-23-4-34Z"/>
+</g>
+<path d="M660 300c-38 0-69 31-69 69 0 38 31 69 69 69s69-31 69-69c0-38-31-69-69-69Z" fill="#d7b5ff" opacity=".16" filter="url(#smallblur)"/>
+<path d="M660 322c-25 0-45 20-45 45s20 45 45 45 45-20 45-45-20-45-45-45Z" fill="none" stroke="#f3c8ff" stroke-width="4"/>
+<g fill="#0a0c12" stroke="#d3c2ff" stroke-opacity=".55" stroke-width="2">
+<path d="M232 630c2-55 12-94 34-126 15-22 38-34 38-63 0-22-14-34-14-52 0-28 20-48 46-48s46 21 46 49c0 21-14 33-14 54 0 27 22 41 35 65 18 33 24 74 25 121Z"/>
+<path d="M916 630c2-45 10-78 28-105 13-19 32-29 32-53 0-18-12-29-12-44 0-23 17-40 39-40s39 18 39 41c0 18-12 28-12 46 0 23 19 34 29 55 15 28 20 62 21 100Z"/>
+</g>
+<g fill="#f7d6ff" opacity=".8"><circle cx="252" cy="176" r="4"/><circle cx="934" cy="215" r="3"/><circle cx="1032" cy="382" r="4"/><circle cx="182" cy="390" r="3"/><circle cx="826" cy="112" r="3"/></g>
+</svg>

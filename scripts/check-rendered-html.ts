@@ -89,7 +89,7 @@ try {
   assert.equal(wrongSlug.headers.location, redirect.headers.location);
   const page = await app.inject({ url: redirect.headers.location!, headers: { accept: "text/html" } });
   assert.equal(page.statusCode, 200);
-  assert.equal(page.headers["content-language"], "en");
+  assert.equal(page.headers["content-language"], "fr");
   assert(page.body.includes(anime.synopsis));
   assert(page.body.includes("This real-shaped review is visible"));
   assert(page.body.includes('id="aniworth-data"'));
@@ -99,19 +99,33 @@ try {
       'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991"',
     ),
   );
-  assert(!page.body.includes('name="robots" content="noindex'));
+  assert(page.body.includes('name="robots" content="noindex'));
   assert(!page.body.includes("AI_API_KEY"));
+  const englishPage = await app.inject({
+    url: `${redirect.headers.location}?lang=en`,
+    headers: { accept: "text/html" },
+  });
+  assert.equal(englishPage.statusCode, 200);
+  assert.equal(englishPage.headers["content-language"], "en");
+  assert(englishPage.body.includes('<html lang="en" dir="ltr">'));
+  assert(
+    englishPage.body.includes(
+      'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991?lang=en"',
+    ),
+  );
+  assert(!englishPage.body.includes('name="robots" content="noindex'));
   console.log(
     "PASS server-rendered anime, source review, canonical, language, JSON-LD and client bootstrap",
   );
-  const unsupportedLanguage = await app.inject({
-    url: "/anime/test-fixture-server-html-99999991?lang=ar",
+  const arabicPage = await app.inject({
+    url: `${redirect.headers.location}?lang=ar`,
     headers: { accept: "text/html" },
   });
-  assert.equal(unsupportedLanguage.statusCode, 200);
-  assert(unsupportedLanguage.body.includes('<html lang="en" dir="ltr">'));
-  assert(!unsupportedLanguage.body.includes('dir="rtl"'));
-  console.log("PASS unsupported language variants remain English-only");
+  assert.equal(arabicPage.statusCode, 200);
+  assert.equal(arabicPage.headers["content-language"], "ar");
+  assert(arabicPage.body.includes('<html lang="ar" dir="rtl">'));
+  assert(arabicPage.body.includes('dir="rtl"'));
+  console.log("PASS Arabic anime HTML declares the Arabic language and RTL direction");
   const absent = await app.inject({
     url: "/anime/tenrai:99999993?lang=en",
     headers: { accept: "text/html" },
@@ -133,6 +147,14 @@ try {
     "/discover",
     "/guides",
     "/guides/anime-like-frieren",
+    "/guides/100-best-anime-of-all-time",
+    "/guides/is-naruto-worth-watching",
+    "/guides/the-boxer-anime-worth-watching",
+    "/pulse",
+    "/pulse/naruto-x-ninku-crossover-explained",
+    "/pulse/dr-stone-terraforming-what-comes-next",
+    "/pulse/the-boxer-anime-adaptation-what-to-expect",
+    "/pulse/are-overpowered-anime-protagonists-boring",
     "/contact",
     "/affiliate-disclosure",
     "/api/docs/json",
@@ -145,6 +167,52 @@ try {
       headers: { accept: "text/html" },
     });
     assert.equal(response.statusCode, 200, path);
+  }
+  const editorialPaths = [
+    "/guides",
+    "/guides/100-best-anime-of-all-time",
+    "/guides/is-naruto-worth-watching",
+    "/guides/the-boxer-anime-worth-watching",
+    "/pulse",
+    "/pulse/naruto-x-ninku-crossover-explained",
+    "/pulse/dr-stone-terraforming-what-comes-next",
+    "/pulse/the-boxer-anime-adaptation-what-to-expect",
+    "/pulse/are-overpowered-anime-protagonists-boring",
+  ];
+  for (const path of editorialPaths) {
+    const response = await app.inject({
+      url: path,
+      headers: { accept: "text/html" },
+    });
+    assert.equal(response.statusCode, 200, path);
+    assert.equal(response.headers["content-language"], "en", path);
+    assert(
+      response.body.includes('<html lang="en" dir="ltr">'),
+      `${path} should declare English document language`,
+    );
+    const expected = `https://aniworth.example.invalid${path}`;
+    assert(
+      response.body.includes(
+        `<link rel="canonical" href="${expected}"/>`,
+      ),
+      `${path} canonical`,
+    );
+    assert(
+      response.body.includes(
+        `<link rel="alternate" hreflang="en" href="${expected}"/>`,
+      ),
+      `${path} hreflang en`,
+    );
+    assert(
+      response.body.includes(
+        `<link rel="alternate" hreflang="x-default" href="${expected}"/>`,
+      ),
+      `${path} hreflang x-default`,
+    );
+    assert(
+      !response.body.includes('hreflang="fr"'),
+      `${path} should not advertise a French editorial variant`,
+    );
   }
   const guideIndex = await app.inject({
     url: "/guides",
@@ -167,6 +235,63 @@ try {
   });
   assert.match(guide.body, /class="guide-hero"/);
   assert.match(guide.body, /\/guides\/anime-like-frieren\.svg/);
+  const hundredGuide = await app.inject({
+    url: "/guides/100-best-anime-of-all-time",
+    headers: { accept: "text/html" },
+  });
+  assert.match(hundredGuide.body, /class="guide-toc"/);
+  assert.match(hundredGuide.body, /class="guide-jumps"/);
+  assert.match(hundredGuide.body, /class="guide-sources"/);
+  assert.equal(
+    (hundredGuide.body.match(/class="guide-pick(?: |")/g) ?? []).length,
+    100,
+  );
+  assert.equal(
+    (hundredGuide.body.match(/class="guide-pick-rank"/g) ?? []).length,
+    100,
+  );
+  const boxerGuide = await app.inject({
+    url: "/guides/the-boxer-anime-worth-watching",
+    headers: { accept: "text/html" },
+  });
+  assert(
+    boxerGuide.body.includes("There is no Boxer anime to watch yet."),
+    "The Boxer guide must state that no anime has been released",
+  );
+  const pulseIndex = await app.inject({
+    url: "/pulse",
+    headers: { accept: "text/html" },
+  });
+  assert.equal(
+    (pulseIndex.body.match(/class="aniwa-card"/g) ?? []).length,
+    24,
+  );
+  assert(pulseIndex.body.includes("/social/aniworth-pulse.jpg"));
+  assert(pulseIndex.body.includes("Naruto x Ninku"));
+  const pulseArticle = await app.inject({
+    url: "/pulse/naruto-x-ninku-crossover-explained",
+    headers: { accept: "text/html" },
+  });
+  assert.match(pulseArticle.body, /class="aniwa-context"/);
+  assert.match(pulseArticle.body, /class="aniwa-section"/);
+  const home = await app.inject({
+    url: "/",
+    headers: { accept: "text/html" },
+  });
+  assert.match(home.body, /id="home-method"/);
+  assert.match(home.body, /id="home-start"/);
+  assert.match(home.body, /id="home-guides"/);
+  assert.match(home.body, /id="home-pulse"/);
+  assert(
+    home.body.includes(
+      'href="https://aniworth.example.invalid/guides/100-best-anime-of-all-time"',
+    ),
+  );
+  assert(
+    home.body.includes(
+      'href="https://aniworth.example.invalid/pulse/naruto-x-ninku-crossover-explained"',
+    ),
+  );
   const sitemap = await app.inject("/sitemap.xml");
   for (const path of [
     "/guides/anime-like-frieren",
@@ -174,6 +299,21 @@ try {
     "/affiliate-disclosure",
   ])
     assert.match(sitemap.body, new RegExp(path.replace(/\//g, "\\/")));
+  const locations = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (match) => match[1],
+  );
+  for (const path of editorialPaths) {
+    const expected = `https://aniworth.example.invalid${path}`;
+    assert.equal(
+      locations.filter((location) => location === expected).length,
+      1,
+      `${path} should appear once in the sitemap`,
+    );
+    assert(
+      !locations.some((location) => location.startsWith(`${expected}?`)),
+      `${path} should not have a language-query sitemap variant`,
+    );
+  }
   console.log(
     "PASS built frontend routes, guide artwork, sitemap, robots and readiness without sockets",
   );

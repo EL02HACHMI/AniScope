@@ -1,9 +1,11 @@
 import { aniwaFeatures } from "./aniwa-features.js";
 import { aniwaConversations } from "./aniwa-conversations.js";
+import { aniwaEditorial } from "./aniwa-editorial.js";
 import type { AniwaPost } from "./aniwa-types.js";
 
 export type { AniwaPost, AniwaCategory } from "./aniwa-types.js";
 export const aniwaPosts: AniwaPost[] = [
+  ...aniwaEditorial,
   ...aniwaFeatures,
   ...aniwaConversations,
 ];

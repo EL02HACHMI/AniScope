@@ -113,6 +113,9 @@ export default function PulseArticlePage() {
       description:
         post?.excerpt ?? "Explore original Anime Pulse articles on AniWorth.",
       image: aniwaShareImage(post ?? aniwaPosts[0]),
+      imageAlt:
+        post?.imageAlt ??
+        "AniWorth Anime Pulse editorial illustration",
       article: Boolean(post),
       post,
     });

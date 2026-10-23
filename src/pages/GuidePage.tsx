@@ -9,8 +9,9 @@ import {
   crunchyrollSearchUrl,
   type AffiliateConfig,
 } from "../shared/affiliate";
-import { guideBySlug, guideCardMeta } from "../shared/guides";
+import { guideBySlug, guideCardMeta, guideSectionID } from "../shared/guides";
 import { GuideArtwork } from "./GuideArtwork";
+import { setEditorialMetadata } from "../editorial-metadata";
 
 function initialAffiliate(): AffiliateConfig | undefined {
   try {
@@ -31,14 +32,14 @@ export default function GuidePage() {
   const amazonAffiliate = Boolean(affiliate?.amazonTag);
 
   useEffect(() => {
-    document.title = guide ? `${guide.title} — AniWorth` : "Guide not found — AniWorth";
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute(
-        "content",
-        guide?.description ||
-          "Browse practical anime guides on AniWorth.",
-      );
+    setEditorialMetadata({
+      title: guide ? `${guide.title} — AniWorth` : "Guide not found — AniWorth",
+      description:
+        guide?.description || "Browse practical anime guides on AniWorth.",
+      image: guide?.image ?? "/social/aniworth-default.jpg",
+      imageAlt:
+        guide?.imageAlt ?? "AniWorth anime guide editorial illustration",
+    });
   }, [guide]);
 
   if (!guide)
@@ -55,7 +56,7 @@ export default function GuidePage() {
     );
 
   return (
-    <main className="container page guide-article">
+    <main className="container page guide-article" lang="en">
       <Link className="guide-back" to="/guides">
         <ArrowLeft size={15} aria-hidden="true" />
         All guides
@@ -72,31 +73,88 @@ export default function GuidePage() {
           width="1200"
           height="630"
           loading="eager"
+          fetchPriority="high"
+          decoding="async"
         />
-        <GuideArtwork
-          className="guide-hero-anime"
-          title={guideCardMeta(guide).name}
-        />
+        {guideCardMeta(guide).artTitle && (
+          <GuideArtwork
+            className="guide-hero-anime"
+            title={guideCardMeta(guide).artTitle}
+          />
+        )}
       </header>
-      {guide.sections.map((section) => (
-        <section className="guide-section" key={section.heading}>
+      {guide.sections.length > 1 && (
+        <nav className="guide-toc" aria-label="On this page">
+          <span className="guide-toc-label">On this page</span>
+          <ol>
+            {guide.sections.map((section, index) => (
+              <li key={section.heading}>
+                <a href={`#${guideSectionID(index)}`}>{section.heading}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      {guide.jumpLinks?.length ? (
+        <nav className="guide-jumps" aria-label="Browse related genres">
+          {guide.jumpLinks.map((link) => (
+            <Link key={link.href} to={link.href}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+      {guide.sections.map((section, index) => (
+        <section
+          className="guide-section"
+          id={guideSectionID(index)}
+          key={section.heading}
+        >
           <h2>{section.heading}</h2>
           {section.body.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
+          {section.bullets?.length ? (
+            <ul className="guide-bullets">
+              {section.bullets.map((bullet) => (
+                <li key={bullet}>{bullet}</li>
+              ))}
+            </ul>
+          ) : null}
           {section.picks && (
             <ol className="guide-picks">
               {section.picks.map((pick) => {
                 const amazonHref = amazonSearchUrl(pick.title, affiliate);
                 const crunchyrollHref = crunchyrollSearchUrl(pick.title);
                 return (
-                  <li className="guide-pick" key={pick.title}>
-                    <GuideArtwork className="guide-pick-art" title={pick.title} />
+                  <li
+                    className={`guide-pick${pick.rank ? " guide-pick-ranked" : ""}`}
+                    key={pick.title}
+                  >
+                    {pick.rank ? (
+                      <span
+                        className="guide-pick-rank"
+                        aria-label={`Rank ${pick.rank}`}
+                      >
+                        #{String(pick.rank).padStart(2, "0")}
+                      </span>
+                    ) : (
+                      <GuideArtwork
+                        className="guide-pick-art"
+                        title={pick.title}
+                      />
+                    )}
                     <div className="guide-pick-copy">
                       <h3>
                         <Link to={pick.href}>{pick.title}</Link>
                       </h3>
+                      {pick.meta && (
+                        <p className="guide-pick-meta">{pick.meta}</p>
+                      )}
                       <p>{pick.reason}</p>
+                      {pick.audience && (
+                        <p className="guide-pick-audience">{pick.audience}</p>
+                      )}
                       <div className="guide-pick-actions">
                         {affiliate && (
                           <a
@@ -153,6 +211,33 @@ export default function GuidePage() {
           )}
         </section>
       ))}
+      {guide.sources?.length ? (
+        <section
+          className="guide-sources"
+          aria-labelledby="guide-sources-title"
+        >
+          <h2 id="guide-sources-title">Sources and further reading</h2>
+          <ul>
+            {guide.sources.map((source) => (
+              <li key={source.url}>
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {source.label}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p>
+            These links support factual details and catalogue information.
+            Rankings, verdicts and recommendations are AniWorth editorial
+            judgment.
+          </p>
+        </section>
+      ) : null}
       <aside className="guide-callout">
         <p>
           Open any anime page to see its sourced verdict, audience context and

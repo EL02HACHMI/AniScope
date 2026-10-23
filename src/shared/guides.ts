@@ -1,13 +1,29 @@
+import { editorialGuides } from "./editorial-guides.js";
+
 export interface GuidePick {
   title: string;
   href: string;
   reason: string;
+  rank?: number;
+  meta?: string;
+  audience?: string;
 }
 
 export interface GuideSection {
   heading: string;
   body: string[];
+  bullets?: string[];
   picks?: GuidePick[];
+}
+
+export interface GuideJumpLink {
+  label: string;
+  href: string;
+}
+
+export interface GuideSource {
+  label: string;
+  url: string;
 }
 
 export interface Guide {
@@ -20,6 +36,12 @@ export interface Guide {
   imageAlt: string;
   sections: GuideSection[];
   related: { label: string; href: string }[];
+  genres?: string[];
+  cardName?: string;
+  cardSubtitle?: string;
+  cardArtTitle?: string;
+  jumpLinks?: GuideJumpLink[];
+  sources?: GuideSource[];
 }
 
 export type GuideDraft = Omit<Guide, "image" | "imageAlt">;
@@ -28,6 +50,7 @@ export interface GuideCardMeta {
   name: string;
   subtitle: string;
   genres: string[];
+  artTitle: string;
 }
 
 export function guideCardBackground(guide: Guide) {
@@ -38,16 +61,32 @@ export function guideCardMeta(guide: Guide): GuideCardMeta {
   const splitAt = guide.title.lastIndexOf(":");
   const source = splitAt > 0 ? guide.title.slice(0, splitAt) : guide.title;
   const subtitle = splitAt > 0 ? guide.title.slice(splitAt + 1).trim() : "";
-  const name = source.replace(/^Anime like\s+/i, "").trim() || guide.title;
-  const genres = guide.related
-    .map((item) => item.label.replace(/\s+anime$/i, "").trim())
-    .filter(
-      (label) =>
-        label.length > 0 &&
-        !/^(explore the catalogue|all guides)$/i.test(label),
-    )
-    .slice(0, 3);
-  return { name, subtitle, genres };
+  const name = guide.cardName ?? (source.replace(/^Anime like\s+/i, "").trim() || guide.title);
+  const cardSubtitle = guide.cardSubtitle ?? subtitle;
+  const genres = guide.genres?.length
+    ? guide.genres.slice(0, 3)
+    : guide.related
+        .map((item) => item.label.replace(/\s+anime$/i, "").trim())
+        .filter(
+          (label) =>
+            label.length > 0 &&
+            !/^(explore the catalogue|all guides)$/i.test(label),
+        )
+        .slice(0, 3);
+  return {
+    name,
+    subtitle: cardSubtitle,
+    genres,
+    artTitle: guide.cardArtTitle ?? name,
+  };
+}
+
+export function guideCardKicker(guide: Guide) {
+  return /^Anime like\b/i.test(guide.title) ? "IF YOU LOVED" : "ANIWORTH GUIDE";
+}
+
+export function guideSectionID(index: number) {
+  return `guide-section-${index + 1}`;
 }
 
 const search = (title: string) =>
@@ -1697,7 +1736,12 @@ const newGuides: GuideDraft[] = [
   }),
 ];
 
-const guideData: GuideDraft[] = [...builtInGuides, ...extraGuides, ...newGuides];
+const guideData: GuideDraft[] = [
+  ...builtInGuides,
+  ...extraGuides,
+  ...newGuides,
+  ...editorialGuides,
+];
 
 export const guides: Guide[] = guideData.map((guide) => ({
   ...guide,

@@ -4,6 +4,10 @@ import { useAPI } from "../api";
 import type { Config } from "../api";
 import type { ProviderStatus } from "../shared/types";
 import { Loading, Notice } from "../components";
+import {
+  CONTACT_EMAIL,
+  CONTACT_PHONE_DISPLAY,
+} from "../shared/contact";
 const policyUpdatedAt = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "long",
@@ -36,6 +40,30 @@ const getCopy = (): Record<
         title: tr("Une provenance visible"),
         text: tr(
           "Chaque avis externe conserve son auteur public lorsqu\u2019il est fourni, son identifiant, sa date et son lien d\u2019origine. Aucun visionnage n\u2019est pr\u00E9sum\u00E9.",
+        ),
+      },
+      {
+        title: tr("Comment nous classons les anime"),
+        text: tr(
+          "Les classements AniWorth sont éditoriaux et datés. Nous expliquons les critères, le contexte des épisodes et le public visé ; aucun rang n'est présenté comme une mesure scientifique.",
+        ),
+      },
+      {
+        title: tr("Ce que les sources ne prouvent pas"),
+        text: tr(
+          "Une note élevée ne prouve pas qu'un anime vous plaira, et un avis négatif ne résume pas son public. Les sources décrivent des populations et des méthodes différentes ; nous les présentons séparément.",
+        ),
+      },
+      {
+        title: tr("Indépendance et liens affiliés"),
+        text: tr(
+          "Les liens affiliés sont signalés. Ils peuvent générer une commission, mais ils ne déterminent ni les notes, ni les classements, ni les verdicts.",
+        ),
+      },
+      {
+        title: tr("Corrections et contact"),
+        text: tr(
+          "Une erreur factuelle ou un lien obsolète ? Écrivez à contact@aniworth.com. Les corrections sont examinées et appliquées dans la source éditoriale ; la date de mise à jour est alors visible sur la page.",
         ),
       },
     ],
@@ -86,7 +114,7 @@ const getCopy = (): Record<
       {
         title: tr("Modifications et contact"),
         text: tr(
-          "Cette politique peut être modifiée ; la date de mise à jour sera publiée sur cette page. Contact : contact@aniworth.com. Adresse postale du responsable : [À COMPLÉTER PAR LE PROPRIÉTAIRE].",
+          `Cette politique peut être modifiée ; la date de mise à jour sera publiée sur cette page. Contact : ${CONTACT_EMAIL}. Téléphone : ${CONTACT_PHONE_DISPLAY}. Responsable du traitement : Frecess.`,
         ),
       },
     ],
@@ -94,20 +122,18 @@ const getCopy = (): Record<
   legal: {
     title: tr("Mentions légales"),
     intro: tr(
-      "Les champs entre crochets doivent être complétés et vérifiés par le propriétaire avant la mise en production.",
+      "Informations légales relatives au site AniWorth, édité par Frecess et hébergé par Render.",
     ),
     sections: [
       {
         title: tr("Éditeur du site"),
         text: tr(
-          "Nom / raison sociale : [À COMPLÉTER]. Statut juridique : [À COMPLÉTER]. Adresse postale : [À COMPLÉTER]. Email : contact@aniworth.com. SIRET : [À COMPLÉTER]. Ces informations sont obligatoires et doivent être validées par l’exploitant.",
+          `Raison sociale : Frecess. Email : ${CONTACT_EMAIL}. Téléphone : ${CONTACT_PHONE_DISPLAY}.`,
         ),
       },
       {
         title: tr("Hébergeur"),
-        text: tr(
-          "Nom de l’hébergeur : [À COMPLÉTER : Vercel, AWS, OVH ou autre]. Adresse : [À COMPLÉTER]. Téléphone : [À COMPLÉTER].",
-        ),
+        text: tr("Hébergeur : Render."),
       },
       {
         title: tr("Propriété intellectuelle et données sources"),

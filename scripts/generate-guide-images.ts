@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { guides } from "../src/shared/guides";
 
@@ -39,17 +39,19 @@ function wrap(text: string, max = 26) {
   return lines;
 }
 
-function art(index: number, title: string) {
+function art(index: number, title: string, picks: number, updated: string, showText = true) {
   const [bg, bg2, accent, light] = palettes[index % palettes.length]!;
   const lines = wrap(title.replace(/^Anime like /, "Anime like\n").replace(/\n/g, " "));
   const fontSize = lines.length > 3 ? 58 : lines.length > 2 ? 68 : 78;
   const startY = 210;
-  const titleLines = lines
-    .map(
-      (line, i) =>
-        `<text x="76" y="${startY + i * (fontSize + 10)}" fill="${light}" font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" font-weight="700" letter-spacing="-2">${escapeXML(line)}</text>`,
-    )
-    .join("");
+  const titleLines = showText
+    ? lines
+        .map(
+          (line, i) =>
+            `<text x="76" y="${startY + i * (fontSize + 10)}" fill="${light}" font-family="Georgia, 'Times New Roman', serif" font-size="${fontSize}" font-weight="700" letter-spacing="-2">${escapeXML(line)}</text>`,
+        )
+        .join("")
+    : "";
   const variant = index % 4;
   const shapes =
     variant === 0
@@ -59,8 +61,8 @@ function art(index: number, title: string) {
         : variant === 2
           ? `<circle cx="950" cy="310" r="270" fill="none" stroke="${accent}" stroke-opacity=".36" stroke-width="2"/><circle cx="950" cy="310" r="190" fill="none" stroke="${light}" stroke-opacity=".14"/><circle cx="950" cy="310" r="70" fill="${accent}" fill-opacity=".18"/><path d="M0 500L560 0" stroke="${light}" stroke-opacity=".08" stroke-width="80"/>`
           : `<path d="M760 630L1040 210L1200 340V630Z" fill="${accent}" fill-opacity=".17"/><path d="M860 630L1120 250" stroke="${light}" stroke-opacity=".18" stroke-width="2"/><circle cx="780" cy="130" r="12" fill="${accent}"/><circle cx="850" cy="90" r="7" fill="${light}" fill-opacity=".55"/><circle cx="940" cy="150" r="5" fill="${accent}"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="guide-title">
-  <title id="guide-title">${escapeXML(title)}</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" ${showText ? 'role="img" aria-labelledby="guide-title"' : 'aria-hidden="true"'}>
+  ${showText ? `<title id="guide-title">${escapeXML(title)}</title>` : ""}
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="${bg}"/>
@@ -78,19 +80,42 @@ function art(index: number, title: string) {
   <rect width="1200" height="630" fill="url(#glow)"/>
   <rect width="1200" height="630" fill="url(#grid)"/>
   ${shapes}
-  <rect x="76" y="92" width="28" height="3" rx="1.5" fill="${accent}"/>
+  ${showText ? `<rect x="76" y="92" width="28" height="3" rx="1.5" fill="${accent}"/>
   <text x="120" y="100" fill="${light}" fill-opacity=".7" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="4">ANIWORTH / GUIDE</text>
   ${titleLines}
-  <text x="76" y="560" fill="${light}" fill-opacity=".55" font-family="Arial, Helvetica, sans-serif" font-size="14" letter-spacing="3">FIVE PICKS · UPDATED 2026</text>
-  <text x="1124" y="560" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="3" text-anchor="end">ANIWORTH.COM</text>
+  <text x="76" y="560" fill="${light}" fill-opacity=".55" font-family="Arial, Helvetica, sans-serif" font-size="14" letter-spacing="3">${picks ? `${picks} PICKS` : "FIELD GUIDE"} · UPDATED ${escapeXML(updated.slice(0, 4))}</text>
+  <text x="1124" y="560" fill="${accent}" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="3" text-anchor="end">ANIWORTH.COM</text>` : ""}
   <rect x="0" y="626" width="1200" height="4" fill="${accent}"/>
 </svg>
 `;
 }
 
 const directory = resolve("public/guides");
+const backgrounds = resolve(directory, "backgrounds");
+const force = process.argv.includes("--force");
 mkdirSync(directory, { recursive: true });
+mkdirSync(backgrounds, { recursive: true });
+let written = 0;
 for (const [index, guide] of guides.entries()) {
-  writeFileSync(resolve(directory, `${guide.slug}.svg`), art(index, guide.title), "utf8");
+  const picks = guide.sections.flatMap((section) => section.picks ?? []).length;
+  const hero = resolve(directory, `${guide.slug}.svg`);
+  if (force || !existsSync(hero)) {
+    writeFileSync(
+      hero,
+      art(index, guide.title, picks, guide.updated),
+      "utf8",
+    );
+    written += 1;
+  }
+  const background = resolve(backgrounds, `${guide.slug}.svg`);
+  if (!existsSync(background)) {
+    writeFileSync(
+      background,
+      art(index, guide.title, picks, guide.updated, false),
+      "utf8",
+    );
+  }
 }
-console.log(`Generated ${guides.length} guide images in ${directory}`);
+console.log(
+  `Generated ${written} missing guide image${written === 1 ? "" : "s"} in ${directory}`,
+);
