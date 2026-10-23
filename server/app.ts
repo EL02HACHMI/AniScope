@@ -172,6 +172,7 @@ export async function buildApp() {
         scriptSrc: [
           "'self'",
           "https://www.googletagmanager.com",
+          "https://scripts.simpleanalyticscdn.com",
           "'sha256-dwXUMTZFILBc1TmVK/Gg3mPAH9vBDqhDQ2Y7SG31cYE='",
         ],
         styleSrc: ["'self'", "'unsafe-inline'"],
@@ -181,6 +182,7 @@ export async function buildApp() {
           "https://www.google-analytics.com",
           "https://*.google-analytics.com",
           "https://www.googletagmanager.com",
+          "https://queue.simpleanalyticscdn.com",
         ],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
