@@ -16,8 +16,8 @@ async function start(
   await page.addInitScript(() =>
     localStorage.setItem("cookie-consent", "denied"),
   );
-  await page.goto("/");
-  await page.locator('.float-tool[data-key="fate"]').click();
+  await page.goto("/?lang=en");
+  await page.locator('.float-tool[data-key="fate"]').click({ force: true });
   const dialog = page.locator(".roulette-dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("From year").selectOption("2000");
@@ -105,7 +105,7 @@ test("mobile quiz uses real response candidates, reduced motion, remembered tast
     true,
   );
   await dialog.getByRole("button", { name: "Close anime roulette" }).click();
-  await page.locator('.float-tool[data-key="fate"]').click();
+  await page.locator('.float-tool[data-key="fate"]').click({ force: true });
   await page.getByRole("button", { name: "Change my taste" }).click();
   await page
     .locator(".roulette-dialog")

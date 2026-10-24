@@ -1,21 +1,8 @@
 import { test, expect } from "./harness";
 import { anime } from "../fixtures";
 
-test("secondary home posters load on approach and the free verdict remains readable with an accessible Premium window", async ({ page }) => {
+test("the free verdict remains readable with an accessible Premium window", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("cookie-consent", "denied"));
-  await page.route("**/api/v1/search?*", (route) => route.fulfill({ json: { items: [{ ...anime, poster: "/assets/anime-search-bg.jpg" }], page: 1, hasNextPage: false, warnings: [], availability: "available" } }));
-  await page.goto("/");
-  const poster = page
-    .locator(".home-rail")
-    .last()
-    .locator(".poster img")
-    .first();
-  await expect(poster).toBeAttached();
-  await expect(poster).toHaveAttribute("loading", "lazy");
-  await expect(poster).not.toHaveAttribute("src");
-  await poster.scrollIntoViewIfNeeded();
-  await expect(poster).toHaveAttribute("src", "/assets/anime-search-bg.jpg");
-  await expect.poll(() => poster.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await page.route("**/api/v1/anime/**", (route) => {
     const path = new URL(route.request().url()).pathname;
     return route.fulfill({ json: path.endsWith("/reviews") || path.endsWith("/recommendations") ? { items: [], warnings: [], hasNextPage: false } : path.endsWith("/statistics") ? { distribution: anime.distribution, sampleSize: 0, counts: { positive: 0, negative: 0, mixed: 0, unclassified: 0 } } : anime });

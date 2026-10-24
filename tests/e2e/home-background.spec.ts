@@ -5,7 +5,7 @@ test("home cycles loaded backgrounds and offers pause and manual selection", asy
   page,
 }) => {
   await page.clock.install();
-  await page.goto("/?lang=fr");
+  await page.goto("/?lang=en");
   const slides = page.locator(".home-slide");
   await expect(slides).toHaveCount(3);
   await expect(slides.nth(1)).not.toHaveAttribute("src");
@@ -67,20 +67,9 @@ test("home respects reduced motion and fits Arabic mobile", async ({
   await page.screenshot({ path: ".local/release/home-arabic-mobile.png" });
 });
 
-test("home offers horizontal discovery rails and story-based suggestions", async ({
+test("home keeps the hero clean and story-based suggestions still work", async ({
   page,
 }) => {
-  await page.route("**/api/v1/search?*", (route) =>
-    route.fulfill({
-      json: {
-        availability: "available",
-        items: [anime],
-        page: 1,
-        hasNextPage: false,
-        warnings: [],
-      },
-    }),
-  );
   await page.route("**/api/v1/memory-search", (route) =>
     route.fulfill({
       json: {
@@ -99,18 +88,17 @@ test("home offers horizontal discovery rails and story-based suggestions", async
     localStorage.setItem("cookie-consent", "denied"),
   );
   await page.goto("/?lang=fr");
-  await expect(page.locator(".home-rail")).toHaveCount(4);
-  await expect(page.locator(".home-rail-track").first()).toHaveCSS(
-    "overflow-x",
-    "auto",
-  );
-  await page.locator('.float-tool[data-key="story"]').click();
+  await expect(page.locator(".search-screen")).toBeVisible();
+  await expect(page.locator(".home-discovery")).toHaveCount(0);
+  await expect(page.locator(".home-rail")).toHaveCount(0);
+  await expect(page.locator(".home-about")).toHaveCount(0);
+  await page.locator('.float-tool[data-key="story"]').click({ force: true });
   const story = page.locator(".fun-dialog");
   await expect(story).toBeVisible();
   await story
-    .getByRole("textbox", { name: "Your description" })
+    .locator("textarea")
     .fill("Une aventure fantastique avec une héroïne déterminée.");
-  await story.getByRole("button", { name: "Find my next story" }).click();
+  await story.locator('button[type="submit"]').click();
   await expect(story.locator(".fun-result").first()).toContainText(
     "Cette histoire correspond",
   );

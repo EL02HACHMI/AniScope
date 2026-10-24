@@ -278,20 +278,18 @@ try {
     url: "/",
     headers: { accept: "text/html" },
   });
-  assert.match(home.body, /id="home-method"/);
-  assert.match(home.body, /id="home-start"/);
-  assert.match(home.body, /id="home-guides"/);
-  assert.match(home.body, /id="home-pulse"/);
+  assert.match(home.body, /class="search-screen"/);
+  assert.match(home.body, /id="home-fallback-search"/);
+  assert(!home.body.includes('id="home-method"'));
+  assert(!home.body.includes('id="home-start"'));
+  assert(!home.body.includes('id="home-guides"'));
+  assert(!home.body.includes('id="home-pulse"'));
   assert(
     home.body.includes(
-      'href="https://aniworth.example.invalid/guides/100-best-anime-of-all-time"',
+      'rel="canonical" href="https://aniworth.example.invalid/"',
     ),
   );
-  assert(
-    home.body.includes(
-      'href="https://aniworth.example.invalid/pulse/naruto-x-ninku-crossover-explained"',
-    ),
-  );
+  assert(home.body.includes('"@type":"WebSite"'));
   const sitemap = await app.inject("/sitemap.xml");
   for (const path of [
     "/guides/anime-like-frieren",
