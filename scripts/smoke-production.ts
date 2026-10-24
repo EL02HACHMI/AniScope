@@ -51,7 +51,6 @@ try {
     "/about",
     "/premium",
     "/support",
-    "/memory-search",
     "/api/docs/",
     "/api/docs/json",
     "/health",
@@ -72,9 +71,13 @@ try {
     console.log("PASS", path);
   }
   const robots = await fetch("http://127.0.0.1:3002/robots.txt");
-  assert.equal(
-    await robots.text(),
-    "User-agent: *\nAllow: /\n\nSitemap: https://aniworth.com/sitemap.xml\n",
+  const robotsBody = await robots.text();
+  assert(robotsBody.includes("User-agent: *\nAllow: /"));
+  assert(robotsBody.includes("Disallow: /api/"));
+  assert(
+    robotsBody.includes(
+      "Sitemap: https://aniscope.example.invalid/sitemap.xml",
+    ),
   );
   console.log("PASS robots.txt");
   for (const language of ["en"]) {
@@ -91,11 +94,7 @@ try {
     );
     assert(html.includes(`hreflang="${language}"`));
     assert(
-      html.includes(
-        language === "ar"
-          ? "هل يستحق هذا الأنمي وقتك؟"
-          : "Anime recommendations and honest reviews — AniWorth",
-      ),
+      html.includes("AniWorth — Anime reviews, ratings and recommendations"),
     );
     console.log("PASS initial language metadata", language);
   }

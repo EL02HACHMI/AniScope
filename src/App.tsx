@@ -2,6 +2,7 @@ import { isLocale, setLocale, tr, t, useLocale } from "./i18n";
 import { LanguageSelector } from "./LanguageSelector";
 import { DiscoveryNav } from "./DiscoveryNav";
 import { HomeBackdrop } from "./HomeBackdrop";
+import { HomeSEO } from "./HomeSEO";
 import { AnimeRoulette } from "./AnimeRoulette";
 import { FloatingTools } from "./FloatingTools";
 import { useAccount } from "./auth";
@@ -128,6 +129,7 @@ export function Home() {
           <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
         </div>
       </section>
+      <HomeSEO />
     </>
   );
 }
@@ -394,8 +396,7 @@ function Shell() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      {!isHome && (
-        <footer>
+      <footer>
           <div className="container">
             <div className="footer-top">
               <div>
@@ -470,8 +471,7 @@ function Shell() {
               </span>
             </div>
           </div>
-        </footer>
-      )}
+      </footer>
       <FloatingTools />
       <AnimeRoulette />
       <ConsentNotice />

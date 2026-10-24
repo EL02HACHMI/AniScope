@@ -126,6 +126,8 @@ export function guideIndexSEO(origin: string, language: ContentLanguage = "fr") 
     indexable: true,
     image,
     imageAlt,
+    keywords:
+      "anime guides, anime recommendations, similar anime, what anime to watch next",
     head: `<script type="application/ld+json">${JSON.stringify({
       "@context": "https://schema.org",
       "@type": "CollectionPage",
@@ -181,6 +183,12 @@ export function guidePageSEO(
     head,
     image,
     imageAlt: guide.imageAlt,
+    keywords: [
+      guide.title,
+      ...(guide.genres ?? []),
+      "anime recommendations",
+      "similar anime",
+    ].join(", "),
     affiliate,
     html: `<main class="container page guide-article" lang="en"><a class="guide-back" href="/guides">All guides</a><header class="guide-header"><div class="eyebrow">ANIWORTH / GUIDE</div><h1>${e(guide.title)}</h1><p class="lead">${e(guide.intro)}</p><p class="guide-meta">Updated ${e(guide.updated)}</p><img class="guide-hero" src="${e(guide.image)}" alt="${e(guide.imageAlt)}" width="1200" height="630" loading="eager" fetchpriority="high"/></header>${tocHTML(guide)}${jumpsHTML(guide)}${picksHTML(guide, affiliate)}${sourcesHTML(guide)}<aside class="guide-callout"><p>Open any anime page to see its sourced verdict, audience context and legal watch or purchase links.</p><a class="button secondary" href="/discover">Explore the catalogue</a></aside>${relatedHTML(guide)}</main>`,
   };

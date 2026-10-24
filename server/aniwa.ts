@@ -42,6 +42,8 @@ export function aniwaIndexSEO(origin: string, language: ContentLanguage = "fr") 
     canonical,
     image,
     imageAlt,
+    keywords:
+      "anime articles, anime analysis, anime news context, anime recommendations",
     indexable: true,
     head: structuredData({
       "@type": "CollectionPage",
@@ -112,6 +114,13 @@ export function aniwaPageSEO(
     canonical,
     image,
     imageAlt: post.imageAlt,
+    keywords: [
+      post.title,
+      post.anime,
+      post.category,
+      ...post.tags,
+      "anime analysis",
+    ].join(", "),
     indexable: true,
     head: structuredData({
       "@type": "BlogPosting",

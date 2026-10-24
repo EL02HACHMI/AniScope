@@ -439,7 +439,22 @@ describe("Anime Pulse production routes", () => {
           .querySelector('meta[property="og:image"]')
           ?.getAttribute("content"),
       );
-      expect(root.querySelector('meta[name="robots"]')).toBeNull();
+      expect(
+        root
+          .querySelector('meta[name="robots"]')
+          ?.getAttribute("content"),
+      ).toContain("index, follow");
+      expect(response.headers["x-robots-tag"]).toContain("index, follow");
+      expect(
+        root
+          .querySelector('meta[name="keywords"]')
+          ?.getAttribute("content"),
+      ).toMatch(/anime/i);
+      expect(
+        root
+          .querySelector('meta[name="publisher"]')
+          ?.getAttribute("content"),
+      ).toBe("AniWorth");
       expect(root.querySelector(".aniwa-page")).not.toBeNull();
     }
   });

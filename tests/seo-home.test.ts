@@ -20,6 +20,7 @@ vi.mock("node:fs", async (importOriginal) => {
 });
 
 const { app } = await import("../server/index.js");
+const { env } = await import("../server/config.js");
 afterAll(async () => {
   await app.close();
 });
@@ -44,6 +45,65 @@ describe("home SEO and machine-readable files", () => {
     expect(html).toContain("aniworth-logo.png");
     expect(html).toMatch(/"@type":\s*"WebSite"/);
     expect(html).toMatch(/"@type":\s*"Organization"/);
+    const root = new DOMParser().parseFromString(html, "text/html");
+    expect(
+      root.querySelector('meta[name="robots"]')?.getAttribute("content"),
+    ).toContain("index, follow");
+    expect(response.headers["x-robots-tag"]).toContain("index, follow");
+    expect(
+      root.querySelector('meta[name="keywords"]')?.getAttribute("content"),
+    ).toContain("avis anime");
+    expect(
+      root.querySelector('meta[name="publisher"]')?.getAttribute("content"),
+    ).toBe("AniWorth");
+    expect(
+      root.querySelector('link[hreflang="x-default"]')?.getAttribute("href"),
+    ).toBe(new URL("/", env.PUBLIC_URL).href);
+    const crawlableHome = root.querySelector("main.home-server");
+    const wordCount = (crawlableHome?.textContent || "")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean).length;
+    expect(wordCount).toBeGreaterThanOrEqual(170);
+    expect(crawlableHome?.querySelectorAll("h1")).toHaveLength(1);
+    expect(crawlableHome?.querySelectorAll(".home-seo-principles article")).toHaveLength(4);
+    expect(crawlableHome?.querySelector('a[href="/guides"]')).not.toBeNull();
+  });
+
+  it("serves a concise robots policy for every crawler", async () => {
+    const response = await app.inject("/robots.txt");
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["content-type"]).toContain("text/plain");
+    expect(response.body).toContain("User-agent: *\nAllow: /");
+    expect(response.body).toContain("Disallow: /api/");
+    expect(response.body).toContain("Disallow: /health");
+    expect(response.body).toContain(
+      `Sitemap: ${env.PUBLIC_URL.replace(/\/+$/, "")}/sitemap.xml`,
+    );
+    expect(response.body).not.toContain("Disallow: /cgi-bin/");
+  });
+
+  it("adds trustworthy dates and language alternates to the sitemap", async () => {
+    const response = await app.inject("/sitemap.xml");
+    expect(response.statusCode).toBe(200);
+    const root = new DOMParser().parseFromString(response.body, "application/xml");
+    expect(root.querySelector("parsererror")).toBeNull();
+    const guide = [...root.querySelectorAll("url")].find(
+      (url) =>
+        url.querySelector("loc")?.textContent ===
+        new URL("/guides/anime-like-frieren", env.PUBLIC_URL).href,
+    );
+    expect(guide?.querySelector("lastmod")?.textContent).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const alternates = [
+      ...(guide?.getElementsByTagNameNS(
+        "http://www.w3.org/1999/xhtml",
+        "link",
+      ) || []),
+    ];
+    expect(alternates.map((link) => link.getAttribute("hreflang"))).toEqual([
+      "en",
+      "x-default",
+    ]);
   });
 
   it("serves llms.txt with key links and contact details", async () => {

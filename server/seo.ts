@@ -240,6 +240,30 @@ export function renderAnimeSEO(
     [`/anime/${publicKey}/recommendations`]: snapshot.recommendations,
     [`/anime/${publicKey}/localization?lang=${language}&page=1`]: content,
   };
+  const keywords = {
+    en: [
+      `${content.title} review`,
+      `should I watch ${content.title}`,
+      `${genrePhrase} anime`,
+      "anime recommendations",
+      "anime audience ratings",
+    ],
+    fr: [
+      `${content.title} avis`,
+      `faut-il regarder ${content.title}`,
+      `anime ${genrePhrase}`,
+      "avis anime",
+      "recommandation anime",
+    ],
+    ar: [
+      `مراجعة ${content.title}`,
+      `هل يستحق ${content.title} المشاهدة`,
+      `أنمي ${localFormat}`,
+      "تقييمات الأنمي",
+      "أنميات مشابهة",
+    ],
+  }[language];
+  const siteRoot = new URL("/", origin).href;
   const structured = {
     "@context": "https://schema.org",
     "@graph": [
@@ -250,11 +274,9 @@ export function renderAnimeSEO(
         name: seoTitle,
         description: seoDescription,
         inLanguage: language,
-        keywords: {
-          en: [`${content.title} review`, `should I watch ${content.title}`, `${genrePhrase} anime`, "anime recommendations", "anime audience ratings"],
-          fr: [`${content.title} avis`, `faut-il regarder ${content.title}`, `anime ${genrePhrase}`, "avis anime", "recommandation anime"],
-          ar: [`مراجعة ${content.title}`, `هل يستحق ${content.title} المشاهدة`, `أنمي ${localFormat}`, "تقييمات الأنمي", "أنميات مشابهة"],
-        }[language],
+        keywords,
+        isPartOf: { "@id": `${siteRoot}#website` },
+        publisher: { "@id": `${siteRoot}#organization` },
         mainEntity: {
           "@type":
             anime.format === "MOVIE"
@@ -314,5 +336,7 @@ export function renderAnimeSEO(
     head: `<script type="application/ld+json">${json(structured)}</script>`,
     bootstrap: `<script type="application/json" id="aniworth-data">${json(bootstrap)}</script>`,
     image: anime.poster,
+    imageAlt: `${anime.title} anime poster`,
+    keywords: keywords.join(", "),
   };
 }

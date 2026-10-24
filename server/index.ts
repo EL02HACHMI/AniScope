@@ -1,4 +1,8 @@
-import { requestLanguage, serverMessage } from "./localization.js";
+import {
+  requestLanguage,
+  serverMessage,
+  type Language,
+} from "./localization.js";
 import { resolve } from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import fastifyStatic from "@fastify/static";
@@ -23,6 +27,7 @@ import { guideIndexSEO, guidePageSEO } from "./guides.js";
 import { guides } from "../src/shared/guides.js";
 import { aniwaIndexSEO, aniwaPageSEO } from "./aniwa.js";
 import { aniwaPosts } from "../src/shared/aniwa.js";
+import { homeSeoContent } from "../src/shared/home-seo.js";
 const ANIME_PAGE = /^\/anime\/([^/]+)$/;
 const GUIDE_PAGE = /^\/guides\/([^/]+)$/;
 const PULSE_PAGE = /^\/pulse\/([^/]+)$/;
@@ -32,6 +37,14 @@ const decodeSlug = (slug: string) => {
 export const app = await buildApp();
 const root = resolve("dist/client");
 const publicBase = env.PUBLIC_URL.replace(/\/+$/, "");
+const INDEX_ROBOTS =
+  "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1";
+const NOINDEX_ROBOTS = "noindex, follow";
+const SEO_KEYWORDS: Record<Language, string> = {
+  fr: "avis anime, notes anime, recommandations anime, anime similaires, guides anime",
+  en: "anime reviews, anime ratings, anime recommendations, similar anime, anime guides",
+  ar: "مراجعات أنمي, تقييمات الأنمي, توصيات أنمي, أنمي مشابه, أدلة الأنمي",
+};
 const xml = (x: string) =>
   x.replace(
     /[<>&"']/g,
@@ -44,52 +57,166 @@ const xml = (x: string) =>
         "'": "&apos;",
       })[c]!,
   );
+const replaceNamedMeta = (html: string, name: string, content: string) => {
+  const pattern = new RegExp(
+    `<meta\\s+name="${name}"\\s+content="[^"]*"\\s*\\/?>`,
+    "i",
+  );
+  const tag = `<meta name="${name}" content="${xml(content)}"/>`;
+  return pattern.test(html)
+    ? html.replace(pattern, tag)
+    : html.replace("</head>", `${tag}</head>`);
+};
+const withCrawlMetadata = (
+  html: string,
+  indexable: boolean,
+  keywords: string,
+) =>
+  replaceNamedMeta(
+    replaceNamedMeta(html, "robots", indexable ? INDEX_ROBOTS : NOINDEX_ROBOTS),
+    "keywords",
+    keywords,
+  );
+const localizedPath = (path: string, language: Language) => {
+  const url = new URL(languageURL(env.PUBLIC_URL, path, language));
+  return url.pathname + url.search;
+};
+const renderHomeSEO = (language: Language) => {
+  const local = (message: string) => escapeHTML(serverMessage(message, language));
+  const principles = homeSeoContent.principles
+    .map(
+      (principle) =>
+        `<article><h3>${local(principle.heading)}</h3><p>${local(principle.text)}</p></article>`,
+    )
+    .join("");
+  const links = homeSeoContent.links
+    .map((link) => {
+      const href = link.localized ? localizedPath(link.href, language) : link.href;
+      return `<a href="${xml(href)}">${local(link.label)}</a>`;
+    })
+    .join("");
+  return `<section class="home-seo" aria-labelledby="home-seo-title"><div class="container"><header class="home-seo-intro"><p class="eyebrow">${escapeHTML(homeSeoContent.eyebrow)}</p><h2 id="home-seo-title">${local(homeSeoContent.heading)}</h2><p class="lead">${local(homeSeoContent.introduction)}</p></header><section class="home-seo-method" aria-labelledby="home-seo-method-title"><h2 id="home-seo-method-title">${local(homeSeoContent.methodHeading)}</h2><div class="home-seo-principles">${principles}</div></section><nav class="home-seo-links" aria-label="${local(homeSeoContent.linksHeading)}">${links}</nav><aside class="home-seo-trust" aria-labelledby="home-seo-trust-title"><div><h2 id="home-seo-trust-title">${local(homeSeoContent.trustHeading)}</h2><p>${local(homeSeoContent.trustText)}</p></div><div><p>${local(homeSeoContent.editorialNote)}</p><p>${local(homeSeoContent.sourceText)}</p><a class="text-link" href="${xml(localizedPath("/about", language))}">${local(homeSeoContent.methodLink)}</a></div></aside></div></section>`;
+};
 app.get("/robots.txt", async (_req, reply) =>
   reply
-    .type("text/plain")
+    .type("text/plain; charset=utf-8")
     .header("Cache-Control", "public, max-age=86400")
-    .send("User-agent: *\nAllow: /\n\nSitemap: https://aniworth.com/sitemap.xml\n"),
+    .send(
+      [
+        "# AniWorth public crawling policy",
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /api/",
+        "Disallow: /health",
+        "",
+        `Sitemap: ${publicBase}/sitemap.xml`,
+        "",
+      ].join("\n"),
+    ),
 );
 app.get("/sitemap.xml", async (_req, reply) => {
   const entries = await seoEntries();
-  const editorialPaths = [
-    "/guides",
-    ...guides.map((guide) => `/guides/${guide.slug}`),
-    "/pulse",
-    ...aniwaPosts.map((post) => `/pulse/${post.slug}`),
-  ];
-  const urls = [
+  type SitemapURL = {
+    loc: string;
+    lastmod?: string;
+    alternates: { language: string; href: string }[];
+  };
+  const languages = ["en", "fr", "ar"] as const;
+  const localizedPages = [
     "/",
     "/discover",
     "/about",
     "/sources",
     "/contact",
     "/affiliate-disclosure",
-  ].flatMap(
-    (path) =>
-      (["en", "fr", "ar"] as const).map((language) =>
-        languageURL(env.PUBLIC_URL, path, language),
-      ),
+  ];
+  const localizedURLs: SitemapURL[] = localizedPages.flatMap((path) => {
+    const alternates = [
+      ...languages.map((language) => ({
+        language,
+        href: languageURL(env.PUBLIC_URL, path, language),
+      })),
+      {
+        language: "x-default",
+        href: languageURL(env.PUBLIC_URL, path, "fr"),
+      },
+    ];
+    return languages.map((language) => ({
+      loc: languageURL(env.PUBLIC_URL, path, language),
+      alternates,
+    }));
+  });
+  const latestGuide = guides.reduce(
+    (latest, guide) => (guide.updated > latest ? guide.updated : latest),
+    "",
   );
-  urls.push(
-    ...editorialPaths.map((path) => new URL(path, env.PUBLIC_URL).href),
+  const latestPost = aniwaPosts.reduce(
+    (latest, post) => (post.published > latest ? post.published : latest),
+    "",
   );
-  urls.push(
-    ...entries.flatMap((entry) =>
-      entry.languages.map((language) =>
-        languageURL(
-          env.PUBLIC_URL,
-          publicAnimePath(entry),
-          language,
-        ),
-      ),
-    ),
-  );
+  const editorialURLs: SitemapURL[] = [
+    { path: "/guides", lastmod: latestGuide },
+    ...guides.map((guide) => ({
+      path: `/guides/${guide.slug}`,
+      lastmod: guide.updated,
+    })),
+    { path: "/pulse", lastmod: latestPost },
+    ...aniwaPosts.map((post) => ({
+      path: `/pulse/${post.slug}`,
+      lastmod: post.published,
+    })),
+  ].map(({ path, lastmod }) => {
+    const loc = new URL(path, env.PUBLIC_URL).href;
+    return {
+      loc,
+      lastmod,
+      alternates: [
+        { language: "en", href: loc },
+        { language: "x-default", href: loc },
+      ],
+    };
+  });
+  const animeURLs: SitemapURL[] = entries.flatMap((entry) => {
+    const path = publicAnimePath(entry);
+    const alternates: SitemapURL["alternates"] = entry.languages.map((language) => ({
+      language,
+      href: languageURL(env.PUBLIC_URL, path, language),
+    }));
+    const defaultLanguage = entry.languages.includes("fr")
+      ? "fr"
+      : entry.languages.includes("en")
+        ? "en"
+        : entry.languages[0];
+    if (defaultLanguage)
+      alternates.push({
+        language: "x-default",
+        href: languageURL(env.PUBLIC_URL, path, defaultLanguage),
+      });
+    return entry.languages.map((language) => ({
+      loc: languageURL(env.PUBLIC_URL, path, language),
+      lastmod: entry.updatedAt,
+      alternates,
+    }));
+  });
+  const urls = [
+    ...new Map(
+      [...localizedURLs, ...editorialURLs, ...animeURLs].map((url) => [
+        url.loc,
+        url,
+      ]),
+    ).values(),
+  ];
+  const body = urls
+    .map(
+      (url) =>
+        `<url><loc>${xml(url.loc)}</loc>${url.lastmod ? `<lastmod>${xml(url.lastmod)}</lastmod>` : ""}${url.alternates.map((alternate) => `<xhtml:link rel="alternate" hreflang="${xml(alternate.language)}" href="${xml(alternate.href)}"/>`).join("")}</url>`,
+    )
+    .join("");
   return reply
-    .type("application/xml")
+    .type("application/xml; charset=utf-8")
     .header("Cache-Control", "public, max-age=3600")
     .send(
-      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...new Set(urls)].map((url) => `<url><loc>${xml(url)}</loc></url>`).join("")}</urlset>`,
+      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${body}</urlset>`,
     );
 });
 app.get("/llms.txt", async (_req, reply) => {
@@ -227,17 +354,21 @@ if (existsSync(root)) {
             ? aniwaPageSEO(slug, env.PUBLIC_URL, language)
             : guidePageSEO(slug, env.PUBLIC_URL, undefined, language)
           : null;
-      if (!guide)
+      if (!guide) {
+        const notFoundHTML = withCrawlMetadata(
+          html.replace(
+            '<div id="root"></div>',
+            `<div id="root"><main class="${isAniwa ? "aniwa-page" : "container page"}"><h1>${isAniwa ? "Article" : "Guide"} not found</h1><p><a href="${base}">Browse all ${isAniwa ? "Anime Pulse articles" : "guides"}</a></p></main></div>`,
+          ),
+          false,
+          SEO_KEYWORDS.en,
+        );
         return reply
           .code(404)
           .header("X-Robots-Tag", "noindex")
           .type("text/html")
-          .send(
-            html.replace("</head>", '<meta name="robots" content="noindex,follow"/></head>').replace(
-              '<div id="root"></div>',
-              `<div id="root"><main class="${isAniwa ? "aniwa-page" : "container page"}"><h1>${isAniwa ? "Article" : "Guide"} not found</h1><p><a href="${base}">Browse all ${isAniwa ? "Anime Pulse articles" : "guides"}</a></p></main></div>`,
-            ),
-          );
+          .send(notFoundHTML);
+      }
       const ogType = path === base ? "website" : "article";
       const guideImage =
         "image" in guide && typeof guide.image === "string"
@@ -273,8 +404,16 @@ if (existsSync(root)) {
           "</head>",
           `${guide.head}${editorialAlternates}<link rel="canonical" href="${xml(guide.canonical)}"/><meta property="og:type" content="${ogType}"/><meta property="og:site_name" content="AniWorth"/><meta property="og:locale" content="en_US"/><meta property="og:title" content="${escapeHTML(guide.title)}"/><meta property="og:description" content="${escapeHTML(guide.description)}"/><meta property="og:url" content="${xml(guide.canonical)}"/>${guideImage ? `<meta property="og:image" content="${xml(guideImage)}"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${escapeHTML(guideImageAlt)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(guide.title)}"/><meta name="twitter:description" content="${escapeHTML(guide.description)}"/>${guideImage ? `<meta name="twitter:image" content="${xml(guideImage)}"/><meta name="twitter:image:alt" content="${escapeHTML(guideImageAlt)}"/>` : ""}</head>`,
         );
+      html = withCrawlMetadata(
+        html,
+        true,
+        "keywords" in guide && typeof guide.keywords === "string"
+          ? guide.keywords
+          : SEO_KEYWORDS.en,
+      );
       return reply
         .header("Cache-Control", "public, max-age=60, s-maxage=300")
+        .header("X-Robots-Tag", INDEX_ROBOTS)
         .type("text/html")
         .send(html);
     }
@@ -300,13 +439,25 @@ if (existsSync(root)) {
           (entry) =>
             "/anime/" + (entry.slug || entry.id) === path || entry.id === key,
         );
-        const languages = entry?.languages || [];
+        const languages = entry?.languages?.length
+          ? entry.languages
+          : page.indexable
+            ? [language]
+            : [];
+        const defaultLanguage = languages.includes("fr")
+          ? "fr"
+          : languages.includes("en")
+            ? "en"
+            : languages[0];
         const alternates = languages
           .map(
             (code) =>
               `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`,
           )
-          .join("");
+          .join("") +
+          (defaultLanguage
+            ? `<link rel="alternate" hreflang="x-default" href="${xml(languageURL(env.PUBLIC_URL, path, defaultLanguage))}"/>`
+            : "");
         html = html
           .replace(
             '<html lang="fr">',
@@ -326,10 +477,15 @@ if (existsSync(root)) {
           )
           .replace(
             "</head>",
-            `${page.head}${alternates}<link rel="canonical" href="${xml(page.canonical)}"/><meta property="og:type" content="article"/><meta property="og:title" content="${escapeHTML(page.title)}"/><meta property="og:description" content="${escapeHTML(page.description)}"/><meta property="og:url" content="${xml(page.canonical)}"/>${page.image ? `<meta property="og:image" content="${xml(page.image)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(page.title)}"/><meta name="twitter:description" content="${escapeHTML(page.description)}"/>${page.image ? `<meta name="twitter:image" content="${xml(page.image)}"/>` : ""}${!page.indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
+            `${page.head}${alternates}<link rel="canonical" href="${xml(page.canonical)}"/><meta property="og:type" content="article"/><meta property="og:site_name" content="AniWorth"/><meta property="og:locale" content="${language === "fr" ? "fr_FR" : language === "ar" ? "ar_AR" : "en_US"}"/><meta property="og:title" content="${escapeHTML(page.title)}"/><meta property="og:description" content="${escapeHTML(page.description)}"/><meta property="og:url" content="${xml(page.canonical)}"/>${page.image ? `<meta property="og:image" content="${xml(page.image)}"/><meta property="og:image:alt" content="${escapeHTML(page.imageAlt)}"/>` : ""}<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(page.title)}"/><meta name="twitter:description" content="${escapeHTML(page.description)}"/>${page.image ? `<meta name="twitter:image" content="${xml(page.image)}"/><meta name="twitter:image:alt" content="${escapeHTML(page.imageAlt)}"/>` : ""}</head>`,
           );
+        html = withCrawlMetadata(html, page.indexable, page.keywords);
         return reply
           .header("Cache-Control", "public, max-age=60, s-maxage=300")
+          .header(
+            "X-Robots-Tag",
+            page.indexable ? INDEX_ROBOTS : NOINDEX_ROBOTS,
+          )
           .type("text/html")
           .send(html);
       } catch (error) {
@@ -353,10 +509,10 @@ if (existsSync(root)) {
           .type("text/html");
         if (status === 503) response.header("Retry-After", "60");
         return response.send(
-          html.replace(
+          withCrawlMetadata(html.replace(
             '<div id="root"></div>',
             `<div id="root"><main><h1>AniWorth</h1><p>${message}</p></main></div>`,
-          ),
+          ), false, SEO_KEYWORDS[language]),
         );
       }
     }
@@ -414,7 +570,7 @@ if (existsSync(root)) {
     );
     const homeContent =
       path === "/"
-        ? `<main class="search-screen" aria-label="${xml(local("Rechercher un anime"))}"><img class="search-backdrop" src="/assets/anime-search-bg.jpg" alt="" width="1672" height="941" fetchpriority="high" decoding="async"/><div class="search-shade" aria-hidden="true"></div><div class="search-stage"><h1 class="sr-only">${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><div class="searchbox searchbox-large"><form role="search" action="/search" method="get"><label class="sr-only" for="home-fallback-search">${escapeHTML(local("Rechercher un anime"))}</label><input id="home-fallback-search" name="q" type="search" placeholder="${xml(local("Écrivez le nom d’un anime…"))}" autocomplete="off"/><input type="hidden" name="lang" value="${language}"/><button type="submit" aria-label="${xml(local("Rechercher"))}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form></div></div></main>`
+        ? `<main class="home-server"><section class="search-screen" aria-label="${xml(local("Rechercher un anime"))}"><img class="search-backdrop" src="/assets/anime-search-bg.jpg" alt="" width="1672" height="941" fetchpriority="high" decoding="async"/><div class="search-shade" aria-hidden="true"></div><div class="search-stage"><h1 class="sr-only">${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><div class="searchbox searchbox-large"><form role="search" action="/search" method="get"><label class="sr-only" for="home-fallback-search">${escapeHTML(local("Rechercher un anime"))}</label><input id="home-fallback-search" name="q" type="search" placeholder="${xml(local("Écrivez le nom d’un anime…"))}" autocomplete="off"/><input type="hidden" name="lang" value="${language}"/><button type="submit" aria-label="${xml(local("Rechercher"))}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form></div></div></section>${renderHomeSEO(language)}</main>`
         : "";
     const noScriptTitle = homeContent
       ? `<p><strong>${escapeHTML(title)}</strong></p>`
@@ -424,7 +580,8 @@ if (existsSync(root)) {
         (code) =>
           `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`,
       )
-      .join("");
+      .join("") +
+      `<link rel="alternate" hreflang="x-default" href="${xml(languageURL(env.PUBLIC_URL, path, "fr"))}"/>`;
     const known =
       path in titles ||
       ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/guides"].includes(path) ||
@@ -465,9 +622,13 @@ if (existsSync(root)) {
       .replace(/<title>.*?<\/title>/, `<title>${xml(title)}</title>`)
       .replace(
         "</head>",
-        `${structuredData}${alternates}<link rel="canonical" href="${xml(pageUrl)}"/><meta property="og:site_name" content="AniWorth"/><meta property="og:locale" content="${language === "fr" ? "fr_FR" : language === "ar" ? "ar_AR" : "en_US"}"/><meta property="og:title" content="${xml(title)}"/><meta property="og:type" content="website"/><meta property="og:description" content="${xml(description)}"/><meta property="og:url" content="${xml(pageUrl)}"/><meta property="og:image" content="${xml(socialImage)}"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${xml(socialImageAlt)}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${xml(title)}"/><meta name="twitter:description" content="${xml(description)}"/><meta name="twitter:image" content="${xml(socialImage)}"/><meta name="twitter:image:alt" content="${xml(socialImageAlt)}"/>${!indexable ? '<meta name="robots" content="noindex,follow"/>' : ""}</head>`,
+        `${structuredData}${alternates}<link rel="canonical" href="${xml(pageUrl)}"/><meta property="og:site_name" content="AniWorth"/><meta property="og:locale" content="${language === "fr" ? "fr_FR" : language === "ar" ? "ar_AR" : "en_US"}"/><meta property="og:title" content="${xml(title)}"/><meta property="og:type" content="website"/><meta property="og:description" content="${xml(description)}"/><meta property="og:url" content="${xml(pageUrl)}"/><meta property="og:image" content="${xml(socialImage)}"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="${xml(socialImageAlt)}"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${xml(title)}"/><meta name="twitter:description" content="${xml(description)}"/><meta name="twitter:image" content="${xml(socialImage)}"/><meta name="twitter:image:alt" content="${xml(socialImageAlt)}"/></head>`,
       );
-    return reply.type("text/html").send(html);
+    html = withCrawlMetadata(html, indexable, SEO_KEYWORDS[language]);
+    return reply
+      .header("X-Robots-Tag", indexable ? INDEX_ROBOTS : NOINDEX_ROBOTS)
+      .type("text/html")
+      .send(html);
   };
   // Bad percent escapes bypass Fastify's hooks and error handler. Normalize
   // only malformed Pulse requests before routing so they receive our HTML 404.
