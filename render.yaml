@@ -49,7 +49,7 @@ services:
       - key: EXTERNAL_REVIEW_TEXT_ALLOWED
         value: "true"
       - key: JIKAN_ENABLED
-        value: "true"
+        value: "false"
       - key: JIKAN_MIN_INTERVAL_MS
         value: "1100"
       - key: KITSU_ENABLED

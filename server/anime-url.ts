@@ -23,19 +23,22 @@ export async function resolveAnimeKey(param: string) {
   const parsed = parsePublicAnimeParam(param);
   if (parsed.kind === "slug-key" && parsed.key) {
     if (parsed.providerId) return parsed.providerId;
-    const candidates = providers.filter(
-      (p) =>
-        ["tenrai", "jikan", "myanimelist"].includes(p.name) &&
-        p.status().enabled,
-    );
+    // Prefer sources that are still maintained. Jikan's public API was
+    // discontinued in October 2026, so it must never block a valid mirror.
+    const candidates = ["myanimelist", "tenrai", "jikan"].flatMap((name) => {
+      const provider = providers.find((p) => p.name === name);
+      return provider?.status().enabled ? [provider] : [];
+    });
+    let lastError: unknown;
     for (const provider of candidates) {
       try {
         return (await detail(`${provider.name}:${parsed.key}`)).id;
       } catch (error) {
         if (error instanceof AppError && error.statusCode === 404) continue;
-        throw error;
+        lastError = error;
       }
     }
+    if (lastError) throw lastError;
     throw new AppError(
       candidates.length ? 404 : 503,
       "Anime unavailable.",

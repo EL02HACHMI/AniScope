@@ -2,7 +2,7 @@
 
 # Intégration Jikan dans AniWorth
 
-Date : 16 octobre 2026 (Europe/Paris). Jikan a été explicitement sélectionné par l'utilisateur après l'audit initial. Il est intégré et activé pour le catalogue public via `JIKAN_ENABLED=true` par défaut. Aucune clé API n'est nécessaire. Aucun commutateur AniList, MyAnimeList officiel ou de réutilisation des avis n'a été activé.
+Date : 16 octobre 2026 (Europe/Paris). Jikan a été explicitement sélectionné par l'utilisateur après l'audit initial. L'API publique `api.jikan.moe` a été définitivement arrêtée le 1er octobre 2026 : `JIKAN_ENABLED=false` par défaut et aucun service actif n'en dépend. L'adaptateur est conservé pour une éventuelle instance privée compatible.
 
 ## API et périmètre
 

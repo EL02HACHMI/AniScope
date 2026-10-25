@@ -6,6 +6,7 @@ import {
   parsePublicAnimeParam,
 } from "../src/shared/slug";
 import { resolveAnimeKey } from "../server/anime-url";
+import { AppError } from "../server/lib";
 import { anime } from "./fixtures";
 import { providers } from "../server/catalog";
 
@@ -54,5 +55,31 @@ it("resolves stable IDs without an index or title search, and preserves real err
   } finally {
     detail.mockRestore();
     status.mockRestore();
+  }
+});
+it("falls back to the next MAL mirror when a provider is unreachable", async () => {
+  const mal = providers.find((p) => p.name === "myanimelist")!;
+  const tenrai = providers.find((p) => p.name === "tenrai")!;
+  const malStatus = vi
+    .spyOn(mal, "status")
+    .mockReturnValue({ ...mal.status(), enabled: true });
+  const tenraiStatus = vi
+    .spyOn(tenrai, "status")
+    .mockReturnValue({ ...tenrai.status(), enabled: true });
+  const malDetail = vi
+    .spyOn(mal, "detail")
+    .mockRejectedValue(
+      new AppError(502, "Connection failed", "PROVIDER_NETWORK"),
+    );
+  const tenraiDetail = vi
+    .spyOn(tenrai, "detail")
+    .mockResolvedValue({ ...anime, id: "tenrai:9253", malId: 9253 });
+  try {
+    expect(await resolveAnimeKey("steins-gate-9253")).toBe("tenrai:9253");
+  } finally {
+    tenraiDetail.mockRestore();
+    malDetail.mockRestore();
+    tenraiStatus.mockRestore();
+    malStatus.mockRestore();
   }
 });
