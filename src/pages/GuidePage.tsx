@@ -1,35 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useAPI, type Config } from "../api";
 import { trackOutboundEvent } from "../analytics";
 import { Empty } from "../components";
-import {
-  amazonSearchUrl,
-  crunchyrollSearchUrl,
-  type AffiliateConfig,
-} from "../shared/affiliate";
+import { crunchyrollSearchUrl } from "../shared/affiliate";
 import { guideBySlug, guideCardMeta, guideSectionID } from "../shared/guides";
 import { GuideArtwork } from "./GuideArtwork";
 import { setEditorialMetadata } from "../editorial-metadata";
 
-function initialAffiliate(): AffiliateConfig | undefined {
-  try {
-    const serialized = document.getElementById("aniworth-affiliate")?.textContent;
-    if (!serialized) return undefined;
-    return JSON.parse(serialized) as AffiliateConfig;
-  } catch {
-    return undefined;
-  }
-}
-
 export default function GuidePage() {
   const { slug = "" } = useParams();
   const guide = guideBySlug(slug);
-  const config = useAPI<Config>("/config");
-  const [serverAffiliate] = useState(initialAffiliate);
-  const affiliate = config.data?.affiliate ?? serverAffiliate;
-  const amazonAffiliate = Boolean(affiliate?.amazonTag);
 
   useEffect(() => {
     setEditorialMetadata({
@@ -124,7 +105,6 @@ export default function GuidePage() {
           {section.picks && (
             <ol className="guide-picks">
               {section.picks.map((pick) => {
-                const amazonHref = amazonSearchUrl(pick.title, affiliate);
                 const crunchyrollHref = crunchyrollSearchUrl(pick.title);
                 return (
                   <li
@@ -156,32 +136,6 @@ export default function GuidePage() {
                         <p className="guide-pick-audience">{pick.audience}</p>
                       )}
                       <div className="guide-pick-actions">
-                        {affiliate && (
-                          <a
-                            className="guide-pick-action guide-pick-buy"
-                            href={amazonHref}
-                            target="_blank"
-                            rel={
-                              amazonAffiliate
-                                ? "sponsored nofollow noopener noreferrer"
-                                : "noopener noreferrer"
-                            }
-                            onClick={() =>
-                              trackOutboundEvent("amazon", {
-                                animeId: `guide:${guide.slug}`,
-                                placement: "guide",
-                              })
-                            }
-                          >
-                            {amazonAffiliate
-                              ? "Buy on Amazon"
-                              : "Search on Amazon"}
-                            {amazonAffiliate && (
-                              <span className="affiliate-badge">Affiliate</span>
-                            )}
-                            <span aria-hidden="true">↗</span>
-                          </a>
-                        )}
                         <a
                           className="guide-pick-action"
                           href={crunchyrollHref}
@@ -203,11 +157,6 @@ export default function GuidePage() {
                 );
               })}
             </ol>
-          )}
-          {section.picks && amazonAffiliate && (
-            <p className="guide-disclosure">
-              As an Amazon Associate, AniWorth earns from qualifying purchases.
-            </p>
           )}
         </section>
       ))}
@@ -241,7 +190,7 @@ export default function GuidePage() {
       <aside className="guide-callout">
         <p>
           Open any anime page to see its sourced verdict, audience context and
-          legal watch or purchase links.
+          legal watch links.
         </p>
         <Link className="button secondary" to="/discover">
           Explore the catalogue

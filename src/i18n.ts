@@ -13,16 +13,7 @@ export const localeNames: Record<Locale, string> = {
 export const isLocale = (value: string | null): value is Locale =>
   locales.includes(value as Locale);
 function initialLocale(): Locale {
-  if (typeof window === "undefined") return "en";
-  try {
-    const queryLanguage = new URLSearchParams(window.location.search).get("lang");
-    if (isLocale(queryLanguage)) return queryLanguage;
-    const savedLanguage = localStorage.getItem("aniscope.language");
-    if (isLocale(savedLanguage)) return savedLanguage;
-  } catch {
-    // Use French when browser storage or URL access is unavailable.
-  }
-  return "fr";
+  return "en";
 }
 export let locale: Locale = initialLocale();
 const listeners = new Set<() => void>();
@@ -63,7 +54,7 @@ export function useLocale() {
       };
     },
     () => locale,
-    () => "fr" as Locale,
+    () => "en" as Locale,
   );
 }
 const escapeRegex = (value: string) =>

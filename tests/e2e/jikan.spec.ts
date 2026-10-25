@@ -16,6 +16,20 @@ test("Jikan fixture travels from search to detail with explicit MAL provenance a
         votes: 200,
         url: "https://myanimelist.net/anime/16498",
       },
+      {
+        provider: "anilist",
+        value: 84,
+        scale: 100,
+        votes: 1200,
+        url: "https://anilist.co/anime/16498",
+      },
+      {
+        provider: "kitsu",
+        value: 4.2,
+        scale: 5,
+        votes: 80,
+        url: "https://kitsu.app/anime/16498",
+      },
     ],
   };
   await page.route("**/api/v1/config", (r) =>
@@ -73,20 +87,26 @@ test("Jikan fixture travels from search to detail with explicit MAL provenance a
   await expect(page.locator(".hero-scores")).toContainText(
     "MyAnimeList via Jikan",
   );
-  await expect(
-    page.getByText(
-      "70 ratings provided by MyAnimeList via Jikan, separate from written reviews.",
-    ),
-  ).toBeVisible();
-  await page
-    .getByText("Chart data (MyAnimeList via Jikan)", { exact: true })
-    .click();
-  await expect(
-    page.locator("#charts table tr").filter({ hasText: "8/10" }),
-  ).toContainText("30");
+  const legend = page.locator(".source-score-legend");
+  await expect(legend).toContainText("MyAnimeList via Jikan");
+  await expect(legend).toContainText("8.5/10");
+  await expect(legend).toContainText("200 votes");
+  await expect(legend).toContainText("AniList");
+  await expect(legend).toContainText("84/100");
+  await expect(legend).toContainText("1,200 votes");
+  await expect(legend).toContainText("Kitsu");
+  await expect(legend).toContainText("4.2/5");
+  await expect(legend).toContainText("80 votes");
+  await page.getByText("Chart data", { exact: true }).click();
+  const table = page.locator("#charts table");
+  await expect(table).toContainText("8.5/10");
+  await expect(table).toContainText("8.4/10");
+  await expect(table).toContainText("200");
+  await expect(table).toContainText("1,200");
+  await expect(table).toContainText("80");
   await expect(
     page.getByRole("img", {
-      name: "MyAnimeList via Jikan rating histogram, separate from written reviews",
+      name: "Audience score comparison across 3 independent sources",
     }),
   ).toBeVisible();
 });

@@ -1,17 +1,10 @@
-import { isLocale, setLocale, tr, t, useLocale } from "./i18n";
-import { LanguageSelector } from "./LanguageSelector";
-import { DiscoveryNav } from "./DiscoveryNav";
+import { tr, t, useLocale } from "./i18n";
 import { HomeBackdrop } from "./HomeBackdrop";
 import { HomeSEO } from "./HomeSEO";
 import { AnimeRoulette } from "./AnimeRoulette";
 import { FloatingTools } from "./FloatingTools";
 import { useAccount } from "./auth";
 import { useAPI, type Config } from "./api";
-import {
-  CONTACT_EMAIL,
-  CONTACT_PHONE,
-  CONTACT_PHONE_DISPLAY,
-} from "./shared/contact";
 import {
   configureAnalytics,
   denyAnalyticsConsent,
@@ -37,11 +30,6 @@ const SearchPage = lazy(() => import("./pages/SearchPage"));
 const DetailPage = lazy(() => import("./pages/DetailPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
-const AffiliateDisclosurePage = lazy(
-  () => import("./pages/AffiliateDisclosurePage"),
-);
-const PremiumPage = lazy(() => import("./pages/PremiumPage"));
-const AccountPage = lazy(() => import("./pages/AccountPage"));
 const GuidesPage = lazy(() => import("./pages/GuidesPage"));
 const GuidePage = lazy(() => import("./pages/GuidePage"));
 const PulsePage = lazy(() => import("./pages/PulsePage"));
@@ -134,20 +122,8 @@ export function Home() {
   );
 }
 
-function SupportRedirect() {
-  const location = useLocation();
-  const params = new URLSearchParams(location.search);
-  const previousResult = params.get("stripe");
-  if (previousResult === "success" || previousResult === "cancel") {
-    params.set("stripe", `donation-${previousResult}`);
-    params.delete("session_id");
-  }
-  const search = params.toString();
-  return <Navigate to={`/premium${search ? `?${search}` : ""}`} replace />;
-}
-
 function Shell() {
-  const selectedLocale = useLocale();
+  const language = useLocale();
   const account = useAccount();
   const config = useAPI<Config>("/config");
   const location = useLocation();
@@ -160,53 +136,19 @@ function Shell() {
     trackPageView(location.pathname + location.search);
   }, [location.pathname, location.search, measurementId]);
   useEffect(() => {
+    // The public site is English-only for now. Remove legacy language
+    // parameters so every canonical URL stays query-free.
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
     const params = new URLSearchParams(location.search);
-    const requested = params.get("lang");
-    const pageLocale = isLocale(requested) ? requested : selectedLocale;
-    const editorialPage = /^\/(guides|pulse)(\/|$)/.test(location.pathname);
-    document.documentElement.lang = editorialPage ? "en" : pageLocale;
-    document.documentElement.dir =
-      editorialPage || pageLocale !== "ar" ? "ltr" : "rtl";
-    if (editorialPage) {
-      // Guides and Anime Pulse are English-only editorial. Keep the canonical
-      // URL query-free and do not add a language parameter while browsing.
-      if (params.has("lang")) {
-        params.delete("lang");
-        navigate(
-          { pathname: location.pathname, search: params.toString() },
-          { replace: true },
-        );
-      }
-      const canonical = new URL(location.pathname, window.location.origin);
-      let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-      if (!link) {
-        link = document.createElement("link");
-        link.rel = "canonical";
-        document.head.append(link);
-      }
-      link.href = canonical.href;
-      return;
-    }
-    if (requested && !isLocale(requested)) {
-      params.set("lang", selectedLocale);
-      navigate(
-        { pathname: location.pathname, search: params.toString() },
-        { replace: true },
-      );
-    } else if (requested && requested !== selectedLocale) {
-      // URL language is crawlable and takes precedence over the saved preference.
-      if (isLocale(requested)) setLocale(requested);
-    } else if (!requested) {
-      if (selectedLocale === "fr") params.delete("lang");
-      else params.set("lang", selectedLocale);
+    if (params.has("lang")) {
+      params.delete("lang");
       navigate(
         { pathname: location.pathname, search: params.toString() },
         { replace: true },
       );
     }
     const canonical = new URL(location.pathname, window.location.origin);
-    if (pageLocale === "fr") canonical.searchParams.delete("lang");
-    else canonical.searchParams.set("lang", pageLocale);
     let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) {
       link = document.createElement("link");
@@ -214,7 +156,7 @@ function Shell() {
       document.head.append(link);
     }
     link.href = canonical.href;
-  }, [location.pathname, location.search, selectedLocale, navigate]);
+  }, [location.pathname, location.search, navigate]);
   useEffect(() => {
     if (
       location.pathname.startsWith("/anime/") ||
@@ -236,9 +178,7 @@ function Shell() {
       "/sources": tr(
         "Découvrez d'où viennent les notes, les avis et les informations du catalogue AniWorth, ainsi que les limites actuelles des données.",
       ),
-      "/contact": tr(
-        "Contactez AniWorth par email ou téléphone pour une question, une suggestion ou un problème. Nous répondons sous 48 heures.",
-      ),
+      "/contact": "Contact AniWorth with a question, suggestion or issue.",
     }[location.pathname];
     if (!description) return;
     const meta = document.querySelector('meta[name="description"]');
@@ -249,7 +189,7 @@ function Shell() {
     document
       .querySelector('meta[property="og:description"]')
       ?.setAttribute("content", description);
-  }, [selectedLocale, location.pathname]);
+  }, [language, location.pathname]);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.inputMode = "pointer";
@@ -307,16 +247,9 @@ function Shell() {
               {tr("Accueil") + " "}
             </NavLink>
             <NavLink to="/discover">{t("discover")}</NavLink>
-            <DiscoveryNav />
-            <NavLink to="/premium">{tr("Premium")}</NavLink>
-            {account.enabled && (
-              <NavLink to="/account" className="account-nav-link">
-                {tr(account.user ? "My account" : "Sign in")}
-              </NavLink>
-            )}
+            <NavLink to="/sources">{tr("Sources et \u00E9tat")}</NavLink>
           </nav>
           <div className="header-actions">
-            <LanguageSelector />
             <button
               className="mobile-toggle"
               aria-label={menu ? tr("Fermer le menu") : tr("Ouvrir le menu")}
@@ -336,14 +269,8 @@ function Shell() {
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
             <Link to="/">{tr("Accueil")}</Link>
             <Link to="/discover">{t("discover")}</Link>
-            <DiscoveryNav mobile />
-            <Link to="/premium">{tr("Premium")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
-            {account.enabled && (
-              <Link to="/account">
-                {tr(account.user ? "My account" : "Sign in")}
-              </Link>
-            )}
+            <Link to="/contact">{tr("Contact")}</Link>
           </nav>
         )}
       </header>
@@ -367,12 +294,12 @@ function Shell() {
               <Route path="/contact" element={<ContactPage />} />
               <Route
                 path="/affiliate-disclosure"
-                element={<AffiliateDisclosurePage />}
+                element={<Navigate to="/" replace />}
               />
-              <Route path="/support" element={<SupportRedirect />} />
-              <Route path="/premium" element={<PremiumPage />} />
+              <Route path="/support" element={<Navigate to="/" replace />} />
+              <Route path="/premium" element={<Navigate to="/" replace />} />
               <Route path="/anime/:id" element={<DetailPage />} />
-              <Route path="/account" element={<AccountPage />} />
+              <Route path="/account" element={<Navigate to="/" replace />} />
               {["about", "privacy", "legal", "terms", "sources"].map((p) => (
                 <Route key={p} path={"/" + p} element={<InfoPage page={p} />} />
               ))}
@@ -427,18 +354,10 @@ function Shell() {
                 <p>{tr("Chaque avis ouvre une nouvelle perspective.")}</p>
               </div>
               <div className="footer-links">
-                <Link to="/premium">{tr("Support AniWorth")}</Link>
                 <Link to="/guides">{tr("Guides")}</Link>
                 <Link to="/pulse">Anime Pulse</Link>
                 <Link to="/about">{tr("\u00C0 propos")}</Link>
                 <Link to="/contact">{tr("Contact")}</Link>
-                <a href={`mailto:${config.data?.contactEmail || CONTACT_EMAIL}`}>
-                  {config.data?.contactEmail || CONTACT_EMAIL}
-                </a>
-                <a href={`tel:${CONTACT_PHONE}`}>{CONTACT_PHONE_DISPLAY}</a>
-                <Link to="/affiliate-disclosure">
-                  {tr("Divulgation d’affiliation")}
-                </Link>
                 <Link to="/legal">{tr("Mentions légales")}</Link>
                 <Link to="/sources">{tr("Sources")}</Link>
                 <Link to="/privacy">{tr("Confidentialit\u00E9")}</Link>
@@ -452,22 +371,10 @@ function Shell() {
               </span>
               <Link to="/sources">{tr("\u00C9tat des services") + " "}</Link>
               <span>{tr("Fait pour les curieux.")}</span>
-              {config.data?.affiliate?.enabled && (
-                <span className="amazon-disclosure">
-                  {tr(
-                    "En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.",
-                  )}
-                </span>
-              )}
               <span>
-                {tr("Données fournies par MyAnimeList via Tenrai.")}{" "}
-                <a
-                  href="https://myanimelist.net"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  MyAnimeList
-                </a>
+                {tr(
+                  "Données fournies par MyAnimeList, AniList, Kitsu et Jikan.",
+                )}
               </span>
             </div>
           </div>

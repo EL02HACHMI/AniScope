@@ -1,13 +1,13 @@
 import {
   BarChart,
   Bar,
+  Cell,
   XAxis,
   YAxis,
   Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell,
 } from "recharts";
 import { tr, intlLocale } from "../i18n";
 import { number, source } from "./format";
@@ -18,28 +18,47 @@ export interface AudienceStats {
   classified: number;
   counts: Record<string, number>;
   classificationOrigins?: { source: number; ai: number };
-  distribution: { score: number; count: number }[];
+  distribution?: { score: number; count: number }[];
   distributionSource?: string;
   warnings?: string[];
 }
 const colors = ["#8db9a6", "#d4b875", "#df8e83"];
+const scoreColors = ["#ff7048", "#e9bd78", "#7fd0bc", "#8db9a6", "#c5a3d8"];
+type ScoreRow = {
+  key: string;
+  label: string;
+  normalized: number;
+  raw: string;
+  votes: number | null;
+};
 export function AudienceCharts({
   stats,
-  score,
+  scores = [],
   loading,
   error,
 }: {
   stats?: AudienceStats;
-  score?: Score;
+  scores?: Score[];
   loading: boolean;
   error?: string;
 }) {
-  const distribution = stats?.distribution || [];
-  const votes = distribution.reduce((sum, row) => sum + row.count, 0);
-  const provider = source(
-    stats?.distributionSource || score?.provider || "tenrai",
-  );
-  const rows = [
+  const rows: ScoreRow[] = scores
+    .filter(
+      (score) =>
+        Number.isFinite(score.value) &&
+        Number.isFinite(score.scale) &&
+        score.scale > 0,
+    )
+    .map((score, index) => ({
+      key: `${score.provider}-${index}`,
+      label: source(score.provider),
+      normalized: (score.value / score.scale) * 10,
+      raw: `${number(score.value)}/${number(score.scale)}`,
+      votes: score.votes,
+    }))
+    .sort((left, right) => right.normalized - left.normalized);
+  const chartHeight = Math.max(190, rows.length * 54 + 42);
+  const categories = [
     { key: "positive", name: tr("Recommandés") },
     { key: "mixed", name: tr("Avis partagés") },
     { key: "negative", name: tr("Non recommandés") },
@@ -47,7 +66,7 @@ export function AudienceCharts({
   const classified =
     (stats?.classificationOrigins?.source || 0) > 0 &&
     !stats?.classificationOrigins?.ai
-      ? rows.reduce((sum, row) => sum + row.value, 0)
+      ? categories.reduce((sum, row) => sum + row.value, 0)
       : 0;
   return (
     <section
@@ -70,58 +89,47 @@ export function AudienceCharts({
       ) : (
         <div className="graph-grid">
           <section className="audience-rating panel">
-            <h3 className="chart-label">{tr("RÉPARTITION DES NOTES")}</h3>
-            <div className="rating-summary">
-              {score && (
-                <span>
-                  <strong>{number(score.value)}</strong>/
-                  {number(score.scale, 0)}
-                </span>
-              )}
-              <p>
-                {score?.votes != null
-                  ? tr("{0} notes", [number(score.votes, 0)])
-                  : tr("Nombre de votes non fourni")}
-                <small>{provider}</small>
-              </p>
-            </div>
-            {votes >= 20 ? (
+            <h3 className="chart-label">
+              {tr("Compare audience scores by source")}
+            </h3>
+            <h4 className="chart-caption">
+              {tr("Each score keeps its original scale and vote count.")}
+            </h4>
+            {rows.length ? (
               <>
                 <div
-                  className="chart"
+                  className="chart source-comparison-chart"
                   role="img"
                   aria-label={tr(
-                    "Histogramme des notes {0}, source distincte des avis écrits",
-                    [provider],
+                    "Audience score comparison across {0} independent sources",
+                    [String(rows.length)],
                   )}
                 >
-                  <ResponsiveContainer width="100%" height={205}>
+                  <ResponsiveContainer width="100%" height={chartHeight}>
                     <BarChart
-                      data={distribution}
-                      margin={{ top: 12, right: 8, left: 0, bottom: 0 }}
+                      data={rows}
+                      layout="vertical"
+                      margin={{ top: 6, right: 26, left: 4, bottom: 6 }}
                     >
                       <XAxis
                         type="number"
-                        domain={[1, 10]}
-                        ticks={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
-                        dataKey="score"
-                        tickFormatter={(value) => number(value, 0)}
+                        domain={[0, 10]}
+                        ticks={[0, 2, 4, 6, 8, 10]}
+                        tickFormatter={(value) => number(Number(value), 0)}
                         stroke="#85838d"
                         tickLine={false}
                         axisLine={false}
                         fontSize={10}
                       />
                       <YAxis
-                        width={44}
+                        type="category"
+                        dataKey="label"
+                        width={142}
                         stroke="#85838d"
                         axisLine={false}
                         tickLine={false}
                         fontSize={10}
-                        tickFormatter={(value) =>
-                          Intl.NumberFormat(intlLocale(), {
-                            notation: "compact",
-                          }).format(value)
-                        }
+                        tick={{ fill: "#d8d2ca" }}
                       />
                       <Tooltip
                         cursor={{ fill: "#ffffff05" }}
@@ -130,43 +138,69 @@ export function AudienceCharts({
                           border: "1px solid #303036",
                           borderRadius: 6,
                         }}
-                        labelFormatter={(value) =>
-                          tr("Note") + " " + number(Number(value))
-                        }
-                        formatter={(value) => number(Number(value), 0)}
+                        formatter={(value) => [
+                          `${number(Number(value))}/10`,
+                          tr("Normalized score"),
+                        ]}
                       />
                       <Bar
-                        dataKey="count"
-                        name={tr("Nombre de notes")}
-                        fill="#ff7048"
-                        radius={[3, 3, 0, 0]}
-                        maxBarSize={28}
+                        dataKey="normalized"
+                        name={tr("Normalized score")}
+                        radius={[0, 4, 4, 0]}
+                        maxBarSize={22}
                         isAnimationActive={false}
-                      />
+                      >
+                        {rows.map((row, index) => (
+                          <Cell
+                            key={row.key}
+                            fill={scoreColors[index % scoreColors.length]}
+                          />
+                        ))}
+                      </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
+                <div className="source-score-legend">
+                  {rows.map((row) => (
+                    <span key={row.key}>
+                      <strong>{row.label}</strong>
+                      {row.raw}
+                      {row.votes !== null && (
+                        <>
+                          {" · "}
+                          {tr("{0} votes", [
+                            row.votes.toLocaleString(intlLocale()),
+                          ])}
+                        </>
+                      )}
+                    </span>
+                  ))}
+                </div>
                 <details className="chart-data">
-                  <summary>
-                    {tr("Données du graphique ({0})", [provider])}
-                  </summary>
+                  <summary>{tr("Chart data")}</summary>
                   <table>
                     <caption className="sr-only">
-                      {tr("Répartition des notes")}
+                      {tr("Audience scores by source")}
                     </caption>
                     <thead>
                       <tr>
-                        <th scope="col">{tr("Note")}</th>
-                        <th scope="col">{tr("Nombre de notes")}</th>
+                        <th scope="col">{tr("Source")}</th>
+                        <th scope="col">{tr("Original score")}</th>
+                        <th scope="col">{tr("Score out of 10")}</th>
+                        <th scope="col">{tr("Votes")}</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {distribution.map((row) => (
-                        <tr key={row.score}>
+                      {rows.map((row) => (
+                        <tr key={row.key}>
+                          <th scope="row">{row.label}</th>
+                          <td>{row.raw}</td>
+                          <td>{number(row.normalized)}/10</td>
                           <td>
-                            {number(row.score)}/{number(10, 0)}
+                            {row.votes !== null
+                              ? number(row.votes, 0)
+                              : tr("Not provided")}
                           </td>
-                          <td>{number(row.count, 0)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -174,15 +208,14 @@ export function AudienceCharts({
                 </details>
                 <p className="chart-provenance">
                   {tr(
-                    "{0} notes fournies par {1}, distinctes des avis écrits.",
-                    [number(votes, 0), provider],
+                    "Scores are normalized to 10 only for comparison; the original score is shown for each source.",
                   )}
                 </p>
               </>
             ) : (
               <p className="muted">
                 {tr(
-                  "Pas assez de données source pour afficher une distribution fiable.",
+                  "No sourced audience scores are available for this anime.",
                 )}
               </p>
             )}
@@ -205,14 +238,14 @@ export function AudienceCharts({
                     <ResponsiveContainer width="100%" height={150}>
                       <PieChart>
                         <Pie
-                          data={rows}
+                          data={categories}
                           dataKey="value"
                           innerRadius={50}
                           outerRadius={65}
                           strokeWidth={0}
                           isAnimationActive={false}
                         >
-                          {rows.map((row, index) => (
+                          {categories.map((row, index) => (
                             <Cell key={row.key} fill={colors[index]} />
                           ))}
                         </Pie>
@@ -232,7 +265,7 @@ export function AudienceCharts({
                   </div>
                 </div>
                 <div className="sentiment-legend">
-                  {rows.map((row, index) => (
+                  {categories.map((row, index) => (
                     <span key={row.key}>
                       <i
                         aria-hidden="true"

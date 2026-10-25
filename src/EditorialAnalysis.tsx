@@ -1,12 +1,9 @@
-import { usePremiumAccess } from "./premium-access";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { api, ApiError } from "./api";
-import { useLocale, intlLocale, tr } from "./i18n";
+import { useLocale, intlLocale } from "./i18n";
 import { Notice } from "./components";
 import { editorialCopy, type EditorialCopy } from "./editorial-copy";
-import { Link } from "react-router-dom";
-import { PremiumGate } from "./PremiumGate";
 import type { EditorialArgument, EditorialResult } from "./shared/editorial";
 
 function Argument({
@@ -54,7 +51,6 @@ export function EditorialAnalysis({
   local: boolean;
   audience?: ReactNode;
 }) {
-  const premiumUnlocked = usePremiumAccess();
   const language = useLocale();
   const copy = editorialCopy(language);
   const [preferences, setPreferences] = useState("");
@@ -116,7 +112,6 @@ export function EditorialAnalysis({
       if (generation.current === current) setPending(false);
     }
   }
-  if (!premiumUnlocked) return <><section id="editorial" className="premium-entry"><PremiumGate label={tr("Voir l’analyse Premium")} feature="editorial"><p>Keep the public verdict in view and go deeper when you want.</p></PremiumGate></section>{audience}</>;
   const arg = (value: EditorialArgument | null) => (
     <Argument argument={value} result={result!} copy={copy} />
   );
@@ -142,12 +137,11 @@ export function EditorialAnalysis({
         <h2 id="editorial-title">{copy("title")}</h2>
         <p>{copy("lead")}</p>
       </div>
-      <div className={!premiumUnlocked ? "premium-gate-closed" : undefined}>
       <form
         className="editorial-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (premiumUnlocked && enabled && !pending) void analyze();
+          if (enabled && !pending) void analyze();
         }}
       >
         <label htmlFor="editorial-preferences">{copy("preferences")}</label>
@@ -475,15 +469,6 @@ export function EditorialAnalysis({
           </div>
         )}
       </div>
-      </div>
-      {!premiumUnlocked && (
-        <PremiumGate label={tr("Voir l’analyse Premium")}>
-          <p className="small muted">
-            {tr("Premium unlocks personalized AI verdicts.")}{" "}
-            <Link to="/premium">{tr("See Premium plans")}</Link>
-          </p>
-        </PremiumGate>
-      )}
       {audience}
 
     </section>

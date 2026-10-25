@@ -1,7 +1,9 @@
 import { test, expect } from "./harness";
 import { anime } from "../fixtures";
 
-test("the free verdict remains readable with an accessible Premium window", async ({ page }) => {
+test("the free verdict remains readable across screens without a Premium window", async ({
+  page,
+}) => {
   await page.addInitScript(() => localStorage.setItem("cookie-consent", "denied"));
   await page.route("**/api/v1/anime/**", (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -9,24 +11,11 @@ test("the free verdict remains readable with an accessible Premium window", asyn
   });
   await page.goto("/anime/anilist:1");
   await expect(page.locator("#anime-title")).toBeVisible();
+  await expect(page.locator(".premium-gate-toggle")).toHaveCount(0);
   for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     if (width <= 430) expect((await page.locator("#verdict").boundingBox())!.width).toBeGreaterThan(width - 60);
-    const trigger = page.locator(".premium-gate-toggle").first();
-    await trigger.click();
-    const dialog = page.getByRole("dialog", { name: "Unlock the personalized AI analysis" });
-    await expect(dialog).toBeVisible();
-    await dialog.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
-    const box = (await dialog.boundingBox())!;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(width);
-    expect(box.y + box.height).toBeLessThanOrEqual(901);
-    await page.keyboard.press("Escape");
-    await expect(dialog).toHaveCount(0);
-    await expect(trigger).toBeFocused();
-    await trigger.click();
-    await dialog.getByRole("button", { name: "Close Premium window" }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(page.locator("#verdict")).toBeVisible();
   }
 });

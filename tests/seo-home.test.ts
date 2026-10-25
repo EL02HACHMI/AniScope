@@ -26,7 +26,7 @@ afterAll(async () => {
 });
 
 describe("home SEO and machine-readable files", () => {
-  it("serves a long, localized title and description with one H1", async () => {
+  it("serves a long, English title and description with one H1", async () => {
     const response = await app.inject({
       url: "/",
       headers: { accept: "text/html" },
@@ -40,7 +40,7 @@ describe("home SEO and machine-readable files", () => {
     expect(title.length).toBeLessThanOrEqual(70);
     expect(description.length).toBeGreaterThanOrEqual(120);
     expect(description.length).toBeLessThanOrEqual(160);
-    expect(html).toContain("Avis, notes et recommandations d&#39;anime");
+    expect(html).toContain("Anime reviews, ratings and recommendations");
     expect((html.match(/<h1\b/g) || []).length).toBe(1);
     expect(html).toContain("aniworth-logo.png");
     expect(html).toMatch(/"@type":\s*"WebSite"/);
@@ -52,7 +52,7 @@ describe("home SEO and machine-readable files", () => {
     expect(response.headers["x-robots-tag"]).toContain("index, follow");
     expect(
       root.querySelector('meta[name="keywords"]')?.getAttribute("content"),
-    ).toContain("avis anime");
+    ).toContain("anime reviews");
     expect(
       root.querySelector('meta[name="publisher"]')?.getAttribute("content"),
     ).toBe("AniWorth");
@@ -106,14 +106,16 @@ describe("home SEO and machine-readable files", () => {
     ]);
   });
 
-  it("serves llms.txt with key links and contact details", async () => {
+  it("serves llms.txt with key links and no private contact details", async () => {
     const response = await app.inject("/llms.txt");
     expect(response.statusCode).toBe(200);
     expect(response.headers["content-type"]).toContain("text/plain");
     expect(response.body).toContain("# AniWorth");
     expect(response.body).toContain("/guides/");
     expect(response.body).toContain("/pulse/");
-    expect(response.body).toContain("contact@aniworth.com");
-    expect(response.body).toContain("+33 7 66 07 24 76");
+    expect(response.body).toContain("/contact");
+    expect(response.body).toContain("AniWorth is available in English.");
+    expect(response.body).not.toContain("contact@aniworth.com");
+    expect(response.body).not.toContain("+33 7 66 07 24 76");
   });
 });

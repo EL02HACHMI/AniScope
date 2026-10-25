@@ -18,15 +18,20 @@ test("memory search submits a description and links honest catalogue matches", a
       },
     }),
   );
-  await page.goto("/memory-search?lang=en");
-  await page
-    .getByLabel("Your memory", { exact: true })
+  await page.goto("/");
+  await page.locator('.float-tool[data-key="memory"]').click({ force: true });
+  const dialog = page.locator(".fun-dialog");
+  await expect(
+    dialog.getByRole("heading", { name: "What do you remember?" }),
+  ).toBeVisible();
+  await dialog
+    .getByLabel("Your description", { exact: true })
     .fill("A student discovers supernatural powers at school.");
-  await page.getByRole("button", { name: "Find this anime", exact: true }).click();
-  await expect(page.getByRole("heading", { name: anime.title })).toBeVisible();
-  await expect(page.getByText("Semantic match with your description.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "View anime" })).toHaveAttribute(
-    "href",
-      "/anime/test-fixture-cowboy-bebop-1",
-  );
+  await dialog.getByRole("button", { name: "Find that anime" }).click();
+  await expect(
+    dialog.getByText("Semantic match with your description."),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("link", { name: new RegExp(anime.title) }),
+  ).toHaveAttribute("href", "/anime/test-fixture-cowboy-bebop-1");
 });

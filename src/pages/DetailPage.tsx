@@ -4,11 +4,9 @@ import { ChevronDown, MessageSquare, SlidersHorizontal } from "lucide-react";
 import { useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
 import { AnimeCard, Loading, Notice, Pager, ReviewSkeleton } from "../components";
-import { AffinityPanel } from "../AffinityPanel";
 import { EditorialAnalysis } from "../EditorialAnalysis";
 import { AnimeHero } from "../detail/AnimeHero";
 import { AudienceCharts, type AudienceStats } from "../detail/AudienceCharts";
-import { SourceComparison } from "../detail/SourceComparison";
 import { ReviewCard } from "../detail/ReviewCard";
 import { WatchOptions } from "../detail/WatchOptions";
 import { number, source as sourceLabel } from "../detail/format";
@@ -23,10 +21,8 @@ const detailSections = [
   ["overview", "Verdict"],
   ["watch", "Où regarder"],
   ["editorial", "Analyse"],
-  ["source-scores", "Scores by source"],
   ["charts", "Chiffres du public"],
   ["opinions", "Avis"],
-  ["for-you", "Pour vous"],
   ["similar", "Anime similaires"],
 ] as const;
 
@@ -39,7 +35,7 @@ export default function DetailPage() {
   const [sourceFilter, setSourceFilter] = useState("all");
   const [sort, setSort] = useState("recent");
   const [reviewLimit, setReviewLimit] = useState(6);
-  const [showReviews, setShowReviews] = useState(false);
+  const [showReviews, setShowReviews] = useState(true);
   const [activeSection, setActiveSection] = useState("overview");
   const anime = useAPI<Anime & { warnings: string[] }>(`/anime/${id}`);
   useEffect(() => {
@@ -96,7 +92,7 @@ export default function DetailPage() {
     warnings?: string[];
   }>(`/anime/${id}/recommendations`, !!anime.data);
   const translated = useAPI<LocalizedContent>(
-    `/anime/${id}/localization?lang=${language}&page=${page}`,
+    `/anime/${id}/localization?page=${page}`,
     showReviews &&
       !!anime.data &&
       !!reviews.data &&
@@ -178,7 +174,7 @@ export default function DetailPage() {
   const audience = (
     <AudienceCharts
       stats={stats.data}
-      score={a.scores[0]}
+      scores={a.scores}
       loading={stats.isLoading}
       error={stats.error?.message}
     />
@@ -227,9 +223,7 @@ export default function DetailPage() {
               ? translated.data.title
               : a.title
           }
-          affiliate={config.data?.affiliate}
         />
-        <SourceComparison scores={a.scores} />
         <EditorialAnalysis
           key={`editorial:${id}:${language}`}
           id={id}
@@ -369,14 +363,6 @@ export default function DetailPage() {
           ))}
             </>
           )}
-        </section>
-        <section id="for-you" className="detail-section personal-reading">
-          <AffinityPanel
-            key={`${id}:${language}`}
-            id={id}
-            enabled={!!config.data?.aiEnabled}
-            local={config.data?.aiProvider === "local"}
-          />
         </section>
         <section id="similar" className="detail-section similar-section">
           <div className="section-heading">

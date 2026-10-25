@@ -48,19 +48,19 @@ it("renders real source content in HTML and safe JSON without relying on JavaScr
   expect(page.head).not.toContain("AggregateRating");
   expect(page.bootstrap).not.toContain("<script>alert");
   expect(page.canonical).toBe(
-    "https://aniworth.example.invalid/anime/test-fixture-script-alert-1-script-1?lang=en",
+    "https://aniworth.example.invalid/anime/test-fixture-script-alert-1-script-1",
   );
 });
-it("uses the default French URL without a language query", () => {
+it("uses query-free URLs for every language", () => {
   expect(languageURL("https://aniworth.example.invalid/", "/", "fr")).toBe(
     "https://aniworth.example.invalid/",
   );
   expect(
     languageURL("https://aniworth.example.invalid", "/discover", "en"),
-  ).toContain("?lang=en");
+  ).toBe("https://aniworth.example.invalid/discover");
   expect(
     languageURL("https://aniworth.example.invalid", "/discover", "ar"),
-  ).toContain("?lang=ar");
+  ).toBe("https://aniworth.example.invalid/discover");
 });
 it("does not index an untranslated language variant or a thin page", () => {
   const page = renderAnimeSEO(

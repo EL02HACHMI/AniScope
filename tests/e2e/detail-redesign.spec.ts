@@ -69,7 +69,6 @@ test("detail redesign preserves expansion, sorting, pagination and section order
   await page.goto("/anime/tenrai:1?lang=en");
   await expect(page.locator(".native-title")).toHaveText(item.japaneseTitle);
   await expect(page.locator(".detail-poster .poster-empty")).toBeVisible();
-  await page.getByRole("button", { name: "Read audience reviews", exact: true }).click();
   await expect(page.locator(".review-text").first()).not.toHaveText(longText);
   await page
     .getByRole("button", { name: "Expand the excerpt", exact: true })
@@ -97,7 +96,7 @@ test("detail redesign preserves expansion, sorting, pagination and section order
   await page.getByRole("button", { name: "See the full analysis", exact: true }).click();
   const order = await page
     .locator(
-      "#editorial-verdict, #editorial-experience, #charts, #editorial-debate, #opinions, #for-you, #similar",
+      "#editorial-verdict, #editorial-experience, #charts, #editorial-debate, #opinions, #similar",
     )
     .evaluateAll((nodes) => nodes.map((node) => node.id));
   expect(order).toEqual([
@@ -106,10 +105,10 @@ test("detail redesign preserves expansion, sorting, pagination and section order
     "editorial-debate",
     "charts",
     "opinions",
-    "for-you",
     "similar",
   ]);
   await expect(page.locator("#charts")).toHaveCount(1);
+  await expect(page.locator("#for-you, .affinity-panel")).toHaveCount(0);
   for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(
@@ -119,22 +118,11 @@ test("detail redesign preserves expansion, sorting, pagination and section order
       `width ${width}`,
     ).toBe(true);
   }
-  await page
-    .getByRole("combobox", { name: "Language", exact: true })
-    .selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  for (const width of [320, 360, 390, 430, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 1000 });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      `RTL width ${width}`,
-    ).toBe(true);
-  }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({
-    path: ".local/release/detail-redesign-arabic-fixture.png",
+    path: ".local/release/detail-redesign-fixture.png",
     animations: "disabled",
     fullPage: true,
   });

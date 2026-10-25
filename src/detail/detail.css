@@ -1737,6 +1737,25 @@ html[dir="rtl"] .cinema-page .detail-backdrop::after {
 .source-score-note {
   margin: 18px 0 0;
 }
+.source-score-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 18px;
+  margin-top: 12px;
+  color: #c8c1ba;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.source-score-legend span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 7px;
+}
+.source-score-legend strong {
+  color: #f1eee8;
+  font-weight: 600;
+}
 html[dir="rtl"] .source-score-row {
   direction: rtl;
 }

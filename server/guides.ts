@@ -8,11 +8,8 @@ import {
   type Guide,
 } from "../src/shared/guides.js";
 import {
-  amazonSearchUrl,
   crunchyrollSearchUrl,
-  type AffiliateConfig,
 } from "../src/shared/affiliate.js";
-import { affiliateConfig } from "./affiliate.js";
 import { escapeHTML } from "./seo.js";
 import type { ContentLanguage } from "../src/shared/localization.js";
 
@@ -60,11 +57,7 @@ function sourcesHTML(guide: Guide) {
   return `<section class="guide-sources" aria-labelledby="guide-sources-title"><h2 id="guide-sources-title">Sources and further reading</h2><ul>${sources.join("")}</ul><p>These links support factual details and catalogue information. Rankings, verdicts and recommendations are AniWorth editorial judgment.</p></section>`;
 }
 
-function picksHTML(guide: Guide, affiliate: AffiliateConfig) {
-  const amazonAffiliate = Boolean(affiliate.amazonTag);
-  const disclosure = amazonAffiliate
-    ? `<p class="guide-disclosure">As an Amazon Associate, AniWorth earns from qualifying purchases.</p>`
-    : "";
+function picksHTML(guide: Guide) {
   return guide.sections
     .map((section, index) => {
       const body = section.body.map((paragraph) => `<p>${e(paragraph)}</p>`).join("");
@@ -74,7 +67,6 @@ function picksHTML(guide: Guide, affiliate: AffiliateConfig) {
       const picks = section.picks
         ? `<ol class="guide-picks">${section.picks
             .map((pick) => {
-              const amazon = amazonSearchUrl(pick.title, affiliate);
               const crunchyroll = crunchyrollSearchUrl(pick.title);
               const rank = pick.rank
                 ? `<span class="guide-pick-rank" aria-label="Rank ${pick.rank}">#${String(pick.rank).padStart(2, "0")}</span>`
@@ -85,9 +77,9 @@ function picksHTML(guide: Guide, affiliate: AffiliateConfig) {
               const audience = pick.audience
                 ? `<p class="guide-pick-audience">${e(pick.audience)}</p>`
                 : "";
-              return `<li class="guide-pick${pick.rank ? " guide-pick-ranked" : ""}">${rank}<div class="guide-pick-copy"><h3><a href="${e(pick.href)}">${e(pick.title)}</a></h3>${meta}<p>${e(pick.reason)}</p>${audience}</div><div class="guide-pick-actions"><a class="guide-pick-action guide-pick-buy" href="${e(amazon)}" target="_blank" rel="${amazonAffiliate ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"}">${amazonAffiliate ? "Buy on Amazon" : "Search on Amazon"}${amazonAffiliate ? '<span class="affiliate-badge">Affiliate</span>' : ""}<span aria-hidden="true">&#8599;</span></a><a class="guide-pick-action" href="${e(crunchyroll)}" target="_blank" rel="noopener noreferrer">Search Crunchyroll<span aria-hidden="true">&#8599;</span></a></div></li>`;
+              return `<li class="guide-pick${pick.rank ? " guide-pick-ranked" : ""}">${rank}<div class="guide-pick-copy"><h3><a href="${e(pick.href)}">${e(pick.title)}</a></h3>${meta}<p>${e(pick.reason)}</p>${audience}</div><div class="guide-pick-actions"><a class="guide-pick-action" href="${e(crunchyroll)}" target="_blank" rel="noopener noreferrer">Search Crunchyroll<span aria-hidden="true">&#8599;</span></a></div></li>`;
             })
-            .join("")}</ol>${disclosure}`
+            .join("")}</ol>`
         : "";
       return `<section class="guide-section" id="${guideSectionID(index)}"><h2>${e(section.heading)}</h2>${body}${bullets}${picks}</section>`;
     })
@@ -148,8 +140,7 @@ export function guideIndexSEO(origin: string, language: ContentLanguage = "fr") 
 export function guidePageSEO(
   slug: string,
   origin: string,
-  affiliate: AffiliateConfig = affiliateConfig(),
-  language: ContentLanguage = "fr",
+  language: ContentLanguage = "en",
 ) {
   const guide = guideBySlug(slug);
   if (!guide) return null;
@@ -189,7 +180,6 @@ export function guidePageSEO(
       "anime recommendations",
       "similar anime",
     ].join(", "),
-    affiliate,
-    html: `<main class="container page guide-article" lang="en"><a class="guide-back" href="/guides">All guides</a><header class="guide-header"><div class="eyebrow">ANIWORTH / GUIDE</div><h1>${e(guide.title)}</h1><p class="lead">${e(guide.intro)}</p><p class="guide-meta">Updated ${e(guide.updated)}</p><img class="guide-hero" src="${e(guide.image)}" alt="${e(guide.imageAlt)}" width="1200" height="630" loading="eager" fetchpriority="high"/></header>${tocHTML(guide)}${jumpsHTML(guide)}${picksHTML(guide, affiliate)}${sourcesHTML(guide)}<aside class="guide-callout"><p>Open any anime page to see its sourced verdict, audience context and legal watch or purchase links.</p><a class="button secondary" href="/discover">Explore the catalogue</a></aside>${relatedHTML(guide)}</main>`,
+    html: `<main class="container page guide-article" lang="en"><a class="guide-back" href="/guides">All guides</a><header class="guide-header"><div class="eyebrow">ANIWORTH / GUIDE</div><h1>${e(guide.title)}</h1><p class="lead">${e(guide.intro)}</p><p class="guide-meta">Updated ${e(guide.updated)}</p><img class="guide-hero" src="${e(guide.image)}" alt="${e(guide.imageAlt)}" width="1200" height="630" loading="eager" fetchpriority="high"/></header>${tocHTML(guide)}${jumpsHTML(guide)}${picksHTML(guide)}${sourcesHTML(guide)}<aside class="guide-callout"><p>Open any anime page to see its sourced verdict, audience context and official watch links.</p><a class="button secondary" href="/discover">Explore the catalogue</a></aside>${relatedHTML(guide)}</main>`,
   };
 }

@@ -4,11 +4,7 @@ import { useAPI } from "../api";
 import type { Config } from "../api";
 import type { ProviderStatus } from "../shared/types";
 import { Loading, Notice } from "../components";
-import {
-  CONTACT_EMAIL,
-  CONTACT_PHONE_DISPLAY,
-} from "../shared/contact";
-const policyUpdatedAt = new Intl.DateTimeFormat("fr-FR", {
+const policyUpdatedAt = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -55,15 +51,9 @@ const getCopy = (): Record<
         ),
       },
       {
-        title: tr("Indépendance et liens affiliés"),
-        text: tr(
-          "Les liens affiliés sont signalés. Ils peuvent générer une commission, mais ils ne déterminent ni les notes, ni les classements, ni les verdicts.",
-        ),
-      },
-      {
         title: tr("Corrections et contact"),
         text: tr(
-          "Une erreur factuelle ou un lien obsolète ? Écrivez à contact@aniworth.com. Les corrections sont examinées et appliquées dans la source éditoriale ; la date de mise à jour est alors visible sur la page.",
+          "Une erreur factuelle ou un lien obsolète ? Signalez-la via le formulaire de contact. Les corrections sont examinées et appliquées dans la source éditoriale ; la date de mise à jour est alors visible sur la page.",
         ),
       },
     ],
@@ -96,13 +86,13 @@ const getCopy = (): Record<
       {
         title: tr("Partage des données"),
         text: tr(
-          "AniWorth ne vend jamais vos données personnelles. Elles peuvent être transmises à Google LLC pour Analytics, à Amazon lorsque vous cliquez sur un lien affilié et à l’hébergeur ou aux prestataires techniques nécessaires au service. Ces tiers appliquent leurs propres politiques et obligations.",
+          "AniWorth ne vend jamais vos données personnelles. Elles peuvent être transmises à Google LLC pour Analytics et à l’hébergeur ou aux prestataires techniques nécessaires au service. Ces tiers appliquent leurs propres politiques et obligations.",
         ),
       },
       {
         title: tr("Vos droits"),
         text: tr(
-          "Vous pouvez demander l’accès, la rectification, l’effacement, la limitation du traitement, la portabilité ou vous opposer au traitement. Écrivez à contact@aniworth.com ; une réponse est apportée au plus tard sous 30 jours, sauf prolongation légalement justifiée.",
+          "Vous pouvez demander l’accès, la rectification, l’effacement, la limitation du traitement, la portabilité ou vous opposer au traitement via le formulaire de contact ; une réponse est apportée au plus tard sous 30 jours, sauf prolongation légalement justifiée.",
         ),
       },
       {
@@ -114,7 +104,7 @@ const getCopy = (): Record<
       {
         title: tr("Modifications et contact"),
         text: tr(
-          `Cette politique peut être modifiée ; la date de mise à jour sera publiée sur cette page. Contact : ${CONTACT_EMAIL}. Téléphone : ${CONTACT_PHONE_DISPLAY}. Responsable du traitement : Frecess.`,
+          "Cette politique peut être modifiée ; la date de mise à jour sera publiée sur cette page. Responsable du traitement : Frecess.",
         ),
       },
     ],
@@ -128,7 +118,7 @@ const getCopy = (): Record<
       {
         title: tr("Éditeur du site"),
         text: tr(
-          `Raison sociale : Frecess. Email : ${CONTACT_EMAIL}. Téléphone : ${CONTACT_PHONE_DISPLAY}.`,
+          "Raison sociale : Frecess.",
         ),
       },
       {
@@ -322,28 +312,9 @@ export default function InfoPage({ page }: { page: string }) {
       )}
       <p className="small muted">
         {tr(
-          "Les traductions automatiques conservent les liens des avis originaux. Elles ne constituent pas des avis rédigés par des auteurs arabophones.",
+          "Les traductions automatiques conservent les liens des avis originaux.",
         )}
       </p>
-      <p className="small muted">
-        {tr(
-          "Le choix de langue est mémorisé dans le navigateur, sans suivi publicitaire.",
-        )}
-      </p>
-      <section className="contact-block">
-        <h2>{tr("Un point \u00E0 \u00E9claircir ?")}</h2>
-        {config.data?.contactEmail ? (
-          <a className="text-link" href={"mailto:" + config.data.contactEmail}>
-            {config.data.contactEmail}
-          </a>
-        ) : (
-          <p className="muted">
-            {tr(
-              "Les coordonn\u00E9es de l\u2019exploitant ne sont pas encore configur\u00E9es. Elles sont requises avant lancement public.",
-            ) + " "}
-          </p>
-        )}
-      </section>
     </div>
   );
 }

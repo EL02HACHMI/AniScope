@@ -77,15 +77,16 @@ test("source recommendation categories render without AI and keep their provenan
   await expect(page.locator(".sentiment-legend")).toContainText(
     "Recommended : 1 (33 %)",
   );
-  await page.getByRole("button", { name: "Read audience reviews", exact: true }).click();
   await expect(page.locator(".review-category").first()).toContainText(
     "Recommended",
   );
   await expect(page.locator(".review-category").first()).not.toContainText(
     "AI analysis",
   );
-  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toHaveCount(0);
-  await expect(page.locator(".premium-gate-toggle").first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Get the verdict", exact: true }),
+  ).toBeDisabled();
+  await expect(page.locator(".premium-gate-toggle")).toHaveCount(0);
   await page
     .getByRole("combobox", { name: "Filter reviews by sentiment" })
     .selectOption("negative");
@@ -93,7 +94,7 @@ test("source recommendation categories render without AI and keep their provenan
   await expect(page.locator(".review-category")).toContainText(
     "Not recommended",
   );
-  await page.getByRole("combobox", { name: "Language" }).selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(
     page.getByRole("heading", { name: "Recommend, qualify, advise against." }),
   ).toBeVisible();

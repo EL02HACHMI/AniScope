@@ -8,6 +8,7 @@ const stripe = vi.hoisted(() => ({
   sessions: new Map<string, any>(),
   idempotency: new Map<string, any>(),
   subscriptions: new Map<string, any>(),
+  paymentIntents: new Map<string, any>(),
   portals: [] as string[],
   outage: false,
 }));
@@ -29,6 +30,7 @@ vi.mock("stripe", () => ({ default: class {
     },
     retrieve: async (id: string) => stripe.subscriptions.get(id),
   };
+  paymentIntents = { retrieve: async (id: string) => stripe.paymentIntents.get(id) };
   billingPortal = { sessions: { create: async ({ customer }: any) => {
     stripe.portals.push(customer); return { url: "https://billing.stripe.com/test" };
   } } };
@@ -85,8 +87,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Premium accounts: real PostgreS
   });
   it("rejects another account's return and provisions through repeated webhooks without browser return", async () => {
     const session = stripe.sessions.get(sessionId);
-    Object.assign(session, { status: "complete", payment_status: "paid", subscription: "sub_db_test" });
-    stripe.subscriptions.set("sub_db_test", { id: "sub_db_test", status: "active", customer, items: { data: [{ price: { id: env.STRIPE_PREMIUM_PRICE_ID } }] } });
+    Object.assign(session, { status: "complete", payment_status: "paid", payment_intent: "pi_db_test" });
+    stripe.paymentIntents.set("pi_db_test", {
+      id: "pi_db_test",
+      status: "succeeded",
+      latest_charge: { amount: 500, amount_refunded: 0 },
+    });
     const foreign = await app.inject({ method: "POST", url: "/api/v1/billing/verify", headers: headers(cookieB), payload: { sessionId } });
     expect(foreign.statusCode).toBe(403);
     const payload = { id: "evt_replay_test", type: "checkout.session.completed", data: { object: session } };
@@ -97,9 +103,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Premium accounts: real PostgreS
       expect(webhook.statusCode).toBe(200);
     }
     expect(await db.billingCheckout.findUnique({ where: { userId: userA } })).toBeNull();
+    expect((await app.inject({ url: "/api/v1/billing/access", headers: headers(cookieA) })).json().active).toBe(true);
     expect((await app.inject({ url: "/api/v1/billing/access", headers: headers(cookieB) })).json().active).toBe(false);
   });
-  it("restores Premium with a fresh login on another device and revokes it at logout/cancellation", async () => {
+  it("keeps one-time Premium across logins and revokes it after a refund", async () => {
     const login = await app.inject({ method: "POST", url: "/api/v1/auth/login", headers: headers(), payload: { email: emailA, password } });
     const otherDevice = cookieOf(login);
     const access = await app.inject({ url: "/api/v1/billing/access", headers: headers(otherDevice) });
@@ -107,19 +114,21 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)("Premium accounts: real PostgreS
     expect(access.headers["cache-control"]).toBe("private, no-store");
     const duplicate = await app.inject({ method: "POST", url: "/api/v1/billing/subscription-session", headers: headers(otherDevice), payload: {} });
     expect(duplicate.statusCode).toBe(409);
-    stripe.outage = true;
-    expect((await app.inject({ url: "/api/v1/billing/access", headers: headers(otherDevice) })).statusCode).toBe(503);
-    stripe.outage = false;
-    stripe.subscriptions.get("sub_db_test").status = "canceled";
+    stripe.paymentIntents.get("pi_db_test").latest_charge.amount_refunded = 500;
+    const refund = await app.inject({
+      method: "POST", url: "/api/v1/billing/webhook",
+      headers: { "stripe-signature": "valid-test-signature", "content-type": "application/json" },
+      payload: { id: "evt_refund_test", type: "charge.refunded", data: { object: { payment_intent: "pi_db_test", amount: 500, amount_refunded: 500 } } },
+    });
+    expect(refund.statusCode).toBe(200);
     expect((await app.inject({ url: "/api/v1/billing/access", headers: headers(otherDevice) })).json().active).toBe(false);
+    // A delayed/retried historical checkout event cannot reactivate a refunded purchase.
     const replay = await app.inject({
       method: "POST", url: "/api/v1/billing/webhook",
       headers: { "stripe-signature": "valid-test-signature", "content-type": "application/json" },
-      payload: { id: "evt_replay_after_cancellation", type: "checkout.session.completed", data: { object: stripe.sessions.get(sessionId) } },
+      payload: { id: "evt_replay_after_refund", type: "checkout.session.completed", data: { object: stripe.sessions.get(sessionId) } },
     });
-    expect(replay.statusCode).toBe(200);
-    expect(replay.json()).toEqual({ received: true });
-    // A delayed/retried historical checkout event cannot reactivate a canceled subscription.
+    expect(replay.statusCode).toBe(403);
     expect((await app.inject({ url: "/api/v1/billing/access", headers: headers(otherDevice) })).json().active).toBe(false);
     expect(await db.billingCheckout.findUnique({ where: { userId: userA } })).toBeNull();
     expect((await app.inject({ method: "POST", url: "/api/v1/billing/portal", headers: headers(otherDevice), payload: {} })).statusCode).toBe(200);

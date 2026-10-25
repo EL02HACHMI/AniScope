@@ -2,15 +2,8 @@ import english from "../src/locales/en.json" with { type: "json" };
 import frenchOverrides from "../src/locales/fr.json" with { type: "json" };
 import arabic from "../src/locales/ar.json" with { type: "json" };
 export type Language = "fr" | "en" | "ar";
-export function requestLanguage(url: string): Language {
-  try {
-    const requested = new URL(url, "http://aniworth.local").searchParams.get("lang");
-    if (requested === "fr" || requested === "en" || requested === "ar")
-      return requested;
-  } catch {
-    // A malformed URL uses the French default.
-  }
-  return "fr";
+export function requestLanguage(_url: string): Language {
+  return "en";
 }
 export function serverMessage(message: string, language: Language): string {
   const dictionary: Record<string, string> =

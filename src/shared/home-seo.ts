@@ -31,7 +31,7 @@ export const homeSeoContent = {
   ],
   trustHeading: "Ce que nous ne faisons pas",
   trustText:
-    "Nous n'inventons ni avis, ni auteurs, ni dates de sortie. Nous ne présentons pas un score unique comme une vérité. Les liens affiliés sont signalés et ne changent pas nos recommandations.",
+    "Nous n'inventons ni avis, ni auteurs, ni dates de sortie. Nous ne présentons pas un score unique comme une vérité.",
   editorialNote:
     "Les guides et Anime Pulse sont publiés en anglais. Chaque page indique ses sources, sa date de vérification et les limites de son échantillon.",
   sourceText:

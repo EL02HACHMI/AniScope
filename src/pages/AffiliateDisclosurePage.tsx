@@ -46,11 +46,7 @@ export default function AffiliateDisclosurePage() {
         If anything is unclear, use the{" "}
         <Link className="text-link" to="/contact">
           contact page
-        </Link>{" "}
-        or email{" "}
-        <a className="text-link" href="mailto:contact@aniworth.com">
-          contact@aniworth.com
-        </a>
+        </Link>
         .
       </p>
     </main>

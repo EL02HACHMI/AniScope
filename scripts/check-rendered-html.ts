@@ -8,6 +8,10 @@ Object.assign(process.env, {
   CORS_ORIGIN: "https://aniworth.example.invalid",
   AI_PROVIDER: "disabled",
   TRANSLATION_ENABLED: "false",
+  ANILIST_ENABLED: "false",
+  MAL_ENABLED: "false",
+  JIKAN_ENABLED: "false",
+  KITSU_ENABLED: "false",
 });
 // All provider methods are fixtures; any accidental HTTP request is a test failure.
 globalThis.fetch = async () => {
@@ -89,7 +93,7 @@ try {
   assert.equal(wrongSlug.headers.location, redirect.headers.location);
   const page = await app.inject({ url: redirect.headers.location!, headers: { accept: "text/html" } });
   assert.equal(page.statusCode, 200);
-  assert.equal(page.headers["content-language"], "fr");
+  assert.equal(page.headers["content-language"], "en");
   assert(page.body.includes(anime.synopsis));
   assert(page.body.includes("This real-shaped review is visible"));
   assert(page.body.includes('id="aniworth-data"'));
@@ -99,7 +103,7 @@ try {
       'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991"',
     ),
   );
-  assert(page.body.includes('name="robots" content="noindex'));
+  assert(!page.body.includes('name="robots" content="noindex'));
   assert(!page.body.includes("AI_API_KEY"));
   const englishPage = await app.inject({
     url: `${redirect.headers.location}?lang=en`,
@@ -110,22 +114,22 @@ try {
   assert(englishPage.body.includes('<html lang="en" dir="ltr">'));
   assert(
     englishPage.body.includes(
-      'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991?lang=en"',
+      'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991"',
     ),
   );
-  assert(!englishPage.body.includes('name="robots" content="noindex'));
+
   console.log(
-    "PASS server-rendered anime, source review, canonical, language, JSON-LD and client bootstrap",
+    "PASS server-rendered anime, source review, canonical, English document language, JSON-LD and client bootstrap",
   );
-  const arabicPage = await app.inject({
+  const legacyArabicPage = await app.inject({
     url: `${redirect.headers.location}?lang=ar`,
     headers: { accept: "text/html" },
   });
-  assert.equal(arabicPage.statusCode, 200);
-  assert.equal(arabicPage.headers["content-language"], "ar");
-  assert(arabicPage.body.includes('<html lang="ar" dir="rtl">'));
-  assert(arabicPage.body.includes('dir="rtl"'));
-  console.log("PASS Arabic anime HTML declares the Arabic language and RTL direction");
+  assert.equal(legacyArabicPage.statusCode, 200);
+  assert.equal(legacyArabicPage.headers["content-language"], "en");
+  assert(legacyArabicPage.body.includes('<html lang="en" dir="ltr">'));
+  assert(!legacyArabicPage.body.includes('dir="rtl"'));
+  console.log("PASS legacy Arabic anime URLs render English without RTL");
   const absent = await app.inject({
     url: "/anime/tenrai:99999993?lang=en",
     headers: { accept: "text/html" },
@@ -143,6 +147,19 @@ try {
   );
   assert.equal((await app.inject("/api/v1/auth/me")).statusCode, 503);
   for (const path of [
+    "/premium",
+    "/support",
+    "/account",
+    "/affiliate-disclosure",
+  ]) {
+    const response = await app.inject({
+      url: path,
+      headers: { accept: "text/html" },
+    });
+    assert.equal(response.statusCode, 301, path);
+    assert.equal(response.headers.location, "/", path);
+  }
+  for (const path of [
     "/",
     "/discover",
     "/guides",
@@ -156,7 +173,6 @@ try {
     "/pulse/the-boxer-anime-adaptation-what-to-expect",
     "/pulse/are-overpowered-anime-protagonists-boring",
     "/contact",
-    "/affiliate-disclosure",
     "/api/docs/json",
     "/sitemap.xml",
     "/robots.txt",
@@ -291,11 +307,7 @@ try {
   );
   assert(home.body.includes('"@type":"WebSite"'));
   const sitemap = await app.inject("/sitemap.xml");
-  for (const path of [
-    "/guides/anime-like-frieren",
-    "/contact",
-    "/affiliate-disclosure",
-  ])
+  for (const path of ["/guides/anime-like-frieren", "/contact"])
     assert.match(sitemap.body, new RegExp(path.replace(/\//g, "\\/")));
   const locations = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (match) => match[1],

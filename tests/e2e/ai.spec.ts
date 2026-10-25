@@ -71,7 +71,6 @@ test("AI evidence never replaces the real source recommendation chart", async ({
   await expect(page.locator(".sentiment-legend")).toContainText(
     "Recommended : 5 (100 %)",
   );
-  await page.getByRole("button", { name: "Read audience reviews", exact: true }).click();
   await page
     .getByRole("combobox", { name: "Filter reviews by sentiment" })
     .selectOption("negative");

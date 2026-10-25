@@ -8,11 +8,7 @@ import { recommendations } from "./recommendations.js";
 import { statistics } from "../src/shared/analytics.js";
 import { Cache } from "./lib.js";
 import { localizedContent } from "./translation.js";
-import { affiliateConfig } from "./affiliate.js";
-import {
-  amazonSearchUrl,
-  crunchyrollSearchUrl,
-} from "../src/shared/affiliate.js";
+import { crunchyrollSearchUrl } from "../src/shared/affiliate.js";
 import type { Anime, Review } from "../src/shared/types.js";
 import type {
   ContentLanguage,
@@ -81,11 +77,10 @@ export async function animeSnapshot(key: string): Promise<Snapshot> {
 export const languageURL = (
   origin: string,
   path: string,
-  language: ContentLanguage,
+  _language: ContentLanguage,
 ) => {
   const url = new URL(path, origin);
-  if (language === "fr") url.searchParams.delete("lang");
-  else url.searchParams.set("lang", language);
+  url.searchParams.delete("lang");
   return url.href;
 };
 const copy = {
@@ -225,11 +220,7 @@ export function renderAnimeSEO(
             }
           : undefined,
     }));
-  const affiliate = affiliateConfig();
-  const amazonLabel = affiliate.amazonTag
-    ? 'Amazon <span class="affiliate-badge">Affiliate</span>'
-    : "Amazon";
-  const watch = `<section><h2>Where to watch &amp; buy</h2><ul><li><a href="${e(crunchyrollSearchUrl(content.title))}" target="_blank" rel="noopener noreferrer">Crunchyroll</a> - search the official catalogue. Availability varies by country.</li><li><a href="${e(amazonSearchUrl(content.title, affiliate))}" target="_blank" rel="${affiliate.amazonTag ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"}">${amazonLabel}</a> - Blu-rays, manga and merchandise.</li></ul>${affiliate.amazonTag ? "<p>As an Amazon Associate, AniWorth earns from qualifying purchases.</p>" : ""}</section>`;
+  const watch = `<section><h2>Where to watch</h2><ul><li><a href="${e(crunchyrollSearchUrl(content.title))}" target="_blank" rel="noopener noreferrer">Crunchyroll</a> - search the official catalogue. Availability varies by country.</li></ul></section>`;
   const html = `<main class="container page seo-anime" lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><a href="${e(languageURL(origin, "/", language))}">AniWorth</a><h1>${e(content.title)}</h1>${anime.poster ? `<img src="${e(anime.poster)}" alt="${e(anime.title)}" width="200" height="300"/>` : ""}<section><h2>${c.intro}</h2><p>${e(content.synopsis)}</p></section>${watch}<section><h2>${c.ratings}</h2>${anime.scores.map((score) => `<p>MyAnimeList${score.provider === "tenrai" ? " / Tenrai" : ""} : ${score.value}/${score.scale}${score.votes !== null ? ` · ${e(score.votes)}` : ""}</p>`).join("")}<table><tbody>${stats.distribution.map((row) => `<tr><th>${row.score}/10</th><td>${row.count}</td></tr>`).join("")}</tbody></table></section><section><h2>${c.reviews}</h2><p>${reviews.items.length} · ${c.sample}</p>${content.status === "translated" ? `<p>${c.translated}</p>` : ""}${reviews.items.map((review: Review) => `<article><h3>${e(review.author || "MyAnimeList")}</h3><p>${e(translations.get(review.id) || review.text)}</p>${review.url ? `<a href="${e(review.url)}" rel="noreferrer">${c.original}</a>` : ""}</article>`).join("")}</section><section><h2>${c.similar}</h2><ul>${snapshot.recommendations.items.map((row) => `<li><a href="${e(languageURL(origin, publicAnimePath(row.anime), language))}">${e(row.anime.title)}</a></li>`).join("")}</ul></section></main>`;
   const payload = { ...anime, publicPath: path };
   const publicKey = path.replace(/^\/anime\//, "");

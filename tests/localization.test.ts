@@ -1,11 +1,9 @@
 import { expect, it } from "vitest";
 import { requestLanguage, serverMessage } from "../server/localization";
-it("resolves all supported public languages", () => {
-  expect(requestLanguage("/?lang=fr")).toBe("fr");
-  expect(requestLanguage("/?lang=ar")).toBe("ar");
+it("serves English for every public request regardless of legacy language query", () => {
+  expect(requestLanguage("/?lang=fr")).toBe("en");
+  expect(requestLanguage("/?lang=ar")).toBe("en");
   expect(requestLanguage("/?lang=en")).toBe("en");
-  expect(requestLanguage("/?lang=invalid")).toBe("fr");
-  expect(serverMessage("Accueil", "fr")).toBe("Accueil");
+  expect(requestLanguage("/?lang=invalid")).toBe("en");
   expect(serverMessage("Accueil", "en")).toBe("Home");
-  expect(serverMessage("Accueil", "ar")).toBe("الرئيسية");
 });

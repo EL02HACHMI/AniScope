@@ -42,10 +42,14 @@ services:
         value: "true"
       - key: ANILIST_PERMISSION_CONFIRMED
         value: "true"
+      - key: MAL_ENABLED
+        value: "true"
+      - key: MAL_CLIENT_ID
+        sync: false
       - key: EXTERNAL_REVIEW_TEXT_ALLOWED
         value: "true"
       - key: JIKAN_ENABLED
-        value: "false"
+        value: "true"
       - key: JIKAN_MIN_INTERVAL_MS
         value: "1100"
       - key: KITSU_ENABLED
@@ -101,6 +105,6 @@ services:
       - key: GA_MEASUREMENT_ID
         sync: false
       - key: AFFILIATE_AMAZON_TAG
-        value: aniworth21-21
+        value: ""
       - key: AFFILIATE_AMAZON_DOMAIN
         value: www.amazon.fr

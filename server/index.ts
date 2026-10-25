@@ -13,10 +13,6 @@ import { db } from "./db.js";
 import { detail } from "./catalog.js";
 import { publicAnimePath } from "../src/shared/slug.js";
 import {
-  CONTACT_EMAIL,
-  CONTACT_PHONE_DISPLAY,
-} from "../src/shared/contact.js";
-import {
   animeSEO,
   escapeHTML,
   languageURL,
@@ -121,30 +117,22 @@ app.get("/sitemap.xml", async (_req, reply) => {
     lastmod?: string;
     alternates: { language: string; href: string }[];
   };
-  const languages = ["en", "fr", "ar"] as const;
   const localizedPages = [
     "/",
     "/discover",
     "/about",
     "/sources",
     "/contact",
-    "/affiliate-disclosure",
   ];
-  const localizedURLs: SitemapURL[] = localizedPages.flatMap((path) => {
-    const alternates = [
-      ...languages.map((language) => ({
-        language,
-        href: languageURL(env.PUBLIC_URL, path, language),
-      })),
-      {
-        language: "x-default",
-        href: languageURL(env.PUBLIC_URL, path, "fr"),
-      },
-    ];
-    return languages.map((language) => ({
-      loc: languageURL(env.PUBLIC_URL, path, language),
-      alternates,
-    }));
+  const localizedURLs: SitemapURL[] = localizedPages.map((path) => {
+    const loc = languageURL(env.PUBLIC_URL, path, "en");
+    return {
+      loc,
+      alternates: [
+        { language: "en", href: loc },
+        { language: "x-default", href: loc },
+      ],
+    };
   });
   const latestGuide = guides.reduce(
     (latest, guide) => (guide.updated > latest ? guide.updated : latest),
@@ -176,27 +164,16 @@ app.get("/sitemap.xml", async (_req, reply) => {
       ],
     };
   });
-  const animeURLs: SitemapURL[] = entries.flatMap((entry) => {
-    const path = publicAnimePath(entry);
-    const alternates: SitemapURL["alternates"] = entry.languages.map((language) => ({
-      language,
-      href: languageURL(env.PUBLIC_URL, path, language),
-    }));
-    const defaultLanguage = entry.languages.includes("fr")
-      ? "fr"
-      : entry.languages.includes("en")
-        ? "en"
-        : entry.languages[0];
-    if (defaultLanguage)
-      alternates.push({
-        language: "x-default",
-        href: languageURL(env.PUBLIC_URL, path, defaultLanguage),
-      });
-    return entry.languages.map((language) => ({
-      loc: languageURL(env.PUBLIC_URL, path, language),
+  const animeURLs: SitemapURL[] = entries.map((entry) => {
+    const loc = languageURL(env.PUBLIC_URL, publicAnimePath(entry), "en");
+    return {
+      loc,
       lastmod: entry.updatedAt,
-      alternates,
-    }));
+      alternates: [
+        { language: "en", href: loc },
+        { language: "x-default", href: loc },
+      ],
+    };
   });
   const urls = [
     ...new Map(
@@ -254,7 +231,7 @@ app.get("/llms.txt", async (_req, reply) => {
 - [Contact](${base}/contact): contact AniWorth
 
 ## Languages
-AniWorth is available in French (default, no language query), English (\`?lang=en\`) and Arabic (\`?lang=ar\`). The explicit \`?lang=fr\` form also resolves to French.
+AniWorth is available in English.
 
 ## Data and editorial policy
 - Ratings and reviews are attributed to their original sources. AniWorth does not invent reviews or scores.
@@ -269,8 +246,6 @@ ${guideLinks}
 ${pulseLinks}
 
 ## Contact
-- Email: ${CONTACT_EMAIL}
-- Phone: ${CONTACT_PHONE_DISPLAY}
 - Contact page: ${base}/contact
 
 ## Sitemap
@@ -298,6 +273,16 @@ if (existsSync(root)) {
         .code(404)
         .send({ error: { code: "NOT_FOUND", message: "Route introuvable." } });
     const requestPath = req.url.split("?")[0];
+    if (
+      ["/support", "/premium", "/account", "/affiliate-disclosure"].includes(
+        requestPath,
+      )
+    )
+      return reply
+        .code(301)
+        .header("Location", "/")
+        .header("Cache-Control", "public, max-age=3600")
+        .send();
     const pulsePage = requestPath === "/pulse" || requestPath.startsWith("/pulse/");
     const publicPage =
       pulsePage ||
@@ -352,7 +337,7 @@ if (existsSync(root)) {
         : slug
           ? isAniwa
             ? aniwaPageSEO(slug, env.PUBLIC_URL, language)
-            : guidePageSEO(slug, env.PUBLIC_URL, undefined, language)
+            : guidePageSEO(slug, env.PUBLIC_URL, language)
           : null;
       if (!guide) {
         const notFoundHTML = withCrawlMetadata(
@@ -379,13 +364,9 @@ if (existsSync(root)) {
           ? guide.imageAlt
           : "AniWorth editorial illustration";
       const editorialAlternates = `<link rel="alternate" hreflang="en" href="${xml(guide.canonical)}"/><link rel="alternate" hreflang="x-default" href="${xml(guide.canonical)}"/>`;
-      const affiliateBootstrap =
-        "affiliate" in guide
-          ? `<script type="application/json" id="aniworth-affiliate">${JSON.stringify(guide.affiliate).replace(/</g, "\\u003c")}</script>`
-          : "";
       html = html
         .replace(
-          '<html lang="fr">',
+          '<html lang="en">',
           '<html lang="en" dir="ltr">',
         )
         .replace(
@@ -398,7 +379,7 @@ if (existsSync(root)) {
         )
         .replace(
           '<div id="root"></div>',
-          `<div id="root">${guide.html}</div>${affiliateBootstrap}`,
+          `<div id="root">${guide.html}</div>`,
         )
         .replace(
           "</head>",
@@ -434,33 +415,13 @@ if (existsSync(root)) {
             .header("Cache-Control", "public, max-age=3600")
             .send();
         }
-        const page = await animeSEO(key, language, env.PUBLIC_URL);
-        const entry = (await seoEntries()).find(
-          (entry) =>
-            "/anime/" + (entry.slug || entry.id) === path || entry.id === key,
-        );
-        const languages = entry?.languages?.length
-          ? entry.languages
-          : page.indexable
-            ? [language]
-            : [];
-        const defaultLanguage = languages.includes("fr")
-          ? "fr"
-          : languages.includes("en")
-            ? "en"
-            : languages[0];
-        const alternates = languages
-          .map(
-            (code) =>
-              `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`,
-          )
-          .join("") +
-          (defaultLanguage
-            ? `<link rel="alternate" hreflang="x-default" href="${xml(languageURL(env.PUBLIC_URL, path, defaultLanguage))}"/>`
-            : "");
+        const page = await animeSEO(key, "en", env.PUBLIC_URL);
+        const alternates = page.indexable
+          ? `<link rel="alternate" hreflang="en" href="${xml(languageURL(env.PUBLIC_URL, path, "en"))}"/><link rel="alternate" hreflang="x-default" href="${xml(languageURL(env.PUBLIC_URL, path, "en"))}"/>`
+          : "";
         html = html
           .replace(
-            '<html lang="fr">',
+            '<html lang="en">',
             `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
           )
           .replace(
@@ -570,18 +531,14 @@ if (existsSync(root)) {
     );
     const homeContent =
       path === "/"
-        ? `<main class="home-server"><section class="search-screen" aria-label="${xml(local("Rechercher un anime"))}"><img class="search-backdrop" src="/assets/anime-search-bg.jpg" alt="" width="1672" height="941" fetchpriority="high" decoding="async"/><div class="search-shade" aria-hidden="true"></div><div class="search-stage"><h1 class="sr-only">${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><div class="searchbox searchbox-large"><form role="search" action="/search" method="get"><label class="sr-only" for="home-fallback-search">${escapeHTML(local("Rechercher un anime"))}</label><input id="home-fallback-search" name="q" type="search" placeholder="${xml(local("Écrivez le nom d’un anime…"))}" autocomplete="off"/><input type="hidden" name="lang" value="${language}"/><button type="submit" aria-label="${xml(local("Rechercher"))}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form></div></div></section>${renderHomeSEO(language)}</main>`
+        ? `<main class="home-server"><section class="search-screen" aria-label="${xml(local("Rechercher un anime"))}"><img class="search-backdrop" src="/assets/anime-search-bg.jpg" alt="" width="1672" height="941" fetchpriority="high" decoding="async"/><div class="search-shade" aria-hidden="true"></div><div class="search-stage"><h1 class="sr-only">${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><div class="searchbox searchbox-large"><form role="search" action="/search" method="get"><label class="sr-only" for="home-fallback-search">${escapeHTML(local("Rechercher un anime"))}</label><input id="home-fallback-search" name="q" type="search" placeholder="${xml(local("Écrivez le nom d’un anime…"))}" autocomplete="off"/><button type="submit" aria-label="${xml(local("Rechercher"))}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form></div></div></section>${renderHomeSEO(language)}</main>`
         : "";
     const noScriptTitle = homeContent
       ? `<p><strong>${escapeHTML(title)}</strong></p>`
       : `<h1>${escapeHTML(title)}</h1>`;
-    const alternates = (["en", "fr", "ar"] as const)
-      .map(
-        (code) =>
-          `<link rel="alternate" hreflang="${code}" href="${xml(languageURL(env.PUBLIC_URL, path, code))}"/>`,
-      )
-      .join("") +
-      `<link rel="alternate" hreflang="x-default" href="${xml(languageURL(env.PUBLIC_URL, path, "fr"))}"/>`;
+    const alternates =
+      `<link rel="alternate" hreflang="en" href="${xml(languageURL(env.PUBLIC_URL, path, "en"))}"/>` +
+      `<link rel="alternate" hreflang="x-default" href="${xml(languageURL(env.PUBLIC_URL, path, "en"))}"/>`;
     const known =
       path in titles ||
       ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/guides"].includes(path) ||
@@ -608,7 +565,7 @@ if (existsSync(root)) {
         : "";
     html = html
       .replace(
-        '<html lang="fr">',
+        '<html lang="en">',
         `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
       )
       .replace(

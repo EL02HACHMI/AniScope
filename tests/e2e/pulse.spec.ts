@@ -43,79 +43,56 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("desktop Explore exposes Guides and Pulse, closes on Escape, and navigates", async ({
+test("navigation hides the retired Explore disclosure while editorial links stay in the footer", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/pulse");
   const nav = page.locator(".desktop-nav");
-  const explore = nav.getByRole("button", { name: "Explore", exact: true });
-  await expect(explore).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    nav.getByRole("button", { name: "Explore", exact: true }),
+  ).toHaveCount(0);
   await expect(
     nav.getByRole("link", { name: "Guides", exact: true }),
-  ).toBeHidden();
-  await explore.click();
+  ).toHaveCount(0);
   await expect(
-    nav.getByRole("link", { name: "Guides", exact: true }),
-  ).toHaveAttribute("href", "/guides");
-  const pulse = nav.getByRole("link", { name: "Anime Pulse", exact: true });
+    nav.getByRole("link", { name: "Anime Pulse", exact: true }),
+  ).toHaveCount(0);
+  const footer = page.getByRole("contentinfo");
+  const guides = footer.getByRole("link", { name: "Guides", exact: true });
+  const pulse = footer.getByRole("link", {
+    name: "Anime Pulse",
+    exact: true,
+  });
+  await expect(guides).toHaveAttribute("href", "/guides");
   await expect(pulse).toHaveAttribute("href", "/pulse");
-  await expect(pulse).toHaveAttribute("aria-current", "page");
-  await pulse.focus();
-  await page.keyboard.press("Escape");
-  await expect(explore).toHaveAttribute("aria-expanded", "false");
-  await expect(explore).toBeFocused();
-  await expect(pulse).toBeHidden();
-  await explore.click();
-  await nav.getByRole("link", { name: "Guides", exact: true }).click();
+  await guides.click();
   await expect(page).toHaveURL(/\/guides$/);
   await expect(page.locator("#guides-title")).toBeVisible();
-  await expect(explore).toHaveAttribute("aria-expanded", "false");
-  await explore.click();
-  await expect(
-    nav.getByRole("link", { name: "Guides", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  await pulse.click();
-  await expect(page).toHaveURL(/\/pulse$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Anime Pulse.",
-  );
-  await expect(explore).toHaveAttribute("aria-expanded", "false");
-});
-
-test("mobile menu has a working Explore disclosure and destination navigation", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pulse");
-  const toggle = page.locator(".mobile-toggle");
-  await toggle.click();
-  const nav = page.locator(".mobile-nav");
-  const explore = nav.getByRole("button", { name: "Explore", exact: true });
-  await expect(explore).toHaveAttribute("aria-expanded", "false");
-  await explore.click();
-  await expect(
-    nav.getByRole("link", { name: "Guides", exact: true }),
-  ).toBeVisible();
-  const pulse = nav.getByRole("link", { name: "Anime Pulse", exact: true });
-  await expect(pulse).toBeVisible();
-  await pulse.focus();
-  await page.keyboard.press("Escape");
-  await expect(explore).toHaveAttribute("aria-expanded", "false");
-  await expect(explore).toBeFocused();
-  await explore.click();
-  await nav.getByRole("link", { name: "Guides", exact: true }).click();
-  await expect(page).toHaveURL(/\/guides$/);
-  await expect(nav).toBeHidden();
-  await expect(toggle).toHaveAttribute("aria-expanded", "false");
-  await toggle.click();
-  await explore.click();
-  await pulse.click();
+  await footer
+    .getByRole("link", { name: "Anime Pulse", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/pulse$/);
-  await expect(nav).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Anime Pulse.",
   );
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator(".mobile-toggle").click();
+  const mobile = page.locator(".mobile-nav");
+  await expect(
+    mobile.getByRole("button", { name: "Explore", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    mobile.getByRole("link", { name: "Guides", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    mobile.getByRole("link", { name: "Anime Pulse", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    mobile.getByRole("link", { name: "Sources", exact: false }).first(),
+  ).toBeVisible();
 });
 
 test("Pulse filters and searches actual stories, resets, then opens an article", async ({

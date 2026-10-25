@@ -542,7 +542,7 @@ describe("Anime Pulse production routes", () => {
     expect(locations.some((url) => url?.includes("/aniwa"))).toBe(false);
   });
 
-  it("preserves guide HTML, schema and affiliate bootstrap", async () => {
+  it("preserves guide HTML and schema without purchase links", async () => {
     for (const path of ["/guides", "/guides/anime-like-frieren"]) {
       const response = await app.inject(path);
       expect(response.statusCode).toBe(200);
@@ -557,7 +557,8 @@ describe("Anime Pulse production routes", () => {
         ).not.toBeNull();
         expect(
           dom(response.body).querySelector("#aniworth-affiliate"),
-        ).not.toBeNull();
+        ).toBeNull();
+        expect(response.body).not.toContain("amazon.");
         expect(schema(response.body)["@type"]).toBe("Article");
       }
     }

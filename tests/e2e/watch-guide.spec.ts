@@ -100,7 +100,6 @@ for (const state of ["success", "quota", "outage"] as const) {
         ).toBeVisible();
       }
     }
-    await page.getByRole("button",{name:"Read audience reviews",exact:true}).click();
     await page.locator(".pager").getByRole("button", { name: "Next" }).click();
     await expect(page.locator(".pager")).toContainText("Page 2");
     expect(calls).toBe(1);

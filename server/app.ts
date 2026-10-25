@@ -17,7 +17,6 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { z, ZodError } from "zod";
 import { env } from "./config.js";
-import { affiliateConfig } from "./affiliate.js";
 import { outboundEventSchema } from "./outbound.js";
 import { AppError } from "./lib.js";
 import { providers, search, detail, parseId } from "./catalog.js";
@@ -35,14 +34,6 @@ import { memorySearchRequestSchema } from "../src/shared/memory-search.js";
 import { watchGuideRequestSchema } from "../src/shared/watch-guide.js";
 import { rouletteRequestSchema } from "../src/shared/roulette.js";
 import { rouletteSelection } from "./roulette.js";
-import {
-  createRouletteSessionId,
-  readRouletteUsage,
-  rouletteFreePeriodMs,
-  rouletteUsageCookie,
-  rouletteUsageCookieOptions,
-  signRouletteUsage,
-} from "./roulette-quota.js";
 import { buildWatchGuide } from "./watch-guide.js";
 import { externalReviews } from "./review-sources.js";
 import type { Review, ReviewSort, Source } from "../src/shared/types.js";
@@ -303,20 +294,6 @@ export async function buildApp() {
             "FEATURE_REMOVED",
           );
       });
-      api.addHook("preHandler", async (req) => {
-        if (
-          /^\/api\/v1\/anime\/[^/?]+\/(editorial|affinity|summary)(?:[?]|$)/.test(
-            req.url,
-          )
-        ) {
-          if (!(await premiumAccess(await optionalUser(req))).active)
-            throw new AppError(
-              env.AUTH_ENABLED && !req.cookies.session ? 401 : 403,
-              "An active Premium subscription is required.",
-              "PREMIUM_REQUIRED",
-            );
-        }
-      });
       api.get("/billing/access", async (req, reply) => {
         reply.header("Cache-Control", "no-store");
         return premiumAccess(await optionalUser(req), req.cookies[premiumCookie]);
@@ -355,7 +332,6 @@ export async function buildApp() {
         aiProvider: env.AI_PROVIDER,
         memoryAiEnabled: memoryAIConfigured(),
         translationEnabled: translationConfigured(),
-        affiliate: affiliateConfig(),
         analytics: {
           measurementId: env.GA_MEASUREMENT_ID || null,
         },
@@ -509,7 +485,7 @@ export async function buildApp() {
           const key = await requestedAnimeKey(req);
           const query = z
             .object({
-              lang: z.enum(["fr", "en", "ar"]).default("fr"),
+              lang: z.enum(["fr", "en", "ar"]).default("en"),
               page: pageSchema,
             })
             .parse(req.query);
@@ -681,13 +657,7 @@ export async function buildApp() {
               "Audience reviews are temporarily unavailable.",
               "SOURCE_REVIEWS_UNAVAILABLE",
             );
-          return buildWatchGuide(
-            anime,
-            reviews.items,
-            input,
-            env.AI_PUBLIC_VERDICTS ||
-              (await premiumAccess(await optionalUser(req))).active,
-          );
+          return buildWatchGuide(anime, reviews.items, input);
         },
       );
       api.post(
@@ -713,7 +683,7 @@ export async function buildApp() {
         const key = await requestedAnimeKey(req);
         const result = await reviewPage(key, 1);
         const language = z
-          .object({ lang: z.enum(["fr", "en", "ar"]).default("fr") })
+          .object({ lang: z.enum(["fr", "en", "ar"]).default("en") })
           .parse(req.query).lang;
         const anime = await detail(key);
         const localized = await localizedContent(
@@ -778,52 +748,10 @@ export async function buildApp() {
       api.post(
         "/roulette",
         { config: { rateLimit: { max: 12, timeWindow: "1 hour" } } },
-        async (req, reply) => {
-          const parsed = rouletteRequestSchema.parse(req.body || {});
-          const { sessionId, ...preferences } = parsed;
-          const now = Date.now();
-          const usage = readRouletteUsage(
-            req.cookies[rouletteUsageCookie],
-            now,
-          );
-          const access = await premiumAccess(
-            await optionalUser(req),
-            req.cookies[premiumCookie],
-          );
-          const isCurrentFreeSession =
-            usage !== null && sessionId === usage.sessionId;
-          if (!access.active && usage && !isCurrentFreeSession)
-            throw new AppError(
-              429,
-              "Your free roulette pick is used for this week. Premium gives you unlimited picks.",
-              "ROULETTE_WEEKLY_LIMIT",
-            );
-
-          const result = await rouletteSelection(preferences);
-          if (access.active)
-            return { ...result, sessionId: null, quota: { premium: true, resetsAt: null } };
-
-          const currentUsage =
-            usage ||
-            (result.items.length >= 2
-              ? { usedAt: now, sessionId: createRouletteSessionId() }
-              : null);
-          if (currentUsage && !usage)
-            reply.setCookie(
-              rouletteUsageCookie,
-              signRouletteUsage(currentUsage),
-              rouletteUsageCookieOptions(currentUsage.usedAt),
-            );
-          return {
-            ...result,
-            sessionId: currentUsage?.sessionId || null,
-            quota: {
-              premium: false,
-              resetsAt: currentUsage
-                ? new Date(currentUsage.usedAt + rouletteFreePeriodMs).toISOString()
-                : null,
-            },
-          };
+        async (req) => {
+          const { sessionId: _sessionId, ...preferences } =
+            rouletteRequestSchema.parse(req.body || {});
+          return { ...(await rouletteSelection(preferences)), sessionId: null };
         },
       );
       await authRoutes(api);

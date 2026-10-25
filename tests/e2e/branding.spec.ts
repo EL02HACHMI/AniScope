@@ -7,7 +7,7 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in Eng
   await page.evaluate(async () => {
     await document.fonts.load('400 16px "Sora"');
   });
-  await expect(page.locator(".brand-logo")).toHaveAttribute(
+  await expect(page.locator(".brand-logo").first()).toHaveAttribute(
     "src",
     /\/assets\/aniworth-logo-360-[\w-]+\.webp$/,
   );
@@ -37,25 +37,26 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in Eng
   await page.screenshot({
     path: testInfo.outputPath("aniworth-orange-fr.png"),
   });
-  await page.getByRole("combobox", { name: "Language" }).selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".language-selector")).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Search", exact: true }),
   ).toBeVisible();
-  await expect(page).toHaveTitle("AniWorth — Is this anime worth your time?");
+  await expect(page).toHaveTitle(
+    "AniWorth — Anime reviews, ratings and recommendations",
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=ar");
   await page.evaluate(async () => {
-    await document.fonts.load('400 16px "Changa"');
+    await document.fonts.load('400 16px "Sora"');
   });
   await expect(page.locator("html")).toHaveCSS(
     "font-family",
     'Sora, "Segoe UI", sans-serif',
   );
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  await expect(page.locator(".language-selector select")).toHaveCSS(
-    "appearance",
-    "none",
-  );
+  await expect(page.locator(".language-selector")).toHaveCount(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,

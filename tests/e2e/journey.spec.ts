@@ -90,15 +90,17 @@ test("deterministic fixture journey: search, authentic-source presentation, char
   await expect(
     page.locator(".hero-score-value").first(),
   ).toContainText("85");
-  await page
-    .getByRole("button", { name: "Read audience reviews", exact: true })
-    .click();
   await expect(page.getByText(review.text!, { exact: true })).toBeVisible();
   await expect(
     page.getByText("TEST FIXTURE", { exact: true }).first(),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Get the verdict", includeHidden: true })).toHaveCount(0);
-  await expect(page.locator(".premium-gate-toggle").first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Get the verdict", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByText("AI analysis is not configured.", { exact: false }),
+  ).toBeVisible();
+  await expect(page.locator(".premium-gate-toggle")).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Read at the source" }),
   ).toHaveAttribute("href", review.url!);
@@ -113,7 +115,8 @@ test("deterministic fixture journey: search, authentic-source presentation, char
   const popup = await popupPromise;
   await expect(popup).toHaveURL(review.url!);
   await popup.close();
-  await expect(page.getByText("Chart data (AniList)")).toBeVisible();
+  await expect(page.getByText("Chart data", { exact: true })).toBeVisible();
+  await expect(page.locator(".source-score-legend")).toContainText("AniList");
   const recommendation = page.locator('a.anime-card[href="/anime/test-fixture-similar-anime-2"]');
   await expect(recommendation).toBeVisible();
   await recommendation.click();

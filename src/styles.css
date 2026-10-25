@@ -2979,7 +2979,6 @@ header.has-search .header-inner {
   font-size: 9px;
   text-transform: lowercase;
 }
-.float-tool:hover .float-tool-label,
 .float-tool:focus-visible .float-tool-label {
   opacity: 1;
   transform: translate(0, -50%) rotate(calc(var(--rotation, 0rad) * -1));
