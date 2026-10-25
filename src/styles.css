@@ -1327,7 +1327,7 @@ html[dir="rtl"] .card-meta {
   min-height: 100svh;
   background: #080d15;
 }
-.home-mode header {
+.home-mode > header {
   position: absolute;
   inset: 0 0 auto;
   background: linear-gradient(#080d15b3, transparent);
