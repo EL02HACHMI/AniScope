@@ -1,6 +1,5 @@
 import { tr, t, useLocale } from "./i18n";
 import { HomeBackdrop } from "./HomeBackdrop";
-import { HomeSEO } from "./HomeSEO";
 import { AnimeRoulette } from "./AnimeRoulette";
 import { FloatingTools } from "./FloatingTools";
 import { useAccount } from "./auth";
@@ -117,7 +116,6 @@ export function Home() {
           <SearchBox large placeholder={tr("Écrivez le nom d’un anime…")} />
         </div>
       </section>
-      <HomeSEO />
     </>
   );
 }

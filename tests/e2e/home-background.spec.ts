@@ -1,27 +1,12 @@
 import { test, expect } from "./harness";
 import { anime } from "../fixtures";
 
-test("home methodology intro stays in flow above the method", async ({
-  page,
-}) => {
+test("home hides the editorial methodology section", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".home-seo-intro")).toBeVisible();
-  const layout = await page.evaluate(() => {
-    const intro = document.querySelector<HTMLElement>(".home-seo-intro")!;
-    const lead = document.querySelector<HTMLElement>(".home-seo-intro .lead")!;
-    const methodHeading = document.querySelector<HTMLElement>(
-      "#home-seo-method-title",
-    )!;
-    const leadBox = lead.getBoundingClientRect();
-    const methodBox = methodHeading.getBoundingClientRect();
-    return {
-      position: getComputedStyle(intro).position,
-      leadBottom: leadBox.bottom + scrollY,
-      methodTop: methodBox.top + scrollY,
-    };
-  });
-  expect(layout.position).not.toBe("absolute");
-  expect(layout.methodTop).toBeGreaterThanOrEqual(layout.leadBottom);
+  await expect(page.locator(".home-seo")).toHaveCount(0);
+  await expect(
+    page.getByRole("combobox", { name: "Search for an anime" }),
+  ).toBeVisible();
 });
 
 test("home cycles loaded backgrounds and offers pause and manual selection", async ({

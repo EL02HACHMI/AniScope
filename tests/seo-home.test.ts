@@ -60,14 +60,13 @@ describe("home SEO and machine-readable files", () => {
       root.querySelector('link[hreflang="x-default"]')?.getAttribute("href"),
     ).toBe(new URL("/", env.PUBLIC_URL).href);
     const crawlableHome = root.querySelector("main.home-server");
-    const wordCount = (crawlableHome?.textContent || "")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean).length;
-    expect(wordCount).toBeGreaterThanOrEqual(170);
     expect(crawlableHome?.querySelectorAll("h1")).toHaveLength(1);
-    expect(crawlableHome?.querySelectorAll(".home-seo-principles article")).toHaveLength(4);
-    expect(crawlableHome?.querySelector('a[href="/guides"]')).not.toBeNull();
+    expect(crawlableHome?.querySelector(".home-seo")).toBeNull();
+    expect(
+      crawlableHome
+        ?.querySelector('form[role="search"]')
+        ?.getAttribute("action"),
+    ).toBe("/search");
   });
 
   it("serves a concise robots policy for every crawler", async () => {

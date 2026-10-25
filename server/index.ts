@@ -23,7 +23,6 @@ import { guideIndexSEO, guidePageSEO } from "./guides.js";
 import { guides } from "../src/shared/guides.js";
 import { aniwaIndexSEO, aniwaPageSEO } from "./aniwa.js";
 import { aniwaPosts } from "../src/shared/aniwa.js";
-import { homeSeoContent } from "../src/shared/home-seo.js";
 const ANIME_PAGE = /^\/anime\/([^/]+)$/;
 const GUIDE_PAGE = /^\/guides\/([^/]+)$/;
 const PULSE_PAGE = /^\/pulse\/([^/]+)$/;
@@ -73,26 +72,6 @@ const withCrawlMetadata = (
     "keywords",
     keywords,
   );
-const localizedPath = (path: string, language: Language) => {
-  const url = new URL(languageURL(env.PUBLIC_URL, path, language));
-  return url.pathname + url.search;
-};
-const renderHomeSEO = (language: Language) => {
-  const local = (message: string) => escapeHTML(serverMessage(message, language));
-  const principles = homeSeoContent.principles
-    .map(
-      (principle) =>
-        `<article><h3>${local(principle.heading)}</h3><p>${local(principle.text)}</p></article>`,
-    )
-    .join("");
-  const links = homeSeoContent.links
-    .map((link) => {
-      const href = link.localized ? localizedPath(link.href, language) : link.href;
-      return `<a href="${xml(href)}">${local(link.label)}</a>`;
-    })
-    .join("");
-  return `<section class="home-seo" aria-labelledby="home-seo-title"><div class="container"><header class="home-seo-intro"><p class="eyebrow">${escapeHTML(homeSeoContent.eyebrow)}</p><h2 id="home-seo-title">${local(homeSeoContent.heading)}</h2><p class="lead">${local(homeSeoContent.introduction)}</p></header><section class="home-seo-method" aria-labelledby="home-seo-method-title"><h2 id="home-seo-method-title">${local(homeSeoContent.methodHeading)}</h2><div class="home-seo-principles">${principles}</div></section><nav class="home-seo-links" aria-label="${local(homeSeoContent.linksHeading)}">${links}</nav><aside class="home-seo-trust" aria-labelledby="home-seo-trust-title"><div><h2 id="home-seo-trust-title">${local(homeSeoContent.trustHeading)}</h2><p>${local(homeSeoContent.trustText)}</p></div><div><p>${local(homeSeoContent.editorialNote)}</p><p>${local(homeSeoContent.sourceText)}</p><a class="text-link" href="${xml(localizedPath("/about", language))}">${local(homeSeoContent.methodLink)}</a></div></aside></div></section>`;
-};
 app.get("/robots.txt", async (_req, reply) =>
   reply
     .type("text/plain; charset=utf-8")
@@ -531,7 +510,7 @@ if (existsSync(root)) {
     );
     const homeContent =
       path === "/"
-        ? `<main class="home-server"><section class="search-screen" aria-label="${xml(local("Rechercher un anime"))}"><img class="search-backdrop" src="/assets/anime-search-bg.jpg" alt="" width="1672" height="941" fetchpriority="high" decoding="async"/><div class="search-shade" aria-hidden="true"></div><div class="search-stage"><h1 class="sr-only">${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><div class="searchbox searchbox-large"><form role="search" action="/search" method="get"><label class="sr-only" for="home-fallback-search">${escapeHTML(local("Rechercher un anime"))}</label><input id="home-fallback-search" name="q" type="search" placeholder="${xml(local("Écrivez le nom d’un anime…"))}" autocomplete="off"/><button type="submit" aria-label="${xml(local("Rechercher"))}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form></div></div></section>${renderHomeSEO(language)}</main>`
+        ? `<main class="home-server"><section class="search-screen" aria-label="${xml(local("Rechercher un anime"))}"><img class="search-backdrop" src="/assets/anime-search-bg.jpg" alt="" width="1672" height="941" fetchpriority="high" decoding="async"/><div class="search-shade" aria-hidden="true"></div><div class="search-stage"><h1 class="sr-only">${escapeHTML(local("Avis, notes et recommandations d'anime"))}</h1><div class="searchbox searchbox-large"><form role="search" action="/search" method="get"><label class="sr-only" for="home-fallback-search">${escapeHTML(local("Rechercher un anime"))}</label><input id="home-fallback-search" name="q" type="search" placeholder="${xml(local("Écrivez le nom d’un anime…"))}" autocomplete="off"/><button type="submit" aria-label="${xml(local("Rechercher"))}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></form></div></div></section></main>`
         : "";
     const noScriptTitle = homeContent
       ? `<p><strong>${escapeHTML(title)}</strong></p>`
