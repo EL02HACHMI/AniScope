@@ -177,11 +177,15 @@ export function communityMetadata(anime: Anime, draft: CommunityDraft) {
   );
   const rating = score ? `${score.value}/${score.scale}. ` : "";
   const cta = " Read the verdict.";
+  const summary = draft.seo.summary.text.trim();
+  const readableSummary = /[.!?…]["')\]]?$/.test(summary)
+    ? summary
+    : `${summary}.`;
   return {
     title,
     description:
       rating +
-      fitText(draft.seo.summary.text, 155 - rating.length - cta.length) +
+      fitText(readableSummary, 155 - rating.length - cta.length) +
       cta,
     urlSlug: publicAnimePath(anime).slice("/anime/".length),
     hook: draft.seo.hook,

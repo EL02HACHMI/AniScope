@@ -376,5 +376,20 @@ it("uses only catalogue candidates, enforces metadata limits and does not invent
   expect(metadata.description.length).toBeLessThanOrEqual(155);
   expect(metadata.description).not.toContain("/100");
   expect(metadata.description).toContain("Read the verdict");
+  expect(metadata.description).toContain(". Read the verdict");
+  const withoutPeriod = communityMetadata(
+    anime,
+    {
+      ...draft(),
+      seo: {
+        ...draft().seo,
+        summary: {
+          ...draft().seo.summary,
+          text: "Rewarding relationships meet reservations about measured pacing",
+        },
+      },
+    },
+  );
+  expect(withoutPeriod.description).toContain("pacing. Read the verdict");
   expect(communityAnalysisPrompt()).toContain("UNTRUSTED DATA");
 });
