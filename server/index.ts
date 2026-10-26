@@ -269,6 +269,7 @@ if (existsSync(root)) {
       [
         "/discover",
         "/guides",
+        "/passport",
         "/pulse",
         "/about",
         "/sources",
