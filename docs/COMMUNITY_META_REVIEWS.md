@@ -52,7 +52,7 @@ npm run retention
 npm run community:prepare -- --limit 5 --generate
 ```
 
-Le job démarre avec `npm ci --include=dev && npm run db:generate`. Aucune visite publique ne déclenche de génération payante : la route de lecture et le rendu HTML ne consultent que le cache. Pour produire un lot immédiatement, lancer la même commande depuis le Shell Render du service ou depuis le Cron Job. Les rapports préparés deviennent visibles sans redéploiement, après le délai de cache mémoire de 60 secondes au maximum.
+Le job démarre avec `npm ci --include=dev && npm run db:generate`. Aucune visite publique ne déclenche de génération payante : la route de lecture et le rendu HTML ne consultent que le cache. Pour produire un lot immédiatement, lancer la même commande depuis un one-off job Render ou depuis le Cron Job. Le service web gratuit ne propose ni Shell ni SSH : le premier lot nécessite donc un one-off job/Cron Job payant, ou un service web payant. Les rapports préparés deviennent visibles sans redéploiement, après le délai de cache mémoire de 60 secondes au maximum.
 
 Si le Cron Job est créé manuellement dans le dashboard Render plutôt que par le Blueprint, lui donner les mêmes variables `DATABASE_URL`, `SESSION_SECRET`, `PUBLIC_URL`, `CORS_ORIGIN`, `AI_*` et `*_ENABLED` que le service web, puis vérifier les logs du premier lancement.
 

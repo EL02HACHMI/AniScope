@@ -75,7 +75,7 @@ La fiche propose une lecture éditoriale : verdict conditionnel, profils de spec
 
 ## SEO et publication
 
-La fiche intègre aussi un consensus de 150 à 200 mots, des points forts et réserves sourcés, des profils de spectateurs et des métadonnées SEO préparés à l'avance. `npm run community:prepare -- --limit 5` affiche un aperçu sans appel IA ; ajouter `--generate` prépare les rapports avec le fournisseur configuré. En production, les rapports sont conservés 30 jours dans PostgreSQL et un Cron Job Render les renouvelle ; la lecture publique ne lance aucune génération. [Préparation, provenance et fonctionnement du cache](docs/COMMUNITY_META_REVIEWS.md).
+La fiche intègre aussi un consensus de 150 à 200 mots, des points forts et réserves sourcés, des profils de spectateurs et des métadonnées SEO préparés à l'avance. `npm run community:prepare -- --limit 5` affiche un aperçu sans appel IA ; ajouter `--generate` prépare les rapports avec le fournisseur configuré. En production, les rapports sont conservés 30 jours dans PostgreSQL et un Cron Job Render synchronisé les renouvelle ; la lecture publique ne lance aucune génération. [Préparation, provenance et fonctionnement du cache](docs/COMMUNITY_META_REVIEWS.md).
 
 Fiches en HTML côté serveur, initialisation du client avec les mêmes données, titres/descriptions propres à l’anime, canonical, hreflang, Open Graph et schémas WebPage / TVSeries / Movie / BreadcrumbList. Les variantes non traduites et pages pauvres ne sont pas indexables. Aucun faux avis, fausse étoile ou page générée uniquement pour un mot-clé.
 

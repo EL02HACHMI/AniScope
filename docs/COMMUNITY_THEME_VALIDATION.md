@@ -17,7 +17,7 @@ Les données de test sont restées dans des dossiers isolés. Aucun rapport fict
 
 ## Limites constatées
 
-Le déploiement Render du 26 octobre sert la route de thème et la lecture communautaire ; la lecture répond `not_prepared` tant qu’aucun rapport n’est préparé. La migration et la génération n’ont pas encore été exercées sur la base Render en service. La synchronisation du Cron Job et la préparation initiale nécessitent l’accès au dashboard ou au Shell Render, absent de cet environnement. Un jeton AgentRouter actif est également requis pour la génération réelle ; aucun secret n’a été affiché.
+Le déploiement Render du 26 octobre sert la route de thème et la lecture communautaire ; la lecture répond `not_prepared` tant qu’aucun rapport n’est préparé. La migration et la génération n’ont pas encore été exercées sur la base Render en service. La synchronisation du Cron Job et la préparation initiale nécessitent l’accès au dashboard et un one-off job/Cron Job Render (compute payant), absents de cet environnement. Le service web gratuit n’offre ni Shell ni SSH. Un jeton AgentRouter actif est également requis pour la génération réelle ; aucun secret n’a été affiché.
 
 ## Reprise après configuration
 
