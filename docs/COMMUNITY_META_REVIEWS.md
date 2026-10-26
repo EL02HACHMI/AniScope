@@ -40,7 +40,7 @@ Une sortie mal structurée ou une citation non conforme peut déclencher **une s
 
 Pour un compte Groq limité à 8 000 tokens par minute, la configuration locale utilise `AI_MAX_REVIEWS=8`, `AI_MAX_OUTPUT_TOKENS=3500` et `COMMUNITY_ANALYSIS_RETRY_DELAY_MS=45000` pour espacer la correction éventuelle. Le délai ne concerne que la préparation, puisque les visites lisent le cache. Ces valeurs sont réglables selon les limites réelles du compte. Le modèle textuel doit être actif dans `/models` ; les modèles GPT OSS de Groq utilisent le paramètre documenté `reasoning_effort=low`. [Limites Groq](https://console.groq.com/docs/rate-limits) · [Paramètres de raisonnement](https://console.groq.com/docs/reasoning).
 
-Le cache tient compte de la version du contrat et des métadonnées utilisées, notamment des notes. La commande compare aussi les extraits et les candidats reçus avant de réutiliser un résultat. `--refresh` relit les données, mais ne force pas un nouvel appel si elles sont identiques. Les requêtes identiques en cours partagent un seul appel IA.
+Le cache tient compte de la version du contrat et des métadonnées utilisées, notamment de la valeur et de l'échelle des notes. Le nombre de votes est volontairement exclu : il change en continu sans modifier les faits du rapport. La commande compare aussi les extraits et les candidats reçus avant de réutiliser un résultat. `--refresh` relit les données, mais ne force pas un nouvel appel si elles sont identiques. Les requêtes identiques en cours partagent un seul appel IA.
 
 ## Planification sur Render
 
@@ -52,7 +52,7 @@ npm run retention
 npm run community:prepare -- --limit 5 --generate
 ```
 
-Le job démarre avec `npm ci --include=dev && npm run db:generate`. Aucune visite publique ne déclenche de génération payante : la route de lecture et le rendu HTML ne consultent que le cache. Pour produire un lot immédiatement, lancer la même commande depuis un one-off job Render ou depuis le Cron Job. Le service web gratuit ne propose ni Shell ni SSH : le premier lot nécessite donc un one-off job/Cron Job payant, ou un service web payant. Les rapports préparés deviennent visibles sans redéploiement, après le délai de cache mémoire de 60 secondes au maximum.
+Le job démarre avec `npm ci --include=dev && npm run db:generate`. Aucune visite publique ne déclenche de génération payante : la route de lecture et le rendu HTML ne consultent que le cache. Pour produire un lot immédiatement, lancer la même commande depuis un one-off job Render ou depuis le Cron Job. Le service web gratuit ne propose ni Shell ni SSH : le premier lot peut aussi être lancé depuis un poste avec l'URL PostgreSQL externe (voir la section suivante), sans job Render payant. Les rapports préparés deviennent visibles sans redéploiement, après le délai de cache mémoire de 60 secondes au maximum.
 
 Si le Cron Job est créé manuellement dans le dashboard Render plutôt que par le Blueprint, lui donner les mêmes variables `DATABASE_URL`, `SESSION_SECRET`, `PUBLIC_URL`, `CORS_ORIGIN`, `AI_*` et `*_ENABLED` que le service web, puis vérifier les logs du premier lancement.
 

@@ -13,7 +13,10 @@ import {
   prepareCommunitySample,
   validateCommunityDraft,
 } from "../server/community-analysis";
-import { readCachedCommunityAnalysis } from "../server/community-analysis-cache";
+import {
+  communityAnalysisContextHash,
+  readCachedCommunityAnalysis,
+} from "../server/community-analysis-cache";
 import { env } from "../server/config";
 import { requestAI } from "../server/ai";
 import { AppError } from "../server/lib";
@@ -28,6 +31,7 @@ const configuration = vi.hoisted(() => ({
   AI_MAX_REVIEWS: 20,
   COMMUNITY_ANALYSIS_RETENTION_DAYS: 30,
   COMMUNITY_ANALYSIS_RETRY_DELAY_MS: 0,
+  COMMUNITY_ANALYSIS_DATABASE_TIMEOUT_MS: 1500,
 }));
 vi.mock("../server/config", () => ({ env: configuration }));
 vi.mock("../server/ai", () => ({
@@ -135,6 +139,28 @@ it("persists valid short SEO hooks and does not count empty reviews as spoilers"
       { ...editorialReviews[0], id: "empty", text: null },
     ]).excludedSpoilers,
   ).toBe(0);
+});
+
+it("ignores volatile vote counts but reacts to score changes", () => {
+  const moreVotes = {
+    ...anime,
+    scores: anime.scores.map((score) => ({
+      ...score,
+      votes: (score.votes ?? 0) + 100,
+    })),
+  };
+  expect(communityAnalysisContextHash(moreVotes)).toBe(
+    communityAnalysisContextHash(anime),
+  );
+  const changedScore = {
+    ...anime,
+    scores: anime.scores.map((score, index) =>
+      index === 0 ? { ...score, value: score.value + 0.1 } : score,
+    ),
+  };
+  expect(communityAnalysisContextHash(changedScore)).not.toBe(
+    communityAnalysisContextHash(anime),
+  );
 });
 
 it("invalidates prepared generation when the exact review content or score changes", async () => {

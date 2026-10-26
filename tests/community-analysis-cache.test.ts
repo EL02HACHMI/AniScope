@@ -119,7 +119,7 @@ describe("durable community analysis cache", () => {
     );
   });
 
-  it("ignores collection timestamps but invalidates changed metadata and ratings", async () => {
+  it("ignores collection timestamps and vote counts but invalidates changed metadata and ratings", async () => {
     const report = fixture();
     await writeCommunityAnalysis(report, directory);
     const later = {
@@ -128,6 +128,7 @@ describe("durable community analysis cache", () => {
       scores: anime.scores.map((score) => ({
         ...score,
         collectedAt: "2026-10-26T18:00:00Z",
+        votes: (score.votes ?? 0) + 100,
       })),
     };
     expect(communityAnalysisContextHash(later)).toBe(report.contextHash);
@@ -140,10 +141,6 @@ describe("durable community analysis cache", () => {
       {
         ...anime,
         scores: anime.scores.map((score) => ({ ...score, value: 86 })),
-      },
-      {
-        ...anime,
-        scores: anime.scores.map((score) => ({ ...score, votes: 123 })),
       },
     ]) {
       expect(await readCachedCommunityAnalysis(changed, directory)).toBeNull();

@@ -20,14 +20,17 @@ const DATABASE_TIMEOUT_MS = env.COMMUNITY_ANALYSIS_DATABASE_TIMEOUT_MS;
 const DATABASE_COOLDOWN_MS = 5 * 60_000;
 let databaseCooldown = 0;
 
-/** Collection timestamps do not change the facts used by an analysis. */
+/**
+ * Collection timestamps and vote counts do not change the facts used by an
+ * analysis. Vote totals move constantly, so including them would retire a
+ * report within minutes even when the score itself has not changed.
+ */
 export function communityAnalysisContextHash(anime: Anime): string {
   const scores = anime.scores
-    .map(({ provider, value, scale, votes, url }) => ({
+    .map(({ provider, value, scale, url }) => ({
       provider,
       value,
       scale,
-      votes,
       url,
     }))
     .sort((left, right) =>
