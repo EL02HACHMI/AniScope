@@ -16,7 +16,7 @@ import { env } from "./config.js";
 const folder = resolve(".local", "community-analysis");
 const writes = new Map<string, Promise<void>>();
 const memory = new Cache<CommunityAnalysis>(60_000, 300);
-const DATABASE_TIMEOUT_MS = 1500;
+const DATABASE_TIMEOUT_MS = env.COMMUNITY_ANALYSIS_DATABASE_TIMEOUT_MS;
 const DATABASE_COOLDOWN_MS = 5 * 60_000;
 let databaseCooldown = 0;
 

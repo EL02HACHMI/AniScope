@@ -126,6 +126,14 @@ export const env = z
       .min(0)
       .max(45000)
       .default(0),
+    // The production web service reads its local Render database quickly. An
+    // operator running against the external Render URL may need more time.
+    COMMUNITY_ANALYSIS_DATABASE_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(100)
+      .max(60000)
+      .default(1500),
     CONTACT_EMAIL: z.string().default(""),
     // Optional Amazon Associates settings. An empty tag keeps normal search
     // links and disables the affiliate disclosure.

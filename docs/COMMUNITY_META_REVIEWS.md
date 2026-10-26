@@ -67,3 +67,19 @@ La qualité, les liens internes et la valeur ajoutée peuvent améliorer le réf
 ## Vérification
 
 Les suites `community-analysis*.test.ts` et `community-analysis-ui.test.tsx` couvrent la préparation, les citations, les comparaisons, le cache sur disque et PostgreSQL, les limites SEO, le rendu serveur et les états de la fiche. `npm run test:db -- tests/community-analysis-database.test.ts` vérifie la migration et la persistance réelle sur une base PostgreSQL éphémère. Tous leurs enregistrements sont des données de test identifiées ; aucun article de test ne doit être placé dans le cache public.
+
+## Préparation depuis un poste avec la base Render externe
+
+Le service web gratuit n'a pas de Shell. Pour un lot initial sans job Render payant, lancer la préparation depuis la machine de l'opérateur avec l'URL PostgreSQL externe (ajouter `?sslmode=require`) et un délai de base plus long. Le mode `--live` lit la fiche et les avis publics afin de produire le même `contextHash` et le même identifiant canonique que la page ; sans lui, un poste qui n'a pas les mêmes fournisseurs que la production peut écrire un rapport que la fiche refusera comme périmé.
+
+```powershell
+$env:PUBLIC_URL='https://aniworth.com'
+$env:DATABASE_URL='postgresql://.../aniworthdb?sslmode=require'
+$env:COMMUNITY_ANALYSIS_DATABASE_TIMEOUT_MS='30000'
+$env:JIKAN_ENABLED='false'
+npm run community:prepare -- --live --limit 5 --generate
+```
+
+`PUBLIC_URL` doit être une URL HTTPS publique. `--live` utilise les routes publiques en lecture seule ; aucune visite ne déclenche de génération. `COMMUNITY_ANALYSIS_DATABASE_TIMEOUT_MS` reste à `1500` par défaut pour le service web ; la valeur `30000` ne concerne que ce type de tâche d'opérateur. Les rapports sont visibles sans redéploiement après le délai de cache mémoire de 60 secondes au maximum.
+
+Le Cron Job Render peut continuer à utiliser les fournisseurs locaux du service : le script résout désormais l'identité canonique de la fiche avant d'écrire. Le mode `--live` est recommandé pour un poste externe dont la configuration de fournisseurs diffère de la production.
