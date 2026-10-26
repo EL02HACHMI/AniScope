@@ -33,6 +33,7 @@ const GuidesPage = lazy(() => import("./pages/GuidesPage"));
 const GuidePage = lazy(() => import("./pages/GuidePage"));
 const PulsePage = lazy(() => import("./pages/PulsePage"));
 const PulseArticlePage = lazy(() => import("./pages/PulseArticlePage"));
+const PassportPage = lazy(() => import("./pages/PassportPage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -298,6 +299,7 @@ function Shell() {
               <Route path="/premium" element={<Navigate to="/" replace />} />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
+              <Route path="/passport" element={<PassportPage />} />
               {["about", "privacy", "legal", "terms", "sources"].map((p) => (
                 <Route key={p} path={"/" + p} element={<InfoPage page={p} />} />
               ))}

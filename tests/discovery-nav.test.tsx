@@ -167,6 +167,7 @@ describe("discovery navigation", () => {
       [
         "GuidesCurated routes to your next anime.",
         "Anime PulseAnime conversations worth following.",
+        "PassportYour private anime journal, stored in your browser.",
         "Discover",
       ],
     );

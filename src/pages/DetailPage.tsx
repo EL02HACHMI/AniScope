@@ -13,6 +13,7 @@ import { AnimeHero } from "../detail/AnimeHero";
 import { AudienceCharts, type AudienceStats } from "../detail/AudienceCharts";
 import { ReviewCard } from "../detail/ReviewCard";
 import { WatchOptions } from "../detail/WatchOptions";
+import { PassportActions } from "../passport/PassportActions";
 import { number, source as sourceLabel } from "../detail/format";
 import type { Anime, Review, ProviderStatus } from "../shared/types";
 import type { LocalizedContent } from "../shared/localization";
@@ -239,6 +240,7 @@ export default function DetailPage() {
               : a.title
           }
         />
+        <PassportActions anime={a} />
         <CommunityAnalysis
           report={communityReport}
           loading={community.isLoading}

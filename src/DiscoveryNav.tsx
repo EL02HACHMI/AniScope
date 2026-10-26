@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { BookOpen, ChevronDown, MessagesSquare } from "lucide-react";
+import { BookOpen, BookUser, ChevronDown, MessagesSquare } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import "./discovery-nav.css";
 
@@ -10,7 +10,7 @@ export function DiscoveryNav({ mobile = false }: { mobile?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const active = /^\/(guides|pulse)(\/|$)/.test(location.pathname);
+  const active = /^\/(guides|pulse|passport)(\/|$)/.test(location.pathname);
 
   useEffect(() => {
     setOpen(false);
@@ -83,6 +83,21 @@ export function DiscoveryNav({ mobile = false }: { mobile?: boolean }) {
             <strong id={`${id}-pulse-title`}>Anime Pulse</strong>
             <span id={`${id}-pulse-description`}>
               Anime conversations worth following.
+            </span>
+          </span>
+        </NavLink>
+        <NavLink
+          to="/passport"
+          className="discovery-nav-card"
+          aria-labelledby={`${id}-passport-title`}
+          aria-describedby={`${id}-passport-description`}
+          onClick={() => setOpen(false)}
+        >
+          <BookUser size={20} aria-hidden="true" />
+          <span>
+            <strong id={`${id}-passport-title`}>Passport</strong>
+            <span id={`${id}-passport-description`}>
+              Your private anime journal, stored in your browser.
             </span>
           </span>
         </NavLink>

@@ -8,7 +8,7 @@ import { recommendations } from "./recommendations.js";
 import { statistics } from "../src/shared/analytics.js";
 import { Cache } from "./lib.js";
 import { localizedContent } from "./translation.js";
-import { crunchyrollSearchUrl } from "../src/shared/affiliate.js";
+import { watchPlatforms } from "../src/shared/watch-availability.js";
 import type { Anime, Review } from "../src/shared/types.js";
 import type {
   ContentLanguage,
@@ -252,7 +252,12 @@ export function renderAnimeSEO(
             }
           : undefined,
     }));
-  const watch = `<section><h2>Where to watch</h2><ul><li><a href="${e(crunchyrollSearchUrl(content.title))}" target="_blank" rel="noopener noreferrer">Crunchyroll</a> - search the official catalogue. Availability varies by country.</li></ul></section>`;
+  const watch = `<section><h2>Where to watch</h2><ul>${watchPlatforms
+    .map(
+      (platform) =>
+        `<li><a href="${e(platform.searchUrl(content.title))}" target="_blank" rel="noopener noreferrer">${e(platform.name)}</a> - search the official catalogue. Availability varies by country.</li>`,
+    )
+    .join("")}</ul></section>`;
   const html = `<main class="container page seo-anime"${themeStyle} lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><a href="${e(languageURL(origin, "/", language))}">AniWorth</a><h1>${e(content.title)}</h1>${anime.poster ? `<img src="${e(anime.poster)}" alt="${e(anime.title)}" width="200" height="300"/>` : ""}<section><h2>${c.intro}</h2><p>${e(content.synopsis)}</p></section>${watch}${publicReport ? renderCommunityAnalysis(publicReport, origin) : ""}<section><h2>${c.ratings}</h2>${anime.scores.map((score) => `<p>MyAnimeList${score.provider === "tenrai" ? " / Tenrai" : ""} : ${score.value}/${score.scale}${score.votes !== null ? ` · ${e(score.votes)}` : ""}</p>`).join("")}<table><tbody>${stats.distribution.map((row) => `<tr><th>${row.score}/10</th><td>${row.count}</td></tr>`).join("")}</tbody></table></section><section><h2>${c.reviews}</h2><p>${reviews.items.length} · ${c.sample}</p>${content.status === "translated" ? `<p>${c.translated}</p>` : ""}${reviews.items.map((review: Review) => `<article><h3>${e(review.author || "MyAnimeList")}</h3><p>${e(translations.get(review.id) || review.text)}</p>${review.url ? `<a href="${e(review.url)}" rel="noreferrer">${c.original}</a>` : ""}</article>`).join("")}</section><section><h2>${c.similar}</h2><ul>${snapshot.recommendations.items.map((row) => `<li><a href="${e(languageURL(origin, publicAnimePath(row.anime), language))}">${e(row.anime.title)}</a></li>`).join("")}</ul></section></main>`;
   const payload = { ...anime, publicPath: path };
   const publicKey = path.replace(/^\/anime\//, "");
