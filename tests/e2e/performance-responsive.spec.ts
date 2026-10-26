@@ -15,7 +15,8 @@ test("the free verdict remains readable across screens without a Premium window"
   for (const width of [320, 360, 390, 430, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
-    if (width <= 430) expect((await page.locator("#verdict").boundingBox())!.width).toBeGreaterThan(width - 60);
+    // The dynamic theme adds a 16px opaque reading-surface inset on phones.
+    if (width <= 430) expect((await page.locator("#verdict").boundingBox())!.width).toBeGreaterThan(width - 80);
     await expect(page.locator("#verdict")).toBeVisible();
   }
 });
