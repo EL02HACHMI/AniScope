@@ -460,6 +460,7 @@ if (existsSync(root)) {
       "/": "Anime recommendations and honest reviews — AniWorth",
       "/discover": "Discover anime by genre, story and rating — AniWorth",
       "/guides": "Anime guides — AniWorth",
+      "/passport": "Your anime passport — AniWorth",
       "/about": "About AniWorth — Anime recommendations with context",
       "/sources": "Anime data sources and service status — AniWorth",
       "/privacy": "Privacy policy — AniWorth",
@@ -489,6 +490,8 @@ if (existsSync(root)) {
         "Search anime by title, genre, story and rating, then compare sourced audience perspectives on AniWorth.",
       "/guides":
         "Practical anime guides: find shows like the ones you loved, compare tones and decide what to watch next.",
+      "/passport":
+        "A private journal of the anime you view, save and rate on AniWorth, stored only in your browser.",
       "/about":
         "AniWorth helps you decide whether an anime is worth your time using transparent sources and audience context.",
       "/sources":
@@ -520,7 +523,7 @@ if (existsSync(root)) {
       `<link rel="alternate" hreflang="x-default" href="${xml(languageURL(env.PUBLIC_URL, path, "en"))}"/>`;
     const known =
       path in titles ||
-      ["/search", "/account", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/guides"].includes(path) ||
+      ["/search", "/passport", "/account", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/guides"].includes(path) ||
       ANIME_PAGE.test(path) ||
       GUIDE_PAGE.test(path);
     if (!known) reply.code(404);
@@ -575,7 +578,7 @@ if (existsSync(root)) {
   });
   // Explicit page routes receive the same compression hooks as APIs/assets.
   // A Fastify not-found handler alone does not receive onRoute compression.
-  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/pulse", "/pulse/:slug", "/anime/:id", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/account"])
+  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/pulse", "/pulse/:slug", "/anime/:id", "/passport", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/account"])
     app.get(path, renderPage);
   app.setNotFoundHandler(renderPage);
 }
