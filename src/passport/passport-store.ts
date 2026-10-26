@@ -22,16 +22,19 @@ let cached: PassportRecord | null = null;
 let memoryOnly: PassportRecord | null = null;
 
 function readStorage(): PassportRecord {
+  // getSnapshot must return the same object until the store changes;
+  // a fresh emptyPassport() per call makes React loop (error #185).
   if (cached) return cached;
   if (typeof window === "undefined") return emptyPassport();
+  let next = emptyPassport();
   try {
     const raw = window.localStorage.getItem(PASSPORT_STORAGE_KEY);
-    if (!raw) return emptyPassport();
-    const parsed = parsePassport(JSON.parse(raw));
-    return parsed || emptyPassport();
+    if (raw) next = parsePassport(JSON.parse(raw)) || emptyPassport();
   } catch {
-    return emptyPassport();
+    /* Storage unavailable or unreadable: keep the empty record. */
   }
+  cached = next;
+  return next;
 }
 
 function current(): PassportRecord {
@@ -74,8 +77,9 @@ function subscribe(listener: () => void) {
 }
 
 /** Server snapshots must be stable; passport UI renders on the client only. */
+const EMPTY_SNAPSHOT = emptyPassport();
 function serverSnapshot(): PassportRecord {
-  return emptyPassport();
+  return EMPTY_SNAPSHOT;
 }
 
 export const passportStore = {

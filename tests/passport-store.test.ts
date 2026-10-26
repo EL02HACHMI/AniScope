@@ -101,4 +101,13 @@ describe("passport store", () => {
     passportStore.replace(imported);
     expect(passportStore.current().viewed).toHaveLength(1);
   });
+
+  it("returns a stable snapshot object when storage is empty (React #185)", async () => {
+    localStorage.clear();
+    vi.resetModules();
+    const fresh = await import("../src/passport/passport-store");
+    const first = fresh.passportStore.current();
+    const second = fresh.passportStore.current();
+    expect(first).toBe(second);
+  });
 });
