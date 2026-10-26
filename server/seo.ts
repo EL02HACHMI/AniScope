@@ -15,6 +15,10 @@ import type {
   LocalizedContent,
 } from "../src/shared/localization.js";
 import { balancedReviews } from "../src/shared/review-filter.js";
+import type { CommunityAnalysis, CommunityClaim } from "../src/shared/community-analysis.js";
+import { readCachedCommunityAnalysis } from "./community-analysis-cache.js";
+import { readCachedAnimeTheme } from "./anime-theme.js";
+import { animeThemeCSSVariables, animeThemeResponseSchema, type AnimeThemeResponse } from "../src/shared/anime-theme.js";
 
 export const escapeHTML = (value: unknown) =>
   String(value ?? "").replace(
@@ -25,6 +29,20 @@ export const escapeHTML = (value: unknown) =>
       ]!,
   );
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+
+/** Escape and render a validated report for readers without JavaScript. */
+function renderCommunityAnalysis(report: CommunityAnalysis, origin: string) {
+  const e = escapeHTML;
+  const evidence = new Map(report.evidence.map((review) => [review.id, review]));
+  const claim = (row: CommunityClaim) => `<p>${e(row.text)}</p><details><summary>Review evidence</summary><ul>${row.citations.map((citation) => {
+    const review = evidence.get(citation.reviewId);
+    return `<li><blockquote>${e(citation.quote)}</blockquote>${review?.url ? `<a href="${e(review.url)}" rel="noopener noreferrer" target="_blank">${e(review.author || review.provider)}: read the original</a>` : `<span>${e(review?.author || review?.provider || "Source review")}</span>`}</li>`;
+  }).join("")}</ul></details>`;
+  const list = (rows: CommunityClaim[], heading: string, empty: string) => `<section><h3>${heading}</h3>${rows.length ? `<ul>${rows.map((row) => `<li>${claim(row)}</li>`).join("")}</ul>` : `<p>${empty}</p>`}</section>`;
+  const comparison = report.comparison;
+  return `<section id="community-consensus" lang="en" dir="ltr" aria-labelledby="community-consensus-title"><h2 id="community-consensus-title">The community consensus</h2><p>AI assisted analysis of ${report.scope.analyzed} selected reviews. This sample does not represent the whole community or the total number of ratings.</p>${claim(report.consensus)}${list(report.loved, "What the community loved", "The available reviews do not support specific strengths.")}${list(report.shortcomings, "Where it falls short", "The available reviews do not support specific shortcomings.")}${report.forWhom ? `<section><h3>Who is this for?</h3>${claim(report.forWhom)}</section>` : ""}${report.skipIf ? `<section><h3>Skip this if…</h3>${claim(report.skipIf)}</section>` : ""}${comparison ? `<section><h3>If you liked <a href="${e(new URL(comparison.path, origin).href)}">${e(comparison.title)}</a></h3>${claim(comparison.argument)}<p>Shared catalogue genres: ${e(comparison.sharedGenres.join(", "))}.</p></section>` : ""}<p>Prepared <time datetime="${e(report.generatedAt)}">${e(report.generatedAt.slice(0, 10))}</time>.</p></section>`;
+}
+
 const cache = new Cache<Snapshot>(20 * 60000, 200);
 const flights = new Map<string, Promise<Snapshot>>();
 type Snapshot = {
@@ -149,6 +167,8 @@ export async function animeSEO(
     content,
     origin,
     await canonicalPathFor(snapshot.anime),
+    await readCachedCommunityAnalysis(snapshot.anime),
+    await readCachedAnimeTheme(snapshot.anime),
   );
   if (page.indexable)
     await rememberAnime(snapshot.anime, [language], content.translatedAt);
@@ -159,11 +179,21 @@ export function renderAnimeSEO(
   content: LocalizedContent,
   origin: string,
   publicPath = publicAnimePath(snapshot.anime),
+  communityAnalysis: CommunityAnalysis | null = null,
+  theme: AnimeThemeResponse | null = null,
 ) {
   const { anime, reviews, stats } = snapshot;
   const language = content.language,
     c = copy[language],
     e = escapeHTML;
+  const themeResult = animeThemeResponseSchema.safeParse(theme);
+  const publicTheme = themeResult.success && themeResult.data.poster === anime.poster
+    ? themeResult.data
+    : null;
+  const themeStyle = publicTheme
+    ? ` style="${e(Object.entries(animeThemeCSSVariables(publicTheme.palette))
+      .map(([key, value]) => `${key}:${value}`).join(";") + ";background-color:var(--anime-background);color:var(--anime-text)")}"`
+    : "";
   const genres = anime.genres.filter(Boolean).slice(0, 2);
   const genrePhrase =
     genres.length === 2
@@ -180,12 +210,14 @@ export function renderAnimeSEO(
     en: formatPhrase,
     ar: anime.format === "MOVIE" ? "فيلم أنمي" : "أنمي",
   }[language];
-  const seoTitle = {
+  const publicReport = communityAnalysis?.animeId === anime.id ? communityAnalysis : null;
+  const englishReport = language === "en" ? publicReport : null;
+  const seoTitle = englishReport?.seo.title || {
     en: `${content.title}: ${genrePhrase} ${formatPhrase} review — AniWorth`,
     fr: `${content.title} : avis, notes et ${localFormat} — AniWorth`,
     ar: `${content.title}: مراجعة وتقييمات ${localFormat} — AniWorth`,
   }[language];
-  const seoDescription = {
+  const seoDescription = englishReport?.seo.description || {
     en: `Should you watch ${content.title}? Explore its ${genrePhrase.toLowerCase()} story, audience ratings, sourced anime reviews and similar titles before you decide.`,
     fr: `Faut-il regarder ${content.title} ? Consultez son histoire, les notes du public, des avis sourcés et des anime similaires avant de choisir.`,
     ar: `هل يستحق ${content.title} المشاهدة؟ اكتشف القصة وتقييمات الجمهور وآراء موثقة واقتراحات أنمي مشابهة قبل الاختيار.`,
@@ -221,7 +253,7 @@ export function renderAnimeSEO(
           : undefined,
     }));
   const watch = `<section><h2>Where to watch</h2><ul><li><a href="${e(crunchyrollSearchUrl(content.title))}" target="_blank" rel="noopener noreferrer">Crunchyroll</a> - search the official catalogue. Availability varies by country.</li></ul></section>`;
-  const html = `<main class="container page seo-anime" lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><a href="${e(languageURL(origin, "/", language))}">AniWorth</a><h1>${e(content.title)}</h1>${anime.poster ? `<img src="${e(anime.poster)}" alt="${e(anime.title)}" width="200" height="300"/>` : ""}<section><h2>${c.intro}</h2><p>${e(content.synopsis)}</p></section>${watch}<section><h2>${c.ratings}</h2>${anime.scores.map((score) => `<p>MyAnimeList${score.provider === "tenrai" ? " / Tenrai" : ""} : ${score.value}/${score.scale}${score.votes !== null ? ` · ${e(score.votes)}` : ""}</p>`).join("")}<table><tbody>${stats.distribution.map((row) => `<tr><th>${row.score}/10</th><td>${row.count}</td></tr>`).join("")}</tbody></table></section><section><h2>${c.reviews}</h2><p>${reviews.items.length} · ${c.sample}</p>${content.status === "translated" ? `<p>${c.translated}</p>` : ""}${reviews.items.map((review: Review) => `<article><h3>${e(review.author || "MyAnimeList")}</h3><p>${e(translations.get(review.id) || review.text)}</p>${review.url ? `<a href="${e(review.url)}" rel="noreferrer">${c.original}</a>` : ""}</article>`).join("")}</section><section><h2>${c.similar}</h2><ul>${snapshot.recommendations.items.map((row) => `<li><a href="${e(languageURL(origin, publicAnimePath(row.anime), language))}">${e(row.anime.title)}</a></li>`).join("")}</ul></section></main>`;
+  const html = `<main class="container page seo-anime"${themeStyle} lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><a href="${e(languageURL(origin, "/", language))}">AniWorth</a><h1>${e(content.title)}</h1>${anime.poster ? `<img src="${e(anime.poster)}" alt="${e(anime.title)}" width="200" height="300"/>` : ""}<section><h2>${c.intro}</h2><p>${e(content.synopsis)}</p></section>${watch}${publicReport ? renderCommunityAnalysis(publicReport, origin) : ""}<section><h2>${c.ratings}</h2>${anime.scores.map((score) => `<p>MyAnimeList${score.provider === "tenrai" ? " / Tenrai" : ""} : ${score.value}/${score.scale}${score.votes !== null ? ` · ${e(score.votes)}` : ""}</p>`).join("")}<table><tbody>${stats.distribution.map((row) => `<tr><th>${row.score}/10</th><td>${row.count}</td></tr>`).join("")}</tbody></table></section><section><h2>${c.reviews}</h2><p>${reviews.items.length} · ${c.sample}</p>${content.status === "translated" ? `<p>${c.translated}</p>` : ""}${reviews.items.map((review: Review) => `<article><h3>${e(review.author || "MyAnimeList")}</h3><p>${e(translations.get(review.id) || review.text)}</p>${review.url ? `<a href="${e(review.url)}" rel="noreferrer">${c.original}</a>` : ""}</article>`).join("")}</section><section><h2>${c.similar}</h2><ul>${snapshot.recommendations.items.map((row) => `<li><a href="${e(languageURL(origin, publicAnimePath(row.anime), language))}">${e(row.anime.title)}</a></li>`).join("")}</ul></section></main>`;
   const payload = { ...anime, publicPath: path };
   const publicKey = path.replace(/^\/anime\//, "");
   const bootstrap = {
@@ -229,6 +261,11 @@ export function renderAnimeSEO(
     [`/anime/${publicKey}/reviews?page=1&sentiment=all&sort=recent`]: reviews,
     [`/anime/${publicKey}/statistics`]: stats,
     [`/anime/${publicKey}/recommendations`]: snapshot.recommendations,
+    [`/anime/${publicKey}/community-analysis`]: {
+      status: publicReport ? "ready" : "not_prepared",
+      report: publicReport,
+    },
+    ...(publicTheme ? { [`/anime/${publicKey}/theme`]: publicTheme } : {}),
     [`/anime/${publicKey}/localization?lang=${language}&page=1`]: content,
   };
   const keywords = {
@@ -315,6 +352,23 @@ export function renderAnimeSEO(
           },
         ],
       },
+      ...(englishReport ? [{
+        "@type": "Article",
+        "@id": `${canonical}#community-consensus`,
+        headline: englishReport.seo.title,
+        description: englishReport.seo.description,
+        inLanguage: "en",
+        datePublished: englishReport.generatedAt,
+        author: { "@type": "Organization", name: "AniWorth" },
+        publisher: { "@id": `${siteRoot}#organization` },
+        mainEntityOfPage: { "@id": canonical },
+        image: anime.poster || undefined,
+        articleBody: [englishReport.consensus, ...englishReport.loved,
+          ...englishReport.shortcomings, englishReport.forWhom,
+          englishReport.skipIf, englishReport.comparison?.argument]
+          .filter((row): row is CommunityClaim => !!row)
+          .map((row) => row.text).join("\n\n"),
+      }] : []),
     ],
   };
   // No AggregateRating/Review rich-result claims for republished third-party ratings.

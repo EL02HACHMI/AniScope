@@ -14,7 +14,7 @@ npm run dev
 
 Application : **http://127.0.0.1:5173/**. API : port 3001. Le catalogue utilise Tenrai sans clé. Le modèle sémantique local se prépare au premier lancement ; `AI_PROVIDER=disabled` permet de le désactiver. Aucun catalogue ni avis fictif n’est ajouté.
 
-## Clé OpenAI et langues
+## Clé IA et langues
 
 Mettre `AI_API_KEY` uniquement dans **`.env`**, ignoré par Git, ou dans les secrets de l’hébergeur. Ne jamais mettre une vraie clé dans `.env.example` ni dans `src/` ou une variable `VITE_*`.
 
@@ -29,9 +29,13 @@ TRANSLATION_MODEL=gpt-6-luna
 TRANSLATION_DAILY_LIMIT=20
 ```
 
-Redémarrer le serveur après une modification du `.env`. Le mode local calcule l’affinité sans API IA externe. Les traductions utilisent l’API Responses du fournisseur configuré par `AI_BASE_URL`. `AI_PROVIDER=openai-compatible` active également les explications génératives ; OpenAI et AgentRouter passent par `/responses`, les autres fournisseurs compatibles par `/chat/completions`. Les modèles doivent être disponibles et le budget API alimenté sur le compte de l’exploitant.
+Redémarrer le serveur après une modification du `.env`. Le mode local calcule l’affinité sans API IA externe. `AI_PROVIDER=openai-compatible` active les explications génératives ; OpenAI et AgentRouter passent par `/responses`, les autres fournisseurs compatibles par `/chat/completions`. Les traductions utilisent également `/chat/completions` pour Groq et Gemini. Les modèles doivent être disponibles et le budget API alimenté sur le compte de l’exploitant.
 
 Pour AgentRouter, définir `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=https://agentrouter.org/v1`, `AI_CLIENT=agentrouter`, `AI_MODEL=gpt-6.1-sol` et `TRANSLATION_MODEL=gpt-6.1-sol`. Le serveur utilise alors `/responses` avec les en-têtes client requis par AgentRouter.
+
+Pour **Groq** ([clés API](https://console.groq.com/keys)), définir `AI_PROVIDER=openai-compatible`, `AI_BASE_URL=https://api.groq.com/openai/v1`, `AI_CLIENT=generic` et placer la clé dans `AI_API_KEY`. Choisir un modèle textuel actif via `/models` et renseigner le même identifiant dans `AI_MODEL` et `TRANSLATION_MODEL`. Les analyses et traductions utilisent le mode JSON de Chat Completions, puis valident le contenu avant de le mettre en cache. Pour les outils de recherche facultatifs, configurer également `MEMORY_AI_BASE_URL`, `MEMORY_AI_API_KEY`, `MEMORY_AI_MODEL`, `MEMORY_AI_CLIENT=generic` et `MEMORY_AI_API_STYLE=chat-completions`. [Compatibilité officielle Groq](https://console.groq.com/docs/openai) · [Modèles actifs](https://console.groq.com/docs/models).
+
+`AI_MAX_OUTPUT_TOKENS` borne la sortie de Chat Completions. Sur un compte Groq limité à 8 000 tokens par minute, commencer avec `AI_MAX_OUTPUT_TOKENS=3500`, `AI_MAX_REVIEWS=8` et `COMMUNITY_ANALYSIS_RETRY_DELAY_MS=45000`. [Préparation, correction bornée et cache des analyses](docs/COMMUNITY_META_REVIEWS.md).
 
 Les vrais synopsis et extraits d’avis sont traduits dans la langue choisie, avec un badge et accès à l’original. Les identifiants et les liens restent ceux de la source ; les notes ne sont pas modifiées. Une traduction ne devient pas un avis rédigé par un auteur arabophone. Sans clé, en cas de panne ou de quota, l’original reste affiché avec un état explicite. Les résultats validés sont mis en cache sept jours ; `npm run retention` purge les fichiers expirés.
 
@@ -61,6 +65,8 @@ L’API publique Jikan est arrêtée depuis le 1er octobre 2026 ; son ancien ada
 
 ## Le regard AniWorth
 
+Les fiches adoptent les couleurs de leur affiche grâce à `DynamicThemeProvider`, avec des accents lisibles et un thème sombre de secours. Les palettes sont conservées 30 jours dans PostgreSQL lorsqu'il est configuré, ou sur disque pour le mode catalogue. [Fonctionnement, composant et migration du thème dynamique](docs/DYNAMIC_ANIME_THEME.md).
+
 La fiche propose une lecture éditoriale : verdict conditionnel, profils de spectateurs, expérience, débat documenté, temps à prévoir et compromis. Chaque argument ouvre ses avis sources ; les citations sont extraites des textes reçus. Préférences facultatives et exclusion des spoilers identifiés, en français, anglais et arabe.
 
 `POST /api/v1/anime/:id/editorial` accepte `{language, preferences?, hideSpoilers?}`. Le modèle génératif produit un contrat Zod référencé ; le verdict et les durées sont calculés côté serveur. Le mode local reste explicitement extractif et ne prétend pas produire cette rédaction complète. Les échantillons insuffisants et pannes de source sont distingués.
@@ -68,6 +74,8 @@ La fiche propose une lecture éditoriale : verdict conditionnel, profils de spec
 **État de validation :** trois animes testés avec leurs vrais avis en mode local. La génération OpenAI réelle est bloquée par `credit_balance_exhausted` ; aucun résultat génératif réel n’est revendiqué. [Architecture, règles, preuves et configuration restante](docs/EDITORIAL_ANALYSIS.md).
 
 ## SEO et publication
+
+La fiche intègre aussi un consensus de 150 à 200 mots, des points forts et réserves sourcés, des profils de spectateurs et des métadonnées SEO préparés à l'avance. `npm run community:prepare -- --limit 5` affiche un aperçu sans appel IA ; ajouter `--generate` prépare les rapports avec le fournisseur configuré. En production, les rapports sont conservés 30 jours dans PostgreSQL et un Cron Job Render les renouvelle ; la lecture publique ne lance aucune génération. [Préparation, provenance et fonctionnement du cache](docs/COMMUNITY_META_REVIEWS.md).
 
 Fiches en HTML côté serveur, initialisation du client avec les mêmes données, titres/descriptions propres à l’anime, canonical, hreflang, Open Graph et schémas WebPage / TVSeries / Movie / BreadcrumbList. Les variantes non traduites et pages pauvres ne sont pas indexables. Aucun faux avis, fausse étoile ou page générée uniquement pour un mot-clé.
 

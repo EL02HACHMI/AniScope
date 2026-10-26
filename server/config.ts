@@ -60,6 +60,12 @@ export const env = z
     AI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
     AI_API_KEY: z.string().default(""),
     AI_MODEL: z.string().default(""),
+    AI_MAX_OUTPUT_TOKENS: z.coerce
+      .number()
+      .int()
+      .min(256)
+      .max(32000)
+      .default(12000),
     // AgentRouter requires its Responses API and client-identifying headers.
     AI_CLIENT: z.enum(["generic", "agentrouter"]).default("generic"),
     // Optional AI ranking for the floating memory/story tools and roulette mood.
@@ -70,9 +76,7 @@ export const env = z
     MEMORY_AI_API_STYLE: z
       .enum(["responses", "chat-completions"])
       .default("responses"),
-    MEMORY_AI_CLIENT: z
-      .enum(["generic", "agentrouter"])
-      .default("generic"),
+    MEMORY_AI_CLIENT: z.enum(["generic", "agentrouter"]).default("generic"),
     MEMORY_AI_DAILY_LIMIT: z.coerce
       .number()
       .int()
@@ -110,6 +114,18 @@ export const env = z
       .default("true")
       .transform((x) => x === "true"),
     AI_RETENTION_DAYS: z.coerce.number().min(1).max(30).default(7),
+    COMMUNITY_ANALYSIS_RETENTION_DAYS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(30)
+      .default(30),
+    COMMUNITY_ANALYSIS_RETRY_DELAY_MS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .max(45000)
+      .default(0),
     CONTACT_EMAIL: z.string().default(""),
     // Optional Amazon Associates settings. An empty tag keeps normal search
     // links and disables the affiliate disclosure.

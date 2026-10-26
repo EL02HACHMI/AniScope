@@ -14,6 +14,12 @@ export default defineConfig({
       CATALOG_ONLY: "false",
       TRANSLATION_ENABLED: "false",
       AI_PROVIDER: "disabled",
+      // Keep unit tests independent from the developer's optional .env
+      // provider, output allowance and response API style.
+      AI_BASE_URL: "https://api.openai.com/v1",
+      AI_CLIENT: "generic",
+      AI_MAX_REVIEWS: "20",
+      COMMUNITY_ANALYSIS_RETRY_DELAY_MS: "0",
     },
     testTimeout: 20000,
     fileParallelism: false,

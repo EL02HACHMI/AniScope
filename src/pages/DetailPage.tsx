@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ChevronDown, MessageSquare, SlidersHorizontal } from "lucide-react";
-import { useAPI, type Config } from "../api";
+import { api, useAPI, type Config } from "../api";
 import { tr, useLocale } from "../i18n";
 import { AnimeCard, Loading, Notice, Pager, ReviewSkeleton } from "../components";
 import { EditorialAnalysis } from "../EditorialAnalysis";
+import { CommunityAnalysis } from "../CommunityAnalysis";
+import { DynamicThemeProvider } from "../DynamicThemeProvider";
+import type { CommunityAnalysisResponse } from "../shared/community-analysis";
 import { AnimeHero } from "../detail/AnimeHero";
 import { AudienceCharts, type AudienceStats } from "../detail/AudienceCharts";
 import { ReviewCard } from "../detail/ReviewCard";
@@ -20,6 +24,7 @@ type ReviewPage = { items: Review[]; hasNextPage: boolean; warnings: string[] };
 const detailSections = [
   ["overview", "Verdict"],
   ["watch", "Où regarder"],
+  ["community-consensus", "Community consensus"],
   ["editorial", "Analyse"],
   ["charts", "Chiffres du public"],
   ["opinions", "Avis"],
@@ -87,6 +92,15 @@ export default function DetailPage() {
     !!anime.data,
   );
   const stats = useAPI<AudienceStats>(`/anime/${id}/statistics`, !!anime.data);
+  const communityPath = `/anime/${id}/community-analysis`;
+  const community = useQuery({
+    queryKey: [communityPath],
+    queryFn: ({ signal }) => api<CommunityAnalysisResponse>(communityPath, { signal }),
+    enabled: !!anime.data,
+    staleTime: 5 * 60000,
+    retry: false,
+  });
+  const communityReport = community.data?.status === "ready" ? community.data.report : null;
   const recommendations = useAPI<{
     items: { anime: Anime; reason: string }[];
     warnings?: string[];
@@ -100,13 +114,13 @@ export default function DetailPage() {
   );
   useEffect(() => {
     if (!anime.data) return;
-    const title = tr("{0} : avis, notes et anime similaires — AniWorth", [
+    const title = communityReport?.seo.title || tr("{0} : avis, notes et anime similaires — AniWorth", [
       translated.data?.status === "translated"
         ? translated.data.title
         : anime.data.title,
     ]);
     document.title = title;
-    const description = tr(
+    const description = communityReport?.seo.description || tr(
       "Faut-il regarder {0} ? Découvrez son histoire, les notes du public, des avis sourcés et des anime similaires sur AniWorth.",
       [anime.data.title],
     );
@@ -136,7 +150,7 @@ export default function DetailPage() {
       document
         .querySelector('meta[name="twitter:image"]')
         ?.setAttribute("content", anime.data.poster);
-  }, [anime.data, translated.data, language]);
+  }, [anime.data, translated.data, language, communityReport]);
   if (anime.isLoading)
     return (
       <div className="container page">
@@ -180,7 +194,8 @@ export default function DetailPage() {
     />
   );
   return (
-    <article className="anime-page cinema-page">
+    <DynamicThemeProvider anime={a}>
+      {({ themeStyle }) => <article className="anime-page cinema-page" style={themeStyle}>
       <AnimeHero
         key={id}
         anime={a}
@@ -223,6 +238,12 @@ export default function DetailPage() {
               ? translated.data.title
               : a.title
           }
+        />
+        <CommunityAnalysis
+          report={communityReport}
+          loading={community.isLoading}
+          error={community.isError}
+          onRetry={() => { void community.refetch(); }}
         />
         <EditorialAnalysis
           key={`editorial:${id}:${language}`}
@@ -403,6 +424,7 @@ export default function DetailPage() {
           ))}
         </section>
       </div>
-    </article>
+      </article>}
+    </DynamicThemeProvider>
   );
 }

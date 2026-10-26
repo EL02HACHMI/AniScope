@@ -1,5 +1,9 @@
 import { estimateAffinity } from "./affinity.js";
 import { analyzeEditorial } from "./editorial.js";
+import { readCachedCommunityAnalysis } from "./community-analysis-cache.js";
+import type { CommunityAnalysisResponse } from "../src/shared/community-analysis.js";
+import { animeTheme } from "./anime-theme.js";
+import type { AnimeThemeResponse } from "../src/shared/anime-theme.js";
 import { editorialRequestSchema } from "../src/shared/editorial.js";
 import { localizedContent, translationConfigured } from "./translation.js";
 import { rememberAnime } from "./seo-index.js";
@@ -516,6 +520,21 @@ export async function buildApp() {
       api.get("/anime/:id/scores", async (req) => ({
         items: (await detail(await requestedAnimeKey(req))).scores,
       }));
+      // Public visits only read prepared analysis; generation is an operator job.
+      api.get("/anime/:id/community-analysis", async (req): Promise<CommunityAnalysisResponse> => {
+        const anime = await detail(await requestedAnimeKey(req));
+        const report = await readCachedCommunityAnalysis(anime);
+        return { status: report ? "ready" : "not_prepared", report };
+      });
+      api.get(
+        "/anime/:id/theme",
+        { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+        async (req): Promise<AnimeThemeResponse> => {
+          z.object({}).strict().parse(req.query);
+          const anime = await detail(await requestedAnimeKey(req));
+          return animeTheme(anime);
+        },
+      );
       api.get("/anime/:id/reviews", async (req) => {
         const query = z
           .object({

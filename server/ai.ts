@@ -1,5 +1,6 @@
 import { analyzeLocally, localAIAvailable } from "./local-ai.js";
 import { openAIJSON } from "./openai-json.js";
+import { chatOptions } from "./chat-options.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { Review } from "../src/shared/types.js";
@@ -148,7 +149,10 @@ export async function analyze(
   if (env.AI_PROVIDER === "local") {
     const result = await analyzeLocally(sample, "en");
     validateEvidence(analysisSchema.parse(result), sample);
-    assertEnglishAnalysis(result, { feature: "review analysis", enforce: true });
+    assertEnglishAnalysis(result, {
+      feature: "review analysis",
+      enforce: true,
+    });
     return result;
   }
   const model = env.AI_PROVIDER + ":" + env.AI_MODEL + ":v3:en";
@@ -244,11 +248,17 @@ export async function analyze(
   return promise;
 }
 
+export interface AIOutputFormat {
+  name: string;
+  schema: Record<string, unknown>;
+}
+
 // Both AI features share the same daily budget and concurrency limit.
 export async function requestAI(
   system: string,
   data: unknown,
   maxTokens?: number,
+  format?: AIOutputFormat,
 ): Promise<unknown> {
   if (!aiConfigured())
     throw new AppError(
@@ -305,8 +315,27 @@ export async function requestAI(
               }
             : {
                 temperature: 0,
-                max_tokens: maxTokens ?? 3000,
-                response_format: { type: "json_object" },
+                ...chatOptions(
+                  base,
+                  env.AI_MODEL,
+                  maxTokens ?? 3000,
+                  env.AI_MAX_OUTPUT_TOKENS,
+                ),
+                response_format:
+                  format &&
+                  new URL(base).hostname === "api.groq.com" &&
+                  ["openai/gpt-oss-120b", "openai/gpt-oss-20b"].includes(
+                    env.AI_MODEL,
+                  )
+                    ? {
+                        type: "json_schema",
+                        json_schema: {
+                          name: format.name,
+                          strict: true,
+                          schema: format.schema,
+                        },
+                      }
+                    : { type: "json_object" },
               }),
         }),
         signal: AbortSignal.timeout(30000),

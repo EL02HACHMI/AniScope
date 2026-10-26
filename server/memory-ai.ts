@@ -3,6 +3,7 @@ import { env } from "./config.js";
 import { AppError } from "./lib.js";
 import { responsesJSON } from "./responses-json.js";
 import { agentRouterHeaders } from "./provider-headers.js";
+import { chatOptions } from "./chat-options.js";
 import type { Anime } from "../src/shared/types.js";
 import type { MemorySearchRequest } from "../src/shared/memory-search.js";
 
@@ -79,10 +80,7 @@ function candidatePayload(anime: Anime) {
     year: anime.year,
     format: anime.format,
     genres: anime.genres.slice(0, 8),
-    synopsis: (anime.synopsis || "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 140),
+    synopsis: (anime.synopsis || "").replace(/\s+/g, " ").trim().slice(0, 140),
   };
 }
 
@@ -103,10 +101,7 @@ Return JSON only:
 {"status":"matches"|"uncertain"|"no-match","confidence":"high"|"moderate"|"low","picks":[{"id":"candidate id","reason":"under 180 characters","score":0.0}]}`;
 }
 
-async function chatJSON(
-  system: string,
-  data: unknown,
-): Promise<unknown> {
+async function chatJSON(system: string, data: unknown): Promise<unknown> {
   const base = env.MEMORY_AI_BASE_URL.replace(/\/$/, "");
   const response = await fetch(`${base}/chat/completions`, {
     method: "POST",
@@ -115,10 +110,18 @@ async function chatJSON(
       model: env.MEMORY_AI_MODEL,
       messages: [
         { role: "system", content: system },
-        { role: "user", content: JSON.stringify({ outputFormat: "json", data }) },
+        {
+          role: "user",
+          content: JSON.stringify({ outputFormat: "json", data }),
+        },
       ],
       temperature: 0,
-      max_tokens: env.MEMORY_AI_MAX_TOKENS,
+      ...chatOptions(
+        base,
+        env.MEMORY_AI_MODEL,
+        env.MEMORY_AI_MAX_TOKENS,
+        env.AI_MAX_OUTPUT_TOKENS,
+      ),
       response_format: { type: "json_object" },
     }),
     signal: AbortSignal.timeout(env.MEMORY_AI_TIMEOUT_MS),
@@ -130,11 +133,7 @@ async function chatJSON(
         : response.status === 429
           ? "AI_QUOTA"
           : "AI_PROVIDER_ERROR";
-    throw new AppError(
-      502,
-      `AI provider: HTTP ${response.status}.`,
-      code,
-    );
+    throw new AppError(502, `AI provider: HTTP ${response.status}.`, code);
   }
   const payload = await response.json();
   const raw = payload?.choices?.[0]?.message?.content;
@@ -148,7 +147,8 @@ async function chatJSON(
             )
             .join("")
         : "";
-  if (!text) throw new AppError(502, "Invalid AI response.", "AI_INVALID_OUTPUT");
+  if (!text)
+    throw new AppError(502, "Invalid AI response.", "AI_INVALID_OUTPUT");
   return JSON.parse(text);
 }
 
@@ -167,8 +167,7 @@ export function validateMemoryRanking(
     picks.push({
       id: pick.id,
       reason: pick.reason.replace(/\s+/g, " ").trim().slice(0, 320),
-      score:
-        pick.score ?? Math.max(0.35, 0.9 - picks.length * 0.1),
+      score: pick.score ?? Math.max(0.35, 0.9 - picks.length * 0.1),
     });
     if (picks.length >= 6) break;
   }

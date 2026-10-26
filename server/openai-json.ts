@@ -2,12 +2,13 @@ import { env } from "./config.js";
 import { AppError } from "./lib.js";
 import { responsesJSON } from "./responses-json.js";
 import { agentRouterHeaders } from "./provider-headers.js";
+import { chatOptions } from "./chat-options.js";
 
 const agentRouter = () =>
   env.AI_CLIENT === "agentrouter" ||
   /(^|\.)agentrouter\./i.test(new URL(env.AI_BASE_URL).hostname);
 
-async function geminiJSON(
+async function chatCompletionsJSON(
   instructions: string,
   data: unknown,
   model: string,
@@ -24,10 +25,13 @@ async function geminiJSON(
       model,
       messages: [
         { role: "system", content: instructions },
-        { role: "user", content: JSON.stringify({ outputFormat: "json", data }) },
+        {
+          role: "user",
+          content: JSON.stringify({ outputFormat: "json", data }),
+        },
       ],
       temperature: 0,
-      max_tokens: maxTokens,
+      ...chatOptions(base, model, maxTokens, env.AI_MAX_OUTPUT_TOKENS),
       response_format: { type: "json_object" },
     }),
     signal: AbortSignal.timeout(60000),
@@ -73,9 +77,11 @@ export async function openAIJSON(
       "TRANSLATION_NOT_CONFIGURED",
     );
   if (
-    new URL(env.AI_BASE_URL).hostname === "generativelanguage.googleapis.com"
+    ["generativelanguage.googleapis.com", "api.groq.com"].includes(
+      new URL(env.AI_BASE_URL).hostname,
+    )
   )
-    return geminiJSON(instructions, data, model, maxTokens);
+    return chatCompletionsJSON(instructions, data, model, maxTokens);
   const useAgentRouter = agentRouter();
   return responsesJSON(instructions, data, {
     baseUrl: env.AI_BASE_URL,

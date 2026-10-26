@@ -108,3 +108,122 @@ services:
         value: ""
       - key: AFFILIATE_AMAZON_DOMAIN
         value: www.amazon.fr
+  # Prepare community analyses without spending AI credits on public visits.
+  # This job reads and writes the same PostgreSQL database as the web service.
+  - type: cron
+    name: aniworth-community-analysis
+    runtime: node
+    schedule: "0 4 * * *"
+    buildCommand: npm ci --include=dev && npm run db:generate
+    startCommand: npm run db:migrate && npm run retention && npm run community:prepare -- --limit 5 --generate
+    envVars:
+      - key: NODE_ENV
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: NODE_ENV
+      - key: DATABASE_URL
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: DATABASE_URL
+      - key: SESSION_SECRET
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: SESSION_SECRET
+      - key: PUBLIC_URL
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: PUBLIC_URL
+      - key: CORS_ORIGIN
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: CORS_ORIGIN
+      - key: ANILIST_ENABLED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: ANILIST_ENABLED
+      - key: ANILIST_PERMISSION_CONFIRMED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: ANILIST_PERMISSION_CONFIRMED
+      - key: MAL_ENABLED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: MAL_ENABLED
+      - key: MAL_CLIENT_ID
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: MAL_CLIENT_ID
+      - key: EXTERNAL_REVIEW_TEXT_ALLOWED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: EXTERNAL_REVIEW_TEXT_ALLOWED
+      - key: JIKAN_ENABLED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: JIKAN_ENABLED
+      - key: KITSU_ENABLED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: KITSU_ENABLED
+      - key: TENRAI_ENABLED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: TENRAI_ENABLED
+      - key: TENRAI_REVIEWS_ENABLED
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: TENRAI_REVIEWS_ENABLED
+      - key: AI_PROVIDER
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: AI_PROVIDER
+      - key: AI_PUBLIC_VERDICTS
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: AI_PUBLIC_VERDICTS
+      - key: AI_BASE_URL
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: AI_BASE_URL
+      - key: AI_CLIENT
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: AI_CLIENT
+      - key: AI_MODEL
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: AI_MODEL
+      - key: AI_API_KEY
+        fromService:
+          name: aniworth
+          type: web
+          envVarKey: AI_API_KEY
+      - key: AI_MAX_REVIEWS
+        value: "12"
+      - key: AI_MAX_OUTPUT_TOKENS
+        value: "12000"
+      - key: AI_MIN_REVIEWS
+        value: "5"
+      - key: COMMUNITY_ANALYSIS_RETENTION_DAYS
+        value: "30"
+      - key: COMMUNITY_ANALYSIS_RETRY_DELAY_MS
+        value: "0"

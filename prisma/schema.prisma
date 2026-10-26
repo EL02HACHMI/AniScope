@@ -153,3 +153,21 @@ model ProviderSyncStatus {
  lastError String?
  updatedAt DateTime @updatedAt
 }
+model AnimeThemeCache {
+ key String @id
+ posterUrl String
+ palette Json
+ generatedAt DateTime
+ expiresAt DateTime
+ @@index([expiresAt])
+}
+model CommunityAnalysisCache {
+ animeId String @id
+ contextHash String
+ inputHash String
+ report Json
+ generatedAt DateTime
+ expiresAt DateTime
+ updatedAt DateTime @updatedAt
+ @@index([expiresAt])
+}
