@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { watchPlatformIds } from "../src/shared/watch-availability.js";
 
 export const outboundEventSchema = z.object({
-  provider: z.enum(["amazon", "crunchyroll"]),
+  provider: z.enum(["amazon", ...watchPlatformIds]),
   animeId: z
     .string()
     .trim()

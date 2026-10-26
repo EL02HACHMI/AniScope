@@ -84,7 +84,7 @@ describe("outbound event validation", () => {
   it("rejects unknown providers and unsafe identifiers", () => {
     expect(
       outboundEventSchema.safeParse({
-        provider: "netflix",
+        provider: "wakanim",
         animeId: "tenrai:269",
       }).success,
     ).toBe(false);

@@ -117,7 +117,7 @@ describe("public API and graceful configuration", () => {
     const rejected = await app.inject({
       method: "POST",
       url: "/api/v1/events/outbound",
-      payload: { provider: "netflix", animeId: "tenrai:269" },
+      payload: { provider: "wakanim", animeId: "tenrai:269" },
       headers: { origin: "http://localhost:5173" },
     });
     expect(rejected.statusCode).toBe(400);

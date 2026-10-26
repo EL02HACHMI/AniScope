@@ -643,7 +643,7 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 }
 .watch-options-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
   margin-top: 14px;
 }
@@ -682,8 +682,8 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: #ff70481f;
-  color: #ffab91;
+  background: color-mix(in srgb, var(--watch-tint, #ff7048) 16%, transparent);
+  color: var(--watch-tint, #ffab91);
 }
 .watch-option-copy {
   display: flex;
@@ -708,6 +708,13 @@ html[dir="rtl"] .cinema-page .detail-back-link svg {
 .watch-disclosure {
   max-width: 72ch;
   margin: 8px 0 0;
+}
+.watch-note {
+  max-width: 72ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 @media (max-width: 640px) {
   .watch-options-grid {

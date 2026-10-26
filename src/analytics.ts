@@ -7,8 +7,10 @@ declare global {
   }
 }
 
+import type { WatchPlatformId } from "./shared/watch-availability";
+
 type Consent = "accepted" | "denied" | null;
-type OutboundProvider = "amazon" | "crunchyroll";
+type OutboundProvider = "amazon" | WatchPlatformId;
 
 const CONSENT_KEY = "cookie-consent";
 let measurementId: string | null = null;
