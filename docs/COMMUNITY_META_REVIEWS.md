@@ -83,3 +83,26 @@ npm run community:prepare -- --live --limit 5 --generate
 `PUBLIC_URL` doit être une URL HTTPS publique. `--live` utilise les routes publiques en lecture seule ; aucune visite ne déclenche de génération. `COMMUNITY_ANALYSIS_DATABASE_TIMEOUT_MS` reste à `1500` par défaut pour le service web ; la valeur `30000` ne concerne que ce type de tâche d'opérateur. Les rapports sont visibles sans redéploiement après le délai de cache mémoire de 60 secondes au maximum.
 
 Le Cron Job Render peut continuer à utiliser les fournisseurs locaux du service : le script résout désormais l'identité canonique de la fiche avant d'écrire. Le mode `--live` est recommandé pour un poste externe dont la configuration de fournisseurs diffère de la production.
+
+## Génération à la demande (facultative)
+
+Par défaut, aucune visite publique ne déclenche de génération : les rapports sont
+préparés par l’exploitant (lots ou Cron). Pour que le regard AniWorth soit créé et
+enregistré dès qu’un visiteur consulte un anime qui n’en a pas encore, activer l’option :
+
+```dotenv
+COMMUNITY_ANALYSIS_ON_DEMAND=true
+COMMUNITY_ANALYSIS_ON_DEMAND_DAILY_LIMIT=30
+```
+
+Lorsque cette option est active, la consultation d’une fiche sans rapport valide
+planifie une génération en arrière-plan, bornée :
+- un seul vol en cours par anime (pas de doublons payants sur une même fiche) ;
+- un budget quotidien (30 par défaut) ; au-delà, les nouvelles requêtes attendent le lendemain ;
+- un délai de refroidissement de six heures après un échec pour le même titre.
+
+La génération exige un fournisseur génératif (`AI_PROVIDER=openai-compatible` ou
+`ollama`) et une clé serveur. La page se charge immédiatement avec l’état « non
+préparé » ; le rapport devient visible au prochain rechargement ou nouvel affichage
+après ≤ 60 s (cache mémoire). Les lectures publiques restent sans effet quand
+l’option est désactivée.

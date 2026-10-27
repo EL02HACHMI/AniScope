@@ -134,6 +134,17 @@ export const env = z
       .min(100)
       .max(60000)
       .default(1500),
+    // Opt-in: generate the AniWorth perspective on demand when a user opens
+    // an anime that has no prepared report. Off by default so public visits
+    // never spend the AI budget unless explicitly enabled. Requires a
+    // generative provider (openai-compatible or ollama).
+    COMMUNITY_ANALYSIS_ON_DEMAND: bool,
+    COMMUNITY_ANALYSIS_ON_DEMAND_DAILY_LIMIT: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(1000)
+      .default(30),
     CONTACT_EMAIL: z.string().default(""),
     // Optional Amazon Associates settings. An empty tag keeps normal search
     // links and disables the affiliate disclosure.

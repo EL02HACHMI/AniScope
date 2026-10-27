@@ -1,6 +1,8 @@
 import { estimateAffinity } from "./affinity.js";
 import { analyzeEditorial } from "./editorial.js";
 import { readCachedCommunityAnalysis } from "./community-analysis-cache.js";
+import { generateCommunityAnalysis } from "./community-analysis.js";
+import { tryScheduleCommunityAnalysisOnDemand } from "./community-on-demand.js";
 import type { CommunityAnalysisResponse } from "../src/shared/community-analysis.js";
 import { animeTheme } from "./anime-theme.js";
 import type { AnimeThemeResponse } from "../src/shared/anime-theme.js";
@@ -520,10 +522,45 @@ export async function buildApp() {
       api.get("/anime/:id/scores", async (req) => ({
         items: (await detail(await requestedAnimeKey(req))).scores,
       }));
-      // Public visits only read prepared analysis; generation is an operator job.
+      // Public visits read prepared analysis. When on-demand generation is
+      // enabled (opt-in), a missing report for a consulted anime schedules a
+      // background, rate-limited generation instead of spending on unrequested
+      // titles.
       api.get("/anime/:id/community-analysis", async (req): Promise<CommunityAnalysisResponse> => {
         const anime = await detail(await requestedAnimeKey(req));
         const report = await readCachedCommunityAnalysis(anime);
+        if (!report)
+          tryScheduleCommunityAnalysisOnDemand(anime.id, async () => {
+            const [pageReviews, pageSimilar] = await Promise.all([
+              reviewPage(anime.id, 1),
+              recommendations(anime.id),
+            ]);
+            if (!pageReviews.items.length && pageReviews.warnings.length) return;
+            try {
+              await generateCommunityAnalysis(
+                anime,
+                pageReviews.items,
+                pageSimilar.items.map((item) => item.anime),
+              );
+              await rememberAnime(anime, ["en"]).catch(() =>
+                app.log.warn(
+                  { code: "SEO_INDEX_UNAVAILABLE" },
+                  "Index SEO indisponible",
+                ),
+              );
+            } catch (error) {
+              app.log.warn(
+                {
+                  animeId: anime.id,
+                  code:
+                    error instanceof AppError
+                      ? error.code
+                      : "ON_DEMAND_FAILED",
+                },
+                "On-demand community analysis generation failed",
+              );
+            }
+          });
         return { status: report ? "ready" : "not_prepared", report };
       });
       api.get(
