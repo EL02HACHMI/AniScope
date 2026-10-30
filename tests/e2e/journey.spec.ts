@@ -94,6 +94,54 @@ test("the evaluation has no horizontal overflow on mobile", async ({
   expect(overflow).toBe(false);
 });
 
+test("branded loading follows the real request and respects reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 320, height: 844 });
+  await routeDetail(page);
+  let release!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    "**/api/v1/anime/test-fixture-cowboy-bebop-1/evaluation",
+    async (route) => {
+      await ready;
+      await route.fulfill({ json: evaluation });
+    },
+  );
+  try {
+    await page.goto(detailPath);
+    const loader = page.getByRole("status", { name: "Calculating your score" });
+    await expect(loader).toBeVisible();
+    const logo = loader.getByRole("img", { name: "AniWorth" });
+    await expect
+      .poll(() =>
+        logo.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    expect(
+      await logo.evaluate((element) => getComputedStyle(element).animationName),
+    ).toBe("none");
+    await expect(page.getByLabel("Worth It Score 89.4 out of 100")).toHaveCount(
+      0,
+    );
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth,
+      ),
+    ).toBe(false);
+    release();
+    await expect(
+      page.getByLabel("Worth It Score 89.4 out of 100"),
+    ).toBeVisible();
+    await expect(loader).toHaveCount(0);
+  } finally {
+    release();
+  }
+});
+
 test("infographics and the hero remain readable across screen sizes", async ({
   page,
 }) => {

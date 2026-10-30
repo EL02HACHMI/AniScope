@@ -2,6 +2,7 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -235,13 +236,44 @@ describe("anime detail page", () => {
     expect(api).not.toHaveBeenCalled();
   });
 
-  it("shows a loading skeleton before anime data arrives", () => {
+  it("shows the branded loading screen before anime data arrives", () => {
     mockAnime({ data: null, loading: true });
     renderPage();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Loading anime evaluation",
+    expect(
+      screen.getByRole("status", { name: "Loading your anime" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "AniWorth" })).toHaveAttribute(
+      "src",
+      expect.stringContaining("aniworth-cat-mark"),
     );
     expect(api).not.toHaveBeenCalled();
+  });
+
+  it("keeps the logo visible during calculation and reveals the score as soon as the request resolves", async () => {
+    const evaluation = analyzeAnimeEvaluation(positiveEvaluationReviews);
+    let resolveEvaluation!: (value: typeof evaluation) => void;
+    api.mockReturnValue(
+      new Promise((resolve) => {
+        resolveEvaluation = resolve;
+      }),
+    );
+    renderPage();
+    expect(
+      await screen.findByRole("status", { name: "Calculating your score" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByLabelText(/Worth It Score .* out of 100/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Find where to watch" }),
+    ).toBeVisible();
+    await act(async () => resolveEvaluation(evaluation));
+    expect(
+      await screen.findByLabelText(/Worth It Score .* out of 100/),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("status", { name: "Calculating your score" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders server supplied vote shares even when detail metadata omits them", async () => {

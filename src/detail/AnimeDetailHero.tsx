@@ -7,6 +7,7 @@ import type { AnimeEvaluation } from "../shared/evaluation";
 import type { Anime } from "../shared/types";
 import type { WorthScore } from "../shared/worth-score";
 import { DetailArtwork, ScoreRing } from "./Infographics";
+import { DetailLoader } from "./DetailLoader";
 
 function displayFormat(format: string) {
   return (
@@ -147,9 +148,11 @@ export function AnimeDetailHero({
               aria-labelledby="hero-verdict-title"
             >
               {evaluationLoading && !verdict ? (
-                <div className="hero-verdict-skeleton" role="status">
-                  <span className="sr-only">Evaluating available reviews</span>
-                </div>
+                <DetailLoader
+                  phase="evaluation"
+                  layout="inline"
+                  titleId="hero-verdict-title"
+                />
               ) : (
                 <>
                   <ScoreRing

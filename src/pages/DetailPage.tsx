@@ -11,6 +11,7 @@ import { ReviewEvidence } from "../detail/ReviewEvidence";
 import { WatchInformation } from "../detail/WatchInformation";
 import { WorthScorePanel } from "../detail/WorthScorePanel";
 import { TimeInvestment } from "../detail/TimeInvestment";
+import { DetailLoader } from "../detail/DetailLoader";
 import { usePassport } from "../passport/passport-store";
 import {
   analyzeAnimeEvaluation,
@@ -53,18 +54,8 @@ function setMeta(attribute: "name" | "property", key: string, content: string) {
 
 function DetailLoading() {
   return (
-    <div className="anime-detail-page detail-loading" role="status">
-      <span className="sr-only">Loading anime evaluation</span>
-      <div className="detail-loading-backdrop" />
-      <div className="detail-container detail-loading-grid">
-        <div className="detail-loading-poster" />
-        <div className="detail-loading-copy">
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-      </div>
+    <div className="anime-detail-page detail-loading">
+      <DetailLoader phase="catalogue" />
     </div>
   );
 }
@@ -208,10 +199,31 @@ export default function DetailPage() {
           </aside>
           <div className="detail-sections">
             {evaluation.isLoading ? (
-              <div className="detail-chart-loading" role="status">
-                <span className="sr-only">Loading score graphics</span>
-                <div />
-                <div />
+              <div
+                id="worth-score-section"
+                className="detail-chart-loading"
+                aria-busy="true"
+              >
+                <div
+                  className="detail-chart-loading-preview"
+                  aria-hidden="true"
+                >
+                  <div>
+                    {Array.from({ length: 5 }, (_, index) => (
+                      <span key={index} />
+                    ))}
+                  </div>
+                  <div>
+                    {Array.from({ length: 3 }, (_, index) => (
+                      <span key={index} />
+                    ))}
+                  </div>
+                </div>
+                <DetailLoader
+                  phase="evaluation"
+                  layout="panel"
+                  announce={false}
+                />
               </div>
             ) : (
               worth && <WorthScorePanel worth={worth} />
