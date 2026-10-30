@@ -7,7 +7,7 @@ import type {
 } from "../../shared/types.js";
 import { env } from "../../../server/config.js";
 import { AppError, cachedFor, plain, Remote } from "../../../server/lib.js";
-const fields = `id idMal title { romaji english native } synonyms coverImage { large medium } bannerImage description(asHtml:false) genres seasonYear format status averageScore meanScore popularity episodes siteUrl nextAiringEpisode { airingAt timeUntilAiring episode } stats { scoreDistribution { score amount } }`;
+const fields = `id idMal title { romaji english native } synonyms coverImage { large medium } bannerImage description(asHtml:false) genres seasonYear format status averageScore meanScore popularity episodes duration siteUrl nextAiringEpisode { airingAt timeUntilAiring episode } stats { scoreDistribution { score amount } }`;
 const remote = new Remote(env.ANILIST_MIN_INTERVAL_MS);
 export function mapAniList(m: any): Anime {
   m = validateRemote(aniListAnimeSchema, m);
@@ -28,6 +28,7 @@ export function mapAniList(m: any): Anime {
     year: m.seasonYear || null,
     format: m.format || "UNKNOWN",
     status: m.status || "UNKNOWN",
+    episodeMinutes: m.duration ?? null,
     scores:
       m.averageScore == null
         ? []

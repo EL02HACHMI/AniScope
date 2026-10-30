@@ -2,9 +2,9 @@ import type { Anime } from "./types.js";
 
 export interface TimeInvestment {
   episodes: number | null;
-  episodeMinutes: number;
-  totalMinutes: number;
-  featureFilms: number;
+  episodeMinutes: number | null;
+  totalMinutes: number | null;
+  featureFilms: number | null;
   checkpointMinutes: number | null;
 }
 
@@ -18,20 +18,27 @@ function validDuration(value: number | null | undefined) {
 export function calculateTimeInvestment(
   anime: Pick<Anime, "episodes" | "episodeMinutes" | "format">,
   featureFilmMinutes = 120,
-): TimeInvestment | null {
+): TimeInvestment {
   const episodeMinutes = validDuration(anime.episodeMinutes);
   const episodes = validDuration(anime.episodes);
-  if (!episodeMinutes || !Number.isFinite(featureFilmMinutes) || featureFilmMinutes <= 0)
-    return null;
   const count = episodes || (anime.format === "MOVIE" ? 1 : null);
-  if (!count) return null;
-  const totalMinutes = count * episodeMinutes;
+  const totalMinutes =
+    episodeMinutes !== null && count !== null ? count * episodeMinutes : null;
+  const featureFilms =
+    totalMinutes !== null &&
+    Number.isFinite(featureFilmMinutes) &&
+    featureFilmMinutes > 0
+      ? Math.round((totalMinutes / featureFilmMinutes) * 10) / 10
+      : null;
   return {
     episodes,
     episodeMinutes,
     totalMinutes,
-    featureFilms: Math.round((totalMinutes / featureFilmMinutes) * 10) / 10,
-    checkpointMinutes: count >= 3 ? episodeMinutes * 3 : null,
+    featureFilms,
+    checkpointMinutes:
+      episodeMinutes !== null && count !== null && count >= 3
+        ? episodeMinutes * 3
+        : null,
   };
 }
 

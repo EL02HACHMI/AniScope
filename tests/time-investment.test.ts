@@ -19,7 +19,7 @@ describe("time investment", () => {
       featureFilms: 4.8,
       checkpointMinutes: 72,
     });
-    expect(formatMinutes(result!.totalMinutes)).toBe("9h 36m");
+    expect(formatMinutes(result!.totalMinutes!)).toBe("9h 36m");
     expect(formatMinutes(result!.checkpointMinutes!)).toBe("1h 12m");
   });
 
@@ -51,20 +51,32 @@ describe("time investment", () => {
     });
   });
 
-  it("stays unavailable when catalogue duration is incomplete", () => {
+  it("reports only the fields the catalogue actually supplies", () => {
     expect(
       calculateTimeInvestment({
         episodes: 12,
         episodeMinutes: null,
         format: "TV",
       }),
-    ).toBeNull();
+    ).toEqual({
+      episodes: 12,
+      episodeMinutes: null,
+      totalMinutes: null,
+      featureFilms: null,
+      checkpointMinutes: null,
+    });
     expect(
       calculateTimeInvestment({
         episodes: null,
         episodeMinutes: 24,
         format: "TV",
       }),
-    ).toBeNull();
+    ).toEqual({
+      episodes: null,
+      episodeMinutes: 24,
+      totalMinutes: null,
+      featureFilms: null,
+      checkpointMinutes: null,
+    });
   });
 });

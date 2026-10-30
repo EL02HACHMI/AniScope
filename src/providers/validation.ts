@@ -19,6 +19,7 @@ export const aniListAnimeSchema = z
     meanScore: z.number().min(0).max(100).nullable().optional(),
     popularity: z.number().int().nonnegative().nullable().optional(),
     episodes: z.number().int().nonnegative().nullable().optional(),
+    duration: z.number().int().nonnegative().nullable().optional(),
     status: optionalText,
     nextAiringEpisode: z
       .object({

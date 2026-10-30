@@ -24,6 +24,20 @@ export function TimeInvestment({
   const pacing = evaluation.criteria.find(
     (criterion) => criterion.key === "pacingImmersion",
   )!;
+  const runtimeReason =
+    investment.episodes !== null && investment.episodeMinutes === null
+      ? "Per-episode runtime not provided by the source."
+      : investment.episodeMinutes !== null && investment.episodes === null && anime.format !== "MOVIE"
+        ? `${investment.episodeMinutes} minutes per episode · episode count not provided.`
+        : "Episode count and runtime not supplied by the source.";
+  const timelinePercent =
+    investment.checkpointMinutes !== null && investment.totalMinutes !== null
+      ? Number(((investment.checkpointMinutes / investment.totalMinutes) * 100).toFixed(1))
+      : null;
+  const movieRuntime =
+    investment.episodeMinutes !== null
+      ? `${investment.episodeMinutes} minutes`
+      : "Runtime not supplied by the source.";
   const maturity = ratingMaturity(anime, worth?.rating.votes ?? null);
   const endingLabel =
     decision && decision.ending.kind !== "UNVERIFIED"
@@ -52,12 +66,25 @@ export function TimeInvestment({
       <div className="time-visual-grid">
         <div className="time-total">
           <span className="detail-eyebrow">Total investment</span>
-          <strong className="time-total-number">
-            {investment
-              ? formatMinutes(investment.totalMinutes)
-              : "Runtime unavailable"}
-          </strong>
-          {investment && <FilmEquivalent films={investment.featureFilms} />}
+          {investment.totalMinutes !== null ? (
+            <>
+              <strong className="time-total-number">
+                {formatMinutes(investment.totalMinutes)}
+              </strong>
+              {investment.featureFilms !== null && (
+                <FilmEquivalent films={investment.featureFilms} />
+              )}
+            </>
+          ) : (
+            <div className="time-total-empty">
+              <strong className="time-total-number">
+                {investment.episodes !== null
+                  ? `${investment.episodes} episodes`
+                  : "Runtime unavailable"}
+              </strong>
+              <p>{runtimeReason}</p>
+            </div>
+          )}
         </div>
         <div className="time-checkpoint">
           {investment?.checkpointMinutes ? (
@@ -83,11 +110,11 @@ export function TimeInvestment({
               <div
                 className="commitment-timeline"
                 role="img"
-                aria-label={`First three episodes: ${Number(((investment.checkpointMinutes / investment.totalMinutes) * 100).toFixed(1))}% of total runtime`}
+                aria-label={`First three episodes: ${timelinePercent}% of total runtime`}
               >
                 <span
                   style={{
-                    width: `${(investment.checkpointMinutes / investment.totalMinutes) * 100}%`,
+                    width: `${timelinePercent}%`,
                   }}
                 />
               </div>
@@ -98,16 +125,24 @@ export function TimeInvestment({
             </>
           ) : (
             <div className="time-checkpoint-empty">
-              <strong>
-                {anime.format === "MOVIE"
-                  ? "One movie night"
-                  : "Plan at your pace"}
-              </strong>
-              <p>
-                {investment
-                  ? `${investment.episodeMinutes} minutes per ${anime.format === "MOVIE" ? "film" : "episode"}`
-                  : "Episode duration not supplied."}
-              </p>
+              {anime.format === "MOVIE" ? (
+                <>
+                  <strong>One movie night</strong>
+                  <p>{movieRuntime}</p>
+                </>
+              ) : (
+                <>
+                  <strong>Plan at your pace</strong>
+                  <p>
+                    {investment.episodes !== null &&
+                    investment.episodeMinutes === null
+                      ? "Three episode timing needs a per-episode runtime."
+                      : investment.episodes !== null && investment.episodes < 3
+                        ? "A three episode trial exceeds this series length."
+                        : "Episode duration not supplied."}
+                  </p>
+                </>
+              )}
             </div>
           )}
         </div>

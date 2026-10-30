@@ -593,6 +593,12 @@
   font-weight: 600;
   line-height: 1;
 }
+.time-total-empty p {
+  margin: 12px 0 0;
+  color: var(--detail-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
 .film-equivalent {
   margin: 24px 0 0;
 }

@@ -63,7 +63,10 @@ function renderPage(path = "/anime/anilist:1") {
 
 function mockAnime(
   options: {
-    data?: typeof publicAnime | null;
+    data?: (Omit<typeof publicAnime, "episodeMinutes" | "episodes"> & {
+      episodeMinutes?: number | null;
+      episodes?: number | null;
+    }) | null;
     error?: Error | null;
     loading?: boolean;
     recommendations?: {
@@ -176,6 +179,22 @@ describe("anime detail page", () => {
         document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
       ).toBe(`${window.location.origin}/anime/anilist:1`);
     });
+  });
+
+  it("shows an honest partial runtime state when per-episode duration is missing", async () => {
+    mockAnime({ data: { ...publicAnime, episodeMinutes: null } });
+    const view = renderPage();
+    expect(await screen.findByText("The watch plan")).toBeInTheDocument();
+    const total = view.container.querySelector(".time-total-empty");
+    expect(total).not.toBeNull();
+    expect(within(total as HTMLElement).getByText("26 episodes")).toBeInTheDocument();
+    expect(
+      within(total as HTMLElement).getByText(
+        "Per-episode runtime not provided by the source.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Runtime unavailable")).not.toBeInTheDocument();
+    expect(screen.queryByText("5.2 films")).not.toBeInTheDocument();
   });
 
   it("keeps unsupported criteria blank instead of drawing zero scores", async () => {
