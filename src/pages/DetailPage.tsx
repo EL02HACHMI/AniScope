@@ -14,6 +14,7 @@ import { TimeInvestment } from "../detail/TimeInvestment";
 import { QuickAnswers } from "../detail/QuickAnswers";
 import { DetailLoader } from "../detail/DetailLoader";
 import { usePassport } from "../passport/passport-store";
+import { loadStoredProfile } from "../personal/connect";
 import {
   analyzeAnimeEvaluation,
   type AnimeEvaluation,
@@ -82,10 +83,14 @@ export default function DetailPage() {
     !!anime.data,
   );
   const displayedEvaluation = evaluation.data || unavailableEvaluation;
-  const personalFit = useMemo(
-    () => (anime.data ? personalFitFromPassport(anime.data, passport) : null),
-    [anime.data, passport],
-  );
+  const personalFit = useMemo(() => {
+    if (!anime.data) return null;
+    const imported = loadStoredProfile()?.entries.map((entry) => ({
+      genres: entry.genres,
+      rating: entry.score,
+    }));
+    return personalFitFromPassport(anime.data, passport, undefined, undefined, imported);
+  }, [anime.data, passport]);
   const worth = useMemo(() => {
     if (!anime.data) return null;
     const serverWorth = evaluation.data?.worth;

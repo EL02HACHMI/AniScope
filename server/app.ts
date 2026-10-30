@@ -48,6 +48,13 @@ import { evaluateAnimeReviews } from "./evaluation.js";
 import { calculateWorthScore } from "../src/shared/worth-score.js";
 import { analyzeDecisionSignals } from "../src/shared/decision-signals.js";
 import {
+  importPersonalProfile,
+  parsePersonalRedirect,
+  personalAuthorizeUrl,
+  personalConfigured,
+  personalProviders,
+} from "./personal.js";
+import {
   createDonationSession,
   createPremiumSession,
   handleStripeWebhook,
@@ -867,6 +874,50 @@ export async function buildApp() {
           api.all(prefix + "/*", removed);
         }
       }
+    },
+    { prefix: "/api/v1" },
+  );
+
+  await app.register(
+    async (personal) => {
+      const authQuery = z.object({
+        provider: z.enum(personalProviders),
+        redirect: z.string().max(500),
+        verifier: z.string().max(300).optional(),
+      });
+      const importQuery = z.object({
+        provider: z.enum(personalProviders),
+        code: z.string().min(1).max(1000),
+        redirect: z.string().max(500),
+        code_verifier: z.string().max(300).optional(),
+      });
+
+      personal.get("/personal/auth-url", async (req) => {
+        const query = authQuery.safeParse(req.query);
+        if (!query.success)
+          throw new AppError(400, "Invalid personal import request.", "INVALID_REQUEST");
+        const redirect = parsePersonalRedirect(query.data.redirect);
+        const verifier = query.data.verifier || "noop";
+        if (!personalConfigured(query.data.provider))
+          throw new AppError(503, "Personal import is not configured.", "NOT_CONFIGURED");
+        return {
+          provider: query.data.provider,
+          url: personalAuthorizeUrl(query.data.provider, redirect, verifier),
+        };
+      });
+
+      personal.get("/personal/import", async (req) => {
+        const query = importQuery.safeParse(req.query);
+        if (!query.success)
+          throw new AppError(400, "Invalid personal import request.", "INVALID_REQUEST");
+        const redirect = parsePersonalRedirect(query.data.redirect);
+        return importPersonalProfile(
+          query.data.provider,
+          query.data.code,
+          redirect,
+          query.data.code_verifier,
+        );
+      });
     },
     { prefix: "/api/v1" },
   );

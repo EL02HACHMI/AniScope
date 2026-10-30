@@ -202,4 +202,32 @@ describe("local time weighted personal fit", () => {
     const passport = emptyPassport();
     expect(personalFitFromPassport(anime, passport)).toBeNull();
   });
+
+  it("combines imported history with local ratings for personal fit", () => {
+    const now = new Date("2026-11-01T00:00:00Z");
+    const passport = {
+      version: 1 as const,
+      viewed: [],
+      watchlist: [],
+      ratings: [
+        {
+          id: "anime:a",
+          publicPath: "/anime/a",
+          title: "A",
+          poster: null,
+          genres: ["Sci-Fi"],
+          rating: 8,
+          ratedAt: "2026-10-01T00:00:00Z",
+        },
+      ],
+    };
+    const fit = personalFitFromPassport(anime, passport, now, 180, [
+      { genres: ["Sci-Fi", "Drama"], rating: 7 },
+      { genres: ["Sci-Fi"], rating: 6 },
+    ]);
+    expect(fit).not.toBeNull();
+    // Imported entries count toward the minimum of three relevant titles.
+    expect(fit!).toBeGreaterThan(60);
+    expect(fit!).toBeLessThanOrEqual(100);
+  });
 });

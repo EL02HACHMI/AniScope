@@ -13,6 +13,7 @@ import {
   type GenreSlice,
 } from "../shared/passport";
 import { passportStore, usePassport } from "../passport/passport-store";
+import { PersonalImportPanel } from "../personal/PersonalImportPanel";
 import "../passport/passport.css";
 
 const RADAR_SIZE = 320;
@@ -141,6 +142,7 @@ export default function PassportPage() {
           "A private journal of what you open, save and rate on AniWorth. Everything stays in this browser: no account, no server storage.",
         )}
       </p>
+      <PersonalImportPanel />
       {!active && (
         <section className="panel passport-empty" role="status">
           <Stamp size={22} aria-hidden="true" />

@@ -35,6 +35,12 @@ export const env = z
       .default("true")
       .transform((x) => x === "true"),
     MAL_CLIENT_ID: z.string().default(""),
+    // Optional OAuth credentials for the personal import feature. Leaving them
+    // empty disables import; nothing is fetched until the user authorizes.
+    ANILIST_OAUTH_CLIENT_ID: z.string().default(""),
+    ANILIST_OAUTH_CLIENT_SECRET: z.string().default(""),
+    MAL_OAUTH_CLIENT_ID: z.string().default(""),
+    MAL_OAUTH_CLIENT_SECRET: z.string().default(""),
     JIKAN_ENABLED: bool,
     JIKAN_MIN_INTERVAL_MS: z.coerce.number().min(1100).default(1100),
     KITSU_ENABLED: bool,

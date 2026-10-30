@@ -286,19 +286,33 @@ export function analyzeEpisodeRetention(points: EpisodeRetentionPoint[]) {
  * Local only preference score. At least three relevant past ratings are needed,
  * and newer ratings receive exp minus days over decay period weight.
  */
+export interface ImportedFitRating {
+  genres: string[];
+  rating: number;
+}
+
 export function personalFitFromPassport(
   anime: Anime,
   passport: PassportRecord,
   now = new Date(),
   decayDays = 180,
+  imported?: ImportedFitRating[],
 ) {
   if (!Number.isFinite(decayDays) || decayDays <= 0) return null;
   const targetGenres = new Set(anime.genres.map((genre) => genre.toLowerCase()));
-  const relevant = passport.ratings.filter(
-    (rating) =>
-      rating.id !== anime.id &&
-      rating.genres.some((genre) => targetGenres.has(genre.toLowerCase())),
+  const sharesGenre = (genres: string[]) =>
+    genres.some((genre) => targetGenres.has(genre.toLowerCase()));
+  const localRelevant = passport.ratings.filter(
+    (rating) => rating.id !== anime.id && sharesGenre(rating.genres),
   );
+  const importedRelevant = (imported || [])
+    .filter((entry) => sharesGenre(entry.genres) && entry.rating > 0)
+    .map((entry) => ({
+      rating: Math.min(10, Math.max(1, entry.rating)),
+      // Imported entries are recent and therefore get full decay weight.
+      ratedAt: now.toISOString(),
+    }));
+  const relevant = [...localRelevant, ...importedRelevant];
   if (relevant.length < 3) return null;
   let weighted = 0;
   let totalWeight = 0;
