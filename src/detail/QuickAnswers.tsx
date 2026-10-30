@@ -1,9 +1,25 @@
 import { useEffect } from "react";
+import type { CSSProperties } from "react";
+import {
+  CheckCircle2,
+  Clock3,
+  Flag,
+  Hourglass,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import type { DecisionSignals } from "../shared/decision-signals";
 import type { AnimeEvaluation } from "../shared/evaluation";
 import { calculateTimeInvestment, formatMinutes } from "../shared/time-investment";
 import type { Anime } from "../shared/types";
 import type { WorthScore } from "../shared/worth-score";
+
+interface QuickPair {
+  q: string;
+  a: string;
+  icon: typeof CheckCircle2;
+  accent: string;
+}
 
 /** Answers the questions people actually search, each grounded in real data. */
 export function QuickAnswers({
@@ -21,13 +37,15 @@ export function QuickAnswers({
   const verdict = worth?.verdict || evaluation.verdict;
   const title = anime.title;
 
-  const pairs: Array<{ q: string; a: string }> = [
+  const pairs: QuickPair[] = [
     {
       q: `Is ${title} worth watching?`,
       a:
         verdict.kind === "NOT_ENOUGH_EVIDENCE"
           ? "AniWorth does not have enough supported signals to say yet. Unsupported scores are left blank."
           : `${verdict.label} — ${verdict.explanation}`,
+      icon: CheckCircle2,
+      accent: "#f96228",
     },
     {
       q: "Is the ending satisfying?",
@@ -37,6 +55,8 @@ export function QuickAnswers({
           : anime.status === "FINISHED"
             ? "Catalogue shows the run is complete, but a satisfying ending is not yet verified by enough reviews."
             : "Ending status is not verified by enough sourced reviews.",
+      icon: Flag,
+      accent: "#2dd4bf",
     },
     {
       q: "Does it take time to get good?",
@@ -44,6 +64,8 @@ export function QuickAnswers({
         decision && decision.hook.kind !== "UNVERIFIED"
           ? `${decision.hook.label}. ${decision.hook.evidenceCount} usable reviews support this.`
           : "Not verified — there is not yet enough review evidence to call it an instant hook or a slow burn.",
+      icon: Hourglass,
+      accent: "#a78bfa",
     },
     {
       q: "How long is it really?",
@@ -53,6 +75,8 @@ export function QuickAnswers({
           : investment.episodes !== null
             ? `${investment.episodes} episodes; per-episode runtime is not provided by the source.`
             : "Runtime is not supplied by the source.",
+      icon: Clock3,
+      accent: "#38bdf8",
     },
     {
       q: "Is the audience divided on it?",
@@ -60,6 +84,8 @@ export function QuickAnswers({
         worth?.polarization
           ? `${worth.polarization.label} (polarization index ${worth.polarization.index}/100). ${worth.polarization.explanation}`
           : "A rating distribution is needed to measure how divided the audience is.",
+      icon: Users,
+      accent: "#fb7185",
     },
     {
       q: "Can I trust these numbers?",
@@ -67,6 +93,8 @@ export function QuickAnswers({
         worth
           ? `The score uses ${worth.coverage}% of the model. ${worth.rating.votes ? `The public rating sample is ${worth.rating.votes.toLocaleString("en-US")} votes.` : "No public vote count is available."} ${worth.rating.bayesian !== null ? "A documented catalogue mean is active." : "Bayesian adjustment is pending until a documented catalogue mean is configured."}`
           : "Review and rating provenance is always shown on this page.",
+      icon: ShieldCheck,
+      accent: "#a3e635",
     },
   ];
 
@@ -84,7 +112,7 @@ export function QuickAnswers({
     node.type = "application/ld+json";
     node.textContent = JSON.stringify(jsonLd);
     node.setAttribute("data-quick-faq", "");
-    const prev = document.querySelector('script[data-quick-faq]');
+    const prev = document.querySelector("script[data-quick-faq]");
     prev?.remove();
     document.head.append(node);
     return () => node.remove();
@@ -106,7 +134,14 @@ export function QuickAnswers({
       </div>
       <div className="quick-answers-grid">
         {pairs.map((p) => (
-          <div className="quick-answer-card" key={p.q}>
+          <div
+            className="quick-answer-card"
+            key={p.q}
+            style={{ "--qa-accent": p.accent } as CSSProperties}
+          >
+            <span className="quick-answer-icon" aria-hidden="true">
+              <p.icon size={18} />
+            </span>
             <h3>{p.q}</h3>
             <p>{p.a}</p>
           </div>

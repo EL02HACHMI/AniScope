@@ -239,6 +239,32 @@ describe("anime detail page", () => {
     ).toHaveLength(7);
   });
 
+  it("shows a personalized-score prompt when no history is connected", async () => {
+    renderPage();
+    expect(
+      await screen.findByLabelText("Personalized scores"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Connect" })).toHaveAttribute(
+      "href",
+      "/passport#connect",
+    );
+  });
+
+  it("hides the personalized-score prompt once a profile is stored", () => {
+    localStorage.setItem(
+      "aniscope.personal-profile.v1",
+      JSON.stringify({
+        source: "anilist",
+        username: "tester",
+        ratedCount: 3,
+        genres: [],
+        entries: [],
+      }),
+    );
+    renderPage();
+    expect(screen.queryByLabelText("Personalized scores")).not.toBeInTheDocument();
+  });
+
   it("shows a clear missing-anime state with a way back", async () => {
     mockAnime({
       data: null,

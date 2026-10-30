@@ -13,6 +13,7 @@ import { WorthScorePanel } from "../detail/WorthScorePanel";
 import { TimeInvestment } from "../detail/TimeInvestment";
 import { QuickAnswers } from "../detail/QuickAnswers";
 import { DetailLoader } from "../detail/DetailLoader";
+import { PersonalFitPrompt } from "../detail/PersonalFitPrompt";
 import { usePassport } from "../passport/passport-store";
 import { loadStoredProfile } from "../personal/connect";
 import {
@@ -205,6 +206,7 @@ export default function DetailPage() {
             </nav>
           </aside>
           <div className="detail-sections">
+            <PersonalFitPrompt />
             {evaluation.isLoading ? (
               <div
                 id="worth-score-section"

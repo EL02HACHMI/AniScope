@@ -35,6 +35,7 @@ const PulsePage = lazy(() => import("./pages/PulsePage"));
 const PulseArticlePage = lazy(() => import("./pages/PulseArticlePage"));
 const PassportPage = lazy(() => import("./pages/PassportPage"));
 const MethodologyPage = lazy(() => import("./pages/MethodologyPage"));
+const ComparePage = lazy(() => import("./pages/ComparePage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -248,6 +249,7 @@ function Shell() {
               {tr("Accueil") + " "}
             </NavLink>
             <NavLink to="/discover">{t("discover")}</NavLink>
+            <NavLink to="/compare">Compare</NavLink>
             <NavLink to="/sources">{tr("Sources et \u00E9tat")}</NavLink>
           </nav>
           <div className="header-actions">
@@ -272,6 +274,7 @@ function Shell() {
             <Link to="/discover">{t("discover")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
             <Link to="/methodology">{tr("Méthodologie")}</Link>
+            <Link to="/compare">Compare</Link>
             <Link to="/contact">{tr("Contact")}</Link>
           </nav>
         )}
@@ -306,6 +309,7 @@ function Shell() {
               />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/methodology" element={<MethodologyPage />} />
+              <Route path="/compare" element={<ComparePage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
               <Route path="/passport" element={<PassportPage />} />
               {["about", "privacy", "legal", "terms", "sources"].map((p) => (

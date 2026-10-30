@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Award, Download, Stamp, Trash2, Upload } from "lucide-react";
 import { tr } from "../i18n";
+import catMark from "../assets/aniworth-cat-mark.png";
 import {
   genreDistribution,
   passportBadges,
@@ -113,6 +114,7 @@ function drawPassportCard(
 
 export default function PassportPage() {
   const record = usePassport();
+  const location = useLocation();
   const [importError, setImportError] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -126,6 +128,12 @@ export default function PassportPage() {
       .querySelector('meta[name="robots"]')
       ?.setAttribute("content", "noindex, follow");
   }, []);
+  useEffect(() => {
+    if (location.hash === "#connect") {
+      const panel = document.querySelector(".personal-import-panel");
+      if (panel) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [location.hash]);
   const active = counts.viewed + counts.saved + counts.rated > 0;
   const points = radarPoints(values, RADAR_RADIUS, RADAR_CENTER);
   const axes = radarAxes(
@@ -135,13 +143,26 @@ export default function PassportPage() {
   ).slice(0, slices.length);
   return (
     <main className="container page passport-page" aria-labelledby="passport-title">
-      <div className="eyebrow">ANIWORTH / PASSPORT</div>
-      <h1 id="passport-title">{tr("Your anime passport")}</h1>
-      <p className="lead">
-        {tr(
-          "A private journal of what you open, save and rate on AniWorth. Everything stays in this browser: no account, no server storage.",
-        )}
-      </p>
+      <div className="passport-hero">
+        <div>
+          <div className="eyebrow">ANIWORTH / PASSPORT</div>
+          <h1 id="passport-title">{tr("Your anime passport")}</h1>
+          <p className="lead">
+            {tr("A private journal of what you open, save and rate on AniWorth.")}
+          </p>
+          <p className="muted">
+            {tr("Everything stays in this browser: no account, no server storage.")}
+          </p>
+        </div>
+        <img
+          className="passport-hero-mark"
+          src={catMark}
+          alt=""
+          width="180"
+          height="180"
+          loading="lazy"
+        />
+      </div>
       <PersonalImportPanel />
       {!active && (
         <section className="panel passport-empty" role="status">
@@ -172,7 +193,8 @@ export default function PassportPage() {
               <span>{tr("Rated")}</span>
             </div>
           </div>
-          <section className="detail-section passport-radar" aria-labelledby="passport-radar-title">
+          <div className="passport-grid">
+          <section className="panel passport-radar" aria-labelledby="passport-radar-title">
             <h2 id="passport-radar-title">{tr("Your genre radar")}</h2>
             {slices.length ? (
               <>
@@ -252,7 +274,7 @@ export default function PassportPage() {
               </p>
             )}
           </section>
-          <section className="detail-section passport-badges" aria-labelledby="passport-badges-title">
+          <section className="panel passport-badges" aria-labelledby="passport-badges-title">
             <h2 id="passport-badges-title">{tr("Badges")}</h2>
             <div className="passport-badge-grid">
               {badges.map((badge) => (
@@ -287,7 +309,8 @@ export default function PassportPage() {
               ))}
             </div>
           </section>
-          <section className="detail-section passport-history" aria-labelledby="passport-history-title">
+          </div>
+          <section className="panel passport-history" aria-labelledby="passport-history-title">
             <h2 id="passport-history-title">{tr("Recently viewed")}</h2>
             <ul className="passport-history-list">
               {[...record.viewed]
@@ -302,7 +325,7 @@ export default function PassportPage() {
           </section>
         </>
       )}
-      <section className="detail-section passport-data" aria-labelledby="passport-data-title">
+      <section className="panel passport-data" aria-labelledby="passport-data-title">
         <h2 id="passport-data-title">{tr("Your data")}</h2>
         <p className="muted">
           {tr(
@@ -402,7 +425,7 @@ export default function PassportPage() {
           </p>
         )}
       </section>
-      <section className="detail-section passport-share" aria-labelledby="passport-share-title">
+      <section className="panel passport-share" aria-labelledby="passport-share-title">
         <h2 id="passport-share-title">{tr("Share your passport")}</h2>
         <p className="muted">
           {tr(
