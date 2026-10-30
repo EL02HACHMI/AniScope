@@ -18,6 +18,9 @@ describe("time investment", () => {
       totalMinutes: 576,
       featureFilms: 4.8,
       checkpointMinutes: 72,
+      minutesEstimate: false,
+      episodesAvailable: true,
+      format: "TV",
     });
     expect(formatMinutes(result!.totalMinutes!)).toBe("9h 36m");
     expect(formatMinutes(result!.checkpointMinutes!)).toBe("1h 12m");
@@ -48,10 +51,13 @@ describe("time investment", () => {
       totalMinutes: 103,
       featureFilms: 0.9,
       checkpointMinutes: null,
+      minutesEstimate: false,
+      episodesAvailable: false,
+      format: "MOVIE",
     });
   });
 
-  it("reports only the fields the catalogue actually supplies", () => {
+  it("estimates a per-episode runtime from typical format length when the source omits it", () => {
     expect(
       calculateTimeInvestment({
         episodes: 12,
@@ -60,11 +66,17 @@ describe("time investment", () => {
       }),
     ).toEqual({
       episodes: 12,
-      episodeMinutes: null,
-      totalMinutes: null,
-      featureFilms: null,
-      checkpointMinutes: null,
+      episodeMinutes: 24,
+      totalMinutes: 288,
+      featureFilms: 2.4,
+      checkpointMinutes: 72,
+      minutesEstimate: true,
+      episodesAvailable: true,
+      format: "TV",
     });
+  });
+
+  it("keeps totals unavailable when the episode count is missing", () => {
     expect(
       calculateTimeInvestment({
         episodes: null,
@@ -77,6 +89,25 @@ describe("time investment", () => {
       totalMinutes: null,
       featureFilms: null,
       checkpointMinutes: null,
+      minutesEstimate: false,
+      episodesAvailable: false,
+      format: "TV",
+    });
+    expect(
+      calculateTimeInvestment({
+        episodes: null,
+        episodeMinutes: null,
+        format: "MOVIE",
+      }),
+    ).toEqual({
+      episodes: null,
+      episodeMinutes: null,
+      totalMinutes: null,
+      featureFilms: null,
+      checkpointMinutes: null,
+      minutesEstimate: false,
+      episodesAvailable: false,
+      format: "MOVIE",
     });
   });
 });

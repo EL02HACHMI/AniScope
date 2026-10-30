@@ -181,20 +181,15 @@ describe("anime detail page", () => {
     });
   });
 
-  it("shows an honest partial runtime state when per-episode duration is missing", async () => {
+  it("shows a clearly labelled estimate when the source omits episode duration", async () => {
     mockAnime({ data: { ...publicAnime, episodeMinutes: null } });
-    const view = renderPage();
+    renderPage();
     expect(await screen.findByText("The watch plan")).toBeInTheDocument();
-    const total = view.container.querySelector(".time-total-empty");
-    expect(total).not.toBeNull();
-    expect(within(total as HTMLElement).getByText("26 episodes")).toBeInTheDocument();
+    expect(screen.getByText("10h 24m")).toBeInTheDocument();
     expect(
-      within(total as HTMLElement).getByText(
-        "Per-episode runtime not provided by the source.",
-      ),
+      screen.getByText(/Estimated from typical TV series runtime/),
     ).toBeInTheDocument();
     expect(screen.queryByText("Runtime unavailable")).not.toBeInTheDocument();
-    expect(screen.queryByText("5.2 films")).not.toBeInTheDocument();
   });
 
   it("keeps unsupported criteria blank instead of drawing zero scores", async () => {

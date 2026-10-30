@@ -752,6 +752,18 @@
   font-size: 14px;
   line-height: 20px;
 }
+.estimate-badge {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 12px;
+  padding: 4px 10px;
+  border: 1px solid #f9622866;
+  border-radius: 9999px;
+  color: var(--detail-accent-soft);
+  background: #131209;
+  font-size: 12px;
+  line-height: 16px;
+}
 .film-equivalent {
   margin: 24px 0 0;
 }

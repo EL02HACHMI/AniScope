@@ -6,6 +6,39 @@ export interface TimeInvestment {
   totalMinutes: number | null;
   featureFilms: number | null;
   checkpointMinutes: number | null;
+  /** True when episodeMinutes came from a typical-format estimate, not the source. */
+  minutesEstimate: boolean;
+  /** True when the episode count is sourced (not estimated). */
+  episodesAvailable: boolean;
+  format: string;
+}
+
+/** Typical per-episode lengths by format. Estimates are always labelled as such. */
+const TYPICAL_MINUTES: Record<string, number> = {
+  TV: 24,
+  TV_SHORT: 12,
+  OVA: 24,
+  ONA: 24,
+  SPECIAL: 24,
+  MUSIC: 5,
+};
+
+export function typicalEpisodeMinutes(format: string): number | null {
+  return TYPICAL_MINUTES[format] ?? null;
+}
+
+export function formatLabel(format: string): string {
+  return (
+    {
+      TV: "TV series",
+      TV_SHORT: "Short series",
+      MOVIE: "Movie",
+      OVA: "OVA",
+      ONA: "ONA",
+      SPECIAL: "Special",
+      MUSIC: "Music",
+    } as Record<string, string>
+  )[format] || (format === "UNKNOWN" ? "title" : format);
 }
 
 function validDuration(value: number | null | undefined) {
@@ -14,7 +47,12 @@ function validDuration(value: number | null | undefined) {
     : null;
 }
 
-/** Uses catalogue durations only. No format based runtime is assumed. */
+/**
+ * Computes the watch commitment. Sourced durations win; when only the episode
+ * count is known we estimate a per-episode runtime from the typical length for
+ * that format and clearly flag it. Nothing is ever presented as sourced when it
+ * is an estimate.
+ */
 export function calculateTimeInvestment(
   anime: Pick<Anime, "episodes" | "episodeMinutes" | "format">,
   featureFilmMinutes = 120,
@@ -22,23 +60,31 @@ export function calculateTimeInvestment(
   const episodeMinutes = validDuration(anime.episodeMinutes);
   const episodes = validDuration(anime.episodes);
   const count = episodes || (anime.format === "MOVIE" ? 1 : null);
+  const minutesEstimate = episodeMinutes === null && count !== null;
+  const effectiveMinutes =
+    episodeMinutes ??
+    (minutesEstimate ? typicalEpisodeMinutes(anime.format) : null);
   const totalMinutes =
-    episodeMinutes !== null && count !== null ? count * episodeMinutes : null;
+    effectiveMinutes !== null && count !== null ? count * effectiveMinutes : null;
   const featureFilms =
     totalMinutes !== null &&
     Number.isFinite(featureFilmMinutes) &&
     featureFilmMinutes > 0
       ? Math.round((totalMinutes / featureFilmMinutes) * 10) / 10
       : null;
+  const checkpointMinutes =
+    effectiveMinutes !== null && count !== null && count >= 3
+      ? effectiveMinutes * 3
+      : null;
   return {
     episodes,
-    episodeMinutes,
+    episodeMinutes: effectiveMinutes,
     totalMinutes,
     featureFilms,
-    checkpointMinutes:
-      episodeMinutes !== null && count !== null && count >= 3
-        ? episodeMinutes * 3
-        : null,
+    checkpointMinutes,
+    minutesEstimate: minutesEstimate && effectiveMinutes !== null,
+    episodesAvailable: episodes !== null,
+    format: anime.format,
   };
 }
 

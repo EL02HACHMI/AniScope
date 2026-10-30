@@ -2,8 +2,10 @@ import type { AnimeEvaluation } from "../shared/evaluation";
 import type { DecisionSignals } from "../shared/decision-signals";
 import {
   calculateTimeInvestment,
+  formatLabel,
   formatMinutes,
   ratingMaturity,
+  typicalEpisodeMinutes,
 } from "../shared/time-investment";
 import type { Anime } from "../shared/types";
 import type { WorthScore } from "../shared/worth-score";
@@ -24,11 +26,14 @@ export function TimeInvestment({
   const pacing = evaluation.criteria.find(
     (criterion) => criterion.key === "pacingImmersion",
   )!;
+  const typical = typicalEpisodeMinutes(investment.format);
   const runtimeReason =
-    investment.episodes !== null && investment.episodeMinutes === null
-      ? "Per-episode runtime not provided by the source."
-      : investment.episodeMinutes !== null && investment.episodes === null && anime.format !== "MOVIE"
-        ? `${investment.episodeMinutes} minutes per episode · episode count not provided.`
+    investment.episodesAvailable && investment.episodeMinutes === null
+      ? typical !== null
+        ? `Source runtime missing. Estimated from typical ${formatLabel(investment.format)} length ≈ ${typical} min per episode.`
+        : "Per-episode runtime not provided by the source."
+      : !investment.episodesAvailable && typical !== null
+        ? `Episode count not supplied. A ${formatLabel(investment.format)} is typically ≈ ${typical} min per episode.`
         : "Episode count and runtime not supplied by the source.";
   const timelinePercent =
     investment.checkpointMinutes !== null && investment.totalMinutes !== null
@@ -71,6 +76,11 @@ export function TimeInvestment({
               <strong className="time-total-number">
                 {formatMinutes(investment.totalMinutes)}
               </strong>
+              {investment.minutesEstimate && (
+                <span className="estimate-badge">
+                  Estimated from typical {formatLabel(investment.format)} runtime
+                </span>
+              )}
               {investment.featureFilms !== null && (
                 <FilmEquivalent films={investment.featureFilms} />
               )}
@@ -78,7 +88,7 @@ export function TimeInvestment({
           ) : (
             <div className="time-total-empty">
               <strong className="time-total-number">
-                {investment.episodes !== null
+                {investment.episodesAvailable
                   ? `${investment.episodes} episodes`
                   : "Runtime unavailable"}
               </strong>
@@ -134,12 +144,13 @@ export function TimeInvestment({
                 <>
                   <strong>Plan at your pace</strong>
                   <p>
-                    {investment.episodes !== null &&
-                    investment.episodeMinutes === null
-                      ? "Three episode timing needs a per-episode runtime."
-                      : investment.episodes !== null && investment.episodes < 3
+                    {investment.episodesAvailable && investment.episodeMinutes === null
+                      ? `A three-episode trial would be ≈ ${(typical ?? 24) * 3} min, using typical ${formatLabel(investment.format)} length.`
+                      : investment.episodesAvailable && investment.episodes! < 3
                         ? "A three episode trial exceeds this series length."
-                        : "Episode duration not supplied."}
+                        : typical !== null
+                          ? `Episode count not supplied. A ${formatLabel(investment.format)} is typically ≈ ${typical} min per episode.`
+                          : "Episode duration not supplied."}
                   </p>
                 </>
               )}

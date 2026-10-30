@@ -10,7 +10,11 @@ import {
 } from "lucide-react";
 import type { DecisionSignals } from "../shared/decision-signals";
 import type { AnimeEvaluation } from "../shared/evaluation";
-import { calculateTimeInvestment, formatMinutes } from "../shared/time-investment";
+import {
+  calculateTimeInvestment,
+  formatLabel,
+  formatMinutes,
+} from "../shared/time-investment";
 import type { Anime } from "../shared/types";
 import type { WorthScore } from "../shared/worth-score";
 
@@ -71,8 +75,8 @@ export function QuickAnswers({
       q: "How long is it really?",
       a:
         investment.totalMinutes !== null
-          ? `About ${formatMinutes(investment.totalMinutes)} (${investment.featureFilms} two-hour films). A three-episode trial is ${investment.checkpointMinutes !== null ? formatMinutes(investment.checkpointMinutes) : "short"}.`
-          : investment.episodes !== null
+          ? `About ${formatMinutes(investment.totalMinutes)} (${investment.featureFilms} two-hour films). A three-episode trial is ${investment.checkpointMinutes !== null ? formatMinutes(investment.checkpointMinutes) : "short"}.${investment.minutesEstimate ? ` Estimated from typical ${formatLabel(investment.format)} length.` : ""}`
+          : investment.episodesAvailable
             ? `${investment.episodes} episodes; per-episode runtime is not provided by the source.`
             : "Runtime is not supplied by the source.",
       icon: Clock3,
