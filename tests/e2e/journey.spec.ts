@@ -53,7 +53,9 @@ test("a direct anime URL answers whether it is worth watching", async ({
   await expect(
     page.getByRole("heading", { name: "The watch plan" }),
   ).toBeVisible();
-  await expect(page.getByText("10h 24m")).toBeVisible();
+  await expect(
+    page.getByText("10h 24m", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Why watch")).toBeVisible();
   const reviews = page.locator(".evidence-excerpts");
   await expect(reviews.locator("blockquote").first()).toBeHidden();

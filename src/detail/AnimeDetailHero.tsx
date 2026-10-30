@@ -87,6 +87,7 @@ export function AnimeDetailHero({
 }) {
   const artwork = anime.banner || anime.poster;
   const rating = publicRating(anime);
+  const ratingVotes = rating?.votes ?? null;
   const alternateTitle = originalTitle(anime);
   const format = displayFormat(anime.format);
   const status = displayStatus(anime.status);
@@ -186,6 +187,52 @@ export function AnimeDetailHero({
                     >
                       Explore the score ↓
                     </a>
+                    {(worth?.polarization ||
+                      ratingVotes !== null ||
+                      rating) && (
+                      <div className="hero-audience">
+                        {worth?.polarization && (
+                          <div
+                            className="hero-audience-bars"
+                            role="img"
+                            aria-label={`Rating split: ${worth.polarization.lowShare}% low, ${Math.max(0, 100 - worth.polarization.highShare - worth.polarization.lowShare)}% middle, ${worth.polarization.highShare}% high`}
+                          >
+                            <span
+                              className="aud-low"
+                              style={{ width: `${worth.polarization.lowShare}%` }}
+                            />
+                            <span
+                              className="aud-mid"
+                              style={{
+                                width: `${Math.max(0, 100 - worth.polarization.highShare - worth.polarization.lowShare)}%`,
+                              }}
+                            />
+                            <span
+                              className="aud-high"
+                              style={{ width: `${worth.polarization.highShare}%` }}
+                            />
+                          </div>
+                        )}
+                        {worth?.polarization && (
+                          <span className="hero-audience-label">
+                            {worth.polarization.label}
+                          </span>
+                        )}
+                        {ratingVotes !== null && (
+                          <span className="hero-sample">
+                            {ratingVotes.toLocaleString("en-US")} ratings
+                          </span>
+                        )}
+                        {rating && (
+                          <span className="hero-source">
+                            {rating.source}
+                            {anime.provenance?.collectedAt
+                              ? ` · ${new Date(anime.provenance.collectedAt).getFullYear()}`
+                              : ""}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </>
               )}

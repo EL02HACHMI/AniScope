@@ -11,6 +11,7 @@ import { ReviewEvidence } from "../detail/ReviewEvidence";
 import { WatchInformation } from "../detail/WatchInformation";
 import { WorthScorePanel } from "../detail/WorthScorePanel";
 import { TimeInvestment } from "../detail/TimeInvestment";
+import { QuickAnswers } from "../detail/QuickAnswers";
 import { DetailLoader } from "../detail/DetailLoader";
 import { usePassport } from "../passport/passport-store";
 import {
@@ -187,6 +188,7 @@ export default function DetailPage() {
           <aside className="detail-rail">
             <nav className="detail-rail-nav" aria-label="On this page">
               <a href="#worth-score-section">Worth It Score</a>
+              <a href="#quick-answers">Quick answers</a>
               <a href="#time-section">Time investment</a>
               <a href="#criteria-section">Seven criteria</a>
               <a href="#evidence-section">Review evidence</a>
@@ -229,6 +231,12 @@ export default function DetailPage() {
               worth && <WorthScorePanel worth={worth} />
             )}
             <TimeInvestment
+              anime={anime.data}
+              evaluation={displayedEvaluation}
+              decision={evaluation.data?.decision}
+              worth={worth || undefined}
+            />
+            <QuickAnswers
               anime={anime.data}
               evaluation={displayedEvaluation}
               decision={evaluation.data?.decision}

@@ -316,10 +316,26 @@ describe("anime detail page", () => {
     expect(chart).toHaveAccessibleName(
       "Rating distribution. 0 to 5: 50%. >5 to <8: 0%. 8 to 10: 50%",
     );
-    expect(screen.getByText("Highly divided")).toBeVisible();
+    expect(screen.getAllByText("Highly divided").length).toBeGreaterThanOrEqual(2);
     expect(
       screen.getByText("How this score works").closest("details"),
     ).not.toHaveAttribute("open");
+    expect(screen.getAllByLabelText(/Rating split/).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("answers common questions and exposes FAQ structured data", async () => {
+    renderPage();
+    expect(
+      await screen.findByRole("heading", { name: "Quick answers" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`Is ${anime.title} worth watching?`)),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Is the ending satisfying?")).toBeInTheDocument();
+    expect(screen.getByText("How long is it really?")).toBeInTheDocument();
+    const faq = document.querySelector("script[data-quick-faq]");
+    expect(faq).not.toBeNull();
+    expect(faq?.textContent).toContain("FAQPage");
   });
 
   it("shows a concise empty state for absent distribution and failed artwork", async () => {

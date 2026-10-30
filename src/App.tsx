@@ -34,6 +34,7 @@ const GuidePage = lazy(() => import("./pages/GuidePage"));
 const PulsePage = lazy(() => import("./pages/PulsePage"));
 const PulseArticlePage = lazy(() => import("./pages/PulseArticlePage"));
 const PassportPage = lazy(() => import("./pages/PassportPage"));
+const MethodologyPage = lazy(() => import("./pages/MethodologyPage"));
 class ErrorBoundary extends Component<
   {
     children: ReactNode;
@@ -270,6 +271,7 @@ function Shell() {
             <Link to="/">{tr("Accueil")}</Link>
             <Link to="/discover">{t("discover")}</Link>
             <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
+            <Link to="/methodology">{tr("Méthodologie")}</Link>
             <Link to="/contact">{tr("Contact")}</Link>
           </nav>
         )}
@@ -303,6 +305,7 @@ function Shell() {
                 element={<Navigate to="/discover" replace />}
               />
               <Route path="/anime/:id" element={<DetailPage />} />
+              <Route path="/methodology" element={<MethodologyPage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
               <Route path="/passport" element={<PassportPage />} />
               {["about", "privacy", "legal", "terms", "sources"].map((p) => (
@@ -365,6 +368,7 @@ function Shell() {
                 <Link to="/contact">{tr("Contact")}</Link>
                 <Link to="/legal">{tr("Mentions légales")}</Link>
                 <Link to="/sources">{tr("Sources")}</Link>
+                <Link to="/methodology">{tr("Méthodologie")}</Link>
                 <Link to="/privacy">{tr("Confidentialit\u00E9")}</Link>
                 <Link to="/terms">{tr("Conditions")}</Link>
               </div>
