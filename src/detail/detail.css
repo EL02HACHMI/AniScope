@@ -48,6 +48,9 @@
   margin: 0;
   height: auto;
   isolation: isolate;
+  /* The hero is a <header>; reset the global header z-index so the site
+     header's search suggestions paint above it instead of tying at 20. */
+  z-index: auto;
   overflow: hidden;
   background: #000000;
 }
