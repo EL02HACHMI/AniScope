@@ -1,0 +1,297 @@
+// @vitest-environment jsdom
+import React from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import "@testing-library/jest-dom/vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { analyzeAnimeEvaluation } from "../src/shared/evaluation";
+import { calculateWorthScore } from "../src/shared/worth-score";
+import { anime, positiveEvaluationReviews } from "./fixtures";
+
+const { useAPI, api } = vi.hoisted(() => ({
+  useAPI: vi.fn(),
+  api: vi.fn(),
+}));
+
+vi.mock("../src/api", () => ({
+  useAPI,
+  api,
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(message: string, status = 500) {
+      super(message);
+      this.status = status;
+    }
+  },
+}));
+
+import DetailPage from "../src/pages/DetailPage";
+
+const publicAnime = {
+  ...anime,
+  publicPath: "/anime/anilist:1",
+  episodes: 26,
+  episodeMinutes: 24,
+};
+
+const clients: QueryClient[] = [];
+
+function renderPage(path = "/anime/anilist:1") {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  clients.push(client);
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/anime/:id" element={<DetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+function mockAnime(
+  options: {
+    data?: typeof publicAnime | null;
+    error?: Error | null;
+    loading?: boolean;
+    recommendations?: {
+      items: Array<{ anime: typeof publicAnime; reason: string }>;
+    };
+  } = {},
+) {
+  useAPI.mockImplementation((path: string) => {
+    if (path.endsWith("/recommendations"))
+      return {
+        data: options.recommendations || { items: [] },
+        isLoading: false,
+        error: null,
+      };
+    return {
+      data: options.data === undefined ? publicAnime : options.data,
+      isLoading: options.loading || false,
+      error: options.error || null,
+    };
+  });
+}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "IntersectionObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  mockAnime();
+  api.mockResolvedValue(analyzeAnimeEvaluation(positiveEvaluationReviews));
+  localStorage.clear();
+  document.head.innerHTML =
+    '<meta name="description" content="Previous description"><link rel="canonical" href="https://aniworth.test/previous">';
+  document.title = "Previous title";
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  localStorage.clear();
+  document.head.innerHTML = "";
+  document.title = "";
+  for (const client of clients.splice(0)) client.clear();
+});
+
+describe("anime detail page", () => {
+  it("answers the worth-watching question with sourced scores and citations", async () => {
+    renderPage();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: anime.title }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Is it worth watching?"),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Maybe" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Worth It Score .* out of 100/),
+    ).toHaveTextContent("89.4");
+    expect(
+      screen.getByRole("heading", { name: "Behind the verdict" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("75% data coverage")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "The watch plan" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("10h 24m")).toBeInTheDocument();
+    expect(screen.getByText("5.2 films")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("Three episode checkpoint: 1h 12m"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Time to hook")).toBeInTheDocument();
+    expect(screen.getByText("4 reviews · 7/7 criteria")).toBeInTheDocument();
+    expect(screen.getAllByText("Characters").length).toBeGreaterThan(0);
+    expect(screen.getByText("Seven criteria. One glance.")).toBeInTheDocument();
+    expect(screen.getByText("Why watch")).toBeInTheDocument();
+    const reviews = screen.getByText(/See the reviews/).closest("details")!;
+    expect(reviews).not.toHaveAttribute("open");
+    fireEvent.click(within(reviews).getByText(/See the reviews/));
+    expect(
+      within(reviews).getByText(
+        /The characters are excellent and their relationships/,
+      ),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("navigation", { name: "On this page" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Check official catalogues" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /Find where to watch/ }),
+    ).toHaveAttribute("href", "#watch-section");
+
+    await waitFor(() => {
+      expect(document.title).toBe(
+        `${anime.title}: is it worth watching? — AniWorth`,
+      );
+      expect(
+        document
+          .querySelector('meta[name="description"]')
+          ?.getAttribute("content"),
+      ).toContain("Maybe");
+      expect(
+        document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
+      ).toBe(`${window.location.origin}/anime/anilist:1`);
+    });
+  });
+
+  it("keeps unsupported criteria blank instead of drawing zero scores", async () => {
+    mockAnime();
+    api.mockResolvedValue(
+      analyzeAnimeEvaluation(positiveEvaluationReviews.slice(0, 2)),
+    );
+    renderPage();
+    expect(
+      await screen.findByRole("heading", { name: "Maybe" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText(/Worth It Score .* out of 100/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Not enough data yet")).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("region", { name: "Seven criteria. One glance." }),
+      ).getAllByText("Not scored"),
+    ).toHaveLength(7);
+    expect(screen.getByText("2 reviews · 0/7 criteria")).toBeInTheDocument();
+  });
+
+  it("keeps the anime page usable when review analysis fails", async () => {
+    mockAnime();
+    api.mockRejectedValue(new Error("TEST FIXTURE review analysis down"));
+    renderPage();
+    expect(
+      await screen.findByText(/Review analysis is temporarily unavailable/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: anime.title }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Maybe" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Review evidence is temporarily unavailable"),
+    ).toBeInTheDocument();
+    expect(
+      within(
+        screen.getByRole("region", { name: "Seven criteria. One glance." }),
+      ).getAllByText("Not scored"),
+    ).toHaveLength(7);
+  });
+
+  it("shows a clear missing-anime state with a way back", async () => {
+    mockAnime({
+      data: null,
+      error: new Error("TEST FIXTURE anime is missing"),
+    });
+    renderPage("/anime/unknown");
+    expect(await screen.findByText("Anime unavailable")).toBeInTheDocument();
+    expect(
+      screen.getByText("TEST FIXTURE anime is missing"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Explore other anime" }),
+    ).toHaveAttribute("href", "/discover");
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it("shows a loading skeleton before anime data arrives", () => {
+    mockAnime({ data: null, loading: true });
+    renderPage();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Loading anime evaluation",
+    );
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it("renders server supplied vote shares even when detail metadata omits them", async () => {
+    const evaluation = analyzeAnimeEvaluation(positiveEvaluationReviews);
+    const worth = calculateWorthScore(
+      {
+        ...anime,
+        distribution: [
+          { score: 4, count: 500 },
+          { score: 10, count: 500 },
+        ],
+      },
+      evaluation,
+    );
+    mockAnime({ data: { ...publicAnime, distribution: [] } });
+    api.mockResolvedValue({ ...evaluation, worth });
+    renderPage();
+    const chart = await screen.findByRole("img", {
+      name: /Rating distribution/,
+    });
+    expect(chart).toHaveAccessibleName(
+      "Rating distribution. 0 to 5: 50%. >5 to <8: 0%. 8 to 10: 50%",
+    );
+    expect(screen.getByText("Highly divided")).toBeVisible();
+    expect(
+      screen.getByText("How this score works").closest("details"),
+    ).not.toHaveAttribute("open");
+  });
+
+  it("shows a concise empty state for absent distribution and failed artwork", async () => {
+    mockAnime({
+      data: {
+        ...publicAnime,
+        poster: "https://example.test/unavailable.webp",
+        distribution: [],
+      },
+    });
+    renderPage();
+    expect(await screen.findByText("Rating split unavailable")).toBeVisible();
+    expect(
+      screen.queryByRole("img", { name: /Rating distribution/ }),
+    ).not.toBeInTheDocument();
+    const image = screen.getAllByRole("img", {
+      name: `Artwork for ${anime.title}`,
+    })[0];
+    fireEvent.error(image);
+    expect(
+      screen.getByRole("img", {
+        name: `Artwork unavailable for ${anime.title}`,
+      }),
+    ).toBeVisible();
+  });
+});

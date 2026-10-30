@@ -24,7 +24,7 @@ import swaggerUI from "@fastify/swagger-ui";
 import { z, ZodError } from "zod";
 import { env } from "./config.js";
 import { outboundEventSchema } from "./outbound.js";
-import { AppError } from "./lib.js";
+import { AppError, cachedFor } from "./lib.js";
 import { providers, search, detail, parseId } from "./catalog.js";
 import { catalogKey, withPublicPath } from "./anime-url.js";
 import { requestTiming } from "./timing.js";
@@ -44,6 +44,9 @@ import { buildWatchGuide } from "./watch-guide.js";
 import { externalReviews } from "./review-sources.js";
 import type { Review, ReviewSort, Source } from "../src/shared/types.js";
 import { eligibleReviews } from "../src/shared/review-filter.js";
+import { evaluateAnimeReviews } from "./evaluation.js";
+import { calculateWorthScore } from "../src/shared/worth-score.js";
+import { analyzeDecisionSignals } from "../src/shared/decision-signals.js";
 import {
   createDonationSession,
   createPremiumSession,
@@ -155,7 +158,7 @@ export async function buildApp() {
     // must never inherit a public cache policy, including on errors.
     if (req.url.startsWith("/api/")) {
       const publicData = req.method === "GET" && reply.statusCode === 200 &&
-        /^\/api\/v1\/(?:search(?:\?|$)|config(?:\?|$)|anime\/[^/?]+(?:\/(?:reviews|statistics|recommendations|scores))?(?:\?|$))/.test(req.url);
+        /^\/api\/v1\/(?:search(?:\?|$)|config(?:\?|$)|anime\/[^/?]+(?:\/(?:reviews|statistics|recommendations|scores|evaluation))?(?:\?|$))/.test(req.url);
       reply.header("Cache-Control", publicData ? "public, max-age=30, s-maxage=60" : "private, no-store");
     }
     return payload;
@@ -617,6 +620,38 @@ export async function buildApp() {
           filterScope:
             "Filters and sorting applied to this page. Categories may be declared by the source or computed by AI; their origin is indicated.",
         };
+      });
+      api.get("/anime/:id/evaluation", async (req) => {
+        const key = await requestedAnimeKey(req);
+        return cachedFor(`anime-evaluation:${key}`, 30 * 60000, async () => {
+          const [anime, reviews] = await Promise.all([
+            detail(key),
+            reviewPage(key, 1, "recent"),
+          ]);
+          const parsed = parseId(key);
+          if (parsed.provider.distribution) {
+            try {
+              anime.distribution = await parsed.provider.distribution(parsed.id);
+            } catch {
+              // Distribution is an optional score signal. Review evaluation
+              // remains available when the provider cannot supply it.
+            }
+          }
+          const evaluation = await evaluateAnimeReviews(key, reviews.items, {
+            sourceFailed: reviews.warnings.length > 0,
+            allowAI:
+              env.NODE_ENV !== "test" && env.AI_PUBLIC_VERDICTS,
+          });
+          return {
+            ...evaluation,
+            decision: analyzeDecisionSignals(reviews.items),
+            worth: calculateWorthScore(anime, evaluation, {
+              globalMean: env.WORTH_GLOBAL_MEAN,
+              globalMeanSampleSize: env.WORTH_GLOBAL_MEAN_SAMPLE_SIZE,
+              trustThreshold: env.WORTH_TRUST_THRESHOLD,
+            }),
+          };
+        });
       });
       api.get("/anime/:id/statistics", async (req) => {
         const key = await requestedAnimeKey(req);

@@ -12,10 +12,10 @@ export async function recommendations(key: string) {
     for (const anime of await provider.recommendations(id))
       picks.push({
         anime,
-        reason: `Recommandation publiée par ${provider.name}. Aucune personnalisation présumée.`,
+        reason: `Recommendation published by ${provider.name}. No personal fit is inferred.`,
       });
   } catch {
-    warnings.push("Recommandations de la source temporairement indisponibles.");
+    warnings.push("Source recommendations are temporarily unavailable.");
   }
   if (picks.length < 6) {
     try {
@@ -53,7 +53,7 @@ export async function recommendations(key: string) {
         warnings.push(...similar.warnings);
       }
     } catch {
-      warnings.push("Complément par genres indisponible.");
+      warnings.push("Genre based recommendations are temporarily unavailable.");
     }
   }
   return { items: picks.slice(0, 12), warnings };

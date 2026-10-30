@@ -160,7 +160,8 @@ function Shell() {
     if (
       location.pathname.startsWith("/anime/") ||
       /^\/(guides|pulse)(\/|$)/.test(location.pathname)
-    ) return;
+    )
+      return;
     const description = {
       "/": tr(
         "AniWorth compare les notes du public, les avis sourcés et les anime similaires pour vous aider à choisir votre prochain anime en toute confiance.",
@@ -297,6 +298,10 @@ function Shell() {
               />
               <Route path="/support" element={<Navigate to="/" replace />} />
               <Route path="/premium" element={<Navigate to="/" replace />} />
+              <Route
+                path="/anime"
+                element={<Navigate to="/discover" replace />}
+              />
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
               <Route path="/passport" element={<PassportPage />} />

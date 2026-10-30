@@ -1,14 +1,11 @@
 // @vitest-environment jsdom
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter } from "react-router-dom";
 import { CommunityAnalysis } from "../src/CommunityAnalysis";
 import type { CommunityAnalysis as CommunityReport, CommunityClaim } from "../src/shared/community-analysis";
-import DetailPage from "../src/pages/DetailPage";
-import { api } from "../src/api";
 import { anime } from "./fixtures";
 
 const quote = "TEST FIXTURE: the measured pace makes the character relationships rewarding.";
@@ -40,30 +37,8 @@ const report: CommunityReport = {
   seo: { title: "TEST FIXTURE: Characters worth your patience", description: "TEST FIXTURE: Patient character development, 8.2/10. Decide if it fits your taste.", urlSlug: "test-fixture-1", hook: claim("Characters worth your patience"), summary: claim("Patient character development") },
 };
 
-vi.mock("../src/i18n", () => ({
-  tr: (text: string) => text,
-  useLocale: () => "en",
-  intlLocale: () => "en-GB",
-}));
-vi.mock("../src/api", () => ({
-  api: vi.fn(),
-  useAPI: (path: string) => ({
-    data: path === `/anime/${anime.id}` ? { ...anime, warnings: [] }
-      : path === "/config" ? { aiEnabled: false, aiProvider: "disabled" }
-        : path === "/providers/status" ? { providers: [], community: {enabled: false} }
-          : path.includes("/reviews") || path.includes("/recommendations") ? { items: [], warnings: [], hasNextPage: false }
-            : undefined,
-    isLoading: false, isError: false, isFetching: false,
-  }),
-}));
-vi.mock("../src/EditorialAnalysis", () => ({ EditorialAnalysis: () => null }));
-vi.mock("../src/detail/AnimeHero", () => ({ AnimeHero: () => null }));
-vi.mock("../src/detail/WatchOptions", () => ({ WatchOptions: () => null }));
-vi.mock("../src/detail/AudienceCharts", () => ({ AudienceCharts: () => null }));
-
 beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", class { observe() {} disconnect() {} });
-  vi.mocked(api).mockReset();
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); document.head.innerHTML = ""; });
 
@@ -99,25 +74,4 @@ it("offers retry on an error and keeps a prepared analysis visible during refres
   view.rerender(<MemoryRouter><CommunityAnalysis report={report} loading error onRetry={onRetry} /></MemoryRouter>);
   expect(screen.getByText(report.consensus.text)).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-});
-
-it("loads only the prepared public report and retains its metadata through detail rerenders", async () => {
-  vi.mocked(api).mockResolvedValue({ status: "ready", report });
-  document.head.innerHTML = '<meta name="description"><meta property="og:title"><meta property="og:description"><meta name="twitter:title"><meta name="twitter:description">';
-  const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
-  const page = <QueryClientProvider client={client}><MemoryRouter initialEntries={[`/anime/${anime.id}`]}><Routes><Route path="/anime/:id" element={<DetailPage />} /></Routes></MemoryRouter></QueryClientProvider>;
-  const view = render(page);
-  await waitFor(() => expect(document.title).toBe(report.seo.title));
-  expect(document.querySelector('meta[name="description"]')).toHaveAttribute("content", report.seo.description);
-  expect(document.querySelector('meta[property="og:title"]')).toHaveAttribute("content", report.seo.title);
-  expect(document.querySelector('meta[name="twitter:description"]')).toHaveAttribute("content", report.seo.description);
-  expect(api).toHaveBeenCalledOnce();
-  const [path, options] = vi.mocked(api).mock.calls[0];
-  expect(path).toBe(`/anime/${anime.id}/community-analysis`);
-  expect(options?.method).toBeUndefined();
-  fireEvent.click(screen.getByRole("button", {name: "Masquer les avis"}));
-  view.rerender(page);
-  expect(document.title).toBe(report.seo.title);
-  expect(api).toHaveBeenCalledOnce();
-  client.clear();
 });

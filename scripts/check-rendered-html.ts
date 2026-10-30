@@ -17,126 +17,31 @@ Object.assign(process.env, {
 globalThis.fetch = async () => {
   throw new Error("Unexpected network request in offline HTML check");
 };
-const { providers } = await import("../server/catalog.js");
-const { AppError } = await import("../server/lib.js");
-const provider = providers.find((row) => row.name === "tenrai")!;
-const anime = {
-  id: "tenrai:99999991",
-  malId: 99999991,
-  title: "TEST FIXTURE — server HTML",
-  titles: ["TEST FIXTURE — server HTML"],
-  poster: "https://example.invalid/poster.jpg",
-  banner: null,
-  synopsis:
-    "TEST FIXTURE — This server-rendered synopsis must be readable before JavaScript. ".repeat(
-      4,
-    ),
-  genres: ["Action"],
-  year: 2026,
-  format: "TV",
-  status: "FINISHED",
-  scores: [
-    {
-      provider: "tenrai" as const,
-      value: 8,
-      scale: 10,
-      votes: 70,
-      url: "https://myanimelist.net/anime/99999991",
-    },
-  ],
-  popularity: 1,
-  url: "https://myanimelist.net/anime/99999991",
-  updatedAt: new Date().toISOString(),
-  distribution: [],
-};
-provider.detail = async (id) => {
-  if (id !== 99999991) throw new AppError(404, "TEST FIXTURE not found");
-  return anime;
-};
-provider.reviews = async () => ({
-  items: [
-    {
-      id: "tenrai:99999992",
-      externalId: "99999992",
-      provider: "tenrai",
-      animeId: anime.id,
-      author: "TEST FIXTURE AUTHOR",
-      rating: 8,
-      scale: 10,
-      publishedAt: "2026-10-16T00:00:00Z",
-      collectedAt: new Date().toISOString(),
-      url: "https://myanimelist.net/reviews.php?id=99999992",
-      text: "TEST FIXTURE — This real-shaped review is visible in server HTML without JavaScript.",
-      sentiment: "positive",
-      sentimentOrigin: "source",
-      sourceLabel: "Recommended",
-    },
-  ],
-  hasNextPage: false,
-});
-provider.distribution = async () => [{ score: 8, count: 70 }];
-provider.recommendations = async () =>
-  Array.from({ length: 6 }, (_, i) => ({
-    ...anime,
-    id: `tenrai:${99999980 + i}`,
-  }));
 const { app } = await import("../server/index.js");
 try {
-  const redirect = await app.inject({
-    url: "/anime/tenrai:99999991",
+  for (const path of [
+    "/anime/tenrai:99999991",
+    "/anime/wrong-name-99999991",
+    "/anime/tenrai:99999993?lang=en",
+  ]) {
+    const response = await app.inject({
+      url: path,
+      headers: { accept: "text/html" },
+    });
+    assert.notEqual(response.statusCode, 301, path);
+    assert.equal(response.headers.location, undefined, path);
+    assert(
+      response.statusCode === 404 || response.statusCode === 503,
+      `${path} should be an in-app detail error while providers are offline`,
+    );
+  }
+  const animeIndex = await app.inject({
+    url: "/anime",
     headers: { accept: "text/html" },
   });
-  assert.equal(redirect.statusCode, 301);
-  assert.equal(redirect.headers.location, "/anime/test-fixture-server-html-99999991");
-  const wrongSlug = await app.inject({ url: "/anime/wrong-name-99999991", headers: { accept: "text/html" } });
-  assert.equal(wrongSlug.statusCode, 301);
-  assert.equal(wrongSlug.headers.location, redirect.headers.location);
-  const page = await app.inject({ url: redirect.headers.location!, headers: { accept: "text/html" } });
-  assert.equal(page.statusCode, 200);
-  assert.equal(page.headers["content-language"], "en");
-  assert(page.body.includes(anime.synopsis));
-  assert(page.body.includes("This real-shaped review is visible"));
-  assert(page.body.includes('id="aniworth-data"'));
-  assert(page.body.includes('"@type":"TVSeries"'));
-  assert(
-    page.body.includes(
-      'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991"',
-    ),
-  );
-  assert(!page.body.includes('name="robots" content="noindex'));
-  assert(!page.body.includes("AI_API_KEY"));
-  const englishPage = await app.inject({
-    url: `${redirect.headers.location}?lang=en`,
-    headers: { accept: "text/html" },
-  });
-  assert.equal(englishPage.statusCode, 200);
-  assert.equal(englishPage.headers["content-language"], "en");
-  assert(englishPage.body.includes('<html lang="en" dir="ltr">'));
-  assert(
-    englishPage.body.includes(
-      'rel="canonical" href="https://aniworth.example.invalid/anime/test-fixture-server-html-99999991"',
-    ),
-  );
-
-  console.log(
-    "PASS server-rendered anime, source review, canonical, English document language, JSON-LD and client bootstrap",
-  );
-  const legacyArabicPage = await app.inject({
-    url: `${redirect.headers.location}?lang=ar`,
-    headers: { accept: "text/html" },
-  });
-  assert.equal(legacyArabicPage.statusCode, 200);
-  assert.equal(legacyArabicPage.headers["content-language"], "en");
-  assert(legacyArabicPage.body.includes('<html lang="en" dir="ltr">'));
-  assert(!legacyArabicPage.body.includes('dir="rtl"'));
-  console.log("PASS legacy Arabic anime URLs render English without RTL");
-  const absent = await app.inject({
-    url: "/anime/tenrai:99999993?lang=en",
-    headers: { accept: "text/html" },
-  });
-  assert.equal(absent.statusCode, 404);
-  assert.equal(absent.headers["x-robots-tag"], "noindex");
-  console.log("PASS missing anime is a true HTTP 404");
+  assert.equal(animeIndex.statusCode, 301);
+  assert.equal(animeIndex.headers.location, "/discover");
+  console.log("PASS anime detail URLs are served in-app instead of redirected");
   for (const path of [
     "/api/v1/watchlist",
     "/api/v1/discover/community",

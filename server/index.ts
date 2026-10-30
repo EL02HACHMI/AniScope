@@ -252,6 +252,12 @@ if (existsSync(root)) {
         .code(404)
         .send({ error: { code: "NOT_FOUND", message: "Route introuvable." } });
     const requestPath = req.url.split("?")[0];
+    if (requestPath === "/anime")
+      return reply
+        .code(301)
+        .header("Location", "/discover")
+        .header("Cache-Control", "public, max-age=3600")
+        .send();
     if (
       ["/support", "/premium", "/account", "/affiliate-disclosure"].includes(
         requestPath,

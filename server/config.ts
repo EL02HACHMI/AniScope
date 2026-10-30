@@ -5,6 +5,11 @@ const bool = z
   .enum(["true", "false"])
   .default("false")
   .transform((x) => x === "true");
+const optionalNumber = (schema: z.ZodNumber) =>
+  z.preprocess(
+    (value) => (value === "" || value === undefined ? undefined : value),
+    z.coerce.number().pipe(schema).optional(),
+  );
 export const env = z
   .object({
     NODE_ENV: z
@@ -54,6 +59,13 @@ export const env = z
       .default(86400),
     CACHE_TTL_REVIEWS_SECONDS: z.coerce.number().int().min(3600).default(3600),
     CACHE_TTL_LIVE_SECONDS: z.coerce.number().int().min(60).default(300),
+    // Set from a documented catalogue snapshot. Empty deliberately disables
+    // Bayesian shrinkage rather than inventing a global mean.
+    WORTH_GLOBAL_MEAN: optionalNumber(z.number().min(0).max(10)),
+    WORTH_GLOBAL_MEAN_SAMPLE_SIZE: optionalNumber(
+      z.number().int().positive(),
+    ),
+    WORTH_TRUST_THRESHOLD: z.coerce.number().int().positive().default(100),
     AI_PROVIDER: z
       .enum(["disabled", "local", "openai-compatible", "ollama"])
       .default("local"),
