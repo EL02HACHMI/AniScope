@@ -211,6 +211,19 @@ function Shell() {
   const [menu, setMenu] = useState(false);
   const isHome = location.pathname === "/";
   const onDetail = location.pathname.startsWith("/anime/");
+  // Legal pages remain in the footer. They are public but not part of the
+  // primary navigation.
+  const primaryLinks = [
+    { to: "/", label: tr("Accueil"), end: true },
+    { to: "/discover", label: t("discover") },
+    { to: "/compare", label: "Compare" },
+    { to: "/guides", label: tr("Guides") },
+    { to: "/pulse", label: "Anime Pulse" },
+    { to: "/about", label: tr("\u00C0 propos") },
+    { to: "/contact", label: tr("Contact") },
+    { to: "/methodology", label: tr("M\u00E9thodologie") },
+    { to: "/sources", label: tr("Sources et \u00E9tat") },
+  ];
   useEffect(() => {
     setMenu(false);
     window.scrollTo(0, 0);
@@ -245,12 +258,11 @@ function Shell() {
             </Link>
           </div>
           <nav className="desktop-nav" aria-label={tr("Navigation principale")}>
-            <NavLink to="/" end>
-              {tr("Accueil") + " "}
-            </NavLink>
-            <NavLink to="/discover">{t("discover")}</NavLink>
-            <NavLink to="/compare">Compare</NavLink>
-            <NavLink to="/sources">{tr("Sources et \u00E9tat")}</NavLink>
+            {primaryLinks.map((link) => (
+              <NavLink key={link.to} to={link.to} end={link.end}>
+                {link.label}
+              </NavLink>
+            ))}
           </nav>
           <div className="header-actions">
             <button
@@ -270,12 +282,11 @@ function Shell() {
         )}
         {menu && (
           <nav className="mobile-nav" aria-label={tr("Navigation mobile")}>
-            <Link to="/">{tr("Accueil")}</Link>
-            <Link to="/discover">{t("discover")}</Link>
-            <Link to="/sources">{tr("Sources et \u00E9tat")}</Link>
-            <Link to="/methodology">{tr("Méthodologie")}</Link>
-            <Link to="/compare">Compare</Link>
-            <Link to="/contact">{tr("Contact")}</Link>
+            {primaryLinks.map((link) => (
+              <Link key={link.to} to={link.to}>
+                {link.label}
+              </Link>
+            ))}
           </nav>
         )}
       </header>

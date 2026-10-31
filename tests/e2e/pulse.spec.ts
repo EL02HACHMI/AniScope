@@ -43,7 +43,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("navigation hides the retired Explore disclosure while editorial links stay in the footer", async ({
+test("navigation exposes editorial and information links while legal pages stay in the footer", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -52,12 +52,19 @@ test("navigation hides the retired Explore disclosure while editorial links stay
   await expect(
     nav.getByRole("button", { name: "Explore", exact: true }),
   ).toHaveCount(0);
-  await expect(
-    nav.getByRole("link", { name: "Guides", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    nav.getByRole("link", { name: "Anime Pulse", exact: true }),
-  ).toHaveCount(0);
+  for (const name of [
+    "Guides",
+    "Anime Pulse",
+    "About",
+    "Contact",
+    "Methodology",
+    "Sources and status",
+  ]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(1);
+  }
+  for (const name of ["Legal notices", "Privacy", "Terms"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
   const footer = page.getByRole("contentinfo");
   const guides = footer.getByRole("link", { name: "Guides", exact: true });
   const pulse = footer.getByRole("link", {
@@ -66,13 +73,11 @@ test("navigation hides the retired Explore disclosure while editorial links stay
   });
   await expect(guides).toHaveAttribute("href", "/guides");
   await expect(pulse).toHaveAttribute("href", "/pulse");
-  await guides.click();
+  await nav.getByRole("link", { name: "Guides", exact: true }).click();
   await expect(page).toHaveURL(/\/guides$/);
   await expect(page.locator("#guides-title")).toBeVisible();
   await page.goto("/pulse");
-  await footer
-    .getByRole("link", { name: "Anime Pulse", exact: true })
-    .click();
+  await nav.getByRole("link", { name: "Anime Pulse", exact: true }).click();
   await expect(page).toHaveURL(/\/pulse$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Anime Pulse.",
@@ -84,15 +89,19 @@ test("navigation hides the retired Explore disclosure while editorial links stay
   await expect(
     mobile.getByRole("button", { name: "Explore", exact: true }),
   ).toHaveCount(0);
-  await expect(
-    mobile.getByRole("link", { name: "Guides", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    mobile.getByRole("link", { name: "Anime Pulse", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    mobile.getByRole("link", { name: "Sources", exact: false }).first(),
-  ).toBeVisible();
+  for (const name of [
+    "Guides",
+    "Anime Pulse",
+    "About",
+    "Contact",
+    "Methodology",
+    "Sources and status",
+  ]) {
+    await expect(mobile.getByRole("link", { name, exact: true })).toHaveCount(1);
+  }
+  for (const name of ["Legal notices", "Privacy", "Terms"]) {
+    await expect(mobile.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
 });
 
 test("Pulse filters and searches actual stories, resets, then opens an article", async ({
