@@ -13,6 +13,7 @@ import { WorthScorePanel } from "../detail/WorthScorePanel";
 import { TimeInvestment } from "../detail/TimeInvestment";
 import { QuickAnswers } from "../detail/QuickAnswers";
 import { DetailLoader } from "../detail/DetailLoader";
+import { DetailRail } from "../detail/DetailRail";
 import { PersonalFitPrompt } from "../detail/PersonalFitPrompt";
 import { usePassport } from "../passport/passport-store";
 import { loadStoredProfile } from "../personal/connect";
@@ -192,18 +193,9 @@ export default function DetailPage() {
         )}
         <div className="detail-body">
           <aside className="detail-rail">
-            <nav className="detail-rail-nav" aria-label="On this page">
-              <a href="#worth-score-section">Worth It Score</a>
-              <a href="#quick-answers">Quick answers</a>
-              <a href="#time-section">Time investment</a>
-              <a href="#criteria-section">Seven criteria</a>
-              <a href="#evidence-section">Review evidence</a>
-              <a href="#watch-section">Where to watch</a>
-              {(recommendations.isLoading ||
-                recommendationItems.length > 0) && (
-                <a href="#related-section">Related anime</a>
-              )}
-            </nav>
+            <DetailRail
+              hasRelated={recommendations.isLoading || recommendationItems.length > 0}
+            />
           </aside>
           <div className="detail-sections">
             <PersonalFitPrompt />
