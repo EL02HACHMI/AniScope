@@ -1552,10 +1552,6 @@ html[dir="rtl"] .card-meta {
 .home-seo-trust .text-link:focus-visible {
   color: #ffffff;
 }
-.home-mode footer {
-  margin-top: 0;
-  background: #131209;
-}
 @media (max-width: 760px) {
   .home-seo {
     padding: 80px 0;

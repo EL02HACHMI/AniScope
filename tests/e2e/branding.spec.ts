@@ -45,6 +45,7 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in Eng
   await expect(page).toHaveTitle(
     "AniWorth | Anime reviews, ratings and recommendations",
   );
+  await expect(page.locator("footer")).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=ar");
   await page.evaluate(async () => {

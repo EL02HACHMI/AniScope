@@ -347,7 +347,8 @@ function Shell() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <footer>
+      {!isHome && (
+        <footer>
           <div className="container">
             <div className="footer-top">
               <div>
@@ -403,7 +404,8 @@ function Shell() {
               </span>
             </div>
           </div>
-      </footer>
+        </footer>
+      )}
       <FloatingTools />
       <AnimeRoulette />
       <ConsentNotice />
