@@ -147,26 +147,6 @@
 .guide-related { display: flex; flex-wrap: wrap; gap: 10px; max-width: 760px; margin-top: 30px; }
 .guide-related a { padding: 8px 12px; border: 1px solid #ffffff14; border-radius: 999px; color: #c8c4bd; font-size: 12px; }
 .guide-related a:hover { border-color: #ff704866; color: #ffaf94; }
-@media (prefers-color-scheme: light) {
-  .guide-header .lead, .guide-section p, .guide-bullets, .guide-callout p { color: #30343d; }
-  .guide-header .lead { color: #5d6472; }
-  .guide-pick, .guide-hero { background: #fff; border-color: #d8dce5; }
-  .guide-pick p, .guide-meta, .guide-disclosure { color: #5d6472; }
-  .guide-pick h3 a { color: #20232d; }
-  .guide-pick h3 a:hover, .guide-related a:hover { color: #b73b11; }
-  .guide-pick::before { background: #ffe7df; color: #b73b11; }
-  .guide-pick-meta { color: #58751b !important; }
-  .guide-pick-audience { border-left-color: #c96a4c; color: #4b515c !important; }
-  .guide-pick-rank { border-color: #c9dd94; background: #f3f8e5; color: #58751b; }
-  .guide-toc, .guide-sources { background: #fff; border-color: #d8dce5; }
-  .guide-toc-label { color: #58751b; }
-  .guide-toc a, .guide-jumps a, .guide-sources a { color: #3c414c; }
-  .guide-toc a:hover, .guide-jumps a:hover, .guide-sources a:hover { color: #b73b11; }
-  .guide-sources p { color: #5d6472; }
-  .guide-related a, .guide-back, .guide-pick-action { color: #3c414c; border-color: #d8dce5; }
-  .guide-pick-action:hover { color: #b73b11; border-color: #f0b6a5; }
-  .guide-pick-buy { color: #b73b11; border-color: #f0b6a5; background: #fff4ef; }
-}
 @media (max-width: 1000px) {
   .guides-hero { grid-template-columns: 1fr 0.85fr; gap: 30px; }
   .guides-hero h1 { font-size: clamp(40px, 6vw, 64px); }

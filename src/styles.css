@@ -58,39 +58,6 @@
   color-scheme: dark;
   accent-color: var(--accent);
 }
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #20232d;
-    background: #f5f6f8;
-    --muted: #5d6472;
-    --border: #d8dce5;
-    --surface: #ffffff;
-    color-scheme: light;
-  }
-  body,
-  header,
-  footer {
-    background: #f5f6f8;
-    color: #20232d;
-  }
-  button,
-  input,
-  select,
-  textarea {
-    background: #ffffff;
-    color: #20232d;
-    border-color: #cbd1dc;
-  }
-  .panel,
-  .consent-notice {
-    background: #ffffff;
-    color: #20232d;
-  }
-  .poster,
-  .skeleton {
-    background-color: #e7eaf0;
-  }
-}
 * {
   box-sizing: border-box;
 }
@@ -456,12 +423,6 @@ header {
   text-transform: uppercase;
   vertical-align: middle;
   white-space: nowrap;
-}
-@media (prefers-color-scheme: light) {
-  .affiliate-badge {
-    border-color: #f0b6a5;
-    color: #b73b11;
-  }
 }
 .anime-grid {
   display: grid;
@@ -2864,10 +2825,6 @@ html[dir="rtl"] .editorial-kicker {
   .account-actions { display: grid; }
   .account-actions .button { width: 100%; text-align: center; }
   .account-panel { padding: 22px 18px; }
-}
-@media (prefers-color-scheme: light) {
-  .account-page .account-text-button, .premium-page .account-text-button { color: #b73b11; }
-  .account-page .form-error, .premium-page .form-error { color: #b02a24; }
 }
 @media (max-width: 640px) {
   .premium-offer-header {
