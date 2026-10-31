@@ -1,14 +1,14 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api";
 import { useDebounce } from "../components";
-import { DetailArtwork, ScoreBar, ScoreRing } from "../detail/Infographics";
-import { calculateTimeInvestment, formatMinutes } from "../shared/time-investment";
+import { DetailArtwork } from "../detail/Infographics";
 import type { AnimeEvaluation } from "../shared/evaluation";
 import type { DecisionSignals } from "../shared/decision-signals";
 import type { Anime } from "../shared/types";
 import type { WorthScore } from "../shared/worth-score";
+import catMark from "../assets/aniworth-cat-mark.png";
 import "../detail/detail.css";
 import "./compare.css";
 
@@ -16,9 +16,7 @@ type PublicAnime = Anime & { warnings?: string[] };
 type EvaluationResponse = AnimeEvaluation & { worth?: WorthScore; decision?: DecisionSignals };
 
 function slugOf(anime: PublicAnime) {
-  return anime.publicPath
-    ? anime.publicPath.replace(/^\/anime\//, "")
-    : anime.id;
+  return anime.publicPath ? anime.publicPath.replace(/^\/anime\//, "") : anime.id;
 }
 
 function useAnimeData(slug: string | null) {
@@ -30,7 +28,8 @@ function useAnimeData(slug: string | null) {
   });
   const evaluation = useQuery({
     queryKey: ["compare-eval", slug],
-    queryFn: () => api<EvaluationResponse>(`/anime/${encodeURIComponent(slug!)}/evaluation`),
+    queryFn: () =>
+      api<EvaluationResponse>(`/anime/${encodeURIComponent(slug!)}/evaluation`),
     enabled: !!slug,
     staleTime: 30 * 60000,
   });
@@ -51,7 +50,9 @@ function Picker({
   const search = useQuery({
     queryKey: ["compare-search", debounced],
     queryFn: () =>
-      api<{ items: PublicAnime[] }>(`/search?q=${encodeURIComponent(debounced)}&limit=6`),
+      api<{ items: PublicAnime[] }>(
+        `/search?q=${encodeURIComponent(debounced)}&limit=6`,
+      ),
     enabled: debounced.trim().length >= 2,
   });
   const items = search.data?.items || [];
@@ -80,7 +81,9 @@ function Picker({
                 }}
               >
                 <span>{anime.title}</span>
-                <small>{anime.year || ""} · {anime.format}</small>
+                <small>
+                  {anime.year || ""} · {anime.format}
+                </small>
               </button>
             </li>
           ))}
@@ -91,104 +94,124 @@ function Picker({
   );
 }
 
-function MetricsColumn({
-  slug,
-}: {
-  slug: string | null;
-}) {
-  const { anime, evaluation } = useAnimeData(slug);
-  const isLoading = !slug || anime.isLoading || evaluation.isLoading;
-  const a = anime.data;
-  const ev = evaluation.data;
-  const worth = ev?.worth;
+interface Spell {
+  key: string;
+  name: string;
+  group: "signal" | "criterion";
+  a: number | null;
+  b: number | null;
+  scale: number;
+}
 
-  if (isLoading) {
-    return (
-      <div className="compare-column compare-loading" role="status">
-        {slug ? <span>Loading…</span> : <span>Pick an anime to compare.</span>}
-      </div>
-    );
+function buildSpells(a: EvaluationResponse | undefined, b: EvaluationResponse | undefined): Spell[] {
+  const spells: Spell[] = [];
+  if (a?.worth && b?.worth) {
+    for (const signal of a.worth.signals) {
+      spells.push({
+        key: `signal-${signal.key}`,
+        name: signal.label,
+        group: "signal",
+        a: signal.score,
+        b: b.worth.signals.find((s) => s.key === signal.key)?.score ?? null,
+        scale: 100,
+      });
+    }
   }
+  if (a && b) {
+    for (const criterion of a.criteria) {
+      spells.push({
+        key: `criterion-${criterion.key}`,
+        name: criterion.shortLabel,
+        group: "criterion",
+        a: criterion.score,
+        b: b.criteria.find((c) => c.key === criterion.key)?.score ?? null,
+        scale: 10,
+      });
+    }
+  }
+  return spells;
+}
 
-  const investment = a ? calculateTimeInvestment(a) : null;
-  const supported = ev ? ev.criteria.filter((c) => c.score !== null).length : 0;
+function winnerOf(a: number | null, b: number | null): "a" | "b" | "draw" | "none" {
+  if (a == null || b == null) return "none";
+  if (a === b) return "draw";
+  return a > b ? "a" : "b";
+}
 
+function ArenaLoader({ label }: { label: string }) {
   return (
-    <div className="compare-column">
-      {a && (
-        <div className="compare-card-head">
-          <div className="compare-poster">
-            <DetailArtwork src={a.poster} title={a.title} />
-          </div>
-          <div>
-            <Link to={a.publicPath || `/anime/${slug}`}>{a.title}</Link>
-            <p className="muted">
-              {a.year || ""} · {a.format}
-              {a.episodes ? ` · ${a.episodes} episodes` : ""}
-            </p>
-          </div>
-        </div>
-      )}
+    <div className="arena-loader" role="status" aria-label={label}>
+      <div className="arena-loader-mark">
+        <img src={catMark} alt="AniWorth" width="96" height="96" />
+        <span className="arena-loader-scan" aria-hidden="true" />
+      </div>
+      <strong>{label}</strong>
+      <p>Loading both contenders…</p>
+    </div>
+  );
+}
 
-      <div className="compare-score">
-        <ScoreRing
-          score={worth ? worth.score : ev?.verdict.score ?? null}
-          scale={worth ? 100 : 10}
-          label={worth ? "Worth It Score" : "Review evidence"}
-        />
-        <div>
-          <strong className="compare-verdict">
-            {worth?.verdict.label || ev?.verdict.label || "Not enough data"}
-          </strong>
-          {worth && <span className="muted">{worth.coverage}% coverage</span>}
+function SpellDuel({ spell, index }: { spell: Spell; index: number }) {
+  const win = winnerOf(spell.a, spell.b);
+  const aPct = spell.a == null ? 0 : Math.min(100, (spell.a / spell.scale) * 100);
+  const bPct = spell.b == null ? 0 : Math.min(100, (spell.b / spell.scale) * 100);
+  const result =
+    win === "none"
+      ? "Not enough data"
+      : win === "draw"
+        ? "Draw"
+        : win === "a"
+          ? "Title A wins"
+          : "Title B wins";
+  return (
+    <article
+      className={`spell spell-result-${win}`}
+      style={{ animationDelay: `${index * 70}ms` }}
+    >
+      <header className="spell-head">
+        <span className="spell-group">{spell.group}</span>
+        <h4>{spell.name}</h4>
+      </header>
+      <div className="spell-duel">
+        <div className="spell-side is-a">
+          <span className="spell-meter" style={{ height: `${aPct}%` }} />
+          <strong>{spell.a == null ? "—" : spell.a.toFixed(0)}</strong>
+        </div>
+        <div className="spell-vs" aria-hidden="true">
+          <span>VS</span>
+        </div>
+        <div className="spell-side is-b">
+          <span className="spell-meter" style={{ height: `${bPct}%` }} />
+          <strong>{spell.b == null ? "—" : spell.b.toFixed(0)}</strong>
         </div>
       </div>
+      <footer className="spell-result">{result}</footer>
+    </article>
+  );
+}
 
-      {worth && (
-        <section className="compare-block">
-          <h3>Signals</h3>
-          <ul className="compare-signals">
-            {worth.signals.map((signal) => (
-              <li key={signal.key}>
-                <span>{signal.label}</span>
-                <ScoreBar value={signal.score} label={signal.label} />
-                <output>{signal.score === null ? "—" : signal.score.toFixed(0)}</output>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {ev && (
-        <section className="compare-block">
-          <h3>Criteria · {supported}/7</h3>
-          <ul className="compare-signals">
-            {ev.criteria.map((criterion) => (
-              <li key={criterion.key}>
-                <span>{criterion.shortLabel}</span>
-                <ScoreBar value={criterion.score} scale={10} label={criterion.label} />
-                <output>
-                  {criterion.score === null ? "—" : criterion.score.toFixed(1)}
-                </output>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="compare-block">
-        <h3>Time</h3>
-        <p className="compare-time">
-          {investment && investment.totalMinutes !== null
-            ? formatMinutes(investment.totalMinutes)
-            : investment?.episodes
-              ? `${investment.episodes} episodes`
-              : "Not supplied"}
-        </p>
-        {worth?.polarization && (
-          <p className="muted">{worth.polarization.label} audience</p>
+function FighterPoster({ slug, data }: { slug: string; data: PublicAnime | undefined }) {
+  return (
+    <div className="vs-fighter">
+      <div className="vs-poster">
+        {data ? (
+          <DetailArtwork src={data.poster} title={data.title || slug} />
+        ) : (
+          <div className="detail-artwork-fallback">…</div>
         )}
-      </section>
+      </div>
+      <div className="vs-fighter-copy">
+        {data ? (
+          <Link to={data.publicPath || `/anime/${slug}`}>{data.title}</Link>
+        ) : (
+          <strong>Loading…</strong>
+        )}
+        {data && (
+          <small>
+            {data.year || ""} · {data.format}
+          </small>
+        )}
+      </div>
     </div>
   );
 }
@@ -197,6 +220,8 @@ export default function ComparePage() {
   const [params, setParams] = useSearchParams();
   const aSlug = params.get("a");
   const bSlug = params.get("b");
+  const a = useAnimeData(aSlug);
+  const b = useAnimeData(bSlug);
 
   const setSlot = (slot: "a" | "b") => (slug: string) => {
     const next = new URLSearchParams(params);
@@ -204,32 +229,81 @@ export default function ComparePage() {
     setParams(next, { replace: true });
   };
 
+  const bothSelected = !!aSlug && !!bSlug;
+  const loading =
+    bothSelected &&
+    (a.anime.isLoading || a.evaluation.isLoading || b.anime.isLoading || b.evaluation.isLoading);
+
+  const spells = useMemo(
+    () => (bothSelected ? buildSpells(a.evaluation.data, b.evaluation.data) : []),
+    [bothSelected, a.evaluation.data, b.evaluation.data],
+  );
+
+  const tally = useMemo(() => {
+    let aw = 0;
+    let bw = 0;
+    let draws = 0;
+    for (const spell of spells) {
+      const w = winnerOf(spell.a, spell.b);
+      if (w === "a") aw += 1;
+      else if (w === "b") bw += 1;
+      else if (w === "draw") draws += 1;
+    }
+    return { aw, bw, draws };
+  }, [spells]);
+
   return (
     <main className="container page compare-page" aria-labelledby="compare-title">
-      <div className="eyebrow">ANIWORTH / COMPARE</div>
+      <div className="eyebrow">ANIWORTH / ARENA</div>
       <h1 id="compare-title">Anime vs anime</h1>
       <p className="lead">
-        Put two titles side by side: score, reviews, pacing and time commitment —
-        all from the same sourced evidence.
+        Two titles enter. Every criterion and signal becomes a spell — the better
+        value wins the round.
       </p>
 
       <div className="compare-pickers">
-        <Picker label="Title A" value={aSlug || ""} onChange={setSlot("a")} />
+        <Picker label="Contender A" value={aSlug || ""} onChange={setSlot("a")} />
         <span className="compare-vs" aria-hidden="true">vs</span>
-        <Picker label="Title B" value={bSlug || ""} onChange={setSlot("b")} />
+        <Picker label="Contender B" value={bSlug || ""} onChange={setSlot("b")} />
       </div>
 
-      {!aSlug && !bSlug && (
+      {!bothSelected && (
         <div className="compare-empty panel">
-          <p>Search and select two anime above to start the comparison.</p>
+          <p>Search and select two anime above to start the fight.</p>
         </div>
       )}
 
-      {aSlug && bSlug && (
-        <div className="compare-grid">
-          <MetricsColumn slug={aSlug} />
-          <MetricsColumn slug={bSlug} />
-        </div>
+      {bothSelected && loading && <ArenaLoader label="Preparing the battle" />}
+
+      {bothSelected && !loading && (
+        <>
+          <div className="vs-hero">
+            <div className="vs-corner vs-corner-a">
+              <FighterPoster slug={aSlug!} data={a.anime.data} />
+            </div>
+            <div className="vs-emblem">
+              <span>VS</span>
+            </div>
+            <div className="vs-corner vs-corner-b">
+              <FighterPoster slug={bSlug!} data={b.anime.data} />
+            </div>
+          </div>
+
+          <div className="vs-scoreboard">
+            <strong className="vs-score-a">{tally.aw}</strong>
+            <span>spells won</span>
+            <strong className="vs-score-draw">{tally.draws}</strong>
+            <span>draws</span>
+            <strong className="vs-score-b">{tally.bw}</strong>
+            <span>spells won</span>
+          </div>
+
+          <div className="spells-grid">
+            {spells.map((spell, index) => (
+              <SpellDuel key={spell.key} spell={spell} index={index} />
+            ))}
+          </div>
+        </>
       )}
     </main>
   );
