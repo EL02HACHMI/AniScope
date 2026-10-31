@@ -9,6 +9,11 @@ import type { AnimeThemeResponse } from "../src/shared/anime-theme.js";
 import { editorialRequestSchema } from "../src/shared/editorial.js";
 import { localizedContent, translationConfigured } from "./translation.js";
 import { rememberAnime } from "./seo-index.js";
+import {
+  comparePath,
+  rivalPairs,
+  universeEntries,
+} from "./anime-universe.js";
 import { affinityRequestSchema } from "../src/shared/affinity.js";
 import { recommendations } from "./recommendations.js";
 import { communityDiscovery } from "./discovery.js";
@@ -479,6 +484,45 @@ export async function buildApp() {
           };
         },
       );
+      api.get("/compare/popular", async (req) => {
+        const query = z
+          .object({
+            limit: z.coerce.number().int().min(1).max(24).default(8),
+          })
+          .parse(req.query);
+        const universe = await universeEntries();
+        const pairs = rivalPairs(universe, {
+          titles: Math.max(20, query.limit * 4),
+          rivalsPerTitle: 2,
+        }).slice(0, query.limit);
+        return {
+          items: pairs.map((pair) => ({
+            a: {
+              slug: pair.a.path.replace(/^\/anime\//, ""),
+              title: pair.a.title,
+              path: pair.a.path,
+              poster: pair.a.poster,
+              year: pair.a.year,
+            },
+            b: {
+              slug: pair.b.path.replace(/^\/anime\//, ""),
+              title: pair.b.title,
+              path: pair.b.path,
+              poster: pair.b.poster,
+              year: pair.b.year,
+            },
+            genres: pair.genres.slice(0, 3),
+            path: comparePath(pair.a, pair.b),
+          })),
+          total: universe.length,
+          warnings:
+            universe.length === 0
+              ? [
+                  "The catalogue index is still being prepared from the live providers.",
+                ]
+              : [],
+        };
+      });
       async function requestedAnimeKey(req: { params: unknown }) {
         return catalogKey((req.params as { id: string }).id);
       }

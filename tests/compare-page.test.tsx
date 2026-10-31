@@ -1,15 +1,19 @@
 // @vitest-environment jsdom
 import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 
-const { api } = vi.hoisted(() => ({ api: vi.fn() }));
+const { api, useAPI } = vi.hoisted(() => ({
+  api: vi.fn(),
+  useAPI: vi.fn(),
+}));
 
 vi.mock("../src/api", () => ({
   api,
+  useAPI,
   ApiError: class ApiError extends Error {
     status = 500;
     constructor(message: string) {
@@ -33,6 +37,10 @@ function renderCompare(path = "/compare") {
   );
 }
 
+beforeEach(() => {
+  useAPI.mockReturnValue({ data: undefined });
+});
+
 describe("anime vs anime comparator", () => {
   it("renders an empty state until two titles are picked", () => {
     renderCompare();
@@ -43,5 +51,26 @@ describe("anime vs anime comparator", () => {
       screen.getByText(/select two anime above/i),
     ).toBeInTheDocument();
     expect(screen.getByText("vs")).toBeInTheDocument();
+  });
+
+  it("links real catalogue duels for crawlers and newcomers", () => {
+    useAPI.mockReturnValue({
+      data: {
+        items: [
+          {
+            a: { slug: "a", title: "Alpha", poster: null },
+            b: { slug: "b", title: "Beta", poster: null },
+            genres: ["Action", "Drama"],
+            path: "/compare/a-vs-b",
+          },
+        ],
+      },
+    });
+    renderCompare();
+    const link = screen.getByRole("link");
+    expect(link).toHaveAttribute("href", "/compare/a-vs-b");
+    expect(link.textContent).toContain("Alpha");
+    expect(link.textContent).toContain("Beta");
+    expect(screen.getByText("Action · Drama")).toBeInTheDocument();
   });
 });

@@ -420,6 +420,95 @@
   opacity: 0.5;
 }
 
+/* ---------- popular duels ---------- */
+.popular-duels {
+  margin-top: 32px;
+}
+.popular-duels h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 28px;
+  text-wrap: balance;
+}
+.popular-duels-lead {
+  margin: 0 0 16px;
+  color: var(--muted, #8d8580);
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.popular-duels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.duel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid #ffffff14;
+  border-radius: 16px;
+  background: #181818;
+  color: inherit;
+  overflow-wrap: anywhere;
+  transition:
+    border-color 700ms cubic-bezier(0.32, 0.72, 0, 1),
+    transform 700ms cubic-bezier(0.32, 0.72, 0, 1),
+    box-shadow 700ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.duel-card:hover,
+.duel-card:focus-visible {
+  border-color: color-mix(in srgb, var(--arena-accent) 65%, transparent);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--arena-accent) 16%, transparent);
+  transform: translateY(-2px);
+}
+.duel-card:focus-visible {
+  outline: 2px solid var(--arena-accent);
+  outline-offset: 4px;
+}
+.duel-card:active {
+  transform: scale(0.98);
+}
+.duel-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+  text-wrap: balance;
+}
+.duel-vs {
+  color: var(--arena-accent);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.duel-genres {
+  color: var(--muted, #8d8580);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duel-card {
+    transition: none;
+  }
+  .duel-card:hover,
+  .duel-card:focus-visible,
+  .duel-card:active {
+    transform: none;
+  }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 820px) {
   .compare-pickers {

@@ -167,8 +167,8 @@ describe("anime detail page", () => {
     ).toHaveAttribute("href", "#watch-section");
 
     await waitFor(() => {
-      expect(document.title).toBe(
-        `${anime.title}: is it worth watching? — AniWorth`,
+      expect(document.title).toMatch(
+        /^Is .+ worth watching\? .+ \(\d+\/100\) — AniWorth$/,
       );
       expect(
         document

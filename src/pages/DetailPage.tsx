@@ -116,7 +116,10 @@ export default function DetailPage() {
   useEffect(() => {
     if (!anime.data) return;
     const canonicalPath = anime.data.publicPath || `/anime/${id}`;
-    const title = `${anime.data.title}: is it worth watching? — AniWorth`;
+    const title =
+      worth?.score != null
+        ? `Is ${anime.data.title} worth watching? ${worth.verdict.label} (${Math.round(worth.score)}/100) — AniWorth`
+        : `Is ${anime.data.title} worth watching? — AniWorth`;
     const verdict = worth?.verdict || evaluation.data?.verdict;
     const description = verdict
       ? `${verdict.label}. ${verdict.explanation}`.slice(0, 155)

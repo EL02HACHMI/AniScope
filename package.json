@@ -8,6 +8,7 @@
     "dev:check": "tsx scripts/check-local-runtime.ts",
     "ai:prepare": "tsx scripts/preload-local-ai.ts",
     "seo:prepare": "tsx scripts/prepare-seo.ts",
+    "seo:universe": "tsx scripts/prepare-universe.ts",
     "community:prepare": "tsx scripts/prepare-community-analysis.ts",
     "build": "prisma generate && tsc --noEmit && vite build && tsc -p tsconfig.server.json",
     "start": "node dist/server/server/index.js",

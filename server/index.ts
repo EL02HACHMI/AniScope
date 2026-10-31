@@ -11,13 +11,20 @@ import { buildApp } from "./app.js";
 import { env } from "./config.js";
 import { db } from "./db.js";
 import { detail } from "./catalog.js";
-import { publicAnimePath } from "../src/shared/slug.js";
+import { animeSEO, escapeHTML, languageURL } from "./seo.js";
 import {
-  animeSEO,
-  escapeHTML,
-  languageURL,
-  seoEntries,
-} from "./seo.js";
+  sitemapAnimeXml,
+  sitemapCompareXml,
+  sitemapIndexXml,
+  sitemapPagesXml,
+} from "./sitemap.js";
+import { compareSEO } from "./compare-seo.js";
+import {
+  comparePath,
+  rivalPairs,
+  universeEntries,
+  warmUniverse,
+} from "./anime-universe.js";
 import { canonicalPathFor, resolveAnimeKey } from "./anime-url.js";
 import { guideIndexSEO, guidePageSEO } from "./guides.js";
 import { guides } from "../src/shared/guides.js";
@@ -72,6 +79,77 @@ const withCrawlMetadata = (
     "keywords",
     keywords,
   );
+type SeoDocument = {
+  title: string;
+  description: string;
+  canonical: string;
+  html: string;
+  head: string;
+  bootstrap?: string;
+  image?: string;
+  imageAlt?: string;
+  keywords: string;
+  indexable: boolean;
+};
+/** Applies a server-rendered page to the SPA shell with complete social metadata. */
+const renderSEODocument = (
+  shell: string,
+  page: SeoDocument,
+  language: Language,
+  ogType = "article",
+) => {
+  const alternates = page.indexable
+    ? `<link rel="alternate" hreflang="en" href="${xml(page.canonical)}"/><link rel="alternate" hreflang="x-default" href="${xml(page.canonical)}"/>`
+    : "";
+  return shell
+    .replace(
+      '<html lang="en">',
+      `<html lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}">`,
+    )
+    .replace(/<title>.*?<\/title>/, `<title>${escapeHTML(page.title)}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?\s*>/,
+      `<meta name="description" content="${escapeHTML(page.description)}"/>`,
+    )
+    .replace(
+      '<div id="root"></div>',
+      `<div id="root">${page.html}</div>${page.bootstrap || ""}`,
+    )
+    .replace(
+      "</head>",
+      `${page.head}${alternates}<link rel="canonical" href="${xml(
+        page.canonical,
+      )}"/><meta property="og:type" content="${ogType}"/><meta property="og:site_name" content="AniWorth"/><meta property="og:locale" content="${
+        language === "fr" ? "fr_FR" : language === "ar" ? "ar_AR" : "en_US"
+      }"/><meta property="og:title" content="${escapeHTML(
+        page.title,
+      )}"/><meta property="og:description" content="${escapeHTML(
+        page.description,
+      )}"/><meta property="og:url" content="${xml(
+        page.canonical,
+      )}"/>${
+        page.image
+          ? `<meta property="og:image" content="${xml(
+              page.image,
+            )}"/><meta property="og:image:alt" content="${escapeHTML(
+              page.imageAlt || page.title,
+            )}"/>`
+          : ""
+      }<meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="${escapeHTML(
+        page.title,
+      )}"/><meta name="twitter:description" content="${escapeHTML(
+        page.description,
+      )}"/>${
+        page.image
+          ? `<meta name="twitter:image" content="${xml(
+              page.image,
+            )}"/><meta name="twitter:image:alt" content="${escapeHTML(
+              page.imageAlt || page.title,
+            )}"/>`
+          : ""
+      }</head>`,
+    );
+};
 app.get("/robots.txt", async (_req, reply) =>
   reply
     .type("text/plain; charset=utf-8")
@@ -89,92 +167,30 @@ app.get("/robots.txt", async (_req, reply) =>
       ].join("\n"),
     ),
 );
-app.get("/sitemap.xml", async (_req, reply) => {
-  const entries = await seoEntries();
-  type SitemapURL = {
-    loc: string;
-    lastmod?: string;
-    alternates: { language: string; href: string }[];
-  };
-  const localizedPages = [
-    "/",
-    "/discover",
-    "/about",
-    "/sources",
-    "/contact",
-  ];
-  const localizedURLs: SitemapURL[] = localizedPages.map((path) => {
-    const loc = languageURL(env.PUBLIC_URL, path, "en");
-    return {
-      loc,
-      alternates: [
-        { language: "en", href: loc },
-        { language: "x-default", href: loc },
-      ],
-    };
-  });
-  const latestGuide = guides.reduce(
-    (latest, guide) => (guide.updated > latest ? guide.updated : latest),
-    "",
-  );
-  const latestPost = aniwaPosts.reduce(
-    (latest, post) => (post.published > latest ? post.published : latest),
-    "",
-  );
-  const editorialURLs: SitemapURL[] = [
-    { path: "/guides", lastmod: latestGuide },
-    ...guides.map((guide) => ({
-      path: `/guides/${guide.slug}`,
-      lastmod: guide.updated,
-    })),
-    { path: "/pulse", lastmod: latestPost },
-    ...aniwaPosts.map((post) => ({
-      path: `/pulse/${post.slug}`,
-      lastmod: post.published,
-    })),
-  ].map(({ path, lastmod }) => {
-    const loc = new URL(path, env.PUBLIC_URL).href;
-    return {
-      loc,
-      lastmod,
-      alternates: [
-        { language: "en", href: loc },
-        { language: "x-default", href: loc },
-      ],
-    };
-  });
-  const animeURLs: SitemapURL[] = entries.map((entry) => {
-    const loc = languageURL(env.PUBLIC_URL, publicAnimePath(entry), "en");
-    return {
-      loc,
-      lastmod: entry.updatedAt,
-      alternates: [
-        { language: "en", href: loc },
-        { language: "x-default", href: loc },
-      ],
-    };
-  });
-  const urls = [
-    ...new Map(
-      [...localizedURLs, ...editorialURLs, ...animeURLs].map((url) => [
-        url.loc,
-        url,
-      ]),
-    ).values(),
-  ];
-  const body = urls
-    .map(
-      (url) =>
-        `<url><loc>${xml(url.loc)}</loc>${url.lastmod ? `<lastmod>${xml(url.lastmod)}</lastmod>` : ""}${url.alternates.map((alternate) => `<xhtml:link rel="alternate" hreflang="${xml(alternate.language)}" href="${xml(alternate.href)}"/>`).join("")}</url>`,
-    )
-    .join("");
-  return reply
+app.get("/sitemap.xml", async (_req, reply) =>
+  reply
     .type("application/xml; charset=utf-8")
     .header("Cache-Control", "public, max-age=3600")
-    .send(
-      `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${body}</urlset>`,
-    );
-});
+    .send(await sitemapIndexXml()),
+);
+app.get("/sitemap-pages.xml", async (_req, reply) =>
+  reply
+    .type("application/xml; charset=utf-8")
+    .header("Cache-Control", "public, max-age=3600")
+    .send(await sitemapPagesXml()),
+);
+app.get("/sitemap-anime.xml", async (_req, reply) =>
+  reply
+    .type("application/xml; charset=utf-8")
+    .header("Cache-Control", "public, max-age=3600")
+    .send(await sitemapAnimeXml()),
+);
+app.get("/sitemap-compare.xml", async (_req, reply) =>
+  reply
+    .type("application/xml; charset=utf-8")
+    .header("Cache-Control", "public, max-age=3600")
+    .send(await sitemapCompareXml()),
+);
 app.get("/llms.txt", async (_req, reply) => {
   const base = publicBase;
   const markdownText = (value: string) =>
@@ -203,6 +219,8 @@ app.get("/llms.txt", async (_req, reply) => {
 ## Main pages
 - [Home](${base}/): anime search, sourced ratings and recommendations
 - [Discover](${base}/discover): browse anime by genre, story, year and rating
+- [Compare](${base}/compare): side-by-side anime duels on the same evidence
+- [Methodology](${base}/methodology): how the Worth It score is calculated
 - [Guides](${base}/guides): practical anime recommendations and comparisons
 - [Anime Pulse](${base}/pulse): spoiler-aware anime essays and discussions
 - [About](${base}/about): editorial approach and limitations
@@ -269,6 +287,8 @@ if (existsSync(root)) {
         .header("Cache-Control", "public, max-age=3600")
         .send();
     const pulsePage = requestPath === "/pulse" || requestPath.startsWith("/pulse/");
+    const COMPARE_PAGE = /^\/compare(?:\/([^/]+))?$/;
+    const compareMatch = COMPARE_PAGE.exec(requestPath);
     const publicPage =
       pulsePage ||
       requestPath === "/" ||
@@ -287,11 +307,12 @@ if (existsSync(root)) {
         "/legal",
         "/terms",
         "/contact",
-        "/affiliate-disclosure",
+        "/methodology",
       ].includes(requestPath) ||
       ANIME_PAGE.test(requestPath) ||
       GUIDE_PAGE.test(requestPath) ||
-      PULSE_PAGE.test(requestPath);
+      PULSE_PAGE.test(requestPath) ||
+      !!compareMatch;
     if (
       (requestPath.includes(".") && !pulsePage) ||
       (!req.headers.accept?.includes("text/html") && !publicPage)
@@ -463,11 +484,128 @@ if (existsSync(root)) {
         );
       }
     }
+    if (compareMatch) {
+      const matchup = compareMatch[1] ? decodeSlug(compareMatch[1]) : null;
+      const fail = (status: number, message: string) => {
+        const response = reply
+          .code(status)
+          .header("X-Robots-Tag", "noindex")
+          .type("text/html");
+        if (status === 503) response.header("Retry-After", "60");
+        return response.send(
+          withCrawlMetadata(
+            html.replace(
+              '<div id="root"></div>',
+              `<div id="root"><main><h1>AniWorth</h1><p>${message}</p></main></div>`,
+            ),
+            false,
+            SEO_KEYWORDS[language],
+          ),
+        );
+      };
+      if (compareMatch[1] && matchup === null)
+        return fail(404, local("Cette page n’existe pas"));
+      if (!matchup) {
+        const universe = await universeEntries();
+        const pairs = rivalPairs(universe, { titles: 40, rivalsPerTitle: 2 });
+        const links = pairs
+          .map(
+            (pair) =>
+              `<li><a href="${xml(
+                comparePath(pair.a, pair.b),
+              )}">${escapeHTML(pair.a.title)} vs ${escapeHTML(
+                pair.b.title,
+              )}</a></li>`,
+          )
+          .join("");
+        const title = "Anime vs anime: compare two titles honestly — AniWorth";
+        const description =
+          "Pick two anime and compare their sourced score, review criteria, pacing and time commitment. Every round is decided by real evidence, not by marketing.";
+        const page: SeoDocument = {
+          title,
+          description,
+          canonical: new URL("/compare", env.PUBLIC_URL).href,
+          html: `<main class="container page seo-compare-index"><h1>Anime vs anime</h1><p>Two titles enter. Every criterion and signal becomes a spell, and the better sourced value wins the round.</p>${
+            links
+              ? `<section><h2>Popular comparisons</h2><ul>${links}</ul></section>`
+              : `<p>Search for two anime to start the comparison. The catalogue index is being prepared from the live providers.</p>`
+          }<p><a href="${xml(
+            new URL("/methodology", env.PUBLIC_URL).href,
+          )}">How AniWorth decides</a></p></main>`,
+          head: `<script type="application/ld+json">${JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: title,
+            description,
+            url: new URL("/compare", env.PUBLIC_URL).href,
+            isPartOf: {
+              "@id": new URL("/#website", env.PUBLIC_URL).href,
+            },
+          }).replace(/</g, "\\u003c")}</script>`,
+          keywords:
+            "anime vs anime, anime comparison, which anime is better, anime battle",
+          indexable: true,
+        };
+        const document = renderSEODocument(
+          html,
+          page,
+          language,
+          "website",
+        );
+        return reply
+          .header("Cache-Control", "public, max-age=60, s-maxage=300")
+          .header("X-Robots-Tag", INDEX_ROBOTS)
+          .type("text/html")
+          .send(withCrawlMetadata(document, true, page.keywords));
+      }
+      const separator = matchup.indexOf("-vs-");
+      if (separator <= 0 || separator + 4 >= matchup.length)
+        return fail(404, local("Cette page n’existe pas"));
+      try {
+        const page = await compareSEO(
+          matchup.slice(0, separator),
+          matchup.slice(separator + 4),
+          env.PUBLIC_URL,
+        );
+        if (page.redirect)
+          return reply
+            .code(301)
+            .header("Location", page.redirect)
+            .header("Cache-Control", "public, max-age=3600")
+            .send();
+        const document = renderSEODocument(html, page, language);
+        return reply
+          .header("Cache-Control", "public, max-age=60, s-maxage=300")
+          .header(
+            "X-Robots-Tag",
+            page.indexable ? INDEX_ROBOTS : NOINDEX_ROBOTS,
+          )
+          .type("text/html")
+          .send(withCrawlMetadata(document, page.indexable, page.keywords));
+      } catch (error) {
+        const code =
+          error &&
+          typeof error === "object" &&
+          "statusCode" in error &&
+          typeof error.statusCode === "number"
+            ? error.statusCode
+            : 503;
+        return code === 404 || code === 400
+          ? fail(404, local("Cette page n’existe pas"))
+          : fail(
+              503,
+              local(
+                "Données temporairement indisponibles. Réessayez dans un instant.",
+              ),
+            );
+      }
+    }
     const titles: Record<string, string> = {
       "/": "Anime recommendations and honest reviews — AniWorth",
       "/discover": "Discover anime by genre, story and rating — AniWorth",
       "/guides": "Anime guides — AniWorth",
       "/passport": "Your anime passport — AniWorth",
+      "/methodology": "How AniWorth scores anime — methodology and limits",
       "/about": "About AniWorth — Anime recommendations with context",
       "/sources": "Anime data sources and service status — AniWorth",
       "/privacy": "Privacy policy — AniWorth",
@@ -487,6 +625,7 @@ if (existsSync(root)) {
       "/",
       "/discover",
       "/guides",
+      "/methodology",
       "/about",
       "/sources",
       "/contact",
@@ -497,6 +636,8 @@ if (existsSync(root)) {
         "Search anime by title, genre, story and rating, then compare sourced audience perspectives on AniWorth.",
       "/guides":
         "Practical anime guides: find shows like the ones you loved, compare tones and decide what to watch next.",
+      "/methodology":
+        "The exact AniWorth scoring method: weights, thresholds, evidence minimums, Bayesian smoothing and every known limitation, published for audit.",
       "/passport":
         "A private journal of the anime you view, save and rate on AniWorth, stored only in your browser.",
       "/about":
@@ -585,12 +726,15 @@ if (existsSync(root)) {
   });
   // Explicit page routes receive the same compression hooks as APIs/assets.
   // A Fastify not-found handler alone does not receive onRoute compression.
-  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/pulse", "/pulse/:slug", "/anime/:id", "/passport", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/account"])
+  for (const path of ["/", "/search", "/discover", "/guides", "/guides/:slug", "/pulse", "/pulse/:slug", "/anime/:id", "/methodology", "/compare", "/compare/:matchup", "/passport", "/about", "/sources", "/privacy", "/legal", "/terms", "/contact", "/affiliate-disclosure", "/support", "/premium", "/account"])
     app.get(path, renderPage);
   app.setNotFoundHandler(renderPage);
 }
 if (env.NODE_ENV !== "test")
   await app.listen({ port: env.PORT, host: env.HOST });
+// Warm the crawl index in the background: the sitemap never waits on provider
+// latency, and the first crawler already receives the full catalogue.
+if (env.NODE_ENV !== "test") void warmUniverse();
 for (const signal of env.NODE_ENV === "test" ? [] : ["SIGINT", "SIGTERM"])
   process.on(signal, async () => {
     await app.close();

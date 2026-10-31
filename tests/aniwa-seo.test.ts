@@ -520,7 +520,10 @@ describe("Anime Pulse production routes", () => {
   });
 
   it("lists the hub and all articles once in the sitemap while preserving guides", async () => {
-    const response = await app.inject("/sitemap.xml");
+    const index = await app.inject("/sitemap.xml");
+    expect(index.statusCode).toBe(200);
+    expect(index.body).toContain("<sitemapindex");
+    const response = await app.inject("/sitemap-pages.xml");
     expect(response.statusCode).toBe(200);
     const locations = [
       ...new DOMParser()

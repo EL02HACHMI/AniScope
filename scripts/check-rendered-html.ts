@@ -211,7 +211,9 @@ try {
     ),
   );
   assert(home.body.includes('"@type":"WebSite"'));
-  const sitemap = await app.inject("/sitemap.xml");
+  const sitemapIndex = await app.inject("/sitemap.xml");
+  assert.match(sitemapIndex.body, /<sitemapindex/);
+  const sitemap = await app.inject("/sitemap-pages.xml");
   for (const path of ["/guides/anime-like-frieren", "/contact"])
     assert.match(sitemap.body, new RegExp(path.replace(/\//g, "\\/")));
   const locations = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map(

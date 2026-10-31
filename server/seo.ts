@@ -19,6 +19,12 @@ import type { CommunityAnalysis, CommunityClaim } from "../src/shared/community-
 import { readCachedCommunityAnalysis } from "./community-analysis-cache.js";
 import { readCachedAnimeTheme } from "./anime-theme.js";
 import { animeThemeCSSVariables, animeThemeResponseSchema, type AnimeThemeResponse } from "../src/shared/anime-theme.js";
+import { verdictFor, type AnimeVerdict } from "./anime-verdict.js";
+import {
+  calculateTimeInvestment,
+  formatLabel,
+  formatMinutes,
+} from "../src/shared/time-investment.js";
 
 export const escapeHTML = (value: unknown) =>
   String(value ?? "").replace(
@@ -29,6 +35,13 @@ export const escapeHTML = (value: unknown) =>
       ]!,
   );
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
+/** Truncates on a word boundary so meta descriptions never end mid-word. */
+const clip = (text: string, max: number) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const boundary = cut.lastIndexOf(" ");
+  return `${(boundary > max * 0.6 ? cut.slice(0, boundary) : cut).trimEnd()}…`;
+};
 
 /** Escape and render a validated report for readers without JavaScript. */
 function renderCommunityAnalysis(report: CommunityAnalysis, origin: string) {
@@ -117,6 +130,17 @@ const copy = {
     sample:
       "Sample from the first available page, separate from the total number of ratings.",
     home: "Accueil",
+    verdict: "Verdict",
+    worthScore: "Score Worth It",
+    basedOn: (count: number) =>
+      `Fondé sur ${count} avis exploitables. C’est une estimation ancrée dans les avis, pas un verdict universel.`,
+    worthQ: (title: string) => `Faut-il regarder ${title} ?`,
+    endingQ: (title: string) => `${title} a-t-il une fin satisfaisante ?`,
+    hookQ: (title: string) => `Quand ${title} devient-il bon ?`,
+    timeQ: (title: string) => `Combien de temps faut-il pour regarder ${title} ?`,
+    notVerified: "Non vérifié par un nombre suffisant d’avis sourcés.",
+    faq: "Questions fréquentes",
+    criteriaHeading: "Critères évalués",
   },
   en: {
     title: (title: string) =>
@@ -133,6 +157,17 @@ const copy = {
     sample:
       "Sample from the first available page, separate from the total number of ratings.",
     home: "Home",
+    verdict: "Verdict",
+    worthScore: "Worth It score",
+    basedOn: (count: number) =>
+      `Based on ${count} usable reviews. This is a review-grounded estimate, not a universal verdict.`,
+    worthQ: (title: string) => `Is ${title} worth watching?`,
+    endingQ: (title: string) => `Does ${title} have a satisfying ending?`,
+    hookQ: (title: string) => `When does ${title} get good?`,
+    timeQ: (title: string) => `How long does it take to watch ${title}?`,
+    notVerified: "Not verified by enough sourced reviews.",
+    faq: "Questions people ask",
+    criteriaHeading: "Criteria assessed",
   },
   ar: {
     title: (title: string) =>
@@ -148,6 +183,17 @@ const copy = {
       "ترجمة آلية لآراء حقيقية. يمكنك قراءة النصوص الأصلية في المصدر.",
     sample: "عينة من أول صفحة متاحة، منفصلة عن إجمالي عدد التقييمات.",
     home: "الرئيسية",
+    verdict: "الحكم",
+    worthScore: "درجة Worth It",
+    basedOn: (count: number) =>
+      `بناءً على ${count} مراجعة قابلة للاستخدام. هذا تقدير مبني على المراجعات وليس حكمًا نهائيًا.`,
+    worthQ: (title: string) => `هل يستحق ${title} المشاهدة؟`,
+    endingQ: (title: string) => `هل لدى ${title} نهاية مُرضية؟`,
+    hookQ: (title: string) => `متى يصبح ${title} جيدًا؟`,
+    timeQ: (title: string) => `كم من الوقت يستغرق مشاهدة ${title}؟`,
+    notVerified: "غير مُوثّق بعدد كافٍ من المراجعات المصدرية.",
+    faq: "أسئلة يطرحها الناس",
+    criteriaHeading: "المعايير المُقيَّمة",
   },
 };
 export async function animeSEO(
@@ -162,6 +208,10 @@ export async function animeSEO(
     language,
     true,
   );
+  const verdict = await verdictFor(key, snapshot.anime, snapshot.reviews.items, {
+    sourceFailed: snapshot.reviews.warnings.length > 0,
+    allowAI: true,
+  });
   const page = renderAnimeSEO(
     snapshot,
     content,
@@ -169,6 +219,7 @@ export async function animeSEO(
     await canonicalPathFor(snapshot.anime),
     await readCachedCommunityAnalysis(snapshot.anime),
     await readCachedAnimeTheme(snapshot.anime),
+    verdict,
   );
   if (page.indexable)
     await rememberAnime(snapshot.anime, [language], content.translatedAt);
@@ -181,6 +232,7 @@ export function renderAnimeSEO(
   publicPath = publicAnimePath(snapshot.anime),
   communityAnalysis: CommunityAnalysis | null = null,
   theme: AnimeThemeResponse | null = null,
+  verdict: AnimeVerdict | null = null,
 ) {
   const { anime, reviews, stats } = snapshot;
   const language = content.language,
@@ -212,16 +264,40 @@ export function renderAnimeSEO(
   }[language];
   const publicReport = communityAnalysis?.animeId === anime.id ? communityAnalysis : null;
   const englishReport = language === "en" ? publicReport : null;
-  const seoTitle = englishReport?.seo.title || {
-    en: `${content.title}: ${genrePhrase} ${formatPhrase} review — AniWorth`,
-    fr: `${content.title} : avis, notes et ${localFormat} — AniWorth`,
-    ar: `${content.title}: مراجعة وتقييمات ${localFormat} — AniWorth`,
-  }[language];
-  const seoDescription = englishReport?.seo.description || {
-    en: `Should you watch ${content.title}? Explore its ${genrePhrase.toLowerCase()} story, audience ratings, sourced anime reviews and similar titles before you decide.`,
-    fr: `Faut-il regarder ${content.title} ? Consultez son histoire, les notes du public, des avis sourcés et des anime similaires avant de choisir.`,
-    ar: `هل يستحق ${content.title} المشاهدة؟ اكتشف القصة وتقييمات الجمهور وآراء موثقة واقتراحات أنمي مشابهة قبل الاختيار.`,
-  }[language];
+  const worthScore = verdict?.worth.score ?? null;
+  const verdictLabel = verdict?.worth.verdict.label ?? null;
+  const worthExplanation = verdict?.worth.verdict.explanation ?? null;
+  const seoTitle =
+    englishReport?.seo.title ||
+    (verdict
+      ? {
+          en:
+            worthScore !== null
+              ? `Is ${content.title} worth watching? ${verdictLabel} (${Math.round(worthScore)}/100) — AniWorth`
+              : `Is ${content.title} worth watching? Honest verdict and reviews — AniWorth`,
+          fr:
+            worthScore !== null
+              ? `Faut-il regarder ${content.title} ? ${verdictLabel} (${Math.round(worthScore)}/100) — AniWorth`
+              : `Faut-il regarder ${content.title} ? Avis et verdict honnête — AniWorth`,
+          ar:
+            worthScore !== null
+              ? `هل يستحق ${content.title} المشاهدة؟ ${verdictLabel} (${Math.round(worthScore)}/100) — AniWorth`
+              : `هل يستحق ${content.title} المشاهدة؟ مراجعات وحكم صادق — AniWorth`,
+        }[language]
+      : {
+          en: `${content.title}: ${genrePhrase} ${formatPhrase} review — AniWorth`,
+          fr: `${content.title} : avis, notes et ${localFormat} — AniWorth`,
+          ar: `${content.title}: مراجعة وتقييمات ${localFormat} — AniWorth`,
+        }[language]);
+  const seoDescription =
+    englishReport?.seo.description ||
+    (language === "en" && verdict && worthExplanation
+      ? clip(`${verdictLabel}. ${worthExplanation}`, 160)
+      : {
+          en: `Should you watch ${content.title}? Explore its ${genrePhrase.toLowerCase()} story, audience ratings, sourced anime reviews and similar titles before you decide.`,
+          fr: `Faut-il regarder ${content.title} ? Consultez son histoire, les notes du public, des avis sourcés et des anime similaires avant de choisir.`,
+          ar: `هل يستحق ${content.title} المشاهدة؟ اكتشف القصة وتقييمات الجمهور وآراء موثقة واقتراحات أنمي مشابهة قبل الاختيار.`,
+        }[language]);
   const path = publicPath,
     canonical = languageURL(origin, path, language);
   const indexable =
@@ -252,17 +328,123 @@ export function renderAnimeSEO(
             }
           : undefined,
     }));
+  const investment = verdict ? calculateTimeInvestment(anime) : null;
+  const films =
+    investment && investment.featureFilms !== null
+      ? ` (${investment.featureFilms} two-hour films)`
+      : "";
+  const timeAnswer = investment
+    ? investment.totalMinutes !== null
+      ? `About ${formatMinutes(investment.totalMinutes)}${films}.${
+          investment.checkpointMinutes !== null
+            ? ` A trial of three episodes is ${formatMinutes(investment.checkpointMinutes)}.`
+            : ""
+        }${investment.minutesEstimate ? ` Estimated from a typical ${formatLabel(investment.format)} length.` : ""}`
+      : investment.episodes
+        ? `${investment.episodes} episodes; the per-episode runtime is not supplied by the source.`
+        : "Runtime is not supplied by the source."
+    : "";
+  const endingAnswer =
+    verdict && verdict.decision.ending.kind !== "UNVERIFIED"
+      ? `${verdict.decision.ending.label}. ${verdict.decision.ending.evidenceCount} usable, spoiler-safe reviews support this.`
+      : anime.status === "FINISHED"
+        ? "The catalogue lists the run as complete, but a satisfying ending is not yet verified by enough usable reviews."
+        : c.notVerified;
+  const hookAnswer =
+    verdict && verdict.decision.hook.kind !== "UNVERIFIED"
+      ? `${verdict.decision.hook.label}. ${verdict.decision.hook.evidenceCount} usable reviews support this.`
+      : c.notVerified;
+  const worthAnswer = verdict
+    ? worthScore !== null
+      ? `${verdictLabel} (${Math.round(worthScore)}/100). ${worthExplanation}`
+      : `${verdictLabel}. ${worthExplanation}`
+    : "";
+  const faq =
+    verdict === null
+      ? []
+      : [
+          { question: c.worthQ(content.title), answer: worthAnswer },
+          { question: c.endingQ(content.title), answer: endingAnswer },
+          { question: c.hookQ(content.title), answer: hookAnswer },
+          { question: c.timeQ(content.title), answer: timeAnswer },
+        ];
+  const criteriaRows = verdict
+    ? verdict.evaluation.criteria.map(
+        (criterion) =>
+          `<li><strong>${e(criterion.shortLabel)}</strong>: ${
+            criterion.score === null
+              ? e(c.notVerified)
+              : `${criterion.score.toFixed(0)}/10`
+          }</li>`,
+      )
+    : [];
+  const verdictSection =
+    verdict === null
+      ? ""
+      : `<section class="seo-verdict" aria-labelledby="seo-verdict-title"><h2 id="seo-verdict-title">${c.verdict}: ${e(
+          verdictLabel || "",
+        )}</h2>${
+          worthScore !== null
+            ? `<p class="seo-worth-score"><strong>${c.worthScore}: ${Math.round(
+                worthScore,
+              )}/100</strong></p>`
+            : `<p class="seo-worth-score"><strong>${e(c.notVerified)}</strong></p>`
+        }<p>${e(worthExplanation || "")}</p><p>${e(
+          c.basedOn(verdict.evaluation.usableReviews),
+        )}</p><p>Signal coverage: ${Math.round(
+          verdict.worth.coverage,
+        )}%.</p><h3>${c.criteriaHeading}</h3><ul>${criteriaRows.join(
+          "",
+        )}</ul></section>`;
+  const faqSection =
+    faq.length === 0
+      ? ""
+      : `<section class="seo-faq" aria-labelledby="seo-faq-title"><h2 id="seo-faq-title">${c.faq}</h2>${faq
+          .map(
+            (entry) =>
+              `<h3>${e(entry.question)}</h3><p>${e(entry.answer)}</p>`,
+          )
+          .join("")}</section>`;
+  const currentSlug = path.replace(/^\/anime\//, "");
+  const similarSection = `<section><h2>${c.similar}</h2><ul>${snapshot.recommendations.items
+    .map((row) => {
+      const relatedSlug = publicAnimePath(row.anime).replace(/^\/anime\//, "");
+      return `<li><a href="${e(
+        languageURL(origin, publicAnimePath(row.anime), language),
+      )}">${e(row.anime.title)}</a> · <a href="${e(
+        new URL(
+          `/compare/${encodeURIComponent(currentSlug)}-vs-${encodeURIComponent(
+            relatedSlug,
+          )}`,
+          origin,
+        ).href,
+      )}">compare</a></li>`;
+    })
+    .join("")}</ul></section>`;
   const watch = `<section><h2>Where to watch</h2><ul>${watchPlatforms
     .map(
       (platform) =>
         `<li><a href="${e(platform.searchUrl(content.title))}" target="_blank" rel="noopener noreferrer">${e(platform.name)}</a> - search the official catalogue. Availability varies by country.</li>`,
     )
     .join("")}</ul></section>`;
-  const html = `<main class="container page seo-anime"${themeStyle} lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><a href="${e(languageURL(origin, "/", language))}">AniWorth</a><h1>${e(content.title)}</h1>${anime.poster ? `<img src="${e(anime.poster)}" alt="${e(anime.title)}" width="200" height="300"/>` : ""}<section><h2>${c.intro}</h2><p>${e(content.synopsis)}</p></section>${watch}${publicReport ? renderCommunityAnalysis(publicReport, origin) : ""}<section><h2>${c.ratings}</h2>${anime.scores.map((score) => `<p>MyAnimeList${score.provider === "tenrai" ? " / Tenrai" : ""} : ${score.value}/${score.scale}${score.votes !== null ? ` · ${e(score.votes)}` : ""}</p>`).join("")}<table><tbody>${stats.distribution.map((row) => `<tr><th>${row.score}/10</th><td>${row.count}</td></tr>`).join("")}</tbody></table></section><section><h2>${c.reviews}</h2><p>${reviews.items.length} · ${c.sample}</p>${content.status === "translated" ? `<p>${c.translated}</p>` : ""}${reviews.items.map((review: Review) => `<article><h3>${e(review.author || "MyAnimeList")}</h3><p>${e(translations.get(review.id) || review.text)}</p>${review.url ? `<a href="${e(review.url)}" rel="noreferrer">${c.original}</a>` : ""}</article>`).join("")}</section><section><h2>${c.similar}</h2><ul>${snapshot.recommendations.items.map((row) => `<li><a href="${e(languageURL(origin, publicAnimePath(row.anime), language))}">${e(row.anime.title)}</a></li>`).join("")}</ul></section></main>`;
+  const html = `<main class="container page seo-anime"${themeStyle} lang="${language}" dir="${language === "ar" ? "rtl" : "ltr"}"><a href="${e(languageURL(origin, "/", language))}">AniWorth</a>${
+    verdict
+      ? `<h1>${e(c.worthQ(content.title))}</h1><p class="seo-anime-title">${e(
+          content.title,
+        )}</p>`
+      : `<h1>${e(content.title)}</h1>`
+  }${anime.poster ? `<img src="${e(anime.poster)}" alt="${e(anime.title)}" width="200" height="300"/>` : ""}${verdictSection}${faqSection}<section><h2>${c.intro}</h2><p>${e(content.synopsis)}</p></section>${watch}${publicReport ? renderCommunityAnalysis(publicReport, origin) : ""}<section><h2>${c.ratings}</h2>${anime.scores.map((score) => `<p>MyAnimeList${score.provider === "tenrai" ? " / Tenrai" : ""} : ${score.value}/${score.scale}${score.votes !== null ? ` · ${e(score.votes)}` : ""}</p>`).join("")}<table><tbody>${stats.distribution.map((row) => `<tr><th>${row.score}/10</th><td>${row.count}</td></tr>`).join("")}</tbody></table></section><section><h2>${c.reviews}</h2><p>${reviews.items.length} · ${c.sample}</p>${content.status === "translated" ? `<p>${c.translated}</p>` : ""}${reviews.items.map((review: Review) => `<article><h3>${e(review.author || "MyAnimeList")}</h3><p>${e(translations.get(review.id) || review.text)}</p>${review.url ? `<a href="${e(review.url)}" rel="noreferrer">${c.original}</a>` : ""}</article>`).join("")}</section>${similarSection}</main>`;
   const payload = { ...anime, publicPath: path };
   const publicKey = path.replace(/^\/anime\//, "");
   const bootstrap = {
     [`/anime/${publicKey}`]: payload,
+    ...(verdict ? {
+      [`/anime/${encodeURIComponent(publicKey)}/evaluation`]: {
+        ...verdict.evaluation,
+        worth: verdict.worth,
+        decision: verdict.decision,
+      },
+    } : {}),
     [`/anime/${publicKey}/reviews?page=1&sentiment=all&sort=recent`]: reviews,
     [`/anime/${publicKey}/statistics`]: stats,
     [`/anime/${publicKey}/recommendations`]: snapshot.recommendations,
@@ -357,6 +539,19 @@ export function renderAnimeSEO(
           },
         ],
       },
+      ...(faq.length
+        ? [
+            {
+              "@type": "FAQPage",
+              "@id": `${canonical}#faq`,
+              mainEntity: faq.map((entry) => ({
+                "@type": "Question",
+                name: entry.question,
+                acceptedAnswer: { "@type": "Answer", text: entry.answer },
+              })),
+            },
+          ]
+        : []),
       ...(englishReport ? [{
         "@type": "Article",
         "@id": `${canonical}#community-consensus`,

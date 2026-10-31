@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { api } from "../api";
+import { api, useAPI } from "../api";
 import { useDebounce } from "../components";
 import { DetailArtwork } from "../detail/Infographics";
 import type { AnimeEvaluation } from "../shared/evaluation";
@@ -20,16 +20,16 @@ function slugOf(anime: PublicAnime) {
 }
 
 function useAnimeData(slug: string | null) {
+  const path = slug ? `/anime/${encodeURIComponent(slug)}` : "";
   const anime = useQuery({
-    queryKey: ["compare-anime", slug],
-    queryFn: () => api<PublicAnime>(`/anime/${encodeURIComponent(slug!)}`),
+    queryKey: [path],
+    queryFn: () => api<PublicAnime>(path),
     enabled: !!slug,
     staleTime: 30 * 60000,
   });
   const evaluation = useQuery({
-    queryKey: ["compare-eval", slug],
-    queryFn: () =>
-      api<EvaluationResponse>(`/anime/${encodeURIComponent(slug!)}/evaluation`),
+    queryKey: [`${path}/evaluation`],
+    queryFn: () => api<EvaluationResponse>(`${path}/evaluation`),
     enabled: !!slug,
     staleTime: 30 * 60000,
   });
@@ -237,6 +237,46 @@ function setCanonical(href: string) {
   canonical.href = href;
 }
 
+function PopularDuels() {
+  const duels = useAPI<{
+    items: Array<{
+      a: { slug: string; title: string; poster: string | null };
+      b: { slug: string; title: string; poster: string | null };
+      genres: string[];
+      path: string;
+    }>;
+  }>("/compare/popular?limit=8");
+  const items = duels.data?.items || [];
+  if (!items.length) return null;
+  return (
+    <section className="popular-duels" aria-labelledby="popular-duels-title">
+      <h2 id="popular-duels-title">Popular duels</h2>
+      <p className="popular-duels-lead">
+        Matchups built from the catalogue: two titles that share at least two
+        genres, decided only by sourced values.
+      </p>
+      <ul className="popular-duels-grid">
+        {items.map((duel) => (
+          <li key={duel.path}>
+            <Link to={duel.path} className="duel-card">
+              <span className="duel-pair">
+                <span className="duel-name">{duel.a.title}</span>
+                <span className="duel-vs" aria-hidden="true">
+                  vs
+                </span>
+                <span className="duel-name">{duel.b.title}</span>
+              </span>
+              <span className="duel-genres">
+                {duel.genres.join(" · ")}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function ComparePage() {
   const { matchup } = useParams();
   const [params] = useSearchParams();
@@ -321,9 +361,12 @@ export default function ComparePage() {
       </div>
 
       {!bothSelected && (
-        <div className="compare-empty panel">
-          <p>Search and select two anime above to start the fight.</p>
-        </div>
+        <>
+          <div className="compare-empty panel">
+            <p>Search and select two anime above to start the fight.</p>
+          </div>
+          <PopularDuels />
+        </>
       )}
 
       {bothSelected && loading && <ArenaLoader label="Preparing the battle" />}

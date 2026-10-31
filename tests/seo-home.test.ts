@@ -82,8 +82,15 @@ describe("home SEO and machine-readable files", () => {
     expect(response.body).not.toContain("Disallow: /cgi-bin/");
   });
 
-  it("adds trustworthy dates and language alternates to the sitemap", async () => {
-    const response = await app.inject("/sitemap.xml");
+  it("adds trustworthy dates and language alternates to the sitemap index", async () => {
+    const index = await app.inject("/sitemap.xml");
+    expect(index.statusCode).toBe(200);
+    expect(index.body).toContain("<sitemapindex");
+    expect(index.body).toContain("/sitemap-anime.xml");
+    expect(index.body).toContain("/sitemap-compare.xml");
+    expect(index.body).toContain("/sitemap-pages.xml");
+
+    const response = await app.inject("/sitemap-pages.xml");
     expect(response.statusCode).toBe(200);
     const root = new DOMParser().parseFromString(response.body, "application/xml");
     expect(root.querySelector("parsererror")).toBeNull();
@@ -116,5 +123,43 @@ describe("home SEO and machine-readable files", () => {
     expect(response.body).toContain("AniWorth is available in English.");
     expect(response.body).not.toContain("contact@aniworth.com");
     expect(response.body).not.toContain("+33 7 66 07 24 76");
+    expect(response.body).toContain("/compare");
+    expect(response.body).toContain("/methodology");
+  });
+});
+
+describe("decision-intent surfaces", () => {
+  it("serves the public methodology page as an indexable page", async () => {
+    const response = await app.inject({
+      url: "/methodology",
+      headers: { accept: "text/html" },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["x-robots-tag"]).toContain("index, follow");
+    expect(response.body).toContain('rel="canonical"');
+    expect(response.body).toContain("methodology");
+  });
+
+  it("serves the comparison hub with a canonical URL and crawlable links", async () => {
+    const response = await app.inject({
+      url: "/compare",
+      headers: { accept: "text/html" },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers["x-robots-tag"]).toContain("index, follow");
+    const root = new DOMParser().parseFromString(response.body, "text/html");
+    expect(root.querySelector("h1")?.textContent).toBe("Anime vs anime");
+    expect(root.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
+      new URL("/compare", env.PUBLIC_URL).href,
+    );
+  });
+
+  it("rejects a comparison URL that names no contender instead of indexing it", async () => {
+    const response = await app.inject({
+      url: "/compare/not-a-duel",
+      headers: { accept: "text/html" },
+    });
+    expect(response.statusCode).toBe(404);
+    expect(response.headers["x-robots-tag"]).toBe("noindex");
   });
 });
