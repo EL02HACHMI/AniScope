@@ -15,20 +15,20 @@ export const editorialReviews = Array.from({ length: 12 }, (_, index) => ({
 }));
 export const editorialDraft: EditorialDraft = {
   introduction: {
-    text: "TEST FIXTURE — Try it for the characters if you can accept its measured pace.",
+    text: "TEST FIXTURE: Try it for the characters if you can accept its measured pace.",
     reviewIds: [editorialReviews[0].id, editorialReviews[9].id],
     importance: "major",
   },
   strengths: [
     {
-      text: "TEST FIXTURE — The character relationships give you a reason to keep watching.",
+      text: "TEST FIXTURE: The character relationships give you a reason to keep watching.",
       reviewIds: [editorialReviews[0].id, editorialReviews[1].id],
       importance: "major",
     },
   ],
   risks: [
     {
-      text: "TEST FIXTURE — The slow pacing can disappoint viewers expecting a fast-moving plot.",
+      text: "TEST FIXTURE: The slow pacing can disappoint viewers expecting a fast-moving plot.",
       reviewIds: [editorialReviews[9].id],
       importance: "major",
     },
@@ -36,14 +36,14 @@ export const editorialDraft: EditorialDraft = {
   profiles: {
     love: [
       {
-        text: "TEST FIXTURE — You prioritize well-developed character relationships.",
+        text: "TEST FIXTURE: You prioritize well-developed character relationships.",
         reviewIds: [editorialReviews[0].id],
         importance: "major",
       },
     ],
     avoid: [
       {
-        text: "TEST FIXTURE — You expect brisk pacing without repetitive dialogue.",
+        text: "TEST FIXTURE: You expect brisk pacing without repetitive dialogue.",
         reviewIds: [editorialReviews[9].id],
         importance: "major",
       },
@@ -54,7 +54,7 @@ export const editorialDraft: EditorialDraft = {
     {
       angle: "pace",
       argument: {
-        text: "TEST FIXTURE — Measured progression can feel rewarding or slow depending on expectations.",
+        text: "TEST FIXTURE: Measured progression can feel rewarding or slow depending on expectations.",
         reviewIds: [editorialReviews[0].id, editorialReviews[9].id],
         importance: "major",
       },
@@ -62,19 +62,19 @@ export const editorialDraft: EditorialDraft = {
   ],
   debates: [
     {
-      topic: "TEST FIXTURE — The pacing",
+      topic: "TEST FIXTURE: The pacing",
       appreciation: {
-        text: "TEST FIXTURE — The time spent developing relationships is rewarding.",
+        text: "TEST FIXTURE: The time spent developing relationships is rewarding.",
         reviewIds: [editorialReviews[0].id],
         importance: "major",
       },
       criticism: {
-        text: "TEST FIXTURE — The slow pacing makes it harder to stay engaged.",
+        text: "TEST FIXTURE: The slow pacing makes it harder to stay engaged.",
         reviewIds: [editorialReviews[9].id],
         importance: "major",
       },
       coexistence: {
-        text: "TEST FIXTURE — Attachment to the characters and a preference for speed lead to different judgments.",
+        text: "TEST FIXTURE: Attachment to the characters and a preference for speed lead to different judgments.",
         reviewIds: [editorialReviews[0].id, editorialReviews[9].id],
         importance: "major",
       },
@@ -82,22 +82,22 @@ export const editorialDraft: EditorialDraft = {
   ],
   final: {
     watch: {
-      text: "TEST FIXTURE — Give the character relationships time to develop.",
+      text: "TEST FIXTURE: Give the character relationships time to develop.",
       reviewIds: [editorialReviews[0].id],
       importance: "major",
     },
     skip: {
-      text: "TEST FIXTURE — Skip it if slow pacing makes you lose interest.",
+      text: "TEST FIXTURE: Skip it if slow pacing makes you lose interest.",
       reviewIds: [editorialReviews[9].id],
       importance: "major",
     },
     tradeoff: {
-      text: "TEST FIXTURE — Accept the measured pace to enjoy the relationships.",
+      text: "TEST FIXTURE: Accept the measured pace to enjoy the relationships.",
       reviewIds: [editorialReviews[0].id, editorialReviews[9].id],
       importance: "major",
     },
     recommendation: {
-      text: "TEST FIXTURE — Try it for the characters rather than a fast-moving plot.",
+      text: "TEST FIXTURE: Try it for the characters rather than a fast-moving plot.",
       reviewIds: [editorialReviews[0].id, editorialReviews[9].id],
       importance: "major",
     },

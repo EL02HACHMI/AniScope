@@ -102,7 +102,7 @@ function guideIndexEntry(guide: Guide, index: number) {
 
 export function guideIndexSEO(origin: string, language: ContentLanguage = "fr") {
   void language;
-  const title = "Anime guides — AniWorth";
+  const title = "Anime guides | AniWorth";
   const description =
     `Find your next anime with ${guides.length} spoiler-aware guides. Explore curated recommendations by show, genre and mood.`;
   const image = absolute(origin, "/social/aniworth-guides.jpg");
@@ -167,7 +167,7 @@ export function guidePageSEO(
     inLanguage: "en",
   }).replace(/</g, "\\u003c")}</script>`;
   return {
-    title: `${guide.title} — AniWorth`,
+    title: `${guide.title} | AniWorth`,
     description: guide.description,
     canonical,
     indexable: true,

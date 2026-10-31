@@ -140,7 +140,7 @@ const formCopy: Record<
     eyebrow: "YOUR NEXT STORY",
     title: "What are you in the mood for?",
     description:
-      "A world, a feeling, a kind of hero — describe it. We will point you to stories that fit.",
+      "A world, a feeling, a kind of hero. Describe it. We will point you to stories that fit.",
     placeholder:
       "A cosy fantasy adventure with a stubborn heroine and a very sarcastic cat…",
     submit: "Find my next story",
@@ -742,7 +742,7 @@ export function FloatingTools() {
                   "--tone": tool.tone,
                 } as CSSProperties
               }
-              aria-label={`${tool.label} — ${tr(tool.translation)} — ${tr(tool.hint)}`}
+              aria-label={`${tool.label} | ${tr(tool.translation)} | ${tr(tool.hint)}`}
               aria-haspopup="dialog"
               onPointerDown={(event) => startDrag(event, index)}
               onPointerMove={(event) => moveDrag(event, index)}

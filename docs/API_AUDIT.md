@@ -1,6 +1,6 @@
 > Archive de contrôle antérieure au remplacement de Jikan par Tenrai. Pour la configuration et les résultats actuels, lire [RELEASE_VALIDATION.md](RELEASE_VALIDATION.md) et le README.
 
-# Audit des fournisseurs — 16 octobre 2026
+# Audit des fournisseurs: 16 octobre 2026
 
 ## Sources officielles consultées
 

@@ -75,7 +75,7 @@ export default function PulsePage() {
 
   useEffect(() => {
     setPulseMetadata({
-      title: "Anime Pulse — Curated anime conversations — AniWorth",
+      title: "Anime Pulse | Curated anime conversations | AniWorth",
       description: aniwaDescription,
       image: "/social/aniworth-pulse.jpg",
       imageAlt:

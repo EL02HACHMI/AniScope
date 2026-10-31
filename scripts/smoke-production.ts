@@ -11,7 +11,7 @@ const server = spawn(process.execPath, ["dist/server/server/index.js"], {
     CORS_ORIGIN: "https://aniscope.example.invalid",
     AUTH_ENABLED: "false",
     DATABASE_URL: "",
-    SESSION_SECRET: "TEST FIXTURE — production smoke secret with 32 chars",
+    SESSION_SECRET: "TEST FIXTURE: production smoke secret with 32 chars",
     ANILIST_ENABLED: "false",
     MAL_ENABLED: "false",
     JIKAN_ENABLED: "false",
@@ -94,7 +94,7 @@ try {
     );
     assert(html.includes(`hreflang="${language}"`));
     assert(
-      html.includes("AniWorth — Anime reviews, ratings and recommendations"),
+      html.includes("AniWorth | Anime reviews, ratings and recommendations"),
     );
     console.log("PASS initial language metadata", language);
   }

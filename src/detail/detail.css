@@ -320,7 +320,7 @@
   color: #ffffff;
   background: #df4b13;
 }
-/* Quick answers — auto-rotating 3D flip cards */
+/* Quick answers: auto-rotating 3D flip cards */
 .qa-stage {
   display: flex;
   align-items: center;

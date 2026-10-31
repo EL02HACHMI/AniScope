@@ -45,7 +45,7 @@ export default function GuidesPage() {
 
   useEffect(() => {
     setEditorialMetadata({
-      title: "Anime guides — AniWorth",
+      title: "Anime guides | AniWorth",
       description: `Find your next anime with ${guides.length} spoiler-aware guides. Explore curated recommendations by show, genre and mood.`,
       image: "/social/aniworth-guides.jpg",
       imageAlt:

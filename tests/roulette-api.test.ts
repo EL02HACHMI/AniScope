@@ -33,7 +33,7 @@ function item(id: number, overrides: Partial<Anime> = {}): Anime {
     ...anime,
     id: `anilist:${id}`,
     malId: id,
-    title: `TEST FIXTURE — Roulette ${nato[id - 1] ?? nato[0]}`,
+    title: `TEST FIXTURE: Roulette ${nato[id - 1] ?? nato[0]}`,
     genres: ["Action"],
     episodes: 12,
     popularity: id * 100,
@@ -164,7 +164,7 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
 
   it("reports total source failure without caching an invented successful selection", async () => {
     searchMock.mockRejectedValue(
-      new Error("TEST FIXTURE — source unavailable"),
+      new Error("TEST FIXTURE: source unavailable"),
     );
     await expect(rouletteSelection(preferences())).rejects.toMatchObject({
       statusCode: 503,
@@ -211,7 +211,7 @@ describe("roulette catalogue service with explicit fixtures and no network", () 
   it("keeps real candidates and flags partial availability when another genre request fails", async () => {
     searchMock.mockImplementation(async (query: SearchInput) => {
       if (query.genre === "Drama")
-        throw new Error("TEST FIXTURE — one genre source failed");
+        throw new Error("TEST FIXTURE: one genre source failed");
       return response([item(1)]);
     });
     const partial = await rouletteSelection(

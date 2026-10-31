@@ -38,8 +38,8 @@ export default function SearchPage({
   };
   useEffect(() => {
     document.title = discover
-      ? tr("Explorer les anime — AniWorth")
-      : tr("Recherche : {0} \u2014 AniWorth", [params.get("q") || "anime"]);
+      ? tr("Explorer les anime | AniWorth")
+      : tr("Recherche : {0} | AniWorth", [params.get("q") || "anime"]);
   }, [discover, params, language]);
   useEffect(() => {
     if (params.has("mode")) {

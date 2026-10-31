@@ -546,8 +546,8 @@ describe("Premium design preserves the billing contract", () => {
         status === "donation-success"
           ? "Thank you for supporting AniWorth."
           : status === "cancel"
-            ? "Checkout cancelled — no payment was made."
-            : "Contribution cancelled — no payment was made.",
+            ? "Checkout cancelled. No payment was made."
+            : "Contribution cancelled. No payment was made.",
       );
       expect(fixture.fetch).not.toHaveBeenCalled();
       expectLocked();

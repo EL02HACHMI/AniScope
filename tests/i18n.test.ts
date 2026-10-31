@@ -41,8 +41,8 @@ it("translates static text, interpolation and server-authored messages", () => {
 });
 it("keeps unknown content intact and supports interpolation", () => {
   setLocale("en");
-  expect(tr("TEST FIXTURE — original source content")).toBe(
-    "TEST FIXTURE — original source content",
+  expect(tr("TEST FIXTURE: original source content")).toBe(
+    "TEST FIXTURE: original source content",
   );
   expect(tr("Hello {0}.", ["Test"])).toBe("Hello Test.");
 });

@@ -13,7 +13,7 @@ export const test = base.extend({
         if (url.origin !== "https://aniworth.test")
           return route.fulfill({
             contentType: "text/html",
-            body: "<p>TEST FIXTURE — external source navigation, no network</p>",
+            body: "<p>TEST FIXTURE: external source navigation, no network</p>",
           });
         if (url.pathname === "/api/v1/billing/access")
           return route.fulfill({ json: { active: false } });
@@ -48,7 +48,7 @@ export const test = base.extend({
               page: 1,
               hasNextPage: false,
               availability: "not_configured",
-              warnings: ["TEST FIXTURE — offline catalogue"],
+              warnings: ["TEST FIXTURE: offline catalogue"],
             },
           });
         if (url.pathname === "/api/v1/providers/status")
@@ -68,7 +68,7 @@ export const test = base.extend({
             json: {
               error: {
                 code: "TEST_FIXTURE_NOT_DEFINED",
-                message: "TEST FIXTURE — endpoint not defined",
+                message: "TEST FIXTURE: endpoint not defined",
               },
             },
           });

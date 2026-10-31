@@ -120,7 +120,7 @@ export async function buildWatchGuide(
     }
     const strong = verdict.kind === "MUST_WATCH";
     if (strong && themes.strengths.length >= 2)
-      verdict.title = "GOAT-LEVEL — A MUST-WATCH";
+      verdict.title = "GOAT-LEVEL: A MUST-WATCH";
     const lead = !sufficient
       ? ""
       : decisiveNegative

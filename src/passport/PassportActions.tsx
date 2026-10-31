@@ -37,7 +37,7 @@ export function PassportActions({ anime }: { anime: Anime }) {
         {saved ? tr("Saved to my list") : tr("Add to my list")}
       </button>
       <small className="muted passport-privacy">
-        {tr("Stored only in this browser — see your passport for details.")}
+        {tr("Stored only in this browser. See your passport for details.")}
       </small>
     </div>
   );

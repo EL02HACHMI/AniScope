@@ -1,19 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api, useAPI } from "../api";
 import { useDebounce } from "../components";
 import { DetailArtwork } from "../detail/Infographics";
-import type { AnimeEvaluation } from "../shared/evaluation";
-import type { DecisionSignals } from "../shared/decision-signals";
 import type { Anime } from "../shared/types";
-import type { WorthScore } from "../shared/worth-score";
+import {
+  BattleScoreboard, FighterCard, MetricDuel, ProfileRadar, Reveal, WatchTime,
+  comparisonMetrics, type EvaluationResponse,
+} from "../compare/ComparisonGraphics";
 import catMark from "../assets/aniworth-cat-mark.png";
 import "../detail/detail.css";
 import "./compare.css";
 
 type PublicAnime = Anime & { warnings?: string[] };
-type EvaluationResponse = AnimeEvaluation & { worth?: WorthScore; decision?: DecisionSignals };
 
 function slugOf(anime: PublicAnime) {
   return anime.publicPath ? anime.publicPath.replace(/^\/anime\//, "") : anime.id;
@@ -23,13 +23,13 @@ function useAnimeData(slug: string | null) {
   const path = slug ? `/anime/${encodeURIComponent(slug)}` : "";
   const anime = useQuery({
     queryKey: [path],
-    queryFn: () => api<PublicAnime>(path),
+    queryFn: ({ signal }) => api<PublicAnime>(path, { signal }),
     enabled: !!slug,
     staleTime: 30 * 60000,
   });
   const evaluation = useQuery({
     queryKey: [`${path}/evaluation`],
-    queryFn: () => api<EvaluationResponse>(`${path}/evaluation`),
+    queryFn: ({ signal }) => api<EvaluationResponse>(`${path}/evaluation`, { signal }),
     enabled: !!slug,
     staleTime: 30 * 60000,
   });
@@ -39,179 +39,99 @@ function useAnimeData(slug: string | null) {
 function Picker({
   label,
   value,
+  selectedTitle,
   onChange,
 }: {
   label: string;
   value: string;
+  selectedTitle?: string;
   onChange: (slug: string) => void;
 }) {
   const [q, setQ] = useState("");
+  const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(-1);
+  const id = useId();
   const debounced = useDebounce(q, 300);
   const search = useQuery({
     queryKey: ["compare-search", debounced],
-    queryFn: () =>
+    queryFn: ({ signal }) =>
       api<{ items: PublicAnime[] }>(
         `/search?q=${encodeURIComponent(debounced)}&limit=6`,
+        { signal },
       ),
     enabled: debounced.trim().length >= 2,
   });
   const items = search.data?.items || [];
-  const showList = debounced.trim().length >= 2 && items.length > 0;
+  const ready = q === debounced && debounced.trim().length >= 2;
+  const showList = focused && ready && items.length > 0;
+  const select = (anime: PublicAnime) => {
+    onChange(slugOf(anime));
+    setQ("");
+    setActive(-1);
+  };
 
   return (
     <div className="compare-picker">
-      <span className="compare-picker-label">{label}</span>
+      <label htmlFor={id} className="compare-picker-label">{label}</label>
       <input
+        id={id}
         type="search"
         role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-controls={showList ? `${id}-results` : undefined}
+        aria-activedescendant={showList && items[active] ? `${id}-option-${active}` : undefined}
+        aria-describedby={value ? `${id}-selected` : undefined}
         aria-expanded={showList}
         value={q}
         placeholder="Search an anime…"
-        onChange={(e) => setQ(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => { setFocused(false); setActive(-1); }}
+        onChange={(e) => { setQ(e.target.value); setActive(-1); setFocused(true); }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") { setFocused(false); setActive(-1); }
+          if (ready && items.length && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+            event.preventDefault();
+            setFocused(true);
+            const next = event.key === "ArrowDown"
+              ? (active + 1) % items.length
+              : active <= 0 ? items.length - 1 : active - 1;
+            setActive(next);
+            document.getElementById(`${id}-option-${next}`)?.scrollIntoView?.({ block: "nearest" });
+          }
+          if (event.key === "Enter" && showList && items[active]) {
+            event.preventDefault();
+            select(items[active]!);
+          }
+        }}
       />
       {showList && (
-        <ul role="listbox" className="compare-picker-list">
-          {items.map((anime) => (
-            <li key={anime.id} role="option">
-              <button
-                type="button"
-                onClick={() => {
-                  onChange(slugOf(anime));
-                  setQ("");
-                }}
-              >
-                <span>{anime.title}</span>
-                <small>
-                  {anime.year || ""} · {anime.format}
-                </small>
-              </button>
+        <ul id={`${id}-results`} role="listbox" aria-label={`${label} search results`} className="compare-picker-list">
+          {items.map((anime, index) => (
+            <li key={anime.id} id={`${id}-option-${index}`} role="option"
+              aria-selected={active === index}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => select(anime)}>
+              <span className="mini-poster" aria-hidden="true"><DetailArtwork src={anime.posterSmall || anime.poster} title={anime.title} /></span>
+              <span><strong>{anime.title}</strong><small>{[anime.year, anime.format].filter(Boolean).join(" · ")}</small></span>
             </li>
           ))}
         </ul>
       )}
-      {value && <span className="compare-picker-selected">#{value}</span>}
+      {focused && q.trim().length >= 2 && <span className="picker-status" role="status">
+        {!ready || search.isFetching ? "Searching the catalogue…" : search.isError ? "Search unavailable. Please try again." : !items.length ? "No anime found. Try another title." : ""}
+      </span>}
+      {value && <span id={`${id}-selected`} className="compare-picker-selected">Selected: {selectedTitle || value}</span>}
     </div>
   );
-}
-
-interface Spell {
-  key: string;
-  name: string;
-  group: "signal" | "criterion";
-  a: number | null;
-  b: number | null;
-  scale: number;
-}
-
-function buildSpells(a: EvaluationResponse | undefined, b: EvaluationResponse | undefined): Spell[] {
-  const spells: Spell[] = [];
-  if (a?.worth && b?.worth) {
-    for (const signal of a.worth.signals) {
-      spells.push({
-        key: `signal-${signal.key}`,
-        name: signal.label,
-        group: "signal",
-        a: signal.score,
-        b: b.worth.signals.find((s) => s.key === signal.key)?.score ?? null,
-        scale: 100,
-      });
-    }
-  }
-  if (a && b) {
-    for (const criterion of a.criteria) {
-      spells.push({
-        key: `criterion-${criterion.key}`,
-        name: criterion.shortLabel,
-        group: "criterion",
-        a: criterion.score,
-        b: b.criteria.find((c) => c.key === criterion.key)?.score ?? null,
-        scale: 10,
-      });
-    }
-  }
-  return spells;
-}
-
-function winnerOf(a: number | null, b: number | null): "a" | "b" | "draw" | "none" {
-  if (a == null || b == null) return "none";
-  if (a === b) return "draw";
-  return a > b ? "a" : "b";
 }
 
 function ArenaLoader({ label }: { label: string }) {
   return (
     <div className="arena-loader" role="status" aria-label={label}>
-      <div className="arena-loader-mark">
-        <img src={catMark} alt="AniWorth" width="96" height="96" />
-        <span className="arena-loader-scan" aria-hidden="true" />
-      </div>
+      <div className="arena-loader-posters" aria-hidden="true"><span /><img src={catMark} alt="" width="96" height="96" /><span /></div>
       <strong>{label}</strong>
       <p>Loading both contenders…</p>
-    </div>
-  );
-}
-
-function SpellDuel({ spell, index }: { spell: Spell; index: number }) {
-  const win = winnerOf(spell.a, spell.b);
-  const aPct = spell.a == null ? 0 : Math.min(100, (spell.a / spell.scale) * 100);
-  const bPct = spell.b == null ? 0 : Math.min(100, (spell.b / spell.scale) * 100);
-  const result =
-    win === "none"
-      ? "Not enough data"
-      : win === "draw"
-        ? "Draw"
-        : win === "a"
-          ? "Title A wins"
-          : "Title B wins";
-  return (
-    <article
-      className={`spell spell-result-${win}`}
-      style={{ animationDelay: `${index * 70}ms` }}
-    >
-      <header className="spell-head">
-        <span className="spell-group">{spell.group}</span>
-        <h4>{spell.name}</h4>
-      </header>
-      <div className="spell-duel">
-        <div className="spell-side is-a">
-          <span className="spell-meter" style={{ height: `${aPct}%` }} />
-          <strong>{spell.a == null ? "—" : spell.a.toFixed(0)}</strong>
-        </div>
-        <div className="spell-vs" aria-hidden="true">
-          <span>VS</span>
-        </div>
-        <div className="spell-side is-b">
-          <span className="spell-meter" style={{ height: `${bPct}%` }} />
-          <strong>{spell.b == null ? "—" : spell.b.toFixed(0)}</strong>
-        </div>
-      </div>
-      <footer className="spell-result">{result}</footer>
-    </article>
-  );
-}
-
-function FighterPoster({ slug, data }: { slug: string; data: PublicAnime | undefined }) {
-  return (
-    <div className="vs-fighter">
-      <div className="vs-poster">
-        {data ? (
-          <DetailArtwork src={data.poster} title={data.title || slug} />
-        ) : (
-          <div className="detail-artwork-fallback">…</div>
-        )}
-      </div>
-      <div className="vs-fighter-copy">
-        {data ? (
-          <Link to={data.publicPath || `/anime/${slug}`}>{data.title}</Link>
-        ) : (
-          <strong>Loading…</strong>
-        )}
-        {data && (
-          <small>
-            {data.year || ""} · {data.format}
-          </small>
-        )}
-      </div>
     </div>
   );
 }
@@ -247,6 +167,8 @@ function PopularDuels() {
     }>;
   }>("/compare/popular?limit=8");
   const items = duels.data?.items || [];
+  if (duels.isLoading) return <p className="popular-duels" role="status">Finding catalogue matchups…</p>;
+  if (duels.isError) return <div className="arena-notice" role="status"><p>Popular duels could not load.</p><button type="button" onClick={() => void duels.refetch()}>Try again</button></div>;
   if (!items.length) return null;
   return (
     <section className="popular-duels" aria-labelledby="popular-duels-title">
@@ -259,9 +181,14 @@ function PopularDuels() {
         {items.map((duel) => (
           <li key={duel.path}>
             <Link to={duel.path} className="duel-card">
+              <span className="duel-artwork" aria-hidden="true">
+                <span><DetailArtwork src={duel.a.poster} title={duel.a.title} /></span>
+                <span><DetailArtwork src={duel.b.poster} title={duel.b.title} /></span>
+                <span className="duel-artwork-vs">VS</span>
+              </span>
               <span className="duel-pair">
                 <span className="duel-name">{duel.a.title}</span>
-                <span className="duel-vs" aria-hidden="true">
+                <span className="duel-vs">
                   vs
                 </span>
                 <span className="duel-name">{duel.b.title}</span>
@@ -309,15 +236,23 @@ export default function ComparePage() {
   };
 
   useEffect(() => {
-    if (!aSlug || !bSlug) return;
+    if (!aSlug || !bSlug) {
+      document.title = "Anime vs anime: compare two titles honestly | AniWorth";
+      setMeta("name", "description", "Compare two anime through their scores, review criteria and viewing time. Find your next watch with AniWorth.");
+      setMeta("property", "og:title", document.title);
+      setMeta("property", "og:description", "Two stories. One next watch. Compare anime on the same evidence.");
+      setMeta("property", "og:type", "website");
+      setCanonical(new URL("/compare", window.location.origin).href);
+      return;
+    }
     const titleA = a.anime.data?.title || aSlug;
     const titleB = b.anime.data?.title || bSlug;
-    const title = `${titleA} vs ${titleB}: which is worth watching? — AniWorth`;
+    const title = `${titleA} vs ${titleB}: which is worth watching? | AniWorth`;
     const canonicalPath = `/compare/${encodeURIComponent(aSlug)}-vs-${encodeURIComponent(bSlug)}`;
     document.title = title;
     setMeta("name", "description", `${titleA} vs ${titleB} compared on score, review criteria, pacing and time commitment.`);
     setMeta("property", "og:title", title);
-    setMeta("property", "og:description", `${titleA} vs ${titleB} — AniWorth compares both titles on the same evidence.`);
+    setMeta("property", "og:description", `${titleA} vs ${titleB} | AniWorth compares both titles on the same evidence.`);
     setMeta("property", "og:type", "article");
     setCanonical(new URL(canonicalPath, window.location.origin).href);
   }, [aSlug, bSlug, a.anime.data?.title, b.anime.data?.title]);
@@ -327,43 +262,38 @@ export default function ComparePage() {
     bothSelected &&
     (a.anime.isLoading || a.evaluation.isLoading || b.anime.isLoading || b.evaluation.isLoading);
 
-  const spells = useMemo(
-    () => (bothSelected ? buildSpells(a.evaluation.data, b.evaluation.data) : []),
+  const metrics = useMemo(
+    () => (bothSelected ? comparisonMetrics(a.evaluation.data, b.evaluation.data) : []),
     [bothSelected, a.evaluation.data, b.evaluation.data],
   );
 
-  const tally = useMemo(() => {
-    let aw = 0;
-    let bw = 0;
-    let draws = 0;
-    for (const spell of spells) {
-      const w = winnerOf(spell.a, spell.b);
-      if (w === "a") aw += 1;
-      else if (w === "b") bw += 1;
-      else if (w === "draw") draws += 1;
-    }
-    return { aw, bw, draws };
-  }, [spells]);
+  const catalogueFailed = a.anime.isError || b.anime.isError;
+  const evaluationFailed = a.evaluation.isError || b.evaluation.isError;
+  const retry = () => {
+    for (const query of [a.anime, b.anime, a.evaluation, b.evaluation])
+      if (query.isError) void query.refetch();
+  };
 
   return (
     <main className="container page compare-page" aria-labelledby="compare-title">
-      <div className="eyebrow">ANIWORTH / ARENA</div>
+      <div className="arena-kicker compare-eyebrow">ANIWORTH / ARENA</div>
       <h1 id="compare-title">Anime vs anime</h1>
       <p className="lead">
-        Two titles enter. Every criterion and signal becomes a spell — the better
-        value wins the round.
+        Two stories. One next watch. Compare their strengths, scores and the time they ask of you.
       </p>
 
       <div className="compare-pickers">
-        <Picker label="Contender A" value={aSlug || ""} onChange={setSlot("a")} />
+        <Picker label="Contender A" value={aSlug || ""} selectedTitle={a.anime.data?.title} onChange={setSlot("a")} />
         <span className="compare-vs" aria-hidden="true">vs</span>
-        <Picker label="Contender B" value={bSlug || ""} onChange={setSlot("b")} />
+        <Picker label="Contender B" value={bSlug || ""} selectedTitle={b.anime.data?.title} onChange={setSlot("b")} />
       </div>
 
       {!bothSelected && (
         <>
-          <div className="compare-empty panel">
-            <p>Search and select two anime above to start the fight.</p>
+          <div className="compare-empty">
+            <img src={catMark} alt="" width="64" height="64" />
+            <div><strong>{aSlug || bSlug ? "One contender ready. Who is the rival?" : "Build your own matchup."}</strong>
+              <p>Search and select two anime above, or open a duel below.</p></div>
           </div>
           <PopularDuels />
         </>
@@ -371,34 +301,31 @@ export default function ComparePage() {
 
       {bothSelected && loading && <ArenaLoader label="Preparing the battle" />}
 
-      {bothSelected && !loading && (
+      {bothSelected && !loading && catalogueFailed && <div className="arena-notice" role="alert">
+        <h2>We could not load {a.anime.isError && b.anime.isError ? "either contender" : a.anime.isError ? "contender A" : "contender B"}.</h2>
+        <p>Try again or choose another anime above.</p><button type="button" onClick={retry}>Try again</button>
+      </div>}
+
+      {bothSelected && !loading && a.anime.data && b.anime.data && (
         <>
-          <div className="vs-hero">
-            <div className="vs-corner vs-corner-a">
-              <FighterPoster slug={aSlug!} data={a.anime.data} />
-            </div>
-            <div className="vs-emblem">
-              <span>VS</span>
-            </div>
-            <div className="vs-corner vs-corner-b">
-              <FighterPoster slug={bSlug!} data={b.anime.data} />
-            </div>
-          </div>
-
-          <div className="vs-scoreboard">
-            <strong className="vs-score-a">{tally.aw}</strong>
-            <span>spells won</span>
-            <strong className="vs-score-draw">{tally.draws}</strong>
-            <span>draws</span>
-            <strong className="vs-score-b">{tally.bw}</strong>
-            <span>spells won</span>
-          </div>
-
-          <div className="spells-grid">
-            {spells.map((spell, index) => (
-              <SpellDuel key={spell.key} spell={spell} index={index} />
-            ))}
-          </div>
+          <Reveal className="battle-hero">
+            <FighterCard anime={a.anime.data} evaluation={a.evaluation.data} side="a" />
+            {metrics.length ? <BattleScoreboard metrics={metrics} /> : <div className="battle-unavailable"><strong>VS</strong><p>Round results unavailable</p></div>}
+            <FighterCard anime={b.anime.data} evaluation={b.evaluation.data} side="b" />
+          </Reveal>
+          {evaluationFailed && <div className="arena-notice" role="alert"><p>We could not load the evaluation for {a.evaluation.isError && b.evaluation.isError ? "either contender" : a.evaluation.isError ? "contender A" : "contender B"}. The available catalogue details are shown below.</p><button type="button" onClick={retry}>Retry evaluation</button></div>}
+          <Reveal className={`arena-infographics${metrics.length ? "" : " single-graphic"}`}>
+            {metrics.length > 0 && <ProfileRadar metrics={metrics} a={a.anime.data} b={b.anime.data} />}
+            <WatchTime a={a.anime.data} b={b.anime.data} />
+          </Reveal>
+          {metrics.length > 0 && <section className="comparison-rounds" id="comparison-rounds" aria-labelledby="rounds-title">
+            <Reveal className="rounds-intro">
+              <span className="arena-kicker">The evidence, round by round</span>
+              <h2 id="rounds-title" className="arena-tagline">{"Find your next watch.".split(" ").map((word, i) => <span key={i} style={{ transitionDelay: `${i * 90}ms` }}>{word} </span>)}<br />{"See what sets them apart.".split(" ").map((word, i) => <span key={i} style={{ transitionDelay: `${(i + 4) * 90}ms` }}>{word} </span>)}</h2>
+              <p>Each round compares the same metric. The Worth It score is weighted separately. <Link to="/methodology">See the methodology ↗</Link></p>
+            </Reveal>
+            <div className="metrics-grid">{metrics.map((metric, index) => <Reveal key={`${aSlug}-${bSlug}-${metric.key}`}><MetricDuel metric={metric} index={index} a={a.anime.data!} b={b.anime.data!} /></Reveal>)}</div>
+          </section>}
         </>
       )}
     </main>

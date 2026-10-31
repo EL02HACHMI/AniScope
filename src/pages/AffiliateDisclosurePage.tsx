@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 export default function AffiliateDisclosurePage() {
   useEffect(() => {
-    document.title = "Affiliate disclosure — AniWorth";
+    document.title = "Affiliate disclosure | AniWorth";
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute(

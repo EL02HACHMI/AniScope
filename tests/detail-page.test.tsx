@@ -168,7 +168,7 @@ describe("anime detail page", () => {
 
     await waitFor(() => {
       expect(document.title).toMatch(
-        /^Is .+ worth watching\? .+ \(\d+\/100\) — AniWorth$/,
+        /^Is .+ worth watching\? .+ \(\d+\/100\) | AniWorth$/,
       );
       expect(
         document

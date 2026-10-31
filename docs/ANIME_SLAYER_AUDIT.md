@@ -1,4 +1,4 @@
-# Audit technique — Avis Anime Slayer pour AniWorth
+# Audit technique: Avis Anime Slayer pour AniWorth
 
 Date : 16 octobre 2026 (Europe/Paris). Statut : accès aux avis et droits de réutilisation **non confirmés** ; aucun adaptateur Anime Slayer créé ou activé.
 

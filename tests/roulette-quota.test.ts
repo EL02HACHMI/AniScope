@@ -5,7 +5,7 @@ import {
   signRouletteUsage,
 } from "../server/roulette-quota";
 
-const secret = "TEST FIXTURE — stable weekly roulette signing secret";
+const secret = "TEST FIXTURE: stable weekly roulette signing secret";
 const usage = { usedAt: 1_800_000_000_000, sessionId: "a".repeat(36) };
 
 describe("weekly per-browser roulette quota cookie", () => {

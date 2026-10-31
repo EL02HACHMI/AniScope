@@ -68,7 +68,7 @@ describe("provider contracts", () => {
 it("stops queued requests after a network failure instead of stacking timeouts", async () => {
   const mock = vi
     .fn()
-    .mockRejectedValue(new Error("TEST FIXTURE — connection timeout"));
+    .mockRejectedValue(new Error("TEST FIXTURE: connection timeout"));
   vi.stubGlobal("fetch", mock);
   const remote = new Remote(0);
   const results = await Promise.allSettled([

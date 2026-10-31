@@ -774,7 +774,7 @@ function RouletteDialog() {
                             </span>
                             <span className="roulette-watched-meta">
                               <b>{anime.title}</b>
-                              <small>{anime.year || "—"}</small>
+                              <small>{anime.year || "N/A"}</small>
                             </span>
                             {seen ? <Check size={15} /> : <Plus size={15} />}
                           </button>
@@ -1015,7 +1015,7 @@ function RouletteDialog() {
                   onClick={markWatchedAndReplace}
                 >
                   <Eye size={15} />
-                  {tr("Already seen — swap it out")}
+                  {tr("Already seen? Swap it out")}
                 </button>
                 <button
                   type="button"

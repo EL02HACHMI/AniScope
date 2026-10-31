@@ -16,7 +16,7 @@ const frieren = { ...anime, title: "Frieren: Beyond Journey's End", titles: ["So
 describe("anime-specific guide artwork", () => {
   it("recognizes editorial short names and official catalogue titles", () => {
     expect(findGuideAnime("Frieren", [anime, frieren])).toBe(frieren);
-    expect(findGuideAnime("TEST FIXTURE — Cowboy Bebop", [anime])).toBe(anime);
+    expect(findGuideAnime("TEST FIXTURE: Cowboy Bebop", [anime])).toBe(anime);
   });
 
   it("does not display a different anime just because it is the first search result", () => {

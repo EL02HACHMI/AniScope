@@ -1,6 +1,6 @@
 > Archive de contrôle antérieure au remplacement de Jikan par Tenrai. Pour la configuration et les résultats actuels, lire [RELEASE_VALIDATION.md](RELEASE_VALIDATION.md) et le README.
 
-# Livraison et validation — 16 octobre 2026
+# Livraison et validation: 16 octobre 2026
 
 ## 1. Résultat livré
 
@@ -99,7 +99,7 @@ Les graphiques sont regroupés au-dessus de l'affinité personnelle sur la fiche
 
 Les tests navigateur vérifient les comptes mensuels (4 avis datés parmi 5, répartis en deux mois), le passage de 0 à 5 avis classés après analyse IA sur fixture explicite, et les données/limites affichées. Aucun résultat de fournisseur live n'est revendiqué.
 
-## Livraison palette, typographie, diagnostic et audit — 16 octobre 2026
+## Livraison palette, typographie, diagnostic et audit: 16 octobre 2026
 
 - Palette orange #ff6b35 / rouge #ef4444 ; logo orange transparent intégré. Sora et Changa auto-hébergées, licences OFL présentes.
 - Champs sans outline ni halo ajouté au clic. Navigation Tab conserve un focus orange visible. Vérifié par styles calculés et screenshots desktop/mobile en français, anglais et arabe ; chargement réel des deux fontes vérifié.
@@ -109,7 +109,7 @@ Les tests navigateur vérifient les comptes mensuels (4 avis datés parmi 5, ré
 - Audit Anime Slayer : métadonnées APK et pages publiques uniquement ; pas de JADX/exécution Android, pas de capture de trafic d'application, pas d'endpoint d'avis confirmé, 0 avis récupéré. Rapport ANIME_SLAYER_AUDIT.md et preuves JSON.
 - Jikan, candidate indépendante : documentation officielle consultée, sonde catalogue sans authentification échouée avec URLError, aucun statut HTTP observé, pas d'activation ni d'avis récupéré. Le détail sous-jacent de l'erreur n'a pas été retenu, limite inscrite dans la preuve.
 
-## Livraison Jikan — après sélection explicite par l'utilisateur
+## Livraison Jikan: après sélection explicite par l'utilisateur
 
 Jikan est désormais intégré et activé pour le catalogue sans clé. Adaptateur isolé, schémas Zod, recherche distante filtrée, fiches, statistiques de notes et recommandations ; intégration des IDs jikan et attribution MyAnimeList via Jikan. Les avis restent conditionnés aux droits de réutilisation, inchangés. Protection contre l'accumulation des délais réseau ajoutée et testée.
 

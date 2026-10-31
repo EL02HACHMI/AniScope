@@ -518,7 +518,7 @@ if (existsSync(root)) {
               )}</a></li>`,
           )
           .join("");
-        const title = "Anime vs anime: compare two titles honestly — AniWorth";
+        const title = "Anime vs anime: compare two titles honestly | AniWorth";
         const description =
           "Pick two anime and compare their sourced score, review criteria, pacing and time commitment. Every round is decided by real evidence, not by marketing.";
         const page: SeoDocument = {
@@ -601,21 +601,21 @@ if (existsSync(root)) {
       }
     }
     const titles: Record<string, string> = {
-      "/": "Anime recommendations and honest reviews — AniWorth",
-      "/discover": "Discover anime by genre, story and rating — AniWorth",
-      "/guides": "Anime guides — AniWorth",
-      "/passport": "Your anime passport — AniWorth",
-      "/methodology": "How AniWorth scores anime — methodology and limits",
-      "/about": "About AniWorth — Anime recommendations with context",
-      "/sources": "Anime data sources and service status — AniWorth",
-      "/privacy": "Privacy policy — AniWorth",
-      "/legal": "Legal notices — AniWorth",
+      "/": "Anime recommendations and honest reviews | AniWorth",
+      "/discover": "Discover anime by genre, story and rating | AniWorth",
+      "/guides": "Anime guides | AniWorth",
+      "/passport": "Your anime passport | AniWorth",
+      "/methodology": "How AniWorth scores anime: methodology and limits",
+      "/about": "About AniWorth: Anime recommendations with context",
+      "/sources": "Anime data sources and service status | AniWorth",
+      "/privacy": "Privacy policy | AniWorth",
+      "/legal": "Legal notices | AniWorth",
       "/contact": "Contact AniWorth",
-      "/affiliate-disclosure": "Affiliate disclosure — AniWorth",
-      "/terms": "Terms of use — AniWorth",
+      "/affiliate-disclosure": "Affiliate disclosure | AniWorth",
+      "/terms": "Terms of use | AniWorth",
     };
     const homeTitle = local(
-      "AniWorth — Avis, notes et recommandations d'anime sourcées",
+      "AniWorth | Avis, notes et recommandations d'anime sourcées",
     );
     const homeDescription = local(
       "AniWorth compare les notes du public, les avis sourcés et les anime similaires pour vous aider à choisir votre prochain anime en toute confiance.",

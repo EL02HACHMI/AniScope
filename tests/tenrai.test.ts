@@ -12,7 +12,7 @@ it("returns attributed excerpts and source recommendation categories without pre
   const base = {
     url: "https://myanimelist.net/reviews.php?id=991234",
     date: "2026-01-01T00:00:00+00:00",
-    review: "TEST FIXTURE — " + "A long opinion. ".repeat(100),
+    review: "TEST FIXTURE: " + "A long opinion. ".repeat(100),
     score: 8,
     user: {
       username: "TEST FIXTURE",

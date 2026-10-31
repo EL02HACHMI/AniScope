@@ -3,8 +3,8 @@ import type { Anime, Review } from "../src/shared/types";
 export const anime: Anime = {
   id: "anilist:1",
   malId: 1,
-  title: "TEST FIXTURE — Cowboy Bebop",
-  titles: ["TEST FIXTURE — Cowboy Bebop"],
+  title: "TEST FIXTURE: Cowboy Bebop",
+  titles: ["TEST FIXTURE: Cowboy Bebop"],
   poster: null,
   banner: null,
   synopsis: "Synopsis de test déterministe, aucune donnée de production.",

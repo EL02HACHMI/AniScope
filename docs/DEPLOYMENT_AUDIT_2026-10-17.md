@@ -1,4 +1,4 @@
-# AniWorth — audit de non-régression et de préparation au déploiement
+# AniWorth: audit de non-régression et de préparation au déploiement
 
 Date : **17 octobre 2026**, fuseau Europe/Paris. Verdict : **`BLOCKED`**.
 
@@ -88,31 +88,31 @@ Une citation éditoriale dépliée commence bien par le texte d’un avis reçu 
 
 ## Défauts justifiant le blocage
 
-### P1 — Quota commun à tous les visiteurs derrière le proxy
+### P1: Quota commun à tous les visiteurs derrière le proxy
 
 [server/app.ts:93](D:/SN/aniscope/server/app.ts:93) conserve `trustProxy:false` et applique une limite globale de 100 requêtes/minute. [Caddyfile:3](D:/SN/aniscope/Caddyfile:3) place le backend derrière un proxy. Une reproduction par injection a envoyé 101 adresses `X-Forwarded-For` distinctes avec la même adresse de connexion proxy : la 101e requête **`/health` renvoie 429**.
 
 Risque : les visiteurs partagent le compteur et les sondes de santé peuvent être refusées. Ce test est une simulation déterministe du proxy, pas une charge réellement envoyée à 101 clients. Avant publication : définir les seuls proxies fiables et vérifier l’isolation des compteurs ainsi que l’exemption des sondes. La [documentation Fastify](https://fastify.dev/docs/latest/Reference/Server/#trustproxy) décrit la confiance accordée aux en-têtes ; les [sondes Render](https://render.com/docs/health-checks) nécessitent une réponse de santé valide.
 
-### P1 — Contrat multilingue et contrôles de publication incohérents
+### P1: Contrat multilingue et contrôles de publication incohérents
 
 [src/i18n.ts:4](D:/SN/aniscope/src/i18n.ts:4) n’accepte plus que `en`, force LTR et supprime l’ancienne préférence. Le serveur force également l’anglais. Plusieurs tests E2E et [smoke-production.ts:66](D:/SN/aniscope/scripts/smoke-production.ts:66) attendent toujours FR/AR. Le contrôle réel reçoit `Content-Language: en` pour la variante arabe.
 
 Les demandes antérieures comprenaient français, anglais et arabe. Le diff retire cette capacité ; cet audit ne constitue pas une validation de ce changement de périmètre. Avant publication : réconcilier le produit attendu et les tests, puis obtenir une suite verte sans simplement supprimer les assertions nécessaires.
 
-### P2 — Graphiques masqués après analyse, liens conservés
+### P2: Graphiques masqués après analyse, liens conservés
 
 Le navigateur compte `#charts=1` et `#editorial-debate=1` avant analyse. Après le résultat replié : **0 et 0**, tandis que le lien de navigation vers `#charts` reste présent. Après ouverture de l’explication : **1 et 1**. Le comportement vient de [EditorialAnalysis.tsx:432](D:/SN/aniscope/src/EditorialAnalysis.tsx:432) et de la navigation de [DetailPage.tsx:117](D:/SN/aniscope/src/pages/DetailPage.tsx:117).
 
 Avant publication : rendre les destinations de navigation utilisables dans les états réellement accessibles. Aucune correction n’a été appliquée pendant cet audit.
 
-### P2 — Provenance incomplète et date de collecte trompeuse en cache
+### P2: Provenance incomplète et date de collecte trompeuse en cache
 
 Les champs ajoutés sont partiellement invisibles, comme détaillé ci-dessus. De plus, [jikan/index.ts:140](D:/SN/aniscope/src/providers/jikan/index.ts:140) crée `collectedAt` au moment du mapping alors que la réponse amont peut venir du cache. Une reproduction isolée avec `fetch` simulé confirme **un seul appel amont pour deux lectures, mais deux dates de collecte différentes**. Cette date ne prouve donc pas la fraîcheur réseau.
 
 Avant publication : rattacher la date à la récupération effective et rendre visibles les informations de provenance promises, y compris les métadonnées indisponibles et le modèle exact.
 
-### P2 — Erreur de crédit IA transformée en limite HTTP générique
+### P2: Erreur de crédit IA transformée en limite HTTP générique
 
 Avec un amont simulé en 429, `openAIJSON` produit bien `AI_QUOTA`. Le gestionnaire [server/app.ts:182](D:/SN/aniscope/server/app.ts:182) remplace ensuite tout code 429 par **`RATE_LIMIT`**. L’appel éditorial public renvoie 429 avec ce mauvais code ; la branche UI propre au crédit épuisé ne peut pas être sélectionnée.
 

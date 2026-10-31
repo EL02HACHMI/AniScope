@@ -29,19 +29,19 @@ export const aniwaFeatures: AniwaPost[] = [
           "The upper end contains very different promises. Frieren spends time on memory and ordinary kindness between its fantasy conflicts. Brotherhood offers a more tightly escalating adventure. Steins;Gate builds its science-fiction tension out of an initially talkative, eccentric ensemble. Calling all three masterpieces does not make them interchangeable recommendations for tonight.",
         ],
         bullets: [
-          "Frieren: Beyond Journey's End — 9.24; reflective fantasy, first season, 28 episodes.",
-          "Fullmetal Alchemist: Brotherhood — 9.11; action-adventure and political fantasy, 64 episodes.",
-          "Re:Zero season 4 — 9.08; dark isekai fantasy and psychological pressure, a later-season entry.",
-          "Steins;Gate — 9.07; science-fiction thriller, 24 television episodes.",
-          "Attack on Titan season 3 part 2 — 9.05; action, mystery, and war, a ten-episode continuation.",
-          "Hunter x Hunter (2011) — 9.03; strategic battle adventure, 148 episodes.",
-          "Legend of the Galactic Heroes — 9.02; political space opera, the 110-episode original OVA.",
+          "Frieren: Beyond Journey's End, 9.24; reflective fantasy, first season, 28 episodes.",
+          "Fullmetal Alchemist: Brotherhood, 9.11; action-adventure and political fantasy, 64 episodes.",
+          "Re:Zero season 4, 9.08; dark isekai fantasy and psychological pressure, a later-season entry.",
+          "Steins;Gate, 9.07; science-fiction thriller, 24 television episodes.",
+          "Attack on Titan season 3 part 2, 9.05; action, mystery, and war, a ten-episode continuation.",
+          "Hunter x Hunter (2011), 9.03; strategic battle adventure, 148 episodes.",
+          "Legend of the Galactic Heroes, 9.02; political space opera, the 110-episode original OVA.",
         ],
       },
       {
         heading: "Romance and everyday drama belong in the comparison",
         paragraphs: [
-          "For romance, Kaguya-sama: Love Is War — Ultra Romantic sits at 8.95, while Fruits Basket: The Final has 8.93. The former turns pride and embarrassment into elaborate comedy; the latter folds romance into a heavier family drama. Neither score suggests that you should start at the season named in the chart. Both depend on relationships established earlier.",
+          "For romance, Kaguya-sama: Love Is War (Ultra Romantic) sits at 8.95, while Fruits Basket: The Final has 8.93. The former turns pride and embarrassment into elaborate comedy; the latter folds romance into a heavier family drama. Neither score suggests that you should start at the season named in the chart. Both depend on relationships established earlier.",
           "Quieter storytelling is represented too: March Comes in Like a Lion season 2 has 8.89, with shogi, loneliness, and the practical work of caring for someone at its center. Monster and The Apothecary Diaries season 2 both show 8.90, but one is a long psychological crime drama and the other combines court intrigue with investigative puzzles. Genre labels help; emotional temperature helps more.",
         ],
       },
@@ -66,7 +66,7 @@ export const aniwaFeatures: AniwaPost[] = [
       "Which matters more when you choose: a complete story, a favorite genre, or a strong community score?",
     sources: [
       {
-        label: "MyAnimeList top anime — October 22, 2026 snapshot",
+        label: "MyAnimeList top anime, October 22, 2026 snapshot",
         url: "https://myanimelist.net/topanime.php",
       },
       {

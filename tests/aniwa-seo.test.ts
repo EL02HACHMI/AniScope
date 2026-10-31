@@ -127,7 +127,7 @@ describe("Anime Pulse server-rendered SEO", () => {
     (post) => {
       const page = aniwaPageSEO(post.slug, `${origin}/`)!;
       const root = dom(page.html);
-      expect(page.title).toContain(`${post.title} — Anime Pulse`);
+      expect(page.title).toContain(`${post.title} | Anime Pulse`);
       expect(page.description).toBe(post.excerpt);
       expect(page.canonical).toBe(`${origin}/pulse/${post.slug}`);
       expect(page.image).toBe(origin + aniwaShareImage(post));

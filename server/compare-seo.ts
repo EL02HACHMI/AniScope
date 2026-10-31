@@ -272,7 +272,7 @@ export async function compareSEO(
   const rows = rowsFor(a, b);
   const totals = tally(rows);
   const e = escapeHTML;
-  const title = `${a.anime.title} vs ${b.anime.title}: which is worth watching? — AniWorth`;
+  const title = `${a.anime.title} vs ${b.anime.title}: which is worth watching? | AniWorth`;
   const answer = shortAnswer(a, b, rows);
   const description = clip(answer, 155);
   const faq = faqEntries(a, b, rows);
@@ -315,12 +315,12 @@ export async function compareSEO(
 <h1>${e(a.anime.title)} vs ${e(b.anime.title)}: which should you watch?</h1>
 <p>${e(answer)}</p>
 <section aria-labelledby="scoreboard"><h2 id="scoreboard">Scoreboard</h2>
-<p><strong>${e(a.anime.title)}</strong> — ${
+<p><strong>${e(a.anime.title)}</strong>: ${
     a.verdict.worth.score === null
       ? "not enough data"
       : `${Math.round(a.verdict.worth.score)}/100, ${e(a.verdict.worth.verdict.label)}`
   } · ${totals.a} rounds won</p>
-<p><strong>${e(b.anime.title)}</strong> — ${
+<p><strong>${e(b.anime.title)}</strong>: ${
     b.verdict.worth.score === null
       ? "not enough data"
       : `${Math.round(b.verdict.worth.score)}/100, ${e(b.verdict.worth.verdict.label)}`

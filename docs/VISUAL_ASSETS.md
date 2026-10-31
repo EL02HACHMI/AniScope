@@ -14,7 +14,7 @@ Le nouveau nom public est AniWorth. Logo original créé avec la compétence ima
 
 Les identifiants techniques existants (dossier, base, préférences navigateur) sont conservés afin de ne pas perdre les données ou réglages. Le nom visible, les métadonnées, les textes localisés et la documentation publique utilisent AniWorth.
 
-## Palette orange et polices — 16 octobre 2026
+## Palette orange et polices: 16 octobre 2026
 
 Logo consommé : `design/aniworth-logo-orange.png`, variante créée par l'outil ImageGen intégré à partir du logo initial ; fond transparent conservé. Les dérivés WebP consommés par l'interface sont générés dans `src/assets/`. L'original vert est gardé comme archive et n'est plus référencé par l'interface. Orange principal #ff6b35, rouge secondaire #ef4444. Les anciens accents verts des boutons, liens, panneaux, graphiques, favicon et jauges ont été remplacés.
 

@@ -1,4 +1,4 @@
-# Sources and direct critical verdicts — 2026-10-19
+# Sources and direct critical verdicts: 2026-10-19
 
 ## Real network checks
 

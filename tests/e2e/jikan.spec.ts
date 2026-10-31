@@ -8,7 +8,7 @@ test("Jikan fixture keeps explicit MAL provenance in search results", async ({
     ...anime,
     id: "jikan:16498",
     malId: 16498,
-    title: "TEST FIXTURE — Attack on Titan",
+    title: "TEST FIXTURE: Attack on Titan",
     scores: [
       {
         provider: "jikan",
@@ -43,7 +43,7 @@ test("Jikan fixture keeps explicit MAL provenance in search results", async ({
   await page.goto("/search?q=attack%20on%20titan");
   await expect(page.locator(".anime-card")).toContainText("MAL · Jikan");
   await page
-    .getByRole("link", { name: /TEST FIXTURE — Attack on Titan/ })
+    .getByRole("link", { name: /TEST FIXTURE: Attack on Titan/ })
     .click();
   await expect(page).toHaveURL(
     /\/anime\/test-fixture-attack-on-titan-16498$/,

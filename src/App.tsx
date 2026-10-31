@@ -105,7 +105,7 @@ function ConsentNotice() {
 export function Home() {
   const language = useLocale();
   useEffect(() => {
-    document.title = tr("AniWorth — Avis, notes et recommandations d'anime sourcées");
+    document.title = tr("AniWorth | Avis, notes et recommandations d'anime sourcées");
   }, [language]);
   return (
     <>

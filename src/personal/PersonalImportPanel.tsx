@@ -144,7 +144,7 @@ export function PersonalImportPanel() {
       {state.kind === "done" && profile && (
         <div className="personal-import-done">
           <p>
-            Connected as <strong>{profile.username}</strong> —{" "}
+            Connected as <strong>{profile.username}</strong>.{" "}
             {profile.ratedCount} rated titles imported. Your personal-fit score
             now uses this history alongside your local ratings.
           </p>

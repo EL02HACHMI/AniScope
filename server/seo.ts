@@ -117,7 +117,7 @@ export const languageURL = (
 const copy = {
   fr: {
     title: (title: string) =>
-      `${title} : avis, notes et anime similaires — AniWorth`,
+      `${title} : avis, notes et anime similaires | AniWorth`,
     description: (title: string) =>
       `Faut-il regarder ${title} ? Découvrez son histoire, les notes du public, des avis sourcés et des anime similaires sur AniWorth.`,
     intro: "Introduction",
@@ -144,7 +144,7 @@ const copy = {
   },
   en: {
     title: (title: string) =>
-      `${title}: reviews, ratings and similar anime — AniWorth`,
+      `${title}: reviews, ratings and similar anime | AniWorth`,
     description: (title: string) =>
       `Is ${title} worth watching? Explore its story, sourced audience ratings, real reviews and similar anime on AniWorth.`,
     intro: "Introduction",
@@ -171,7 +171,7 @@ const copy = {
   },
   ar: {
     title: (title: string) =>
-      `${title}: آراء وتقييمات وأنميات مشابهة — AniWorth`,
+      `${title}: آراء وتقييمات وأنميات مشابهة | AniWorth`,
     description: (title: string) =>
       `هل يستحق ${title} المشاهدة؟ اكتشف القصة وتقييمات الجمهور والآراء الموثقة وأنميات مشابهة على AniWorth.`,
     intro: "مقدمة",
@@ -273,21 +273,21 @@ export function renderAnimeSEO(
       ? {
           en:
             worthScore !== null
-              ? `Is ${content.title} worth watching? ${verdictLabel} (${Math.round(worthScore)}/100) — AniWorth`
-              : `Is ${content.title} worth watching? Honest verdict and reviews — AniWorth`,
+              ? `Is ${content.title} worth watching? ${verdictLabel} (${Math.round(worthScore)}/100) | AniWorth`
+              : `Is ${content.title} worth watching? Honest verdict and reviews | AniWorth`,
           fr:
             worthScore !== null
-              ? `Faut-il regarder ${content.title} ? ${verdictLabel} (${Math.round(worthScore)}/100) — AniWorth`
-              : `Faut-il regarder ${content.title} ? Avis et verdict honnête — AniWorth`,
+              ? `Faut-il regarder ${content.title} ? ${verdictLabel} (${Math.round(worthScore)}/100) | AniWorth`
+              : `Faut-il regarder ${content.title} ? Avis et verdict honnête | AniWorth`,
           ar:
             worthScore !== null
-              ? `هل يستحق ${content.title} المشاهدة؟ ${verdictLabel} (${Math.round(worthScore)}/100) — AniWorth`
-              : `هل يستحق ${content.title} المشاهدة؟ مراجعات وحكم صادق — AniWorth`,
+              ? `هل يستحق ${content.title} المشاهدة؟ ${verdictLabel} (${Math.round(worthScore)}/100) | AniWorth`
+              : `هل يستحق ${content.title} المشاهدة؟ مراجعات وحكم صادق | AniWorth`,
         }[language]
       : {
-          en: `${content.title}: ${genrePhrase} ${formatPhrase} review — AniWorth`,
-          fr: `${content.title} : avis, notes et ${localFormat} — AniWorth`,
-          ar: `${content.title}: مراجعة وتقييمات ${localFormat} — AniWorth`,
+          en: `${content.title}: ${genrePhrase} ${formatPhrase} review | AniWorth`,
+          fr: `${content.title} : avis, notes et ${localFormat} | AniWorth`,
+          ar: `${content.title}: مراجعة وتقييمات ${localFormat} | AniWorth`,
         }[language]);
   const seoDescription =
     englishReport?.seo.description ||

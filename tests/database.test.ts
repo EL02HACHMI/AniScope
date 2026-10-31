@@ -134,7 +134,7 @@ describe.skipIf(!enabled)("real PostgreSQL community integration", () => {
     const input = {
       animeId: "anilist:99999999",
       rating: 8,
-      text: "TEST FIXTURE — Ceci est un avis communautaire de test, sans contenu réel.",
+      text: "TEST FIXTURE: Ceci est un avis communautaire de test, sans contenu réel.",
       viewingStatus: "completed",
     };
     const res = await app.inject({
@@ -191,7 +191,7 @@ describe.skipIf(!enabled)("real PostgreSQL community integration", () => {
           method: "POST",
           url: `/api/v1/community/reviews/${reviewId}/report`,
           headers: headers(cookieB),
-          payload: { reason: "TEST FIXTURE — signalement de test" },
+          payload: { reason: "TEST FIXTURE: signalement de test" },
         })
       ).statusCode,
     ).toBe(200);
@@ -251,7 +251,7 @@ describe.skipIf(!enabled)("real PostgreSQL community integration", () => {
       provider: "community" as const,
     }));
     const output = {
-      summary: "TEST FIXTURE — synthèse persistée.",
+      summary: "TEST FIXTURE: synthèse persistée.",
       positive: [],
       negative: [],
       themes: [],

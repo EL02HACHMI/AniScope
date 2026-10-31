@@ -108,8 +108,8 @@ export default function PulseArticlePage() {
   useEffect(() => {
     setPulseMetadata({
       title: post
-        ? `${post.title} — Anime Pulse — AniWorth`
-        : "Article not found — Anime Pulse",
+        ? `${post.title} | Anime Pulse | AniWorth`
+        : "Article not found | Anime Pulse",
       description:
         post?.excerpt ?? "Explore original Anime Pulse articles on AniWorth.",
       image: aniwaShareImage(post ?? aniwaPosts[0]),

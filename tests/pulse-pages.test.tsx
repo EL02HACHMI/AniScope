@@ -109,7 +109,7 @@ describe("Anime Pulse archive", () => {
       screen.getByRole("link", { name: `Featured: ${featured.title}` }),
     ).toHaveAttribute("href", `/pulse/${featured.slug}`);
     expect(document.title).toBe(
-      "Anime Pulse — Curated anime conversations — AniWorth",
+      "Anime Pulse | Curated anime conversations | AniWorth",
     );
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
@@ -206,7 +206,7 @@ describe("Anime Pulse articles", () => {
       expect(
         screen.getByRole("heading", { level: 1, name: post.title }),
       ).toBeInTheDocument();
-      expect(document.title).toBe(`${post.title} — Anime Pulse — AniWorth`);
+      expect(document.title).toBe(`${post.title} | Anime Pulse | AniWorth`);
       expect(
         document.querySelector('meta[name="description"]'),
       ).toHaveAttribute("content", post.excerpt);
@@ -289,7 +289,7 @@ describe("Anime Pulse articles", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "This conversation hasn’t started.",
     );
-    expect(document.title).toBe("Article not found — Anime Pulse");
+    expect(document.title).toBe("Article not found | Anime Pulse");
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       "content",
       "Explore original Anime Pulse articles on AniWorth.",

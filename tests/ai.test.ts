@@ -20,7 +20,7 @@ it("performs a grounded AI request, validates output and caches identical input"
     externalId: String(i),
   }));
   const result = {
-    summary: "TEST FIXTURE — deterministic summary",
+    summary: "TEST FIXTURE: deterministic summary",
     positive: [
       {
         text: "An appreciated quality in the provided sample.",
@@ -117,7 +117,7 @@ it("normalizes legacy language requests to the same English cache", async () => 
     externalId: String(i),
   }));
   const output = {
-    summary: "TEST FIXTURE — structured response",
+    summary: "TEST FIXTURE: structured response",
     positive: [],
     negative: [],
     themes: [],

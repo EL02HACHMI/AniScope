@@ -1,6 +1,6 @@
 > Archive de contrôle antérieure au remplacement de Jikan par Tenrai. Pour la configuration et les résultats actuels, lire [RELEASE_VALIDATION.md](RELEASE_VALIDATION.md) et le README.
 
-# Vérification réelle des API — 16 octobre 2026
+# Vérification réelle des API: 16 octobre 2026
 
 Vérification effectuée sur l’installation locale active. Aucun commutateur d’autorisation n’a été modifié, aucune clé n’a été inventée et aucun mécanisme de protection n’a été contourné.
 

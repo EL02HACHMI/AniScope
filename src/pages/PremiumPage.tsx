@@ -220,7 +220,7 @@ export default function PremiumPage() {
 
           {stripeStatus === "cancel" && (
             <p className="notice" role="status">
-              {tr("Checkout cancelled — no payment was made.")}{" "}
+              {tr("Checkout cancelled. No payment was made.")}{" "}
               <Link to="/premium">{tr("Try again")}</Link>
             </p>
           )}
@@ -231,7 +231,7 @@ export default function PremiumPage() {
           )}
           {stripeStatus === "donation-cancel" && (
             <p className="notice" role="status">
-              {tr("Contribution cancelled — no payment was made.")}
+              {tr("Contribution cancelled. No payment was made.")}
             </p>
           )}
           {action === "verify" && (
@@ -511,7 +511,7 @@ export default function PremiumPage() {
             <h2>{tr("What Premium changes")}</h2>
             <p>
               {tr(
-                "Free pages keep every public signal: aggregated scores, source reviews and the shared verdict. Premium adds the layer that answers one question only you can ask — will this anime please me?",
+                "Free pages keep every public signal: aggregated scores, source reviews and the shared verdict. Premium adds the layer that answers one question only you can ask: will this anime please me?",
               )}
             </p>
             <PremiumGate label={tr("See what stays free")}>

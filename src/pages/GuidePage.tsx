@@ -14,7 +14,7 @@ export default function GuidePage() {
 
   useEffect(() => {
     setEditorialMetadata({
-      title: guide ? `${guide.title} — AniWorth` : "Guide not found — AniWorth",
+      title: guide ? `${guide.title} | AniWorth` : "Guide not found | AniWorth",
       description:
         guide?.description || "Browse practical anime guides on AniWorth.",
       image: guide?.image ?? "/social/aniworth-default.jpg",

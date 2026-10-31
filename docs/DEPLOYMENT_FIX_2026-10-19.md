@@ -1,4 +1,4 @@
-# Deployment repair — 2026-10-19
+# Deployment repair: 2026-10-19
 
 Verdict: **READY WITH WARNINGS** for deploying this revision. Live payment and AI configuration still require verification on the target service.
 

@@ -31,7 +31,7 @@ function card(post: AniwaPost) {
 
 export function aniwaIndexSEO(origin: string, language: ContentLanguage = "fr") {
   void language;
-  const title = "Anime Pulse — Curated anime conversations — AniWorth";
+  const title = "Anime Pulse | Curated anime conversations | AniWorth";
   const canonical = absolute(origin, "/pulse");
   const image = absolute(origin, "/social/aniworth-pulse.jpg");
   const imageAlt =
@@ -109,7 +109,7 @@ export function aniwaPageSEO(
     )
     .slice(0, 3);
   return {
-    title: `${post.title} — Anime Pulse — AniWorth`,
+    title: `${post.title} | Anime Pulse | AniWorth`,
     description: post.excerpt,
     canonical,
     image,

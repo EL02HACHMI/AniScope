@@ -43,7 +43,7 @@ test("orange identity, local fonts, pointer focus and keyboard focus work in Eng
     page.getByRole("button", { name: "Search", exact: true }),
   ).toBeVisible();
   await expect(page).toHaveTitle(
-    "AniWorth — Anime reviews, ratings and recommendations",
+    "AniWorth | Anime reviews, ratings and recommendations",
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?lang=ar");

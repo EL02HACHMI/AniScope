@@ -227,7 +227,7 @@ test("provider outage is visible and legal pages work", async ({ page }) => {
       json: {
         error: {
           code: "PROVIDER_ERROR",
-          message: "Fournisseur indisponible — TEST",
+          message: "Fournisseur indisponible. TEST",
         },
       },
     }),

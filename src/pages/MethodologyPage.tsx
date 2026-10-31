@@ -35,7 +35,7 @@ const changelog = [
 
 export default function MethodologyPage() {
   useEffect(() => {
-    document.title = "How AniWorth scores anime — AniWorth";
+    document.title = "How AniWorth scores anime | AniWorth";
   }, []);
 
   return (
@@ -134,7 +134,7 @@ export default function MethodologyPage() {
         <h2>Changelog</h2>
         <ul className="changelog">
           {changelog.map((entry, index) => (
-            <li key={`${entry.date}:${index}`}><time>{entry.date}</time> — {entry.note}</li>
+            <li key={`${entry.date}:${index}`}><time>{entry.date}</time>: {entry.note}</li>
           ))}
         </ul>
       </section>

@@ -36,7 +36,7 @@ export function ScoreRing({
         )}
       </svg>
       <div>
-        <strong>{score === null ? "—" : score.toFixed(1)}</strong>
+        <strong>{score === null ? "N/A" : score.toFixed(1)}</strong>
         <small>/{scale}</small>
       </div>
     </div>

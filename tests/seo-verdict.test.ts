@@ -59,7 +59,7 @@ it("answers the decision query in the H1, the title and a FAQPage", () => {
     verdict,
   );
   expect(page.title).toMatch(/^Is .+ worth watching\?/);
-  expect(page.title).toContain("— AniWorth");
+  expect(page.title).toContain("| AniWorth");
   expect(page.html).toContain(`<h1>Is ${anime.title} worth watching?</h1>`);
   expect(page.html).toContain("Questions people ask");
   expect(page.html).toContain(

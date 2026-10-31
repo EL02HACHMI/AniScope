@@ -124,7 +124,7 @@ export const aniwaConversations: AniwaPost[] = [
         url: "https://jujutsukaisen.jp/news/20260619_01.php",
       },
       {
-        label: "Official Culling Game rules and timeline — contains spoilers",
+        label: "Official Culling Game rules and timeline (contains spoilers)",
         url: "https://jujutsukaisen.jp/shimetsukaiyu/",
       },
     ],
@@ -206,7 +206,7 @@ export const aniwaConversations: AniwaPost[] = [
       {
         heading: "Discussing a released film, not an upcoming season",
         paragraphs: [
-          "Chainsaw Man — The Movie: Reze Arc opened in Japan in September 2025. The official film introduction describes Denji's encounter with Reze as the center of its story, alongside expanded battle action. By October 2026, this is a released continuation to discuss, not an unverified promise that the television series might someday adapt this material.",
+          "Chainsaw Man: The Movie (Reze Arc) opened in Japan in September 2025. The official film introduction describes Denji's encounter with Reze as the center of its story, alongside expanded battle action. By October 2026, this is a released continuation to discuss, not an unverified promise that the television series might someday adapt this material.",
           "The franchise's official news archive also records a teaser for the subsequent Assassins Arc project. That confirms further adaptation activity without giving this article grounds to announce a premiere date or format beyond the cited wording. More importantly, the existence of a next chapter should not reduce Reze Arc to connective tissue between bigger franchise events.",
         ],
       },
@@ -372,7 +372,7 @@ export const aniwaConversations: AniwaPost[] = [
     sources: [
       {
         label:
-          "Crunchyroll official Beyond the System announcement — Portuguese",
+          "Crunchyroll official Beyond the System announcement (Portuguese)",
         url: "https://www.crunchyroll.com/pt-br/news/announcements/2026/7/3/solo-leveling-beyond-the-system-anime-filme-anuncio-aniplex-crunchyroll",
       },
       {
@@ -441,7 +441,7 @@ export const aniwaConversations: AniwaPost[] = [
       },
       {
         label:
-          "Official episode 1156 and Elbaph starting point — synopsis contains spoilers",
+          "Official episode 1156 and Elbaph starting point (synopsis contains spoilers)",
         url: "https://one-piece.com/anime/79632/index.html",
       },
     ],
@@ -503,7 +503,7 @@ export const aniwaConversations: AniwaPost[] = [
     sources: [
       {
         label:
-          "Official season three introduction — contains earlier-season spoilers",
+          "Official season three introduction (contains earlier-season spoilers)",
         url: "https://kusuriyanohitorigoto.jp/season3/introduction/",
       },
       {
@@ -572,7 +572,7 @@ export const aniwaConversations: AniwaPost[] = [
     sources: [
       {
         label:
-          "Official July 2026 season two release-window announcement — spoilers",
+          "Official July 2026 season two release-window announcement (spoilers)",
         url: "https://delicious-in-dungeon.com/news.html?id=233",
       },
       {
@@ -637,7 +637,7 @@ export const aniwaConversations: AniwaPost[] = [
       },
       {
         label:
-          "Official September finale notices — significant spoilers in archive",
+          "Official September finale notices (significant spoilers in archive)",
         url: "https://re-zero-anime.jp/tv/news/",
       },
     ],

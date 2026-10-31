@@ -134,7 +134,7 @@ test("Pulse filters and searches actual stories, resets, then opens an article",
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     featured.title,
   );
-  await expect(page).toHaveTitle(`${featured.title} — Anime Pulse — AniWorth`);
+  await expect(page).toHaveTitle(`${featured.title} | Anime Pulse | AniWorth`);
   await expect(
     page.getByRole("complementary", { name: "Why this topic is in Pulse" }),
   ).toContainText(featured.sections[0].paragraphs[0]);

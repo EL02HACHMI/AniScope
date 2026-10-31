@@ -3,7 +3,7 @@ import type { AniwaPost } from "./aniwa-types.js";
 export const aniwaEditorial: AniwaPost[] = [
   {
     slug: "naruto-x-ninku-crossover-explained",
-    title: "Naruto x Ninku: what the crossover is — and isn't",
+    title: "Naruto x Ninku: what the crossover is and isn't",
     question:
       "What do we actually know about the Naruto x Ninku crossover anime, and what is still unconfirmed?",
     excerpt:
@@ -109,7 +109,7 @@ export const aniwaEditorial: AniwaPost[] = [
         ],
       },
       {
-        heading: "What Terraforming is — and is not",
+        heading: "What Terraforming is and is not",
         paragraphs: [
           "Terraforming is a sequel story, not a new ongoing manga. The original Dr. Stone manga ran in Weekly Shonen Jump from 2017 to 2022, and the final volume included this extra chapter set after the main conflict. That makes the adaptation an epilogue or a short continuation, not the beginning of a new long-running serialization.",
           "The distinction matters because it changes the likely shape of the anime. A single sequel chapter can support a film, an OVA, a television special or a short season; it does not automatically support 24 episodes. The title “Terraforming” suggests a new phase of the world, but the announcement has not said how much story there is to adapt or how the producers plan to expand it.",

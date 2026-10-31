@@ -18,10 +18,10 @@ const input = {
 };
 const output = {
   percentage: 76,
-  explanation: "TEST FIXTURE — A subjective estimate with limited evidence.",
+  explanation: "TEST FIXTURE: A subjective estimate with limited evidence.",
   reasons: [
     {
-      text: "TEST FIXTURE — Character development matches your tastes.",
+      text: "TEST FIXTURE: Character development matches your tastes.",
       reviewIds: [sample[0].id],
     },
   ],

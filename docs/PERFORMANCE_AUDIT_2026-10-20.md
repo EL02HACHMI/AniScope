@@ -1,4 +1,4 @@
-# AniWorth — audit des performances et du brief responsive/SEO/Premium
+# AniWorth: audit des performances et du brief responsive/SEO/Premium
 
 Audit du 20 octobre 2026. Modifications locales ; aucune publication Render ni modification de secrets de production effectuée.
 

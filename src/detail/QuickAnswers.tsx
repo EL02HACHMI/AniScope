@@ -56,7 +56,7 @@ export function QuickAnswers({
       a:
         verdict.kind === "NOT_ENOUGH_EVIDENCE"
           ? "AniWorth does not have enough supported signals to say yet. Unsupported scores are left blank."
-          : `${verdict.label} — ${verdict.explanation}`,
+          : `${verdict.label}: ${verdict.explanation}`,
       icon: CheckCircle2,
       accent: "#f96228",
     },
@@ -76,7 +76,7 @@ export function QuickAnswers({
       a:
         decision && decision.hook.kind !== "UNVERIFIED"
           ? `${decision.hook.label}. ${decision.hook.evidenceCount} usable reviews support this.`
-          : "Not verified — there is not yet enough review evidence to call it an instant hook or a slow burn.",
+          : "Not verified. There is not yet enough review evidence to call it an instant hook or a slow burn.",
       icon: Hourglass,
       accent: "#a78bfa",
     },

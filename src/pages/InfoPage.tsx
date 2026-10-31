@@ -194,7 +194,7 @@ export default function InfoPage({ page }: { page: string }) {
   const content = getCopy()[page];
   useEffect(() => {
     document.title =
-      (content?.title || tr("Sources et \u00E9tat du service")) + " — AniWorth";
+      (content?.title || tr("Sources et \u00E9tat du service")) + " | AniWorth";
   }, [content]);
   return (
     <div className="container page prose">

@@ -106,7 +106,7 @@ function drawPassportCard(
   context.fillText(
     achieved.length
       ? `Badges: ${achieved.map((badge) => badge.label).join(" · ")}`
-      : "No badges yet — keep exploring.",
+      : "No badges yet. Keep exploring.",
     64,
     430,
   );
@@ -261,7 +261,7 @@ export default function PassportPage() {
                 <ul className="passport-radar-list">
                   {slices.map((slice) => (
                     <li key={slice.genre}>
-                      {slice.genre} — {slice.count}
+                      {slice.genre}: {slice.count}
                     </li>
                   ))}
                 </ul>

@@ -9,10 +9,10 @@ afterEach(() => {
 });
 const fixture = {
   mal_id: 16498,
-  title: "TEST FIXTURE — Shingeki no Kyojin",
-  title_english: "TEST FIXTURE — Attack on Titan",
+  title: "TEST FIXTURE: Shingeki no Kyojin",
+  title_english: "TEST FIXTURE: Attack on Titan",
   title_japanese: "TEST FIXTURE",
-  synopsis: "TEST FIXTURE — A sourced synopsis.",
+  synopsis: "TEST FIXTURE: A sourced synopsis.",
   genres: [{ mal_id: 1, name: "Action" }],
   score: 8.5,
   scored_by: 200,
@@ -118,7 +118,7 @@ it("serves Jikan search, detail, authentic histogram and recommendations through
             data: Array.from({ length: 6 }, (_, i) => ({
               entry: {
                 mal_id: 900 + i,
-                title: "TEST FIXTURE — Recommendation " + i,
+                title: "TEST FIXTURE: Recommendation " + i,
               },
             })),
           }
@@ -162,7 +162,7 @@ it("does not fetch written reviews before permission and deduplicates permitted 
     url: "https://myanimelist.net/reviews.php?id=991",
     date: "2026-01-01T00:00:00+00:00",
     review:
-      "TEST FIXTURE — An explicitly authorised test review, not a real user opinion.",
+      "TEST FIXTURE: An explicitly authorised test review, not a real user opinion.",
     score: 8,
     user: {
       username: "TEST FIXTURE",

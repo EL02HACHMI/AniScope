@@ -118,8 +118,8 @@ export default function DetailPage() {
     const canonicalPath = anime.data.publicPath || `/anime/${id}`;
     const title =
       worth?.score != null
-        ? `Is ${anime.data.title} worth watching? ${worth.verdict.label} (${Math.round(worth.score)}/100) — AniWorth`
-        : `Is ${anime.data.title} worth watching? — AniWorth`;
+        ? `Is ${anime.data.title} worth watching? ${worth.verdict.label} (${Math.round(worth.score)}/100) | AniWorth`
+        : `Is ${anime.data.title} worth watching? | AniWorth`;
     const verdict = worth?.verdict || evaluation.data?.verdict;
     const description = verdict
       ? `${verdict.label}. ${verdict.explanation}`.slice(0, 155)
