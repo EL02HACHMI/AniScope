@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Shangri-La Frontier Season 3 editorial game map illustration</title>
+  <desc id="description">A game map contains quest paths, interface rings, and a bird shaped player marker.</desc>
+  <rect width="1200" height="630" fill="#0f1719"/>
+  <g fill="#1d3032"><path d="M0 430 180 282l174 82 172-166 160 106 182-146 332 178v294H0Z"/><path d="M0 508 192 386l170 72 174-102 156 82 184-82 324 120v154H0Z" fill="#29484a"/></g>
+  <g fill="none" stroke="#82e6c5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 510 282 392l170 70 170-146 168 82 224-150" stroke-dasharray="2 24"/>
+    <circle cx="282" cy="392" r="24"/><circle cx="622" cy="316" r="24"/><circle cx="1014" cy="248" r="24"/>
+  </g>
+  <g transform="translate(622 316)">
+    <circle r="110" fill="#101d20" stroke="#ffd166" stroke-width="8"/>
+    <circle r="78" fill="none" stroke="#82e6c5" stroke-width="4" stroke-dasharray="8 12"/>
+    <path d="M-58-18C-30-70 30-70 58-18L24 4l18 64-42-30-42 30 18-64Z" fill="#ffd166"/>
+    <circle cx="-22" cy="-22" r="7" fill="#101d20"/><circle cx="22" cy="-22" r="7" fill="#101d20"/>
+  </g>
+  <g fill="#ffd166" font-family="system-ui,sans-serif" font-size="18" font-weight="700"><text x="246" y="356">QUEST 01</text><text x="978" y="212">NEXT AREA</text></g>
+  <text x="72" y="76" fill="#82e6c5" font-family="system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="5">ANIME PULSE / LOAD NEXT QUEST</text>
+  <text x="72" y="138" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="700">Remember the players</text>
+</svg>

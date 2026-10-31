@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Steel Ball Run editorial race illustration</title>
+  <desc id="description">A long desert route crosses numbered stage markers beneath a flat sunset sky.</desc>
+  <rect width="1200" height="630" fill="#111218"/>
+  <circle cx="930" cy="138" r="92" fill="#ffb36b"/>
+  <path d="M0 354 190 260l172 54 208-120 198 88 188-54 244 70v332H0Z" fill="#29313a"/>
+  <path d="M0 430 210 346l176 62 194-94 204 84 174-38 242 76v194H0Z" fill="#70463a"/>
+  <path d="M90 560c180-22 198-178 370-170 167 8 204 144 360 114 114-22 158-94 290-104" fill="none" stroke="#ffd166" stroke-width="16" stroke-linecap="round" stroke-dasharray="2 34"/>
+  <g fill="#111218" stroke="#f6e5c4" stroke-width="8">
+    <circle cx="118" cy="544" r="28"/><circle cx="430" cy="393" r="28"/><circle cx="798" cy="505" r="28"/><circle cx="1085" cy="405" r="28"/>
+  </g>
+  <g fill="#f6e5c4" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle">
+    <text x="118" y="552">1</text><text x="430" y="401">2</text><text x="798" y="513">3</text><text x="1085" y="413">4</text>
+  </g>
+  <g transform="translate(574 337)" fill="none" stroke="#f6e5c4" stroke-width="10" stroke-linecap="round">
+    <circle cx="0" cy="0" r="48"/><circle cx="0" cy="0" r="19"/><path d="m-35-35 70 70M35-35l-70 70"/>
+  </g>
+  <text x="72" y="88" fill="#ffd166" font-family="system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="5">ANIME PULSE / SEARCH WATCH</text>
+  <text x="72" y="142" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="700">A race measured in stages</text>
+</svg>

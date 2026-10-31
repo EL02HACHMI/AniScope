@@ -1,16 +1,18 @@
 import { aniwaFeatures } from "./aniwa-features.js";
 import { aniwaConversations } from "./aniwa-conversations.js";
 import { aniwaEditorial } from "./aniwa-editorial.js";
+import { aniwaSearchWatch } from "./aniwa-search-watch.js";
 import type { AniwaPost } from "./aniwa-types.js";
 
 export type { AniwaPost, AniwaCategory } from "./aniwa-types.js";
 export const aniwaPosts: AniwaPost[] = [
+  ...aniwaSearchWatch,
   ...aniwaEditorial,
   ...aniwaFeatures,
   ...aniwaConversations,
 ];
 export const aniwaDescription =
-  "Anime questions worth talking about. Explore thoughtful answers, spoiler-aware deep dives and the shows in the conversation.";
+  "Anime release dates, seasonal search trends and spoiler aware analysis. Explore thoughtful answers and the shows shaping the conversation.";
 export const aniwaCategories = [
   "All posts",
   "Watch smarter",
@@ -29,6 +31,17 @@ export const aniwaReadingMinutes = (post: AniwaPost) => {
       ...section.paragraphs,
       ...(section.bullets ?? []),
     ]),
+    ...(post.infographic
+      ? [
+          post.infographic.title,
+          ...post.infographic.items.flatMap((item) => [
+            item.value,
+            item.label,
+            item.note,
+          ]),
+          post.infographic.note,
+        ]
+      : []),
     post.takeaway,
     post.discussion,
   ].join(" ");

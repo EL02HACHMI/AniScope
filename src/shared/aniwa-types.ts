@@ -13,6 +13,12 @@ export interface AniwaPost {
   image: string;
   imageAlt: string;
   sections: { heading: string; paragraphs: string[]; bullets?: string[] }[];
+  infographic?: {
+    eyebrow: string;
+    title: string;
+    items: { value: string; label: string; note: string }[];
+    note: string;
+  };
   takeaway: string;
   discussion: string;
   sources: { label: string; url: string }[];

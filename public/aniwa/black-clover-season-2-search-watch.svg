@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">Black Clover Season 2 editorial grimoire illustration</title>
+  <desc id="description">An open grimoire is surrounded by clover leaves and intersecting magic circles.</desc>
+  <rect width="1200" height="630" fill="#101612"/>
+  <circle cx="600" cy="336" r="222" fill="#17241d" stroke="#89d185" stroke-width="8"/>
+  <circle cx="600" cy="336" r="164" fill="none" stroke="#d8c47a" stroke-width="4" stroke-dasharray="14 18"/>
+  <path d="M240 470c106-62 220-70 342-14V234c-108-48-222-34-342 34Zm720 0c-106-62-220-70-342-14V234c108-48 222-34 342 34Z" fill="#e9e1bf" stroke="#d8c47a" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M600 238v228" stroke="#7f6944" stroke-width="10"/>
+  <g fill="#1f6b45" transform="translate(600 336)">
+    <circle cx="0" cy="-54" r="44"/><circle cx="54" cy="0" r="44"/><circle cx="0" cy="54" r="44"/><circle cx="-54" cy="0" r="44"/><circle cx="0" cy="0" r="34"/>
+  </g>
+  <g fill="none" stroke="#7f6944" stroke-width="7" stroke-linecap="round"><path d="M286 316h214M286 352h178M700 316h214M736 352h178"/></g>
+  <text x="72" y="76" fill="#89d185" font-family="system-ui,sans-serif" font-size="24" font-weight="700" letter-spacing="5">ANIME PULSE / THE RETURN</text>
+  <text x="72" y="138" fill="#ffffff" font-family="system-ui,sans-serif" font-size="48" font-weight="700">Open the story again</text>
+</svg>

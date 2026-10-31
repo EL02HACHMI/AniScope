@@ -102,6 +102,31 @@ function FollowTheStory({ post }: { post: AniwaPost }) {
   );
 }
 
+function PulseInfographic({
+  infographic,
+}: {
+  infographic: NonNullable<AniwaPost["infographic"]>;
+}) {
+  return (
+    <figure className="aniwa-infographic">
+      <figcaption>
+        <span className="aniwa-label">{infographic.eyebrow}</span>
+        <strong>{infographic.title}</strong>
+      </figcaption>
+      <dl>
+        {infographic.items.map((item) => (
+          <div key={`${item.value}-${item.label}`}>
+            <dt>{item.label}</dt>
+            <dd>{item.value}</dd>
+            <span>{item.note}</span>
+          </div>
+        ))}
+      </dl>
+      <p>{infographic.note}</p>
+    </figure>
+  );
+}
+
 export default function PulseArticlePage() {
   const { slug = "" } = useParams();
   const post = aniwaPostBySlug(slug);
@@ -246,6 +271,9 @@ export default function PulseArticlePage() {
                       <li key={bullet}>{bullet}</li>
                     ))}
                   </ul>
+                )}
+                {index === 1 && post.infographic && (
+                  <PulseInfographic infographic={post.infographic} />
                 )}
               </section>
             ))}

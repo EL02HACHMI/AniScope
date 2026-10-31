@@ -669,6 +669,70 @@
 .aniwa-section ul {
   padding-left: 22px;
 }
+.aniwa-infographic {
+  margin: 40px 0 8px;
+  padding: 24px;
+  border: 1px solid #313131;
+  border-radius: 16px;
+  background: #131209;
+}
+.aniwa-infographic figcaption {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.aniwa-infographic figcaption strong {
+  max-width: 620px;
+  color: #ffffff;
+  font-size: 24px;
+  line-height: 32px;
+  text-wrap: balance;
+}
+.aniwa-infographic dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.aniwa-infographic dl > div {
+  display: flex;
+  min-width: 0;
+  min-height: 152px;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid #313131;
+  border-radius: 8px;
+  background: #1f1f1f;
+}
+.aniwa-infographic dt {
+  order: 2;
+  color: #d6dadd;
+  font-size: 14px;
+  line-height: 20px;
+}
+.aniwa-infographic dd {
+  order: 1;
+  margin: 0 0 8px;
+  color: #ff9a75;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 36px;
+  letter-spacing: -0.03em;
+}
+.aniwa-infographic dl span {
+  order: 3;
+  margin-top: auto;
+  padding-top: 12px;
+  color: #858b91;
+  font-size: 12px;
+  line-height: 16px;
+}
+.aniwa-prose .aniwa-infographic > p {
+  margin: 16px 0 0;
+  color: #858b91;
+  font-size: 12px;
+  line-height: 16px;
+}
 .aniwa-answer {
   margin-block: 36px;
   padding: 28px;
@@ -995,6 +1059,12 @@
   .aniwa-related > div {
     grid-template-columns: 1fr;
   }
+  .aniwa-infographic dl {
+    grid-template-columns: 1fr;
+  }
+  .aniwa-infographic dl > div {
+    min-height: 128px;
+  }
 }
 @media (max-width: 480px) {
   .aniwa-grid {
@@ -1028,6 +1098,13 @@
   .aniwa-answer,
   .aniwa-follow {
     padding: 22px;
+  }
+  .aniwa-infographic {
+    padding: 16px;
+  }
+  .aniwa-infographic figcaption strong {
+    font-size: 20px;
+    line-height: 28px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

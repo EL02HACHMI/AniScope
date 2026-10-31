@@ -71,12 +71,12 @@ const frieren = {
 };
 
 describe("Anime Pulse archive", () => {
-  it("renders all 24 actual article cards, categories, source date and metadata", () => {
+  it("renders all 29 actual article cards, categories, source date and metadata", () => {
     renderPage();
-    expect(aniwaPosts).toHaveLength(24);
-    expect(within(archive()).getAllByRole("article")).toHaveLength(24);
+    expect(aniwaPosts).toHaveLength(29);
+    expect(within(archive()).getAllByRole("article")).toHaveLength(29);
     expect(screen.getByRole("status")).toHaveTextContent(
-      "24 articles / All posts",
+      "29 articles / All posts",
     );
     const filters = screen.getByRole("group", {
       name: "Filter articles by topic",
@@ -100,7 +100,7 @@ describe("Anime Pulse archive", () => {
       expect(link).toHaveTextContent(`Checked ${post.published}`);
     }
     expect(screen.getByText(/Curated, not algorithm-ranked/)).toHaveTextContent(
-      "Sources checked 23 October 2026",
+      "Sources checked 31 October 2026",
     );
     const featured = aniwaPosts.find(
       (post) => post.category === "In the conversation",
@@ -174,7 +174,7 @@ describe("Anime Pulse archive", () => {
       "aria-pressed",
       "true",
     );
-    expect(within(archive()).getAllByRole("article")).toHaveLength(24);
+    expect(within(archive()).getAllByRole("article")).toHaveLength(29);
   });
 
   it("opens By Memory with the existing application event", () => {
@@ -247,6 +247,8 @@ describe("Anime Pulse articles", () => {
         for (const bullet of section.bullets ?? [])
           expect(screen.getByText(bullet)).toBeInTheDocument();
       });
+      if (post.infographic)
+        expect(screen.getByText(post.infographic.title)).toBeInTheDocument();
       const sources = screen.getByRole("region", {
         name: "Sources & further reading",
       });
@@ -275,12 +277,12 @@ describe("Anime Pulse articles", () => {
         ).toBe(true);
       }
       expect(
-        within(related).getByRole("link", { name: /Browse all 24 articles/ }),
+        within(related).getByRole("link", { name: /Browse all 29 articles/ }),
       ).toHaveAttribute("href", "/pulse");
       fireEvent.click(
         screen.getByRole("link", { name: "All Anime Pulse articles" }),
       );
-      expect(within(archive()).getAllByRole("article")).toHaveLength(24);
+      expect(within(archive()).getAllByRole("article")).toHaveLength(29);
     },
   );
 
@@ -297,7 +299,7 @@ describe("Anime Pulse articles", () => {
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
     expect(useAPI).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("link", { name: "Back to Anime Pulse" }));
-    expect(within(archive()).getAllByRole("article")).toHaveLength(24);
+    expect(within(archive()).getAllByRole("article")).toHaveLength(29);
   });
 
   it("uses the matching catalogue anime, not the first API result", () => {

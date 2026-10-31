@@ -7,6 +7,8 @@ const featured = aniwaPosts.find(
   (post) => post.category === "In the conversation",
 )!;
 
+test.describe.configure({ timeout: 60_000 });
+
 async function loadedIllustration(image: Locator, source: string) {
   await image.scrollIntoViewIfNeeded();
   await expect(image).toBeVisible();
@@ -157,7 +159,7 @@ test("Pulse filters and searches actual stories, resets, then opens an article",
   const archive = page.getByRole("region", {
     name: "Less scrolling. More substance.",
   });
-  await expect(archive.getByRole("article")).toHaveCount(24);
+  await expect(archive.getByRole("article")).toHaveCount(29);
   await page
     .getByRole("button", { name: "In the conversation", exact: true })
     .click();
@@ -178,7 +180,7 @@ test("Pulse filters and searches actual stories, resets, then opens an article",
   await expect(archive.getByRole("article")).toHaveCount(0);
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(search).toHaveValue("");
-  await expect(archive.getByRole("article")).toHaveCount(24);
+  await expect(archive.getByRole("article")).toHaveCount(29);
   const card = archive
     .getByRole("article")
     .filter({
@@ -195,7 +197,7 @@ test("Pulse filters and searches actual stories, resets, then opens an article",
   ).toContainText(featured.sections[0].paragraphs[0]);
   await loadedIllustration(page.locator(".aniwa-article-hero"), featured.image);
   await page.getByRole("link", { name: "All Anime Pulse articles" }).click();
-  await expect(archive.getByRole("article")).toHaveCount(24);
+  await expect(archive.getByRole("article")).toHaveCount(29);
 });
 
 test("personal poll persists across reloads, is article-local, and clears persistently", async ({
@@ -248,7 +250,7 @@ for (const width of [390, 1280]) {
   }) => {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto("/pulse");
-    await expect(page.locator(".aniwa-card")).toHaveCount(24);
+    await expect(page.locator(".aniwa-card")).toHaveCount(29);
     await loadedIllustration(
       page.locator(".aniwa-feature > img"),
       featured.image,

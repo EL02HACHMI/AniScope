@@ -50,10 +50,10 @@ afterAll(async () => {
 });
 
 describe("Anime Pulse editorial catalogue", () => {
-  it("contains 24 unique, substantial articles with metadata, artwork and HTTPS sources", () => {
-    expect(aniwaPosts).toHaveLength(24);
-    expect(new Set(aniwaPosts.map((post) => post.slug)).size).toBe(24);
-    expect(new Set(aniwaPosts.map((post) => post.title)).size).toBe(24);
+  it("contains 29 unique, substantial articles with metadata, artwork and HTTPS sources", () => {
+    expect(aniwaPosts).toHaveLength(29);
+    expect(new Set(aniwaPosts.map((post) => post.slug)).size).toBe(29);
+    expect(new Set(aniwaPosts.map((post) => post.title)).size).toBe(29);
 
     for (const post of aniwaPosts) {
       expect(aniwaPostBySlug(post.slug)).toBe(post);
@@ -97,14 +97,14 @@ describe("Anime Pulse editorial catalogue", () => {
 });
 
 describe("Anime Pulse server-rendered SEO", () => {
-  it("makes all 24 articles discoverable in HTML and CollectionPage data", () => {
+  it("makes all 29 articles discoverable in HTML and CollectionPage data", () => {
     const page = aniwaIndexSEO(`${origin}/`);
     const root = dom(page.html);
     expect(page.canonical).toBe(`${origin}/pulse`);
     expect(page.description).toBe(aniwaDescription);
     expect(page.indexable).toBe(true);
     expect(root.querySelector("h1")?.textContent).toBe("Anime Pulse");
-    expect(root.querySelectorAll(".aniwa-card")).toHaveLength(24);
+    expect(root.querySelectorAll(".aniwa-card")).toHaveLength(29);
     aniwaPosts.forEach((post) => {
       const link = root.querySelector(`a[href="/pulse/${post.slug}"]`)!;
       expect(link.textContent).toContain(post.title);
@@ -116,7 +116,7 @@ describe("Anime Pulse server-rendered SEO", () => {
     expect(data.url).toBe(page.canonical);
     expect(data.description).toBe(aniwaDescription);
     expect(data.image).toBe(page.image);
-    expect(data.mainEntity.numberOfItems).toBe(24);
+    expect(data.mainEntity.numberOfItems).toBe(29);
     expect(
       data.mainEntity.itemListElement.map((item: { url: string }) => item.url),
     ).toEqual(aniwaPosts.map((post) => `${origin}/pulse/${post.slug}`));
@@ -174,6 +174,13 @@ describe("Anime Pulse server-rendered SEO", () => {
           ),
         ).toEqual(section.bullets ?? []);
       });
+      expect(root.querySelectorAll(".aniwa-infographic")).toHaveLength(
+        post.infographic ? 1 : 0,
+      );
+      if (post.infographic)
+        expect(root.querySelector(".aniwa-infographic")?.textContent).toContain(
+          post.infographic.title,
+        );
       expect(root.querySelector(".aniwa-answer p")?.textContent).toBe(
         post.takeaway,
       );

@@ -52,6 +52,11 @@ describe("Pulse navigation metadata", () => {
         .querySelector('meta[name="twitter:card"]')
         ?.getAttribute("content"),
     ).toBe("summary_large_image");
+    expect(
+      document
+        .querySelector('meta[name="keywords"]')
+        ?.getAttribute("content"),
+    ).toContain(aniwaPosts[1].tags[0]);
   });
 
   it("replaces article schema with the full collection and removes it on exit", () => {
@@ -63,8 +68,8 @@ describe("Pulse navigation metadata", () => {
       collection: true,
     });
     expect(schema()["@type"]).toBe("CollectionPage");
-    expect(schema().mainEntity.numberOfItems).toBe(24);
-    expect(schema().mainEntity.itemListElement).toHaveLength(24);
+    expect(schema().mainEntity.numberOfItems).toBe(29);
+    expect(schema().mainEntity.itemListElement).toHaveLength(29);
     clearPulseSchema();
     expect(document.getElementById("aniworth-pulse-schema")).toBeNull();
   });

@@ -185,7 +185,7 @@ try {
   });
   assert.equal(
     (pulseIndex.body.match(/class="aniwa-card"/g) ?? []).length,
-    24,
+    29,
   );
   assert(pulseIndex.body.includes("/social/aniworth-pulse.jpg"));
   assert(pulseIndex.body.includes("Naruto x Ninku"));

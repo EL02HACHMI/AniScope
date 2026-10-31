@@ -43,7 +43,7 @@ export function aniwaIndexSEO(origin: string, language: ContentLanguage = "fr") 
     image,
     imageAlt,
     keywords:
-      "anime articles, anime analysis, anime news context, anime recommendations",
+      "anime articles, anime release dates, upcoming anime 2027, winter 2027 anime, anime analysis, anime news context, anime recommendations",
     indexable: true,
     head: structuredData({
       "@type": "CollectionPage",
@@ -85,6 +85,9 @@ export function aniwaPageSEO(
         `<section class="aniwa-section"><h2>${e(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${e(paragraph)}</p>`).join("")}${section.bullets?.length ? `<ul>${section.bullets.map((bullet) => `<li>${e(bullet)}</li>`).join("")}</ul>` : ""}</section>`,
     )
     .join("");
+  const infographic = post.infographic
+    ? `<figure class="aniwa-infographic"><figcaption><span class="aniwa-label">${e(post.infographic.eyebrow)}</span><strong>${e(post.infographic.title)}</strong></figcaption><dl>${post.infographic.items.map((item) => `<div><dt>${e(item.label)}</dt><dd>${e(item.value)}</dd><span>${e(item.note)}</span></div>`).join("")}</dl><p>${e(post.infographic.note)}</p></figure>`
+    : "";
   const sources = post.sources
     .map((source) => {
       const url = sourceURL(source.url);
@@ -143,6 +146,6 @@ export function aniwaPageSEO(
       keywords: post.tags,
       citation: post.sources.flatMap((source) => sourceURL(source.url) ?? []),
     }),
-    html: `<main class="aniwa-page" lang="en"><article class="container aniwa-article"><a class="aniwa-back" href="/pulse">All Anime Pulse articles</a><header class="aniwa-article-header"><p class="aniwa-label">${e(post.category)} · ${e(post.anime)}</p><h1>${e(post.title)}</h1><p>${e(post.question)}</p><p>${e(post.excerpt)}</p><p class="aniwa-meta">AniWorth editorial · <time datetime="${e(post.published)}">${e(post.published)}</time> · ${aniwaReadingMinutes(post)} min read</p><img class="aniwa-article-hero" src="${e(post.image)}" alt="${e(post.imageAlt)}" width="1200" height="630" fetchpriority="high"/></header><div class="aniwa-prose">${context}${sections}<aside class="aniwa-answer"><h2>The takeaway</h2><p>${e(post.takeaway)}</p></aside><section class="aniwa-discussion"><h2>Keep the conversation going</h2><p>${e(post.discussion)}</p></section><section class="aniwa-sources"><h2>Sources and further reading</h2><p>Sources checked <time datetime="${e(post.published)}">${e(post.published)}</time>. External pages may contain story spoilers.</p><ul>${sources}</ul><p>Spotted an outdated fact? <a href="/contact">Send an editorial correction.</a></p></section></div>${follow}<nav class="aniwa-related" aria-label="Related Anime Pulse articles"><h2>Read next</h2><ul>${related.map((candidate) => `<li><a href="${e(postPath(candidate))}">${e(candidate.title)}</a></li>`).join("")}</ul><a href="/pulse">Browse all ${aniwaPosts.length} articles</a></nav></article></main>`,
+    html: `<main class="aniwa-page" lang="en"><article class="container aniwa-article"><a class="aniwa-back" href="/pulse">All Anime Pulse articles</a><header class="aniwa-article-header"><p class="aniwa-label">${e(post.category)} · ${e(post.anime)}</p><h1>${e(post.title)}</h1><p>${e(post.question)}</p><p>${e(post.excerpt)}</p><p class="aniwa-meta">AniWorth editorial · <time datetime="${e(post.published)}">${e(post.published)}</time> · ${aniwaReadingMinutes(post)} min read</p><img class="aniwa-article-hero" src="${e(post.image)}" alt="${e(post.imageAlt)}" width="1200" height="630" fetchpriority="high"/></header><div class="aniwa-prose">${context}${sections}${infographic}<aside class="aniwa-answer"><h2>The takeaway</h2><p>${e(post.takeaway)}</p></aside><section class="aniwa-discussion"><h2>Keep the conversation going</h2><p>${e(post.discussion)}</p></section><section class="aniwa-sources"><h2>Sources and further reading</h2><p>Sources checked <time datetime="${e(post.published)}">${e(post.published)}</time>. External pages may contain story spoilers.</p><ul>${sources}</ul><p>Spotted an outdated fact? <a href="/contact">Send an editorial correction.</a></p></section></div>${follow}<nav class="aniwa-related" aria-label="Related Anime Pulse articles"><h2>Read next</h2><ul>${related.map((candidate) => `<li><a href="${e(postPath(candidate))}">${e(candidate.title)}</a></li>`).join("")}</ul><a href="/pulse">Browse all ${aniwaPosts.length} articles</a></nav></article></main>`,
   };
 }

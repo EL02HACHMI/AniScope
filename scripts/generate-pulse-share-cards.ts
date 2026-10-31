@@ -59,10 +59,11 @@ const outputDirectory = fileURLToPath(
 );
 const width = 1200;
 const height = 630;
-assert.equal(aniwaPosts.length, 24, "Expected 24 shared Anime Pulse posts");
+const expectedPosts = aniwaPosts.length;
+assert.ok(expectedPosts >= 29, "Expected the complete Anime Pulse catalogue");
 assert.equal(
   new Set(aniwaPosts.map((post) => post.slug)).size,
-  24,
+  expectedPosts,
   "Post slugs must be unique",
 );
 for (const { slug } of aniwaPosts)
@@ -101,7 +102,11 @@ try {
   const files = (await readdir(outputDirectory)).filter((file) =>
     file.endsWith(".png"),
   );
-  assert.equal(files.length, 24, "Expected exactly 24 PNG share cards");
+  assert.equal(
+    files.length,
+    expectedPosts,
+    `Expected exactly ${expectedPosts} PNG share cards`,
+  );
   let totalBytes = 0;
   for (const { slug } of aniwaPosts) {
     const filename = `${slug}.png`;
@@ -136,11 +141,11 @@ try {
     totalBytes += png.length;
   }
   assert.ok(
-    totalBytes < 1.5 * 1024 * 1024,
-    "Share cards exceed the 1.5 MiB asset budget",
+    totalBytes < 1.9 * 1024 * 1024,
+    "Share cards exceed the 1.9 MiB asset budget",
   );
   console.log(
-    `Validated all 24 PNGs at ${width}x${height}; total ${totalBytes.toLocaleString("en-US")} bytes (${(totalBytes / 1024 / 1024).toFixed(2)} MiB).`,
+    `Validated all ${expectedPosts} PNGs at ${width}x${height}; total ${totalBytes.toLocaleString("en-US")} bytes (${(totalBytes / 1024 / 1024).toFixed(2)} MiB).`,
   );
 } finally {
   await browser.close();

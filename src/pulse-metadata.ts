@@ -38,6 +38,13 @@ export function setPulseMetadata({
     node.content = value;
   };
   setMeta("name", "description", description);
+  setMeta(
+    "name",
+    "keywords",
+    post
+      ? [...post.tags, post.anime, "anime analysis"].join(", ")
+      : "anime release dates, upcoming anime 2027, winter 2027 anime, anime analysis",
+  );
   setMeta("property", "og:type", article ? "article" : "website");
   setMeta("property", "og:title", title);
   setMeta("property", "og:description", description);

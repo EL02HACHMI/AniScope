@@ -135,11 +135,11 @@ export default function PulsePage() {
               <Sparkles size={12} aria-hidden="true" /> IN FOCUS
             </span>
             <span className="aniwa-feature-copy">
-              <small>FRIEREN / THE ART OF TAKING YOUR TIME</small>
+              <small>STEEL BALL RUN / THE WEEKLY RACE</small>
               <strong>
-                Not every great story
+                A long race needs
                 <br />
-                needs to hurry.
+                room to breathe.
               </strong>
               <span>
                 Read the AniWorth take{" "}
@@ -152,7 +152,7 @@ export default function PulsePage() {
           <span className="aniwa-live-dot" aria-hidden="true" />
           <p>
             Curated, not algorithm-ranked. Sources checked{" "}
-            <time dateTime="2026-10-23">23 October 2026</time>. Release plans
+            <time dateTime="2026-10-31">31 October 2026</time>. Release plans
             and ratings can change.
           </p>
           <span>{aniwaPosts.length} ORIGINAL READS</span>
