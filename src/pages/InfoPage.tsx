@@ -1,5 +1,6 @@
 import { tr, intlLocale, useLocale } from "../i18n";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAPI } from "../api";
 import type { Config } from "../api";
 import type { ProviderStatus } from "../shared/types";
@@ -10,6 +11,7 @@ import kitsuLogo from "../assets/providers/kitsu.png";
 import myAnimeListLogo from "../assets/providers/myanimelist.svg";
 import tenraiLogo from "../assets/providers/tenrai.png";
 import catMark from "../assets/aniworth-cat-mark.png";
+import "./about.css";
 
 const providerDetails: Record<
   ProviderStatus["name"],
@@ -220,6 +222,259 @@ const getCopy = (): Record<
     ],
   },
 });
+
+function AboutTagline() {
+  const ref = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+  const lines = [
+    "Choose your next anime with more than a score.",
+    "See the evidence, context, and limits first.",
+  ];
+
+  useEffect(() => {
+    const section = ref.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  let wordIndex = 0;
+  return (
+    <section
+      ref={ref}
+      className={`about-tagline${visible ? " visible" : ""}`}
+      aria-label="AniWorth promise"
+    >
+      {lines.map((line) => (
+        <span className="about-tagline-line" key={line}>
+          {line.split(" ").map((word) => {
+            const index = wordIndex++;
+            return (
+              <span
+                className="about-tagline-word"
+                style={{ transitionDelay: `${index * 55}ms` }}
+                key={`${word}-${index}`}
+              >
+                {word}{" "}
+              </span>
+            );
+          })}
+        </span>
+      ))}
+    </section>
+  );
+}
+
+function AboutExperience({ title, intro }: { title: string; intro: string }) {
+  return (
+    <article className="about-page">
+      <section className="about-hero" aria-labelledby="about-title">
+        <div className="about-hero-copy">
+          <div className="eyebrow">ANIWORTH / ABOUT</div>
+          <h1 id="about-title">{title}</h1>
+          <p className="about-hero-lead">{intro}</p>
+          <div className="about-hero-actions">
+            <Link className="button" to="/discover">
+              Explore anime
+            </Link>
+            <Link className="about-secondary-link" to="/methodology">
+              Read the methodology
+            </Link>
+          </div>
+          <p className="about-proof">Public discovery requires no account.</p>
+        </div>
+
+        <figure className="about-hero-visual">
+          <div className="about-source-orbit" aria-hidden="true">
+            {[
+              providerDetails.anilist,
+              providerDetails.jikan,
+              providerDetails.kitsu,
+              providerDetails.tenrai,
+              providerDetails.myanimelist,
+            ].map((provider) => (
+              <span className="about-source-logo" key={provider.label}>
+                <img
+                  src={provider.logo}
+                  alt=""
+                  width="48"
+                  height="48"
+                  loading="eager"
+                  decoding="async"
+                />
+              </span>
+            ))}
+          </div>
+          <div className="about-visual-core" aria-hidden="true">
+            <span className="about-core-mark">
+              <img src={catMark} alt="" width="96" height="96" />
+            </span>
+            <span>
+              <small>Context first</small>
+              <strong>A clearer decision</strong>
+            </span>
+          </div>
+          <div className="about-visual-signals" aria-hidden="true">
+            <span>Source ratings</span>
+            <span>Review evidence</span>
+            <span>Time commitment</span>
+          </div>
+          <div className="about-visual-result" aria-hidden="true">
+            <span>Transparent outcome</span>
+            <strong>Watch, maybe, or skip</strong>
+          </div>
+          <figcaption>
+            AniWorth keeps source signals visible, adds review context, and
+            states what the available evidence cannot prove.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section className="about-flow-section" aria-labelledby="about-flow-title">
+        <div className="about-section-heading">
+          <span className="eyebrow">FROM SIGNAL TO DECISION</span>
+          <h2 id="about-flow-title">How AniWorth builds context</h2>
+          <p>
+            The process stays readable from the original source to the final
+            recommendation.
+          </p>
+        </div>
+        <ol className="about-flow">
+          <li>
+            <div className="about-flow-graphic about-flow-sources" aria-hidden="true">
+              {[providerDetails.anilist, providerDetails.myanimelist, providerDetails.kitsu].map(
+                (provider) => (
+                  <span key={provider.label}>
+                    <img src={provider.logo} alt="" width="44" height="44" />
+                  </span>
+                ),
+              )}
+            </div>
+            <span className="about-step">01</span>
+            <h3>Keep every source identifiable</h3>
+            <p>
+              Ratings and catalogue details retain their provider instead of
+              becoming one anonymous average.
+            </p>
+          </li>
+          <li>
+            <div className="about-flow-graphic about-evidence-map" aria-hidden="true">
+              <span><i className="about-bar about-bar-story" />Story</span>
+              <span><i className="about-bar about-bar-character" />Characters</span>
+              <span><i className="about-bar about-bar-pacing" />Pacing</span>
+              <small>Illustrative evidence map</small>
+            </div>
+            <span className="about-step">02</span>
+            <h3>Add review context</h3>
+            <p>
+              Available reviews help explain strengths, reservations, pacing,
+              and the audience represented by the sample.
+            </p>
+          </li>
+          <li>
+            <div className="about-flow-graphic about-verdict-graphic" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="44" />
+                <path d="M60 16a44 44 0 0 1 41 60" />
+              </svg>
+              <span>
+                <small>Decision</small>
+                <strong>With limits</strong>
+              </span>
+            </div>
+            <span className="about-step">03</span>
+            <h3>Explain the recommendation</h3>
+            <p>
+              The verdict shows the supported signals, missing evidence, and
+              time commitment behind the result.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <AboutTagline />
+
+      <section className="about-principles" aria-labelledby="about-principles-title">
+        <div className="about-section-heading">
+          <span className="eyebrow">EDITORIAL PRINCIPLES</span>
+          <h2 id="about-principles-title">What remains visible</h2>
+        </div>
+        <div className="about-principle-grid">
+          <article>
+            <div className="about-principle-visual about-split-scores" aria-hidden="true">
+              <span>AniList</span><span>MyAnimeList</span><span>Kitsu</span>
+            </div>
+            <span className="about-step">01</span>
+            <h3>More than an average</h3>
+            <p>
+              Source scores stay separate so different audiences and methods
+              do not disappear inside one number.
+            </p>
+          </article>
+          <article>
+            <div className="about-principle-visual about-citation-visual" aria-hidden="true">
+              <span /><span /><span />
+              <small>Author · date · original source</small>
+            </div>
+            <span className="about-step">02</span>
+            <h3>Visible provenance</h3>
+            <p>
+              Review evidence keeps its public author, date, identifier, and
+              original link when the provider supplies them.
+            </p>
+          </article>
+          <article>
+            <div className="about-principle-visual about-ranking-visual" aria-hidden="true">
+              <span>Criteria</span><span>Audience</span><span>Viewing time</span>
+            </div>
+            <span className="about-step">03</span>
+            <h3>Editorial rankings</h3>
+            <p>
+              Rankings are dated editorial guides. They explain their criteria
+              and never present an order as scientific truth.
+            </p>
+          </article>
+          <article>
+            <div className="about-principle-visual about-limits-visual" aria-hidden="true">
+              <span>Supported</span><span>Unknown</span>
+              <strong>Limits stated</strong>
+            </div>
+            <span className="about-step">04</span>
+            <h3>Clear limits</h3>
+            <p>
+              A high score cannot promise enjoyment. Missing or weak evidence
+              stays marked instead of being filled with invented certainty.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section className="about-contact-card" aria-labelledby="about-contact-title">
+        <div>
+          <span className="eyebrow">KEEP THE RECORD ACCURATE</span>
+          <h2 id="about-contact-title">Found an outdated source or factual error?</h2>
+          <p>
+            Send the page and correction. Reviewed changes remain traceable in
+            the editorial source.
+          </p>
+        </div>
+        <Link className="button" to="/contact">
+          Report a correction
+        </Link>
+      </section>
+    </article>
+  );
+}
+
 export default function InfoPage({ page }: { page: string }) {
   const config = useAPI<Config>("/config");
   const status = useAPI<{
@@ -238,6 +493,8 @@ export default function InfoPage({ page }: { page: string }) {
     document.title =
       (content?.title || tr("Sources et \u00E9tat du service")) + " | AniWorth";
   }, [content]);
+  if (page === "about" && content)
+    return <AboutExperience title={content.title} intro={content.intro} />;
   return (
     <div className="container page prose">
       <div className="eyebrow">{tr("ANIWORTH / TRANSPARENCE")}</div>
