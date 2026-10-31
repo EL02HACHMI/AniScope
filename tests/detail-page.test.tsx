@@ -352,8 +352,12 @@ describe("anime detail page", () => {
     expect(
       screen.getByText(new RegExp(`Is ${anime.title} worth watching?`)),
     ).toBeInTheDocument();
-    expect(screen.getByText("Is the ending satisfying?")).toBeInTheDocument();
-    expect(screen.getByText("How long is it really?")).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`^Does ${anime.title} have a satisfying ending\\?$`)),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`^When does ${anime.title} get good\\?$`)),
+    ).toBeInTheDocument();
     const faq = document.querySelector("script[data-quick-faq]");
     expect(faq).not.toBeNull();
     expect(faq?.textContent).toContain("FAQPage");

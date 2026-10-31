@@ -36,10 +36,12 @@ export function RelatedAnime({
   items,
   loading,
   verdict,
+  currentSlug,
 }: {
   items: Array<{ anime: Anime; reason: string }>;
   loading: boolean;
   verdict?: "WATCH" | "MAYBE" | "SKIP" | "NOT_ENOUGH_DATA";
+  currentSlug?: string | null;
 }) {
   if (!loading && !items.length) return null;
   const pivot = verdict === "MAYBE" || verdict === "SKIP";
@@ -70,24 +72,30 @@ export function RelatedAnime({
             ))
           : items.slice(0, 4).map(({ anime, reason }, index) => {
               const scores = ratings(anime);
+              const relSlug = anime.publicPath
+                ? anime.publicPath.replace(/^\/anime\//, "")
+                : anime.id;
               return (
-                <Link
-                  className="related-card"
-                  to={animeHref(anime)}
-                  key={anime.id}
-                  title={reason}
-                >
-                  <div className="related-poster">
-                    <DetailArtwork
-                      src={anime.posterSmall || anime.poster}
-                      title={anime.title}
-                    />
-                  </div>
+                <div className="related-card" key={anime.id} title={reason}>
+                  <Link
+                    className="related-poster-link"
+                    to={animeHref(anime)}
+                    aria-label={`Open ${anime.title}`}
+                  >
+                    <div className="related-poster">
+                      <DetailArtwork
+                        src={anime.posterSmall || anime.poster}
+                        title={anime.title}
+                      />
+                    </div>
+                  </Link>
                   <div className="related-copy">
                     {pivot && index === 0 && (
                       <span className="related-pivot-badge">Compare next</span>
                     )}
-                    <h3>{anime.title}</h3>
+                    <h3>
+                      <Link to={animeHref(anime)}>{anime.title}</Link>
+                    </h3>
                     <p className="related-meta">
                       {[anime.year, anime.format]
                         .filter(
@@ -118,9 +126,17 @@ export function RelatedAnime({
                         ))}
                       </div>
                     )}
+                    {currentSlug && (
+                      <Link
+                        className="related-compare"
+                        to={`/compare/${encodeURIComponent(currentSlug)}-vs-${encodeURIComponent(relSlug)}`}
+                      >
+                        Compare vs this
+                      </Link>
+                    )}
                     <span className="sr-only">{reason}</span>
                   </div>
-                </Link>
+                </div>
               );
             })}
       </div>

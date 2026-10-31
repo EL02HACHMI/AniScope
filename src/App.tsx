@@ -310,6 +310,7 @@ function Shell() {
               <Route path="/anime/:id" element={<DetailPage />} />
               <Route path="/methodology" element={<MethodologyPage />} />
               <Route path="/compare" element={<ComparePage />} />
+              <Route path="/compare/:matchup" element={<ComparePage />} />
               <Route path="/account" element={<Navigate to="/" replace />} />
               <Route path="/passport" element={<PassportPage />} />
               {["about", "privacy", "legal", "terms", "sources"].map((p) => (

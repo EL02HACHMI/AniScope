@@ -256,6 +256,9 @@ export default function DetailPage() {
               items={recommendationItems}
               loading={recommendations.isLoading}
               verdict={worth?.verdict.kind}
+              currentSlug={
+                anime.data?.publicPath?.replace(/^\/anime\//, "") || null
+              }
             />
           </div>
         </div>

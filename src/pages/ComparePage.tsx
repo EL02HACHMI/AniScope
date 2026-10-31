@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../api";
 import { useDebounce } from "../components";
@@ -216,18 +216,71 @@ function FighterPoster({ slug, data }: { slug: string; data: PublicAnime | undef
   );
 }
 
+function setMeta(attribute: "name" | "property", key: string, content: string) {
+  const selector = `meta[${attribute}="${key}"]`;
+  let node = document.querySelector<HTMLMetaElement>(selector);
+  if (!node) {
+    node = document.createElement("meta");
+    node.setAttribute(attribute, key);
+    document.head.append(node);
+  }
+  node.setAttribute("content", content);
+}
+
+function setCanonical(href: string) {
+  let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.append(canonical);
+  }
+  canonical.href = href;
+}
+
 export default function ComparePage() {
-  const [params, setParams] = useSearchParams();
-  const aSlug = params.get("a");
-  const bSlug = params.get("b");
+  const { matchup } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+
+  let aSlug: string | null = null;
+  let bSlug: string | null = null;
+  if (matchup) {
+    const sep = matchup.indexOf("-vs-");
+    if (sep > -1) {
+      aSlug = matchup.slice(0, sep);
+      bSlug = matchup.slice(sep + 4);
+    }
+  } else {
+    aSlug = params.get("a");
+    bSlug = params.get("b");
+  }
+
   const a = useAnimeData(aSlug);
   const b = useAnimeData(bSlug);
 
   const setSlot = (slot: "a" | "b") => (slug: string) => {
-    const next = new URLSearchParams(params);
-    next.set(slot, slug);
-    setParams(next, { replace: true });
+    const nextA = slot === "a" ? slug : aSlug;
+    const nextB = slot === "b" ? slug : bSlug;
+    if (nextA && nextB) {
+      navigate(`/compare/${encodeURIComponent(nextA)}-vs-${encodeURIComponent(nextB)}`);
+    } else {
+      navigate(`/compare?${slot}=${encodeURIComponent(slug)}`);
+    }
   };
+
+  useEffect(() => {
+    if (!aSlug || !bSlug) return;
+    const titleA = a.anime.data?.title || aSlug;
+    const titleB = b.anime.data?.title || bSlug;
+    const title = `${titleA} vs ${titleB}: which is worth watching? — AniWorth`;
+    const canonicalPath = `/compare/${encodeURIComponent(aSlug)}-vs-${encodeURIComponent(bSlug)}`;
+    document.title = title;
+    setMeta("name", "description", `${titleA} vs ${titleB} compared on score, review criteria, pacing and time commitment.`);
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", `${titleA} vs ${titleB} — AniWorth compares both titles on the same evidence.`);
+    setMeta("property", "og:type", "article");
+    setCanonical(new URL(canonicalPath, window.location.origin).href);
+  }, [aSlug, bSlug, a.anime.data?.title, b.anime.data?.title]);
 
   const bothSelected = !!aSlug && !!bSlug;
   const loading =

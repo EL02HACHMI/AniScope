@@ -61,7 +61,7 @@ export function QuickAnswers({
       accent: "#f96228",
     },
     {
-      q: "Is the ending satisfying?",
+      q: `Does ${title} have a satisfying ending?`,
       a:
         decision && decision.ending.kind !== "UNVERIFIED"
           ? `${decision.ending.label}. ${decision.ending.evidenceCount} usable, spoiler-safe reviews support this.`
@@ -72,7 +72,7 @@ export function QuickAnswers({
       accent: "#2dd4bf",
     },
     {
-      q: "Does it take time to get good?",
+      q: `When does ${title} get good?`,
       a:
         decision && decision.hook.kind !== "UNVERIFIED"
           ? `${decision.hook.label}. ${decision.hook.evidenceCount} usable reviews support this.`
@@ -81,7 +81,7 @@ export function QuickAnswers({
       accent: "#a78bfa",
     },
     {
-      q: "How long is it really?",
+      q: `How long does it really take to watch ${title}?`,
       a:
         investment.totalMinutes !== null
           ? `About ${formatMinutes(investment.totalMinutes)} (${investment.featureFilms} two-hour films). A three-episode trial is ${investment.checkpointMinutes !== null ? formatMinutes(investment.checkpointMinutes) : "short"}.${investment.minutesEstimate ? ` Estimated from typical ${formatLabel(investment.format)} length.` : ""}`
@@ -92,7 +92,7 @@ export function QuickAnswers({
       accent: "#38bdf8",
     },
     {
-      q: "Is the audience divided on it?",
+      q: `Is the audience divided on ${title}?`,
       a:
         worth?.polarization
           ? `${worth.polarization.label} (polarization index ${worth.polarization.index}/100). ${worth.polarization.explanation}`
