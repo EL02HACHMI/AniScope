@@ -876,6 +876,93 @@
   font-size: 12px;
   line-height: 16px;
 }
+/* AniWorth-branded "no data / not verified" illustration */
+.missing-data {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--detail-muted);
+  font-style: normal;
+}
+.missing-data-mark {
+  position: relative;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  overflow: visible;
+  background: #272727;
+  box-shadow: 0 0 0 1px #3c3c3c;
+}
+.missing-data-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  opacity: 0.8;
+  filter: saturate(0.85);
+}
+.missing-data-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 transparent;
+  animation: missing-data-pulse 2.6s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+}
+.missing-data-q {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--detail-accent);
+  color: #161616;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #1f1f1f;
+}
+.missing-data em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 13px;
+}
+.missing-data-large {
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+.missing-data-large .missing-data-mark {
+  flex-basis: 72px;
+  width: 72px;
+  height: 72px;
+}
+.missing-data-large .missing-data-q {
+  right: -4px;
+  bottom: -4px;
+  width: 24px;
+  height: 24px;
+  font-size: 15px;
+}
+.missing-data-large em {
+  font-size: 15px;
+}
+@keyframes missing-data-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--detail-accent) 50%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
 .film-equivalent {
   margin: 24px 0 0;
 }

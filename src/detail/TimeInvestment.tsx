@@ -9,7 +9,7 @@ import {
 } from "../shared/time-investment";
 import type { Anime } from "../shared/types";
 import type { WorthScore } from "../shared/worth-score";
-import { FilmEquivalent } from "./Infographics";
+import { FilmEquivalent, MissingData } from "./Infographics";
 
 export function TimeInvestment({
   anime,
@@ -87,11 +87,17 @@ export function TimeInvestment({
             </>
           ) : (
             <div className="time-total-empty">
-              <strong className="time-total-number">
-                {investment.episodesAvailable
-                  ? `${investment.episodes} episodes`
-                  : "Runtime unavailable"}
-              </strong>
+              {investment.episodesAvailable ? (
+                <strong className="time-total-number">
+                  {investment.episodes} episodes
+                </strong>
+              ) : (
+                <MissingData
+                  large
+                  label="Runtime unavailable"
+                  hint="Episode count and runtime were not supplied by the source."
+                />
+              )}
               <p>{runtimeReason}</p>
             </div>
           )}
@@ -161,27 +167,41 @@ export function TimeInvestment({
       <dl className="decision-strip">
         <div>
           <dt>Time to hook</dt>
-          <dd>{decision?.hook.label || "Not verified"}</dd>
+          <dd>
+            {decision && decision.hook.kind !== "UNVERIFIED"
+              ? decision.hook.label
+              : <MissingData label="Not verified" hint="Three matching reviews are needed to verify the hook." />}
+          </dd>
         </div>
         <div>
           <dt>Pacing</dt>
           <dd>
             {pacing.score === null
-              ? "No data"
+              ? <MissingData label="No data" hint="Fewer than three usable reviews discuss pacing." />
               : `${pacing.score.toFixed(1)}/10`}
           </dd>
         </div>
         <div>
           <dt>Ending</dt>
-          <dd>{endingLabel}</dd>
+          <dd>
+            {endingLabel === "Not verified"
+              ? <MissingData label="Not verified" hint="Ending status is not verified by enough sourced reviews." />
+              : endingLabel}
+          </dd>
         </div>
         <div>
           <dt>Filler</dt>
-          <dd>No data</dd>
+          <dd>
+            <MissingData label="No data" hint="Filler classification needs a maintained episode source." />
+          </dd>
         </div>
         <div>
           <dt>Rating maturity</dt>
-          <dd>{maturity.label}</dd>
+          <dd>
+            {maturity.kind === "UNVERIFIED"
+              ? <MissingData label={maturity.label} hint={maturity.explanation} />
+              : maturity.label}
+          </dd>
         </div>
       </dl>
       <details className="detail-disclosure">

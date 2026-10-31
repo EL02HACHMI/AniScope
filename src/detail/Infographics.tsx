@@ -1,4 +1,5 @@
 import { useState } from "react";
+import catMark from "../assets/aniworth-cat-mark.png";
 
 /** Native SVG keeps the score crisp at every screen size, with a text equivalent. */
 export function ScoreRing({
@@ -103,6 +104,33 @@ export function DetailArtwork({
       <span aria-hidden="true">{title.slice(0, 1)}</span>
       <small>Artwork unavailable</small>
     </div>
+  );
+}
+
+/** AniWorth-branded illustration for "no data / not verified" states. */
+export function MissingData({
+  label,
+  hint,
+  large = false,
+}: {
+  label: string;
+  hint?: string;
+  large?: boolean;
+}) {
+  return (
+    <span className={`missing-data${large ? " missing-data-large" : ""}`}>
+      <span
+        className="missing-data-mark"
+        role="img"
+        aria-label={hint || `${label}: awaiting data`}
+      >
+        <img src={catMark} alt="" width="28" height="28" />
+        <span className="missing-data-q" aria-hidden="true">
+          ?
+        </span>
+      </span>
+      <em>{label}</em>
+    </span>
   );
 }
 
