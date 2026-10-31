@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import {
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   Flag,
   Hourglass,
@@ -25,6 +27,9 @@ interface QuickPair {
   accent: string;
 }
 
+const CYCLE_QUESTION_MS = 1500;
+const CYCLE_ANSWER_MS = 3800;
+
 /** Answers the questions people actually search, each grounded in real data. */
 export function QuickAnswers({
   anime,
@@ -40,6 +45,11 @@ export function QuickAnswers({
   const investment = calculateTimeInvestment(anime);
   const verdict = worth?.verdict || evaluation.verdict;
   const title = anime.title;
+
+  const reduceMotion = useMemo(
+    () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
+    [],
+  );
 
   const pairs: QuickPair[] = [
     {
@@ -102,6 +112,28 @@ export function QuickAnswers({
     },
   ];
 
+  const [index, setIndex] = useState(0);
+  const [phase, setPhase] = useState<"question" | "answer">("question");
+
+  // Auto-rotate infinitely unless the visitor prefers reduced motion.
+  useEffect(() => {
+    if (reduceMotion) return;
+    const showAnswer = setTimeout(() => setPhase("answer"), CYCLE_QUESTION_MS);
+    const advance = setTimeout(() => {
+      setPhase("question");
+      setIndex((current) => (current + 1) % pairs.length);
+    }, CYCLE_ANSWER_MS);
+    return () => {
+      clearTimeout(showAnswer);
+      clearTimeout(advance);
+    };
+  }, [index, reduceMotion, pairs.length]);
+
+  const goTo = (next: number) => {
+    setPhase("question");
+    setIndex(((next % pairs.length) + pairs.length) % pairs.length);
+  };
+
   useEffect(() => {
     const jsonLd = {
       "@context": "https://schema.org",
@@ -121,12 +153,14 @@ export function QuickAnswers({
     document.head.append(node);
     return () => node.remove();
     // Pairs depend on evaluation/decision/worth which are stable per title load.
-  }, [anime.id, evaluation, decision, worth]);
+  }, [anime.id, evaluation, decision, worth, pairs]);
+
+  const active = pairs[index];
 
   return (
     <section
       id="quick-answers"
-      className="detail-section quick-answers-section"
+      className={`detail-section quick-answers-section${reduceMotion ? " is-reduced" : ""}`}
       aria-labelledby="quick-answers-title"
     >
       <div className="detail-section-heading">
@@ -136,19 +170,70 @@ export function QuickAnswers({
         </div>
         <span className="detail-data-chip">Grounded in real data</span>
       </div>
-      <div className="quick-answers-grid">
-        {pairs.map((p) => (
-          <div
-            className="quick-answer-card"
+
+      <div className="qa-stage">
+        <button
+          type="button"
+          className="qa-nav"
+          aria-label="Previous question"
+          onClick={() => goTo(index - 1)}
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+
+        <div className="qa-carousel" style={{ "--qa-accent": active.accent } as CSSProperties}>
+          {pairs.map((p, i) => {
+            const isActive = i === index;
+            const flipped = isActive && phase === "answer";
+            return (
+              <div
+                key={p.q}
+                className={`qa-flip${isActive ? " is-active" : ""}${flipped ? " is-flipped" : ""}`}
+                style={{ "--qa-accent": p.accent } as CSSProperties}
+                onClick={() => {
+                  setPhase(flipped ? "question" : "answer");
+                  goTo(i);
+                }}
+              >
+                <div className="qa-face qa-front">
+                  <span className="quick-answer-icon" aria-hidden="true">
+                    <p.icon size={18} />
+                  </span>
+                  <h3>{p.q}</h3>
+                  <small>Q {i + 1} / {pairs.length}</small>
+                </div>
+                <div className="qa-face qa-back">
+                  <span className="quick-answer-icon" aria-hidden="true">
+                    <p.icon size={18} />
+                  </span>
+                  <p>{p.a}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className="qa-nav"
+          aria-label="Next question"
+          onClick={() => goTo(index + 1)}
+        >
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="qa-progress" role="tablist" aria-label="Quick answer selection">
+        {pairs.map((p, i) => (
+          <button
             key={p.q}
-            style={{ "--qa-accent": p.accent } as CSSProperties}
-          >
-            <span className="quick-answer-icon" aria-hidden="true">
-              <p.icon size={18} />
-            </span>
-            <h3>{p.q}</h3>
-            <p>{p.a}</p>
-          </div>
+            type="button"
+            role="tab"
+            aria-selected={i === index}
+            aria-label={p.q}
+            className={i === index ? "is-current" : ""}
+            onClick={() => goTo(i)}
+          />
         ))}
       </div>
     </section>
