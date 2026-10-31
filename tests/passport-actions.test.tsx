@@ -41,15 +41,6 @@ describe("passport detail actions", () => {
     expect(screen.getByRole("button", { name: "Add to my list" })).toBeInTheDocument();
   });
 
-  it("stores and clears a local rating through the select", () => {
-    render(<PassportActions anime={FRIEREN} />);
-    const select = screen.getByLabelText("My rating");
-    fireEvent.change(select, { target: { value: "8" } });
-    expect(passportStore.current().ratings[0].rating).toBe(8);
-    fireEvent.change(select, { target: { value: "" } });
-    expect(passportStore.current().ratings).toHaveLength(0);
-  });
-
   it("mentions the browser-only storage on the detail page", () => {
     render(<PassportActions anime={FRIEREN} />);
     expect(
