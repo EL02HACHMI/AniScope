@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import type { CSSProperties } from "react";
 import {
   CheckCircle2,
   ChevronLeft,
@@ -155,8 +154,6 @@ export function QuickAnswers({
     // Pairs depend on evaluation/decision/worth which are stable per title load.
   }, [anime.id, evaluation, decision, worth, pairs]);
 
-  const active = pairs[index];
-
   return (
     <section
       id="quick-answers"
@@ -181,7 +178,7 @@ export function QuickAnswers({
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
 
-        <div className="qa-carousel" style={{ "--qa-accent": active.accent } as CSSProperties}>
+        <div className="qa-carousel">
           {pairs.map((p, i) => {
             const isActive = i === index;
             const flipped = isActive && phase === "answer";
@@ -189,24 +186,25 @@ export function QuickAnswers({
               <div
                 key={p.q}
                 className={`qa-flip${isActive ? " is-active" : ""}${flipped ? " is-flipped" : ""}`}
-                style={{ "--qa-accent": p.accent } as CSSProperties}
                 onClick={() => {
                   setPhase(flipped ? "question" : "answer");
                   goTo(i);
                 }}
               >
-                <div className="qa-face qa-front">
-                  <span className="quick-answer-icon" aria-hidden="true">
-                    <p.icon size={18} />
-                  </span>
-                  <h3>{p.q}</h3>
-                  <small>Q {i + 1} / {pairs.length}</small>
-                </div>
-                <div className="qa-face qa-back">
-                  <span className="quick-answer-icon" aria-hidden="true">
-                    <p.icon size={18} />
-                  </span>
-                  <p>{p.a}</p>
+                <div className="qa-flip-inner">
+                  <div className="qa-face qa-front">
+                    <span className="quick-answer-icon" aria-hidden="true">
+                      <p.icon size={18} />
+                    </span>
+                    <h3>{p.q}</h3>
+                    <small>Q {i + 1} / {pairs.length}</small>
+                  </div>
+                  <div className="qa-face qa-back">
+                    <span className="quick-answer-icon" aria-hidden="true">
+                      <p.icon size={18} />
+                    </span>
+                    <p>{p.a}</p>
+                  </div>
                 </div>
               </div>
             );
