@@ -53,6 +53,7 @@ test("navigation exposes editorial and information links while legal pages stay 
     nav.getByRole("button", { name: "Explore", exact: true }),
   ).toHaveCount(0);
   for (const name of [
+    "Anime vs Anime",
     "Guides",
     "Anime Pulse",
     "About",
@@ -90,6 +91,7 @@ test("navigation exposes editorial and information links while legal pages stay 
     mobile.getByRole("button", { name: "Explore", exact: true }),
   ).toHaveCount(0);
   for (const name of [
+    "Anime vs Anime",
     "Guides",
     "Anime Pulse",
     "About",

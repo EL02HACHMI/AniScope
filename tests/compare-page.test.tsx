@@ -82,7 +82,7 @@ describe("anime vs anime comparator", () => {
   it("renders an empty state until two titles are picked", () => {
     renderCompare();
     expect(
-      screen.getByRole("heading", { name: "Anime vs anime" }),
+      screen.getByRole("heading", { name: "Anime vs Anime" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/select two anime above/i),

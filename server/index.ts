@@ -219,7 +219,7 @@ app.get("/llms.txt", async (_req, reply) => {
 ## Main pages
 - [Home](${base}/): anime search, sourced ratings and recommendations
 - [Discover](${base}/discover): browse anime by genre, story, year and rating
-- [Compare](${base}/compare): side-by-side anime duels on the same evidence
+- [Anime vs Anime](${base}/compare): side-by-side anime duels on the same evidence
 - [Methodology](${base}/methodology): how the Worth It score is calculated
 - [Guides](${base}/guides): practical anime recommendations and comparisons
 - [Anime Pulse](${base}/pulse): spoiler-aware anime essays and discussions
@@ -518,14 +518,14 @@ if (existsSync(root)) {
               )}</a></li>`,
           )
           .join("");
-        const title = "Anime vs anime: compare two titles honestly | AniWorth";
+        const title = "Anime vs Anime: compare two titles honestly | AniWorth";
         const description =
           "Pick two anime and compare their sourced score, review criteria, pacing and time commitment. Every round is decided by real evidence, not by marketing.";
         const page: SeoDocument = {
           title,
           description,
           canonical: new URL("/compare", env.PUBLIC_URL).href,
-          html: `<main class="container page seo-compare-index"><h1>Anime vs anime</h1><p>Two titles enter. Every criterion and signal becomes a spell, and the better sourced value wins the round.</p>${
+          html: `<main class="container page seo-compare-index"><h1>Anime vs Anime</h1><p>Two titles enter. Every criterion and signal becomes a spell, and the better sourced value wins the round.</p>${
             links
               ? `<section><h2>Popular comparisons</h2><ul>${links}</ul></section>`
               : `<p>Search for two anime to start the comparison. The catalogue index is being prepared from the live providers.</p>`

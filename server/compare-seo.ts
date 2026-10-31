@@ -298,7 +298,7 @@ export async function compareSEO(
       {
         "@type": "ListItem",
         position: 2,
-        name: "Compare",
+        name: "Anime vs Anime",
         item: new URL("/compare", origin).href,
       },
       {

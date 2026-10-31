@@ -148,7 +148,7 @@ describe("decision-intent surfaces", () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers["x-robots-tag"]).toContain("index, follow");
     const root = new DOMParser().parseFromString(response.body, "text/html");
-    expect(root.querySelector("h1")?.textContent).toBe("Anime vs anime");
+    expect(root.querySelector("h1")?.textContent).toBe("Anime vs Anime");
     expect(root.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
       new URL("/compare", env.PUBLIC_URL).href,
     );

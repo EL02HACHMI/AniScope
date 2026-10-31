@@ -237,7 +237,7 @@ export default function ComparePage() {
 
   useEffect(() => {
     if (!aSlug || !bSlug) {
-      document.title = "Anime vs anime: compare two titles honestly | AniWorth";
+      document.title = "Anime vs Anime: compare two titles honestly | AniWorth";
       setMeta("name", "description", "Compare two anime through their scores, review criteria and viewing time. Find your next watch with AniWorth.");
       setMeta("property", "og:title", document.title);
       setMeta("property", "og:description", "Two stories. One next watch. Compare anime on the same evidence.");
@@ -277,7 +277,7 @@ export default function ComparePage() {
   return (
     <main className="container page compare-page" aria-labelledby="compare-title">
       <div className="arena-kicker compare-eyebrow">ANIWORTH / ARENA</div>
-      <h1 id="compare-title">Anime vs anime</h1>
+      <h1 id="compare-title">Anime vs Anime</h1>
       <p className="lead">
         Two stories. One next watch. Compare their strengths, scores and the time they ask of you.
       </p>

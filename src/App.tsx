@@ -216,7 +216,7 @@ function Shell() {
   const primaryLinks = [
     { to: "/", label: tr("Accueil"), end: true },
     { to: "/discover", label: t("discover") },
-    { to: "/compare", label: "Compare" },
+    { to: "/compare", label: "Anime vs Anime" },
     { to: "/guides", label: tr("Guides") },
     { to: "/pulse", label: "Anime Pulse" },
     { to: "/about", label: tr("\u00C0 propos") },
