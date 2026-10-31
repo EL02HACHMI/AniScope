@@ -13,7 +13,7 @@ import {
 import logo from "./assets/aniworth-logo-360.webp";
 import logoLarge from "./assets/aniworth-logo-720.webp";
 import catMark from "./assets/aniworth-cat-mark.png";
-import { Component, lazy, Suspense, useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
   Link,
@@ -209,25 +209,48 @@ function Shell() {
     };
   }, []);
   const [menu, setMenu] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const helpRef = useRef<HTMLDivElement>(null);
   const isHome = location.pathname === "/";
   const onDetail = location.pathname.startsWith("/anime/");
-  // Legal pages remain in the footer. They are public but not part of the
-  // primary navigation.
+  // Legal and transparency pages stay in the footer and the help menu. They
+  // are public but not part of the primary navigation.
   const primaryLinks = [
     { to: "/", label: tr("Accueil"), end: true },
     { to: "/discover", label: t("discover") },
     { to: "/compare", label: "Anime vs Anime" },
     { to: "/guides", label: tr("Guides") },
     { to: "/pulse", label: "Anime Pulse" },
+  ];
+  const helpLinks = [
     { to: "/about", label: tr("\u00C0 propos") },
     { to: "/contact", label: tr("Contact") },
     { to: "/methodology", label: tr("M\u00E9thodologie") },
     { to: "/sources", label: tr("Sources et \u00E9tat") },
+    { to: "/legal", label: tr("Mentions l\u00E9gales") },
+    { to: "/privacy", label: tr("Confidentialit\u00E9") },
+    { to: "/terms", label: tr("Conditions") },
   ];
   useEffect(() => {
     setMenu(false);
+    setHelpOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
+  useEffect(() => {
+    if (!helpOpen) return;
+    const closeOnPointer = (event: PointerEvent) => {
+      if (!helpRef.current?.contains(event.target as Node)) setHelpOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setHelpOpen(false);
+    };
+    document.addEventListener("pointerdown", closeOnPointer);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnPointer);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [helpOpen]);
   return (
     <div
       className={`${isHome ? "site-shell home-mode" : "site-shell"}${onDetail ? " detail-mode" : ""}${account.enabled ? " accounts-enabled" : ""}`}
@@ -265,6 +288,47 @@ function Shell() {
             ))}
           </nav>
           <div className="header-actions">
+            <div
+              className="nav-help"
+              ref={helpRef}
+              onMouseEnter={() => setHelpOpen(true)}
+              onMouseLeave={() => setHelpOpen(false)}
+              onBlur={(event) => {
+                if (
+                  !event.currentTarget.contains(
+                    event.relatedTarget as Node | null,
+                  )
+                )
+                  setHelpOpen(false);
+              }}
+            >
+              <button
+                type="button"
+                className="nav-help-toggle"
+                aria-label="Help and information"
+                aria-expanded={helpOpen}
+                aria-controls="nav-help-menu"
+                title="Help and information"
+                onClick={() => setHelpOpen(true)}
+              >
+                <span aria-hidden="true">?</span>
+              </button>
+              <nav
+                id="nav-help-menu"
+                className={`nav-help-menu${helpOpen ? " open" : ""}`}
+                aria-label="Help and information"
+              >
+                {helpLinks.map((link) => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => setHelpOpen(false)}
+                  >
+                    {link.label}
+                  </NavLink>
+                ))}
+              </nav>
+            </div>
             <button
               className="mobile-toggle"
               aria-label={menu ? tr("Fermer le menu") : tr("Ouvrir le menu")}

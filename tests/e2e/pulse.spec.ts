@@ -43,7 +43,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("navigation exposes editorial and information links while legal pages stay in the footer", async ({
+test("navigation groups editorial links and puts transparency and legal pages in the help menu", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -56,14 +56,18 @@ test("navigation exposes editorial and information links while legal pages stay 
     "Anime vs Anime",
     "Guides",
     "Anime Pulse",
+  ]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(1);
+  }
+  for (const name of [
     "About",
     "Contact",
     "Methodology",
     "Sources and status",
+    "Legal notices",
+    "Privacy",
+    "Terms",
   ]) {
-    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(1);
-  }
-  for (const name of ["Legal notices", "Privacy", "Terms"]) {
     await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
   }
   const footer = page.getByRole("contentinfo");
@@ -84,7 +88,35 @@ test("navigation exposes editorial and information links while legal pages stay 
     "Anime Pulse.",
   );
 
+  const helpButton = page.getByRole("button", {
+    name: "Help and information",
+    exact: true,
+  });
+  await helpButton.hover();
+  const help = page.getByRole("navigation", {
+    name: "Help and information",
+  });
+  await expect(help).toBeVisible();
+  const helpLinks = [
+    ["About", "/about"],
+    ["Contact", "/contact"],
+    ["Methodology", "/methodology"],
+    ["Sources and status", "/sources"],
+    ["Legal notices", "/legal"],
+    ["Privacy", "/privacy"],
+    ["Terms", "/terms"],
+  ];
+  for (const [name, href] of helpLinks) {
+    await expect(
+      help.getByRole("link", { name: name!, exact: true }),
+    ).toHaveAttribute("href", href!);
+  }
+  await help.getByRole("link", { name: "Privacy", exact: true }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pulse");
   await page.locator(".mobile-toggle").click();
   const mobile = page.locator(".mobile-nav");
   await expect(
@@ -94,16 +126,28 @@ test("navigation exposes editorial and information links while legal pages stay 
     "Anime vs Anime",
     "Guides",
     "Anime Pulse",
+  ]) {
+    await expect(mobile.getByRole("link", { name, exact: true })).toHaveCount(1);
+  }
+  for (const name of [
     "About",
     "Contact",
     "Methodology",
     "Sources and status",
+    "Legal notices",
+    "Privacy",
+    "Terms",
   ]) {
-    await expect(mobile.getByRole("link", { name, exact: true })).toHaveCount(1);
-  }
-  for (const name of ["Legal notices", "Privacy", "Terms"]) {
     await expect(mobile.getByRole("link", { name, exact: true })).toHaveCount(0);
   }
+  await page.getByRole("button", {
+    name: "Help and information",
+    exact: true,
+  }).click();
+  await expect(help).toBeVisible();
+  await expect(
+    help.getByRole("link", { name: "Terms", exact: true }),
+  ).toHaveAttribute("href", "/terms");
 });
 
 test("Pulse filters and searches actual stories, resets, then opens an article", async ({

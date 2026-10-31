@@ -4,6 +4,48 @@ import { useAPI } from "../api";
 import type { Config } from "../api";
 import type { ProviderStatus } from "../shared/types";
 import { Loading, Notice } from "../components";
+import anilistLogo from "../assets/providers/anilist.png";
+import jikanLogo from "../assets/providers/jikan.png";
+import kitsuLogo from "../assets/providers/kitsu.png";
+import myAnimeListLogo from "../assets/providers/myanimelist.svg";
+import tenraiLogo from "../assets/providers/tenrai.png";
+import catMark from "../assets/aniworth-cat-mark.png";
+
+const providerDetails: Record<
+  ProviderStatus["name"],
+  { label: string; logo: string; documentation: string }
+> = {
+  anilist: {
+    label: "AniList",
+    logo: anilistLogo,
+    documentation: "https://docs.anilist.co/guide/terms-of-use",
+  },
+  tenrai: {
+    label: "Tenrai",
+    logo: tenraiLogo,
+    documentation: "https://api.tenrai.org/documentation",
+  },
+  jikan: {
+    label: "Jikan",
+    logo: jikanLogo,
+    documentation: "https://docs.api.jikan.moe/",
+  },
+  kitsu: {
+    label: "Kitsu",
+    logo: kitsuLogo,
+    documentation: "https://kitsu.docs.apiary.io/",
+  },
+  myanimelist: {
+    label: "MyAnimeList",
+    logo: myAnimeListLogo,
+    documentation: "https://myanimelist.net/apiconfig/references/api/v2",
+  },
+  community: {
+    label: "AniWorth community",
+    logo: catMark,
+    documentation: "/sources",
+  },
+};
 const policyUpdatedAt = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "long",
@@ -216,66 +258,67 @@ export default function InfoPage({ page }: { page: string }) {
           ) : status.isError ? (
             <Notice error>{status.error.message}</Notice>
           ) : (
-            status.data?.providers.map((p) => (
-              <section className="panel" key={p.name}>
-                <h2>
-                  {" "}
-                  {p.name === "anilist"
-                    ? "AniList"
-                    : p.name === "tenrai"
-                      ? "Tenrai"
-                      : p.name === "jikan"
-                        ? "Jikan"
-                          : p.name === "kitsu"
-                            ? "Kitsu"
-                          : "MyAnimeList"}{" "}
-                  <span
-                    className={"status-badge " + (p.available ? "online" : "")}
-                  >
-                    {p.enabled
-                      ? p.lastSuccess
-                        ? tr("R\u00E9ponse re\u00E7ue")
-                        : tr("Configur\u00E9")
-                      : tr("Non activ\u00E9")}
-                  </span>
-                </h2>
-                <p>{tr(p.reason)}</p>
-                <p className="small muted">
-                  {tr("Capacit\u00E9s :") + " "}
-                  {p.capabilities.map((cap) => tr(cap)).join(", ")}
-                </p>
-                {p.lastSuccess && (
-                  <p>
-                    {tr("Dernier succ\u00E8s :")}{" "}
-                    {new Date(p.lastSuccess).toLocaleString(intlLocale())}
+            status.data?.providers.map((p) => {
+              const provider = providerDetails[p.name];
+              return (
+                <section className="panel source-provider-panel" key={p.name}>
+                  <div className="source-provider-heading">
+                    <span
+                      className={`source-provider-logo source-provider-logo-${p.name}`}
+                      aria-hidden="true"
+                    >
+                      <img
+                        src={provider.logo}
+                        alt=""
+                        width="64"
+                        height="64"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <h2>
+                      {provider.label}
+                      <span
+                        className={
+                          "status-badge " + (p.available ? "online" : "")
+                        }
+                      >
+                        {p.enabled
+                          ? p.lastSuccess
+                            ? tr("R\u00E9ponse re\u00E7ue")
+                            : tr("Configur\u00E9")
+                          : tr("Non activ\u00E9")}
+                      </span>
+                    </h2>
+                  </div>
+                  <p>{tr(p.reason)}</p>
+                  <p className="small muted">
+                    {tr("Capacit\u00E9s :") + " "}
+                    {p.capabilities.map((cap) => tr(cap)).join(", ")}
                   </p>
-                )}
-                {p.lastError && (
-                  <Notice error>
-                    {tr("Derni\u00E8re erreur :") + " "}
-                    {p.lastError}
-                  </Notice>
-                )}
-                <a
-                  href={
-                    p.name === "anilist"
-                      ? "https://docs.anilist.co/guide/terms-of-use"
-                      : p.name === "tenrai"
-                        ? "https://api.tenrai.org/documentation"
-                        : p.name === "jikan"
-                          ? "https://docs.api.jikan.moe/"
-                          : p.name === "kitsu"
-                            ? "https://kitsu.docs.apiary.io/"
-                          : "https://myanimelist.net/apiconfig/references/api/v2"
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-link"
-                >
-                  {tr("Documentation officielle") + " "}
-                </a>
-              </section>
-            ))
+                  {p.lastSuccess && (
+                    <p>
+                      {tr("Dernier succ\u00E8s :")}{" "}
+                      {new Date(p.lastSuccess).toLocaleString(intlLocale())}
+                    </p>
+                  )}
+                  {p.lastError && (
+                    <Notice error>
+                      {tr("Derni\u00E8re erreur :") + " "}
+                      {p.lastError}
+                    </Notice>
+                  )}
+                  <a
+                    href={provider.documentation}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-link"
+                  >
+                    {tr("Documentation officielle") + " "}
+                  </a>
+                </section>
+              );
+            })
           )}
           <section className="panel">
             <h2>{tr("État de l’IA et des traductions")}</h2>
