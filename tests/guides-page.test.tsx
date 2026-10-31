@@ -15,15 +15,24 @@ function renderPage() {
 }
 
 function archive() {
-  return screen.getByRole("region", { name: "The watchlist starts here." });
+  return screen.getByRole("region", { name: "Explore by category." });
+}
+
+function uniqueGuideRoutes() {
+  return new Set(
+    Array.from(document.querySelectorAll<HTMLAnchorElement>(".guides-shelf-card")).map(
+      (link) => link.getAttribute("href"),
+    ),
+  );
 }
 
 describe("guide archive", () => {
-  it("renders all 46 guides and a featured route", () => {
+  it("renders every guide across horizontal category rails and a featured route", () => {
     renderPage();
-    expect(within(archive()).getAllByRole("listitem")).toHaveLength(46);
+    expect(uniqueGuideRoutes().size).toBe(46);
+    expect(screen.getByRole("region", { name: "Drama" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Featured guide:/ })).toHaveAttribute("href", "/guides/anime-like-frieren");
-    expect(screen.getByRole("status")).toHaveTextContent("46 guides / All worlds");
+    expect(screen.getByRole("status")).toHaveTextContent("46 guides across 14 categories");
   });
 
   it("searches anime titles including names with colons", () => {
@@ -33,20 +42,19 @@ describe("guide archive", () => {
     expect(within(archive()).getByRole("link", { name: /Anime like Cyberpunk: Edgerunners:/ })).toHaveAttribute("href", "/guides/anime-like-cyberpunk-edgerunners");
   });
 
-  it("combines genre and search filters and can reset an empty state", () => {
+  it("groups Drama guides and can reset an empty search", () => {
     renderPage();
-    const fantasy = screen.getByRole("button", { name: "Fantasy" });
-    fireEvent.click(fantasy);
-    expect(fantasy).toHaveAttribute("aria-pressed", "true");
-    const expected = guides.filter((guide) => guideCardMeta(guide).genres.includes("Fantasy"));
-    expect(within(archive()).getAllByRole("listitem")).toHaveLength(expected.length);
+    const expected = guides.filter((guide) => guideCardMeta(guide).genres.includes("Drama"));
+    expect(
+      within(screen.getByRole("region", { name: "Drama" })).getAllByRole("listitem"),
+    ).toHaveLength(expected.length);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "no-such-anime" } });
-    expect(screen.getByRole("status")).toHaveTextContent("0 guides / Fantasy");
+    expect(screen.getByRole("status")).toHaveTextContent("0 guides matching your search");
     expect(within(archive()).queryByRole("list")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
     expect(screen.getByRole("searchbox")).toHaveValue("");
-    expect(screen.getByRole("button", { name: "All guides" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(archive()).getAllByRole("listitem")).toHaveLength(46);
+    expect(screen.getByRole("region", { name: "Drama" })).toBeInTheDocument();
+    expect(uniqueGuideRoutes().size).toBe(46);
   });
 
   it("opens the existing memory search tool", () => {
