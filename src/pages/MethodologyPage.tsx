@@ -16,8 +16,8 @@ const weights = [
 ];
 
 const thresholds = [
-  { label: "Watch", rule: "score ≥ 75, coverage ≥ 60, and the raw rating is not an untrusted small sample.", },
-  { label: "Maybe", rule: "anything in between, including provisional scores on small samples." },
+  { label: "Watch", rule: "score ≥ 75. Thin coverage or a small rating sample makes the verdict provisional, not a veto." },
+  { label: "Maybe", rule: "score from 55 to 74." },
   { label: "Skip", rule: "score < 55." },
   { label: "Not enough data", rule: "no composite can be formed because too few signals are available." },
 ];
@@ -25,6 +25,7 @@ const thresholds = [
 const criteriaMinimum = "No criterion is scored unless at least three distinct, usable, spoiler-safe reviews discuss it. Missing evidence stays blank, never a zero.";
 
 const changelog = [
+  { date: "2026-11-02", note: "Watch now follows the composite score directly. Thin coverage or a small rating sample is labelled provisional instead of overriding the verdict." },
   { date: "2026-10-30", note: "Public methodology and audit page. Hero shows the score distribution and sample size. Quick-answer Q&A on detail pages." },
   { date: "2026-10-30", note: "AniList episode duration is now fetched instead of reported as unavailable for catalogue titles." },
   { date: "2026-10-30", note: "Time-investment panel reports partial data honestly; no fabricated default episode runtime." },

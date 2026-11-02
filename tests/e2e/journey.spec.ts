@@ -43,7 +43,7 @@ test("a direct anime URL answers whether it is worth watching", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: anime.title }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Maybe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Watch", exact: true })).toBeVisible();
   await expect(page.getByLabel("Worth It Score 89.4 out of 100")).toHaveText(
     "89.4/100",
   );
@@ -80,7 +80,7 @@ test("the evaluation has no horizontal overflow on mobile", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await routeDetail(page);
   await page.goto(detailPath);
-  await expect(page.getByRole("heading", { name: "Maybe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Watch", exact: true })).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "On this page" }),
   ).toBeVisible();
@@ -149,7 +149,7 @@ test("infographics and the hero remain readable across screen sizes", async ({
 }) => {
   await routeDetail(page);
   await page.goto(detailPath);
-  await expect(page.getByRole("heading", { name: "Maybe" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Watch", exact: true })).toBeVisible();
   for (const width of [320, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const layout = await page.evaluate(() => {

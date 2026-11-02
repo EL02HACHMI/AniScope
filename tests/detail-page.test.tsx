@@ -126,7 +126,7 @@ describe("anime detail page", () => {
       await screen.findByText("Is it worth watching?"),
     ).toBeInTheDocument();
     expect(
-      await screen.findByRole("heading", { name: "Maybe" }),
+      await screen.findByRole("heading", { name: "Watch" }),
     ).toBeInTheDocument();
     expect(
       screen.getByLabelText(/Worth It Score .* out of 100/),
@@ -174,7 +174,7 @@ describe("anime detail page", () => {
         document
           .querySelector('meta[name="description"]')
           ?.getAttribute("content"),
-      ).toContain("Maybe");
+      ).toContain("Watch");
       expect(
         document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
       ).toBe(`${window.location.origin}/anime/anilist:1`);
@@ -232,7 +232,7 @@ describe("anime detail page", () => {
     );
     renderPage();
     expect(
-      await screen.findByRole("heading", { name: "Maybe" }),
+      await screen.findByRole("heading", { name: "Watch" }),
     ).toBeInTheDocument();
     expect(
       screen.getByLabelText(/Worth It Score .* out of 100/),
@@ -256,7 +256,7 @@ describe("anime detail page", () => {
     expect(
       screen.getByRole("heading", { level: 1, name: anime.title }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Maybe" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Watch" })).toBeInTheDocument();
     expect(
       screen.getByText("Review evidence is temporarily unavailable"),
     ).toBeInTheDocument();

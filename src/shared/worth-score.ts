@@ -140,10 +140,22 @@ function composeSignals(
   let explanation =
     "AniWorth does not have enough independent signals to issue a composite recommendation.";
   if (score !== null && coverage >= 40) {
-    if (score >= 75 && coverage >= 60 && !lowSampleRawRating) {
+    if (score >= 75) {
       kind = "WATCH";
       label = "Watch";
-      explanation = `The available weighted signals produce ${score}/100.`;
+      const caveats = [
+        lowSampleRawRating
+          ? rating.votes === null
+            ? "its public rating has no vote count"
+            : `its public rating has ${rating.votes} votes, below the ${rating.trustThreshold}-vote confidence threshold`
+          : null,
+        coverage < 60
+          ? `only ${coverage}% of the weighted signals are available`
+          : null,
+      ].filter((note): note is string => note !== null);
+      explanation = caveats.length
+        ? `The available weighted signals produce ${score}/100. This is provisional: ${caveats.join(" and ")}.`
+        : `The available weighted signals produce ${score}/100.`;
     } else if (score < 55) {
       kind = "SKIP";
       label = "Skip";
@@ -151,15 +163,13 @@ function composeSignals(
     } else {
       kind = "MAYBE";
       label = "Maybe";
-      explanation = lowSampleRawRating
-        ? `The current ${score}/100 is provisional because its public rating lacks a trustworthy prior or sample.`
-        : `The supported signals produce ${score}/100, but the evidence is not decisive enough for Watch.`;
+      explanation = `The supported signals produce ${score}/100, in the middle of AniWorth's recommendation range.`;
     }
   }
   return {
     score,
     coverage,
-    provisional: coverage < 100,
+    provisional: coverage < 100 || lowSampleRawRating,
     verdict: { kind, label, explanation },
   };
 }

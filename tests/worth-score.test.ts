@@ -73,11 +73,11 @@ describe("Worth It Score composition", () => {
     expect(worth.signals.find((signal) => signal.key === "bingeability")?.score).toBeNull();
   });
 
-  it("caps a low sample raw rating at Maybe when no honest prior exists", () => {
+  it("keeps a high composite score as Watch and marks a thin sample provisional", () => {
     const worth = calculateWorthScore(anime, evaluation);
     expect(worth.rating.bayesian).toBeNull();
     expect(worth.rating.globalMean).toBeNull();
-    expect(worth.verdict.kind).toBe("MAYBE");
+    expect(worth.verdict.kind).toBe("WATCH");
     expect(worth.verdict.explanation).toContain("provisional");
     expect(worth.polarization?.label).toBe("Broad agreement");
   });

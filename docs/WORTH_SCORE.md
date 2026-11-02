@@ -16,8 +16,10 @@ visible so the composite can be audited.
 
 Unavailable signals stay `null`. They are not converted to zero. The composite
 renormalizes over available weights and reports the original weight coverage.
-`Watch` requires at least 60% coverage. A low sample raw rating without a
-documented Bayesian prior cannot produce `Watch`.
+`Watch` follows the composite score: 75 or above. Coverage and sample size no
+longer veto the verdict; they qualify it. A `Watch` built on thin evidence says
+so in its explanation and is flagged as provisional, while the visible coverage
+keeps reporting how much of the model is active.
 
 ## Bayesian rating
 

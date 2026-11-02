@@ -47,7 +47,7 @@ describe("GET /api/v1/anime/:id/evaluation", () => {
       expect(body.criticisms).toEqual([]);
       expect(body.worth.score).toBe(89.4);
       expect(body.worth.coverage).toBe(75);
-      expect(body.worth.verdict.kind).toBe("MAYBE");
+      expect(body.worth.verdict.kind).toBe("WATCH");
       expect(body.worth.signals).toHaveLength(5);
       expect(body.worth.rating.bayesian).toBeNull();
       expect(body.worth.polarization.label).toBe("Broad agreement");
