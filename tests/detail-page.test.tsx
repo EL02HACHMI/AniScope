@@ -192,6 +192,39 @@ describe("anime detail page", () => {
     expect(screen.queryByText("Runtime unavailable")).not.toBeInTheDocument();
   });
 
+  it("shows the sourced per-episode length when the episode count is missing", async () => {
+    mockAnime({
+      data: { ...publicAnime, episodes: null, episodeMinutes: 24 },
+    });
+    renderPage();
+    expect(await screen.findByText("The watch plan")).toBeInTheDocument();
+    expect(screen.getByText("24m / episode")).toBeInTheDocument();
+    expect(screen.getByText("Episode count open")).toBeInTheDocument();
+    expect(screen.queryByText("Runtime unavailable")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Episode count and runtime not supplied by the source."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows sourced filler classification instead of a generic no-data state", async () => {
+    mockAnime({
+      data: {
+        ...publicAnime,
+        episodeBreakdown: {
+          classified: 26,
+          filler: 2,
+          recap: 1,
+          provider: "jikan",
+          url: "https://myanimelist.net/anime/1/episode",
+        },
+      },
+    });
+    renderPage();
+    expect(await screen.findByText("The watch plan")).toBeInTheDocument();
+    expect(screen.getByText("2 filler · 1 recap")).toBeInTheDocument();
+    expect(screen.queryByText("No data")).not.toBeInTheDocument();
+  });
+
   it("keeps unsupported criteria blank instead of drawing zero scores", async () => {
     mockAnime();
     api.mockResolvedValue(

@@ -76,8 +76,11 @@ unless their underlying data exists:
   satisfying ending, cliffhanger or original ending signal.
 - Rating maturity can identify an early window or an older large sample, but it
   does not claim hype decay or historical stability without dated snapshots.
-- Filler remains unavailable until a maintained episode classification source
-  can distinguish canon, recap and filler.
+- Filler uses per-episode filler and recap flags from a maintained episode
+  source when that source responds. When it does not, the card states that the
+  episode guide is pending rather than claiming zero filler.
+- An unrecognised hook appears as the sourced pacing signal instead of an
+  unsupported "instant hook" claim. The card never invents an opening verdict.
 
 Polarization comes from the real score distribution. The index normalizes its
 weighted standard deviation, while the Highly divided label additionally needs

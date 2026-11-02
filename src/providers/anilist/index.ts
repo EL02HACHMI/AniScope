@@ -28,6 +28,7 @@ export function mapAniList(m: any): Anime {
     year: m.seasonYear || null,
     format: m.format || "UNKNOWN",
     status: m.status || "UNKNOWN",
+    episodes: m.episodes ?? null,
     episodeMinutes: m.duration ?? null,
     scores:
       m.averageScore == null

@@ -30,7 +30,13 @@ import { z, ZodError } from "zod";
 import { env } from "./config.js";
 import { outboundEventSchema } from "./outbound.js";
 import { AppError, cachedFor } from "./lib.js";
-import { providers, search, detail, parseId } from "./catalog.js";
+import {
+  providers,
+  search,
+  detail,
+  episodeBreakdownFor,
+  parseId,
+} from "./catalog.js";
 import { catalogKey, withPublicPath } from "./anime-url.js";
 import { requestTiming } from "./timing.js";
 import { db } from "./db.js";
@@ -693,8 +699,10 @@ export async function buildApp() {
             allowAI:
               env.NODE_ENV !== "test" && env.AI_PUBLIC_VERDICTS,
           });
+          const episodeBreakdown = await episodeBreakdownFor(anime);
           return {
             ...evaluation,
+            episodeBreakdown,
             decision: analyzeDecisionSignals(reviews.items),
             worth: calculateWorthScore(anime, evaluation, {
               globalMean: env.WORTH_GLOBAL_MEAN,

@@ -73,7 +73,7 @@ export function calculateTimeInvestment(
       ? Math.round((totalMinutes / featureFilmMinutes) * 10) / 10
       : null;
   const checkpointMinutes =
-    effectiveMinutes !== null && count !== null && count >= 3
+    effectiveMinutes !== null && (count === null || count >= 3)
       ? effectiveMinutes * 3
       : null;
   return {

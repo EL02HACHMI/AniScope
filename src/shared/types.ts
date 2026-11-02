@@ -16,6 +16,14 @@ export interface DataProvenance {
   sourceUpdatedAt: string | null;
   sourceUpdatedAtAvailable: boolean;
 }
+export interface EpisodeBreakdown {
+  /** Number of episodes inspected by the source. */
+  classified: number;
+  filler: number;
+  recap: number;
+  provider: Source;
+  url: string;
+}
 export interface Anime {
   id: string;
   malId?: number;
@@ -35,6 +43,7 @@ export interface Anime {
   status: string;
   episodes?: number | null;
   episodeMinutes?: number | null;
+  episodeBreakdown?: EpisodeBreakdown | null;
   scores: Score[];
   popularity: number | null;
   url: string;
@@ -133,6 +142,7 @@ export interface Provider {
     sort?: ReviewSort,
   ): Promise<{ items: Review[]; hasNextPage: boolean }>;
   distribution?(id: number): Promise<{ score: number; count: number }[]>;
+  episodeBreakdown?(id: number): Promise<EpisodeBreakdown | null>;
   recommendations(id: number): Promise<Anime[]>;
   match?(anime: Anime): Promise<Anime | null>;
 }

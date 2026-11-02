@@ -5,6 +5,7 @@ import { myanimelist } from "../src/providers/myanimelist/index.js";
 import { kitsu } from "../src/providers/kitsu/index.js";
 import type { Provider, SearchInput, Anime } from "../src/shared/types.js";
 import { AppError } from "./lib.js";
+import { env } from "./config.js";
 import { PROVIDER_ANIME_ID } from "../src/shared/slug.js";
 export const providers: Provider[] = [
   anilist,
@@ -13,6 +14,39 @@ export const providers: Provider[] = [
   myanimelist,
   tenrai,
 ];
+
+function positive(value: number | null | undefined) {
+  return value != null && Number.isFinite(value) && value > 0;
+}
+
+function missingMetadata(anime: Anime) {
+  return (
+    !positive(anime.episodes) ||
+    !positive(anime.episodeMinutes) ||
+    anime.status === "UNKNOWN" ||
+    anime.format === "UNKNOWN"
+  );
+}
+
+/** Fill gaps only. The requested catalogue remains authoritative. */
+export function mergeAnimeMetadata(anime: Anime, fallback: Anime) {
+  anime.malId ||= fallback.malId;
+  if (!positive(anime.episodes) && positive(fallback.episodes))
+    anime.episodes = fallback.episodes;
+  if (!positive(anime.episodeMinutes) && positive(fallback.episodeMinutes))
+    anime.episodeMinutes = fallback.episodeMinutes;
+  if (anime.year === null && fallback.year !== null) anime.year = fallback.year;
+  if (anime.format === "UNKNOWN" && fallback.format !== "UNKNOWN")
+    anime.format = fallback.format;
+  if (anime.status === "UNKNOWN" && fallback.status !== "UNKNOWN")
+    anime.status = fallback.status;
+  if (!anime.poster && fallback.poster) anime.poster = fallback.poster;
+  if (!anime.posterSmall && fallback.posterSmall)
+    anime.posterSmall = fallback.posterSmall;
+  if (!anime.banner && fallback.banner) anime.banner = fallback.banner;
+  anime.titles = [...new Set([...anime.titles, ...fallback.titles])];
+  return anime;
+}
 export function parseId(id: string) {
   const match = PROVIDER_ANIME_ID.exec(id);
   if (!match) throw new AppError(400, "Invalid anime id.", "INVALID_INPUT");
@@ -122,9 +156,14 @@ export async function detail(key: string) {
         ? ["jikan", "tenrai", "myanimelist"].includes(score.provider)
         : score.provider === name,
     );
-  if (anime.malId && !hasScoreFrom("myanimelist") && jikan.status().enabled) {
+  if (
+    anime.malId &&
+    (!hasScoreFrom("myanimelist") || missingMetadata(anime)) &&
+    jikan.status().enabled
+  ) {
     try {
       const fallback = await jikan.detail(anime.malId);
+      mergeAnimeMetadata(anime, fallback);
       anime.scores.push(
         ...fallback.scores.filter((score) => !hasScoreFrom(score.provider)),
       );
@@ -141,6 +180,7 @@ export async function detail(key: string) {
   ) {
     try {
       const mal = await myanimelist.detail(anime.malId);
+      mergeAnimeMetadata(anime, mal);
       anime.scores.push(
         ...mal.scores.filter((score) => !hasScoreFrom(score.provider)),
       );
@@ -153,6 +193,7 @@ export async function detail(key: string) {
     try {
       const crossRating = await kitsuMatch(anime);
       if (crossRating) {
+        mergeAnimeMetadata(anime, crossRating);
         anime.scores.push(
           ...crossRating.scores.filter(
             (score) =>
@@ -169,14 +210,44 @@ export async function detail(key: string) {
   if (provider.name !== "anilist" && anilist.status().enabled && anilist.match) {
     try {
       const matched = await anilist.match(anime);
-      if (matched && matched.malId === anime.malId && matched.scores.length) {
-        anime.scores.push(
-          ...matched.scores.filter((score) => !hasScoreFrom(score.provider)),
-        );
+      if (matched && matched.malId === anime.malId) {
+        mergeAnimeMetadata(anime, matched);
+        if (matched.scores.length)
+          anime.scores.push(
+            ...matched.scores.filter((score) => !hasScoreFrom(score.provider)),
+          );
       }
     } catch {
       warnings.push("Note AniList temporairement indisponible.");
     }
   }
   return { ...anime, warnings };
+}
+
+/**
+ * Episode filler/recap classification is a separate, optional request so the
+ * catalogue detail and SEO renderers never pay for it. Only providers that can
+ * actually classify episodes respond; films and music videos are skipped.
+ */
+export async function episodeBreakdownFor(anime: Anime) {
+  // Tests and offline QA never reach an external episode endpoint.
+  if (env.NODE_ENV === "test") return null;
+  if (!anime.malId || anime.format === "MOVIE" || anime.format === "MUSIC")
+    return null;
+  const candidates = [anime.id.split(":")[0], "tenrai", "jikan"];
+  for (const name of new Set(candidates)) {
+    const candidate = providers.find(
+      (provider) =>
+        provider.name === name &&
+        provider.status().enabled &&
+        !!provider.episodeBreakdown,
+    );
+    if (!candidate?.episodeBreakdown) continue;
+    try {
+      return await candidate.episodeBreakdown(anime.malId);
+    } catch {
+      // Try the next classifier, then leave the card pending.
+    }
+  }
+  return null;
 }

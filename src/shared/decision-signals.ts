@@ -45,7 +45,7 @@ type EndingKind = Exclude<DecisionSignals["ending"]["kind"], "UNVERIFIED">;
 
 const hookPatterns: Record<HookKind, RegExp> = {
   INSTANT_HOOK:
-    /\b(?:episode\s*(?:1|one)|first episode|opening episode|from the (?:very )?start|hooked (?:me )?(?:immediately|instantly)|(?:immediately|instantly) hooked|grabs? you immediately|strong opening)\b/i,
+    /\b(?:episode\s*(?:1|one)|first episode|opening episode|from the (?:very )?start|from episode (?:1|one)|hooked (?:me )?(?:immediately|instantly|from the start)|(?:immediately|instantly) hooked|grabs? you immediately|strong opening|engaging from the start|great (?:first|opening) episode|starts? (?:strong|fast))\b/i,
   SLOW_BURN:
     /\b(?:slow[ -]?burn|slow start|starts? slow|takes? (?:a few|several|\d+) episodes|gets? good (?:after|around|by)|requires patience|patient viewers?)\b/i,
   PEAK_AND_DIP:
@@ -54,7 +54,7 @@ const hookPatterns: Record<HookKind, RegExp> = {
 
 const endingPatterns: Record<EndingKind, RegExp> = {
   SATISFYING_ENDING:
-    /\b(?:satisfying (?:ending|finale|conclusion)|strong (?:ending|finale)|lands? the ending|rewarding conclusion|ending works? well)\b/i,
+    /\b(?:satisfying (?:ending|finale|conclusion)|strong (?:ending|finale)|great (?:ending|finale)|(?:ending|finale) (?:is|was|feels?) (?:good|great|excellent|rewarding|satisfying)|lands? the ending|rewarding conclusion|ending works? well|wrapped? up (?:well|beautifully))\b/i,
   READ_THE_MANGA:
     /\b(?:read the manga|manga continues|cliffhanger ending|ends? on a cliffhanger|unfinished (?:story|adaptation)|incomplete adaptation|unresolved ending)\b/i,
   ORIGINAL_ENDING_WARNING:

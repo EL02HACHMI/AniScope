@@ -39,6 +39,7 @@ type Recommendations = {
 type EvaluationResponse = AnimeEvaluation & {
   worth?: WorthScore;
   decision?: DecisionSignals;
+  episodeBreakdown?: Anime["episodeBreakdown"];
 };
 
 const unavailableEvaluation = analyzeAnimeEvaluation([], {
@@ -85,6 +86,19 @@ export default function DetailPage() {
     !!anime.data,
   );
   const displayedEvaluation = evaluation.data || unavailableEvaluation;
+  const displayedAnime = useMemo(
+    () =>
+      anime.data
+        ? {
+            ...anime.data,
+            episodeBreakdown:
+              anime.data.episodeBreakdown ??
+              evaluation.data?.episodeBreakdown ??
+              null,
+          }
+        : null,
+    [anime.data, evaluation.data?.episodeBreakdown],
+  );
   const personalFit = useMemo(() => {
     if (!anime.data) return null;
     const imported = loadStoredProfile()?.entries.map((entry) => ({
@@ -160,7 +174,7 @@ export default function DetailPage() {
   );
 
   if (anime.isLoading) return <DetailLoading />;
-  if (!anime.data)
+  if (!anime.data || !displayedAnime)
     return (
       <div className="anime-detail-page detail-error-page">
         <div className="detail-container">
@@ -233,7 +247,7 @@ export default function DetailPage() {
               worth && <WorthScorePanel worth={worth} />
             )}
             <TimeInvestment
-              anime={anime.data}
+              anime={displayedAnime}
               evaluation={displayedEvaluation}
               decision={evaluation.data?.decision}
               worth={worth || undefined}

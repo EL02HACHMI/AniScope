@@ -4,7 +4,7 @@ import { env } from "../../../server/config.js";
 import { AppError, cached, plain, Remote } from "../../../server/lib.js";
 const remote = new Remote(env.MAL_MIN_INTERVAL_MS);
 const fields =
-  "id,title,main_picture,alternative_titles,start_date,synopsis,mean,num_scoring_users,num_list_users,media_type,status,genres,recommendations";
+  "id,title,main_picture,alternative_titles,start_date,synopsis,mean,num_scoring_users,num_list_users,media_type,status,num_episodes,average_episode_duration,genres,recommendations";
 export function mapMAL(m: any): Anime {
   m = validateRemote(malAnimeSchema, m);
   return {
@@ -25,7 +25,21 @@ export function mapMAL(m: any): Anime {
     genres: (m.genres || []).map((g: any) => g.name),
     year: m.start_date ? Number(m.start_date.slice(0, 4)) : null,
     format: (m.media_type || "unknown").toUpperCase(),
-    status: (m.status || "unknown").toUpperCase(),
+    status:
+      (
+        {
+          finished_airing: "FINISHED",
+          currently_airing: "RELEASING",
+          not_yet_aired: "NOT_YET_RELEASED",
+        } as Record<string, string>
+      )[m.status || ""] || "UNKNOWN",
+    episodes: m.num_episodes ?? null,
+    episodeMinutes:
+      typeof m.average_episode_duration === "number" &&
+      Number.isFinite(m.average_episode_duration) &&
+      m.average_episode_duration > 0
+        ? Math.round(m.average_episode_duration / 60)
+        : null,
     scores:
       m.mean == null
         ? []

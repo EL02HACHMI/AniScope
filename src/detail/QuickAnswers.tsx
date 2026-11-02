@@ -42,6 +42,9 @@ export function QuickAnswers({
   worth?: WorthScore;
 }) {
   const investment = calculateTimeInvestment(anime);
+  const pacing = evaluation.criteria.find(
+    (criterion) => criterion.key === "pacingImmersion",
+  );
   const verdict = worth?.verdict || evaluation.verdict;
   const title = anime.title;
 
@@ -67,7 +70,9 @@ export function QuickAnswers({
           ? `${decision.ending.label}. ${decision.ending.evidenceCount} usable, spoiler-safe reviews support this.`
           : anime.status === "FINISHED"
             ? "Catalogue shows the run is complete, but a satisfying ending is not yet verified by enough reviews."
-            : "Ending status is not verified by enough sourced reviews.",
+            : anime.status === "RELEASING"
+              ? "The series is still airing, so no ending exists to assess yet."
+              : "The catalogue does not list an aired ending yet.",
       icon: Flag,
       accent: "#2dd4bf",
     },
@@ -76,7 +81,11 @@ export function QuickAnswers({
       a:
         decision && decision.hook.kind !== "UNVERIFIED"
           ? `${decision.hook.label}. ${decision.hook.evidenceCount} usable reviews support this.`
-          : "Not verified. There is not yet enough review evidence to call it an instant hook or a slow burn.",
+          : pacing && pacing.score !== null
+            ? `No opening signal is repeated in enough reviews yet. Pacing averages ${pacing.score.toFixed(1)}/10 across ${pacing.evidenceCount} relevant reviews, which is the closest supported reading.`
+            : pacing && pacing.evidenceCount > 0
+              ? `Only ${pacing.evidenceCount} review${pacing.evidenceCount === 1 ? " discusses" : "s discuss"} pacing so far, which is not enough to place the hook.`
+              : "No usable reviews discuss the opening yet. AniWorth leaves this blank rather than guessing.",
       icon: Hourglass,
       accent: "#a78bfa",
     },
@@ -87,7 +96,9 @@ export function QuickAnswers({
           ? `About ${formatMinutes(investment.totalMinutes)} (${investment.featureFilms} two-hour films). A three-episode trial is ${investment.checkpointMinutes !== null ? formatMinutes(investment.checkpointMinutes) : "short"}.${investment.minutesEstimate ? ` Estimated from typical ${formatLabel(investment.format)} length.` : ""}`
           : investment.episodesAvailable
             ? `${investment.episodes} episodes; per-episode runtime is not provided by the source.`
-            : "Runtime is not supplied by the source.",
+            : investment.episodeMinutes !== null
+              ? `About ${investment.episodeMinutes} minutes per episode; the total episode count is not supplied by the source.`
+              : "Runtime is not supplied by the source.",
       icon: Clock3,
       accent: "#38bdf8",
     },

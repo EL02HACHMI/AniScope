@@ -215,14 +215,14 @@ export function WatchTime({ a, b }: { a: Anime; b: Anime }) {
         <div className="watch-time-heading">
           <span className="mini-poster" aria-hidden="true"><DetailArtwork src={anime.posterSmall || anime.poster} title={anime.title} /></span>
           <div><span className="arena-kicker">Contender {i ? "B" : "A"}</span><strong>{anime.title}</strong></div>
-          <span className="watch-time-total">{time.totalMinutes === null ? "Unknown" : formatMinutes(time.totalMinutes)}</span>
+          <span className="watch-time-total">{time.totalMinutes === null ? (time.episodeMinutes !== null ? `${time.episodeMinutes} min / ep` : "Open") : formatMinutes(time.totalMinutes)}</span>
         </div>
-        <svg className="watch-timeline" viewBox="0 0 280 24" role="img" aria-label={time.totalMinutes === null ? `${anime.title}: runtime unavailable` : `${anime.title}: ${formatMinutes(time.totalMinutes)}${time.minutesEstimate ? ', estimated' : ''}`}>
+        <svg className="watch-timeline" viewBox="0 0 280 24" role="img" aria-label={time.totalMinutes === null ? `${anime.title}: ${time.episodeMinutes !== null ? `${time.episodeMinutes} minutes per episode, total open` : "total runtime open"}` : `${anime.title}: ${formatMinutes(time.totalMinutes)}${time.minutesEstimate ? ', estimated' : ''}`}>
           <rect className="timeline-track" x="0" y="4" width="280" height="16" rx="4" />
           {width !== null && <rect className="timeline-value" x="0" y="4" width={width} height="16" rx="4" />}
           {Array.from({ length: 15 }, (_, tick) => <line key={tick} className="timeline-tick" x1={tick * 20} x2={tick * 20} y1="4" y2="20" />)}
         </svg>
-        <p className="watch-time-meta">{time.format === "MOVIE" && time.episodes === null ? "Movie" : time.episodes !== null ? `${time.episodes} episode${time.episodes === 1 ? "" : "s"}` : "Episode count unavailable"}
+        <p className="watch-time-meta">{time.format === "MOVIE" && time.episodes === null ? "Movie" : time.episodes !== null ? `${time.episodes} episode${time.episodes === 1 ? "" : "s"}` : "Episode count open"}
           {time.episodeMinutes !== null ? ` · ${time.episodeMinutes} min${time.format === "MOVIE" ? "" : " each"}` : ""}
           {time.minutesEstimate && <span className="estimate-label">Estimated runtime</span>}
         </p>

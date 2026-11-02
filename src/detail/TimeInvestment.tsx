@@ -27,14 +27,16 @@ export function TimeInvestment({
     (criterion) => criterion.key === "pacingImmersion",
   )!;
   const typical = typicalEpisodeMinutes(investment.format);
+  const perEpisodeSourced =
+    investment.episodeMinutes !== null && !investment.minutesEstimate;
   const runtimeReason =
-    investment.episodesAvailable && investment.episodeMinutes === null
-      ? typical !== null
-        ? `Source runtime missing. Estimated from typical ${formatLabel(investment.format)} length ≈ ${typical} min per episode.`
-        : "Per-episode runtime not provided by the source."
-      : !investment.episodesAvailable && typical !== null
-        ? `Episode count not supplied. A ${formatLabel(investment.format)} is typically ≈ ${typical} min per episode.`
-        : "Episode count and runtime not supplied by the source.";
+    investment.episodesAvailable && !perEpisodeSourced
+      ? "Per-episode runtime not provided by the source."
+      : !investment.episodesAvailable && perEpisodeSourced
+        ? "Episode count not supplied by the source. The per-episode length is sourced."
+        : !investment.episodesAvailable && typical !== null
+          ? `Episode count not supplied. A ${formatLabel(investment.format)} is typically ≈ ${typical} min per episode.`
+          : "Episode count and runtime not supplied by the source.";
   const timelinePercent =
     investment.checkpointMinutes !== null && investment.totalMinutes !== null
       ? Number(((investment.checkpointMinutes / investment.totalMinutes) * 100).toFixed(1))
@@ -51,7 +53,41 @@ export function TimeInvestment({
         ? "Run completed"
         : anime.status === "RELEASING"
           ? "Still airing"
-          : "Not verified";
+          : anime.status === "NOT_YET_RELEASED"
+            ? "Not aired yet"
+            : "Status pending";
+  const hookLabel =
+    decision && decision.hook.kind !== "UNVERIFIED"
+      ? decision.hook.label
+      : pacing.score !== null
+        ? `Pacing signal · ${pacing.score.toFixed(1)}/10`
+        : pacing.evidenceCount > 0
+          ? `Sample forming · ${pacing.evidenceCount} review${pacing.evidenceCount === 1 ? "" : "s"}`
+          : "Awaiting reviews";
+  const filler = anime.episodeBreakdown;
+  const airedEpisodes =
+    anime.liveActivity?.nextEpisode != null
+      ? Math.max(0, anime.liveActivity.nextEpisode - 1)
+      : null;
+  const episodeChip = anime.episodes
+    ? `${anime.episodes} episodes`
+    : airedEpisodes
+      ? `${airedEpisodes} aired so far`
+      : anime.format === "MOVIE"
+        ? "Single film"
+        : "Episode count open";
+  const fillerLabel =
+    anime.format === "MOVIE" || anime.format === "MUSIC"
+      ? "Not applicable"
+      : filler
+        ? filler.filler > 0 && filler.recap > 0
+          ? `${filler.filler} filler · ${filler.recap} recap`
+          : filler.filler > 0
+            ? `${filler.filler} filler of ${filler.classified}`
+            : filler.recap > 0
+              ? `No filler · ${filler.recap} recap`
+              : "No filler listed"
+        : "Episode guide pending";
 
   return (
     <section
@@ -65,7 +101,7 @@ export function TimeInvestment({
           <h2 id="time-title">The watch plan</h2>
         </div>
         <span className="detail-data-chip">
-          {anime.episodes ? `${anime.episodes} episodes` : "Catalogue runtime"}
+          {episodeChip}
         </span>
       </div>
       <div className="time-visual-grid">
@@ -92,11 +128,13 @@ export function TimeInvestment({
                   {investment.episodes} episodes
                 </strong>
               ) : (
-                <MissingData
-                  large
-                  label="Runtime unavailable"
-                  hint="Episode count and runtime were not supplied by the source."
-                />
+                <strong className="time-total-number">
+                  {investment.episodeMinutes !== null
+                    ? `${investment.episodeMinutes}m / episode`
+                    : typical !== null
+                      ? `≈ ${typical}m / episode`
+                      : "Runtime pending"}
+                </strong>
               )}
               <p>{runtimeReason}</p>
             </div>
@@ -123,21 +161,25 @@ export function TimeInvestment({
                   </div>
                 ))}
               </div>
-              <div
-                className="commitment-timeline"
-                role="img"
-                aria-label={`First three episodes: ${timelinePercent}% of total runtime`}
-              >
-                <span
-                  style={{
-                    width: `${timelinePercent}%`,
-                  }}
-                />
-              </div>
-              <div className="timeline-labels">
-                <span>3 episode trial</span>
-                <span>Full run</span>
-              </div>
+              {timelinePercent !== null && (
+                <>
+                  <div
+                    className="commitment-timeline"
+                    role="img"
+                    aria-label={`First three episodes: ${timelinePercent}% of total runtime`}
+                  >
+                    <span
+                      style={{
+                        width: `${timelinePercent}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="timeline-labels">
+                    <span>3 episode trial</span>
+                    <span>Full run</span>
+                  </div>
+                </>
+              )}
             </>
           ) : (
             <div className="time-checkpoint-empty">
@@ -168,31 +210,29 @@ export function TimeInvestment({
         <div>
           <dt>Time to hook</dt>
           <dd>
-            {decision && decision.hook.kind !== "UNVERIFIED"
-              ? decision.hook.label
-              : <MissingData label="Not verified" hint="Three matching reviews are needed to verify the hook." />}
+            {hookLabel}
           </dd>
         </div>
         <div>
           <dt>Pacing</dt>
           <dd>
             {pacing.score === null
-              ? <MissingData label="No data" hint="Fewer than three usable reviews discuss pacing." />
+              ? pacing.evidenceCount > 0
+                ? `Early sample · ${pacing.evidenceCount}`
+                : "Awaiting reviews"
               : `${pacing.score.toFixed(1)}/10`}
           </dd>
         </div>
         <div>
           <dt>Ending</dt>
           <dd>
-            {endingLabel === "Not verified"
-              ? <MissingData label="Not verified" hint="Ending status is not verified by enough sourced reviews." />
-              : endingLabel}
+            {endingLabel}
           </dd>
         </div>
         <div>
           <dt>Filler</dt>
           <dd>
-            <MissingData label="No data" hint="Filler classification needs a maintained episode source." />
+            {fillerLabel}
           </dd>
         </div>
         <div>
@@ -212,9 +252,11 @@ export function TimeInvestment({
           a prediction of when the story hooks you.
         </p>
         <p>
-          Pacing uses {pacing.evidenceCount} relevant reviews. Canon and filler
-          runtime are unavailable without episode classifications. A completed
-          run does not guarantee a complete or satisfying ending.
+          Pacing uses {pacing.evidenceCount} relevant reviews. When a direct hook
+          signal is unavailable, the hook card shows a clearly limited pacing
+          estimate. {filler
+            ? `Filler uses ${filler.classified} episode records from ${filler.provider}.`
+            : "Filler stays pending until an episode classification source responds."} A completed run does not guarantee a complete or satisfying ending.
         </p>
         <p>{maturity.explanation}</p>
         {decision &&

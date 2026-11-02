@@ -4,6 +4,8 @@ import { mapMAL, myanimelist } from "../src/providers/myanimelist/index";
 import { anilist } from "../src/providers/anilist/index";
 import { Remote } from "../server/lib";
 import { env } from "../server/config";
+import { mergeAnimeMetadata } from "../server/catalog";
+import { anime as animeFixture } from "./fixtures";
 const originalEnv = { ...env };
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -15,12 +17,16 @@ describe("provider contracts", () => {
       id: 1,
       title: { romaji: "Fixture" },
       averageScore: 80,
+      episodes: 26,
+      duration: 24,
       siteUrl: "https://anilist.co/anime/1",
       stats: { scoreDistribution: [{ score: 80, amount: 30 }] },
     });
     expect(a.scores[0].votes).toBeNull();
     expect(a.distribution).toEqual([{ score: 8, count: 30 }]);
     expect(a.titles).toEqual(["Fixture"]);
+    expect(a.episodes).toBe(26);
+    expect(a.episodeMinutes).toBe(24);
   });
   it("does not make a histogram from a MAL aggregate mean", () => {
     const a = mapMAL({
@@ -28,9 +34,42 @@ describe("provider contracts", () => {
       title: "Fixture",
       mean: 8.3,
       num_scoring_users: 99,
+      num_episodes: 12,
+      average_episode_duration: 1440,
+      status: "finished_airing",
     });
     expect(a.distribution).toEqual([]);
     expect(a.scores[0].votes).toBe(99);
+    expect(a.episodes).toBe(12);
+    expect(a.episodeMinutes).toBe(24);
+    expect(a.status).toBe("FINISHED");
+  });
+  it("fills missing runtime metadata without replacing requested catalogue values", () => {
+    const primary = {
+      ...animeFixture,
+      titles: [...animeFixture.titles],
+      episodes: null,
+      episodeMinutes: null,
+      format: "UNKNOWN",
+      status: "UNKNOWN",
+    };
+    mergeAnimeMetadata(primary, {
+      ...animeFixture,
+      title: "Fallback title",
+      titles: ["Fallback title"],
+      episodes: 12,
+      episodeMinutes: 24,
+      format: "TV",
+      status: "FINISHED",
+    });
+    expect(primary).toMatchObject({
+      title: animeFixture.title,
+      episodes: 12,
+      episodeMinutes: 24,
+      format: "TV",
+      status: "FINISHED",
+    });
+    expect(primary.titles).toContain("Fallback title");
   });
   it("never fabricates missing ratings", () =>
     expect(mapMAL({ id: 1, title: "Fixture" }).scores).toEqual([]));

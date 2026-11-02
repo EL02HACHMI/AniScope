@@ -60,6 +60,14 @@ export const jikanAnimeSchema = z.object({
   members: count,
 });
 const pagination = z.object({ has_next_page: z.boolean() }).optional();
+const episodePagination = z
+  .object({ has_next_page: z.boolean(), last_visible_page: z.number().int().positive().optional() })
+  .optional();
+const jikanEpisode = z.object({
+  mal_id: z.number().int().positive(),
+  filler: z.boolean().optional().default(false),
+  recap: z.boolean().optional().default(false),
+});
 const animeList = z.object({ data: z.array(jikanAnimeSchema), pagination });
 const jikanReview = z.object({
   mal_id: z.number().int().positive(),
@@ -291,6 +299,37 @@ export function createPublicMALProvider(options: {
         await request(`anime/${id}/statistics`),
       );
       return d.data.scores.map((r) => ({ score: r.score, count: r.votes }));
+    },
+    async episodeBreakdown(id) {
+      const episodes = new Map<
+        number,
+        { mal_id: number; filler: boolean; recap: boolean }
+      >();
+      let page = 1;
+      let hasNextPage = false;
+      do {
+        const d = validateRemote(
+          z.object({ data: z.array(jikanEpisode), pagination: episodePagination }),
+          await request(`anime/${id}/episodes`, { page: String(page) }),
+        );
+        for (const episode of d.data)
+          episodes.set(episode.mal_id, {
+            mal_id: episode.mal_id,
+            filler: episode.filler ?? false,
+            recap: episode.recap ?? false,
+          });
+        hasNextPage = !!d.pagination?.has_next_page;
+        page++;
+      } while (hasNextPage && page <= 10);
+      if (hasNextPage || episodes.size === 0) return null;
+      const rows = [...episodes.values()];
+      return {
+        classified: rows.length,
+        filler: rows.filter((episode) => episode.filler).length,
+        recap: rows.filter((episode) => episode.recap).length,
+        provider: name,
+        url: `https://myanimelist.net/anime/${id}/episode`,
+      };
     },
     async reviews(id, page, sort = "recent") {
       if (!options.reviewsEnabled())

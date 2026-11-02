@@ -76,7 +76,7 @@ describe("time investment", () => {
     });
   });
 
-  it("keeps totals unavailable when the episode count is missing", () => {
+  it("still prices the three episode trial when the total episode count is missing", () => {
     expect(
       calculateTimeInvestment({
         episodes: null,
@@ -88,7 +88,7 @@ describe("time investment", () => {
       episodeMinutes: 24,
       totalMinutes: null,
       featureFilms: null,
-      checkpointMinutes: null,
+      checkpointMinutes: 72,
       minutesEstimate: false,
       episodesAvailable: false,
       format: "TV",

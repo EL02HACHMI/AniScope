@@ -102,6 +102,27 @@ it("applies documented remote search parameters and deduplicates editions by MAL
   });
   expect(mock).toHaveBeenCalledTimes(2);
 });
+it("counts sourced filler and recap episode classifications", async () => {
+  const mock = mockAPI((url) => {
+    expect(url.pathname).toBe("/v4/anime/777777/episodes");
+    return {
+      data: [
+        { mal_id: 1, filler: false, recap: false },
+        { mal_id: 2, filler: true, recap: false },
+        { mal_id: 3, filler: false, recap: true },
+      ],
+      pagination: { has_next_page: false, last_visible_page: 1 },
+    };
+  });
+  await expect(jikan.episodeBreakdown!(777777)).resolves.toEqual({
+    classified: 3,
+    filler: 1,
+    recap: 1,
+    provider: "jikan",
+    url: "https://myanimelist.net/anime/777777/episode",
+  });
+  expect(mock).toHaveBeenCalledTimes(1);
+});
 it("serves Jikan search, detail, authentic histogram and recommendations through the local API", async () => {
   mockAPI((url) =>
     url.pathname.endsWith("/statistics")
