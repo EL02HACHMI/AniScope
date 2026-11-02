@@ -145,6 +145,9 @@ describe("anime detail page", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Time to hook")).toBeInTheDocument();
     expect(screen.getByText("4 reviews · 7/7 criteria")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("complementary", { name: "AniWorth's take" }),
+    ).not.toBeInTheDocument();
     expect(screen.getAllByText("Characters").length).toBeGreaterThan(0);
     expect(screen.getByText("Seven criteria. One glance.")).toBeInTheDocument();
     expect(screen.getByText("Why watch")).toBeInTheDocument();
@@ -179,6 +182,28 @@ describe("anime detail page", () => {
         document.querySelector('link[rel="canonical"]')?.getAttribute("href"),
       ).toBe(`${window.location.origin}/anime/anilist:1`);
     });
+  });
+
+  it("shows AniWorth's editorial take under the verdict", async () => {
+    const evaluation = analyzeAnimeEvaluation(positiveEvaluationReviews);
+    api.mockResolvedValue({
+      ...evaluation,
+      editorialTake: {
+        text: "Believable relationships give the story's twists their weight. We would recommend this for viewers who want a character drama, with the animation and music reinforcing that emotional pull.",
+        citedReviewIds: [positiveEvaluationReviews[0].id],
+      },
+    });
+    renderPage();
+    expect(await screen.findByText("AniWorth's take")).toBeInTheDocument();
+    const take = screen.getByRole("complementary", { name: "AniWorth's take" });
+    expect(within(take).getByText(/Believable relationships/)).toBeInTheDocument();
+    expect(take.closest(".detail-hero")).not.toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Watch" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Editorial opinion/)).toHaveTextContent(
+      "1 cited review",
+    );
   });
 
   it("shows a clearly labelled estimate when the source omits episode duration", async () => {

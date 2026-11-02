@@ -65,6 +65,12 @@ L’API publique Jikan est arrêtée depuis le 1er octobre 2026 ; son ancien ada
 
 ## Le regard AniWorth
 
+Le héros des fiches peut afficher **AniWorth's take**, une prise courte en anglais
+au ton exigeant mais juste. Elle est générée dans l'appel d'évaluation existant,
+avec des citations vérifiées, et n'entre pas dans le calcul du score.
+`npm run editorial:preview -- anilist:16498` permet de la relire sur de vrais avis.
+[Guide de voix, validation et boucle de réglage](docs/EDITORIAL_TAKE.md).
+
 Les fiches adoptent les couleurs de leur affiche grâce à `DynamicThemeProvider`, avec des accents lisibles et un thème sombre de secours. Les palettes sont conservées 30 jours dans PostgreSQL lorsqu'il est configuré, ou sur disque pour le mode catalogue. [Fonctionnement, composant et migration du thème dynamique](docs/DYNAMIC_ANIME_THEME.md).
 
 La fiche propose une lecture éditoriale : verdict conditionnel, profils de spectateurs, expérience, débat documenté, temps à prévoir et compromis. Chaque argument ouvre ses avis sources ; les citations sont extraites des textes reçus. Préférences facultatives et exclusion des spoilers identifiés, en français, anglais et arabe.

@@ -10,6 +10,7 @@
     "seo:prepare": "tsx scripts/prepare-seo.ts",
     "seo:universe": "tsx scripts/prepare-universe.ts",
     "community:prepare": "tsx scripts/prepare-community-analysis.ts",
+    "editorial:preview": "tsx scripts/preview-editorial-take.ts",
     "build": "prisma generate && tsc --noEmit && vite build && tsc -p tsconfig.server.json",
     "start": "node dist/server/server/index.js",
     "typecheck": "tsc --noEmit",

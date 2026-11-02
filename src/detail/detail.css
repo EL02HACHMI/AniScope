@@ -204,6 +204,14 @@
 .hero-verdict-copy {
   min-width: 0;
 }
+.hero-verdict--editorial {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.hero-verdict--editorial > .editorial-take {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
 .hero-verdict h2 {
   margin-top: 4px;
   font-size: 30px;
@@ -269,6 +277,42 @@
 }
 .hero-source {
   color: var(--detail-muted);
+}
+.editorial-take {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--detail-border);
+  border-radius: 8px;
+  background: #1f1f1f;
+}
+.editorial-take-label {
+  display: block;
+  color: var(--detail-accent-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.editorial-take-text {
+  margin: 8px 0 0;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.editorial-take-meta {
+  display: block;
+  margin-top: 8px;
+  color: var(--detail-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (max-width: 640px) {
+  .editorial-take {
+    padding: 12px;
+  }
 }
 .personal-fit-prompt {
   display: flex;
@@ -2124,6 +2168,9 @@
 }
 
 @media (max-width: 360px) {
+  .hero-verdict--editorial {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .hero-verdict {
     padding: 12px;
     gap: 12px;

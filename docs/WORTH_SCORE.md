@@ -4,6 +4,9 @@ The Worth It Score is a 0 to 100 composite recommendation. It does not replace
 source ratings or the seven review criteria. The detail page keeps those inputs
 visible so the composite can be audited.
 
+The hero's optional [AniWorth's take](EDITORIAL_TAKE.md) is editorial prose based
+on cited reviews. Its text and citations never enter the score or verdict calculation.
+
 ## Active signals
 
 | Signal | Weight | Current source |

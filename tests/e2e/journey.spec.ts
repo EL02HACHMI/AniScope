@@ -144,13 +144,32 @@ test("branded loading follows the real request and respects reduced motion", asy
   }
 });
 
-test("infographics and the hero remain readable across screen sizes", async ({
+test("infographics and the editorial hero remain readable across screen sizes", async ({
   page,
-}) => {
+}, testInfo) => {
   await routeDetail(page);
+  const takeText =
+    "Believable relationships give the story's twists their weight. We would recommend this for viewers who want a character drama, with the animation and music reinforcing that emotional pull.";
+  await page.route(
+    "**/api/v1/anime/test-fixture-cowboy-bebop-1/evaluation",
+    (route) => route.fulfill({
+      json: {
+        ...evaluation,
+        editorialTake: {
+          text: takeText,
+          citedReviewIds: [positiveEvaluationReviews[0].id],
+        },
+      },
+    }),
+  );
   await page.goto(detailPath);
   await expect(page.getByRole("heading", { name: "Watch", exact: true })).toBeVisible();
-  for (const width of [320, 768, 1440]) {
+  await expect(
+    page.getByRole("complementary", { name: "AniWorth's take" }),
+  ).toContainText(takeText);
+  const cookieChoice = page.getByRole("button", { name: "Reject", exact: true });
+  if (await cookieChoice.isVisible()) await cookieChoice.click();
+  for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const layout = await page.evaluate(() => {
       const hero = document
@@ -159,6 +178,12 @@ test("infographics and the hero remain readable across screen sizes", async ({
       const verdict = document
         .querySelector(".hero-verdict")!
         .getBoundingClientRect();
+      const take = document
+        .querySelector(".editorial-take")!
+        .getBoundingClientRect();
+      const heading = document
+        .querySelector("#hero-verdict-title")!
+        .getBoundingClientRect();
       const charts = [
         ...document.querySelectorAll(
           ".score-ring, .audience-columns, .criteria-chart, .episode-checkpoints",
@@ -166,6 +191,11 @@ test("infographics and the hero remain readable across screen sizes", async ({
       ].map((element) => element.getBoundingClientRect());
       return {
         clippedVerdict: verdict.bottom > hero.bottom,
+        clippedTake:
+          take.bottom > hero.bottom ||
+          take.left < verdict.left ||
+          take.right > verdict.right,
+        takeBelowVerdict: take.top >= heading.bottom,
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
         clippedChart: charts.some(
           (rect) => rect.width < 80 || rect.left < 0 || rect.right > innerWidth,
@@ -174,9 +204,19 @@ test("infographics and the hero remain readable across screen sizes", async ({
     });
     expect(layout, `viewport ${width}`).toEqual({
       clippedVerdict: false,
+      clippedTake: false,
+      takeBelowVerdict: true,
       overflow: false,
       clippedChart: false,
     });
+    if (width === 390 || width === 1440) {
+      const path = testInfo.outputPath(`editorial-hero-${width}.png`);
+      await page.locator(".detail-hero").screenshot({ path });
+      await testInfo.attach(`editorial-hero-${width}`, {
+        path,
+        contentType: "image/png",
+      });
+    }
   }
   const summary = page.locator("#worth-score-section summary");
   await summary.focus();

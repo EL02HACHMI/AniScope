@@ -8,6 +8,7 @@ import type { Anime } from "../shared/types";
 import type { WorthScore } from "../shared/worth-score";
 import { DetailArtwork, ScoreRing } from "./Infographics";
 import { DetailLoader } from "./DetailLoader";
+import { EditorialTake } from "./EditorialTake";
 
 function displayFormat(format: string) {
   return (
@@ -145,7 +146,7 @@ export function AnimeDetailHero({
             )}
 
             <section
-              className="hero-verdict"
+              className={`hero-verdict${evaluation?.editorialTake ? " hero-verdict--editorial" : ""}`}
               aria-labelledby="hero-verdict-title"
             >
               {evaluationLoading && !verdict ? (
@@ -234,6 +235,9 @@ export function AnimeDetailHero({
                       </div>
                     )}
                   </div>
+                  {evaluation?.editorialTake && (
+                    <EditorialTake take={evaluation.editorialTake} />
+                  )}
                 </>
               )}
             </section>

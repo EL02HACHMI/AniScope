@@ -116,6 +116,13 @@ export const criterionResultSchema = z
   })
   .strict();
 
+export const editorialTakeSchema = z
+  .object({
+    text: z.string().min(60).max(700),
+    citedReviewIds: z.array(z.string().min(1)).min(1).max(5),
+  })
+  .strict();
+
 export const animeEvaluationSchema = z
   .object({
     version: z.literal(1),
@@ -146,11 +153,13 @@ export const animeEvaluationSchema = z
     criticisms: z.array(z.enum(criterionKeys)).max(3),
     disagreements: z.array(z.enum(criterionKeys)).max(3),
     methodology: z.string().min(1),
+    editorialTake: editorialTakeSchema.nullable().optional(),
   })
   .strict();
 
 export type AnimeEvaluation = z.infer<typeof animeEvaluationSchema>;
 export type CriterionResult = z.infer<typeof criterionResultSchema>;
+export type EditorialTake = z.infer<typeof editorialTakeSchema>;
 
 type ReviewSignal = {
   positive: number;

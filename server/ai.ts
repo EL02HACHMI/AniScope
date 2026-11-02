@@ -342,6 +342,17 @@ export async function requestAI(
       },
     );
     if (!response.ok) {
+      if (process.env.AI_DEBUG === "true") {
+        const payload = await response.clone().json().catch(() => null);
+        const message = String(payload?.error?.message || "");
+        console.error("AI provider response:", {
+          status: response.status,
+          code: payload?.error?.code,
+          retryAfter: response.headers.get("retry-after"),
+          tokenLimit: message.match(/\bLimit[:\s]+(\d+(?:,\d{3})*)/i)?.[1],
+          requestedTokens: message.match(/\bRequested[:\s]+(\d+(?:,\d{3})*)/i)?.[1],
+        });
+      }
       if (response.status === 401 || response.status === 403)
         throw new AppError(
           502,
