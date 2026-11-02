@@ -15,10 +15,15 @@ import {
 import type { Review } from "../src/shared/types.js";
 import { aiConfigured, requestAI, type AIOutputFormat } from "./ai.js";
 import { env } from "./config.js";
+import {
+  EVALUATION_CACHE_TTL,
+  readEvaluationDraft,
+  writeEvaluationDraft,
+} from "./evaluation-cache.js";
 import { ANALYSIS_LANGUAGE_POLICY, containsNonEnglish } from "./language-policy.js";
 import { cachedFor } from "./lib.js";
 
-const CACHE_TTL = 6 * 3600000;
+const CACHE_TTL = EVALUATION_CACHE_TTL;
 export const PROMPT_VERSION = 15;
 const REVIEW_TEXT_LIMIT = 3000;
 
@@ -395,29 +400,96 @@ export function mergeAIEvaluation(
   return editorialTake ? { ...finalized, editorialTake } : finalized;
 }
 
+function evaluationInput(sample: Review[]) {
+  return {
+    scope:
+      "First page from each matched source, deduplicated and capped. This is a sample, not the entire audience.",
+    reviews: sample.map((review) => ({
+      id: review.id,
+      text: review.text!.slice(0, REVIEW_TEXT_LIMIT),
+      sourceCategory:
+        review.sentimentOrigin === "source" ? review.sentiment : null,
+    })),
+    editorialEvidence: editorialEvidenceFor(sample),
+  };
+}
+
+// The prompt receives review IDs and text, not the anime's route. Identical
+// inputs can therefore be reused across AniList and canonical catalogue URLs.
+export function evaluationInputHash(sample: Review[]) {
+  return createHash("sha256")
+    .update(JSON.stringify({
+      version: PROMPT_VERSION,
+      provider: env.AI_PROVIDER,
+      baseUrl: env.AI_BASE_URL,
+      model: env.AI_MODEL,
+      input: evaluationInput(sample),
+    }))
+    .digest("hex");
+}
+
+function parseDraft(raw: unknown): AIEvaluationDraft {
+  const draft = draftSchema.parse(raw);
+  if (new Set(draft.criteria.map((row) => row.key)).size !== criterionKeys.length)
+    throw new Error("The model returned duplicate criterion keys.");
+  return draft;
+}
+
+/** Import a real preview only while its model, prompt, source texts and TTL match. */
+export async function cacheEvaluationPreview(
+  report: unknown,
+  key: string,
+  reviews: Review[],
+  directory?: string,
+) {
+  const parsed = z.object({
+    generatedAt: z.string().datetime(),
+    promptVersion: z.literal(PROMPT_VERSION),
+    model: z.literal(env.AI_MODEL),
+    results: z.array(z.object({
+      key: z.string(),
+      inputHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+      draft: z.unknown(),
+      suppliedReviews: z.array(z.object({ id: z.string(), text: z.string() })),
+    })),
+  }).parse(report);
+  const row = parsed.results.find((item) => item.key === key);
+  const sample = evaluationSample(reviews, env.AI_MAX_REVIEWS);
+  if (
+    !row ||
+    sample.length < 3 ||
+    (row.inputHash && row.inputHash !== evaluationInputHash(sample)) ||
+    row.suppliedReviews.length !== sample.length ||
+    sample.some(
+      (review, index) =>
+        review.id !== row.suppliedReviews[index].id ||
+        review.text!.slice(0, REVIEW_TEXT_LIMIT) !== row.suppliedReviews[index].text,
+    )
+  )
+    throw new Error("The preview does not match the current review sample.");
+  const draft = parseDraft(row.draft);
+  const result = mergeAIEvaluation(analyzeAnimeEvaluation(reviews), sample, draft);
+  if (!result.editorialTake)
+    throw new Error("The preview has no valid editorial take to publish.");
+  await writeEvaluationDraft(
+    evaluationInputHash(sample),
+    draft,
+    Date.parse(parsed.generatedAt),
+    directory,
+  );
+  return { draft, generatedAt: parsed.generatedAt };
+}
+
 async function generateAIEvaluation(
   sample: Review[],
 ): Promise<AIEvaluationDraft> {
   const raw = await requestAI(
     systemPrompt,
-    {
-      scope:
-        "First page from each matched source, deduplicated and capped. This is a sample, not the entire audience.",
-      reviews: sample.map((review) => ({
-        id: review.id,
-        text: review.text!.slice(0, REVIEW_TEXT_LIMIT),
-        sourceCategory:
-          review.sentimentOrigin === "source" ? review.sentiment : null,
-      })),
-      editorialEvidence: editorialEvidenceFor(sample),
-    },
+    evaluationInput(sample),
     3600,
     structuredFormat(sample),
   );
-  const draft = draftSchema.parse(raw);
-  if (new Set(draft.criteria.map((row) => row.key)).size !== criterionKeys.length)
-    throw new Error("The model returned duplicate criterion keys.");
-  return draft;
+  return parseDraft(raw);
 }
 
 /**
@@ -432,8 +504,10 @@ export async function evaluateAnimeReviews(
   options: {
     sourceFailed?: boolean;
     allowAI?: boolean;
-    /** Local preview hook; invoked only for a fresh, structurally valid draft. */
+    /** Local preview hook; receives generated or revalidated cached drafts. */
     onDraft?: (draft: AIEvaluationDraft) => void;
+    /** Isolated filesystem cache for tests and local tooling. */
+    cacheDirectory?: string;
   } = {},
 ): Promise<AnimeEvaluation> {
   const base = analyzeAnimeEvaluation(reviews, {
@@ -448,11 +522,14 @@ export async function evaluateAnimeReviews(
     return base;
   const sample = evaluationSample(reviews, env.AI_MAX_REVIEWS);
   if (sample.length < 3) return base;
+  const sharedHash = evaluationInputHash(sample);
   const inputHash = createHash("sha256")
     .update(
       JSON.stringify({
         version: PROMPT_VERSION,
         key,
+        sharedHash,
+        cacheDirectory: options.cacheDirectory,
         model: `${env.AI_PROVIDER}:${env.AI_MODEL}`,
         sample: sample.map((review) => [
           review.id,
@@ -463,13 +540,36 @@ export async function evaluateAnimeReviews(
     )
     .digest("hex");
   try {
+    // Read before the in-process cache so a CLI import is available immediately
+    // and an imported draft never receives a fresh six-hour memory lifetime.
+    const stored = await readEvaluationDraft(sharedHash, options.cacheDirectory);
+    if (stored) {
+      try {
+        const draft = parseDraft(stored);
+        const result = mergeAIEvaluation(base, sample, draft);
+        if (result.editorialTake) {
+          options.onDraft?.(draft);
+          return result;
+        }
+      } catch {
+        diagnostic("stored evaluation failed validation");
+      }
+    }
     return await cachedFor(
       `anime-evaluation-ai:${inputHash}`,
       CACHE_TTL,
       async () => {
         const draft = await generateAIEvaluation(sample);
         options.onDraft?.(draft);
-        return mergeAIEvaluation(base, sample, draft);
+        const result = mergeAIEvaluation(base, sample, draft);
+        if (result.editorialTake)
+          await writeEvaluationDraft(
+            sharedHash,
+            draft,
+            Date.now(),
+            options.cacheDirectory,
+          ).catch(() => diagnostic("shared evaluation cache write failed"));
+        return result;
       },
     );
   } catch (error) {

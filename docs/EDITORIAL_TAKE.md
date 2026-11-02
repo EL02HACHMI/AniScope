@@ -23,10 +23,18 @@ un détail concret et une recommandation assumée. Elle reste explicitement
   ceux de `requestAI`. Le texte supplémentaire consomme des tokens dans le même
   appel, sous la limite `AI_MAX_OUTPUT_TOKENS`.
 
-Le cache IA dure six heures et inclut la version du prompt, le modèle et
-l'empreinte des reviews. Le cache de la réponse publique dure trente minutes.
-Ces caches sont en mémoire ; les aperçus CLI ne préchauffent pas un serveur déjà
-lancé. Redémarrer le serveur recharge le prompt et vide ses anciens caches.
+Le cache IA dure six heures et inclut la version du prompt, le fournisseur, le
+modèle et les entrées exactes de génération. Les drafts contenant une prise valide
+sont également conservés dans `.local/evaluations/`, partagé par le CLI et le
+serveur sur le même système de fichiers. Les routes AniList et canonique peuvent
+réutiliser le même draft lorsque leurs échantillons sont identiques. Chaque lecture
+revalide le draft et ses références face aux reviews courantes.
+
+Le cache de la réponse publique dure trente minutes. Après l'import d'un aperçu,
+redémarrer le serveur pour vider une réponse déjà calculée sans prise, puis
+recharger la page. Le cache partagé reste disponible jusqu'à son expiration
+initiale ; `npm run retention` supprime ses fichiers expirés. Sur un hébergement
+à stockage éphémère, ces fichiers ne survivent pas nécessairement au déploiement.
 
 ## Conditions de publication
 
@@ -106,6 +114,18 @@ Pour un lot sur un fournisseur limité en tokens par minute, ajouter
 `--interval-ms=65000` pour espacer les fiches. Le délai est facultatif, entre
 0 et 600 000 ms ; il ne déclenche aucun appel supplémentaire.
 
+Pour rendre disponible au site un rapport réel déjà généré, sans nouvel appel IA :
+
+```powershell
+npm run editorial:preview -- anilist:20623 --reuse-report=editorial-review-v15-parasyte.json
+```
+
+L'import exige le prompt et le modèle courants, un rapport de moins de six heures,
+les mêmes IDs et textes de reviews dans le même ordre, ainsi qu'une prise qui passe
+les contrôles. L'empreinte complète est aussi comparée lorsqu'elle figure dans le
+rapport. Un refus d'import ne lance aucune génération de remplacement. L'import
+conserve la date initiale et ne prolonge pas la rétention.
+
 ### 2. Relire cinq profils différents
 
 Pour chaque texte, vérifier :
@@ -139,17 +159,26 @@ sans passage explicite, et aucune citation entre guillemets dans la prise.
 | Steins;Gate | v14 | Voix approuvée. Les passages décrivent des personnages distincts et l'empathie qu'ils suscitent. |
 | Fullmetal Alchemist: Brotherhood | v15 | Une prise a passé les contrôles. La progression vers la fin est désormais explicite dans `r4-pacingImmersion`, contrairement à l'essai v14. Le texte reste surtout centré sur le début lent ; la mention de worldbuilding dépasse la précision des deux passages retenus. |
 | Death Note | v15 | Le modèle a renvoyé `take: null`, sans rejet local. L'ancien texte v14 avec guillemets est maintenant refusé par le validateur. Un nouvel essai est différé. |
-| Parasyte -the maxim- | v15 | Aucun draft : HTTP 429 du fournisseur, quota journalier de 200 000 tokens atteint. Un nouvel essai est différé selon son `retry-after`. |
+| Parasyte -the maxim- | v15 | L'essai différé a réussi. La réserve visuelle s'appuie sur `r2-visualDirection`, qui critique particulièrement l'animation après les premiers épisodes ; `r6-characters` loue l'écriture des personnages. Le compromis est cohérent avec ces passages. « Flawless artwork » reste une formulation trop absolue pour une voix mesurée. |
 
-Les sept scores IA du draft FMAB v15 et du premier draft Death Note v15 sont à
-`null` : les résultats déterministes sont conservés, y compris lorsqu'une prise
-valide accompagne FMAB. Une absence volontaire de prise et un refus du fournisseur
-ne sont donc pas comptés comme une validation éditoriale.
+Les sept scores IA des drafts FMAB, Parasyte et du premier draft Death Note v15
+sont à `null` : les résultats déterministes sont conservés, y compris lorsqu'une
+prise valide accompagne FMAB ou Parasyte. Une absence volontaire de prise et un
+refus du fournisseur ne sont donc pas comptés comme une validation éditoriale.
 
 La calibration des cinq fiches reste **en cours**. Les références sont vérifiées
 automatiquement ; la fidélité des interprétations est relue séparément. Les rapports
 bruts restent locaux (`editorial-review-v14.json`, `editorial-review-v15-remaining.json`
 et les rapports différés), hors du dépôt.
+
+### Vérification du raccordement au site le 3 novembre 2026
+
+La première visite locale de Parasyte renvoyait une évaluation sans `editorialTake` :
+les rapports CLI n'étaient pas partagés avec le serveur web. Le cache de drafts
+partagé corrige ce défaut. L'aperçu réel Parasyte v15 a été revalidé et importé ;
+l'API canonique et le navigateur affichent maintenant la même prise sous **Watch**,
+avec deux reviews citées et un Worth It Score de **81/100**. Aucune réponse de test
+n'est injectée dans ce parcours. Les autres fiches exigent leur propre prise valide.
 
 ### 4. Vérifier avant publication
 

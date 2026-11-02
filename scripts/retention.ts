@@ -4,7 +4,7 @@ import { readdir, readFile, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 const now = new Date();
 try {
-  for (const name of ["translations", "community-analysis", "anime-themes"]) {
+  for (const name of ["translations", "community-analysis", "anime-themes", "evaluations"]) {
     const folder = resolve(".local", name);
     let removed = 0;
     for (const file of await readdir(folder).catch(() => [] as string[])) {
