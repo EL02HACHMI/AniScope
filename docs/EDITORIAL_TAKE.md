@@ -36,6 +36,26 @@ recharger la page. Le cache partagé reste disponible jusqu'à son expiration
 initiale ; `npm run retention` supprime ses fichiers expirés. Sur un hébergement
 à stockage éphémère, ces fichiers ne survivent pas nécessairement au déploiement.
 
+### Mise en service retenue : à la demande
+
+Aucun lot n'est pré-généré. Chaque fiche produit sa prise lors de sa première
+évaluation, dans l'appel déjà nécessaire au verdict : il n'y a pas de requête
+supplémentaire ni de temps d'attente ajouté pour le visiteur au-delà de cette
+évaluation. La couverture progresse donc avec les visites.
+
+Deux plafonds s'appliquent, et le plus bas gagne : `AI_DAILY_LIMIT` (30 appels
+par jour par défaut, une seule génération à la fois) et le quota du fournisseur
+(avec Groq gratuit, environ 6 200 tokens par fiche pour 8 000 tokens/minute et
+200 000/jour, soit une trentaine de fiches par jour). Au-delà, la fiche affiche
+le verdict déterministe sans prise, sans erreur visible. Le résultat déterministe
+reste ensuite en cache public pendant trente minutes : une nouvelle tentative
+n'a lieu qu'après ce délai.
+
+Pour élargir la couverture, augmenter `AI_DAILY_LIMIT` si le fournisseur le
+permet, ou pré-générer un lot hors ligne avec `--interval-ms` puis importer les
+rapports via `--reuse-report`. Une fiche sans prise valide reste normale : elle
+n'est pas un échec de publication.
+
 ## Conditions de publication
 
 L'évaluation doit être autorisée à utiliser l'IA, avec un modèle configuré et au
