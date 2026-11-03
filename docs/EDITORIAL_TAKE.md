@@ -158,18 +158,20 @@ sans passage explicite, et aucune citation entre guillemets dans la prise.
 | Attack on Titan | v14 | Voix approuvée. L'observation visuelle s'appuie sur la fluidité et les détails ; la référence aux personnages est superflue. |
 | Steins;Gate | v14 | Voix approuvée. Les passages décrivent des personnages distincts et l'empathie qu'ils suscitent. |
 | Fullmetal Alchemist: Brotherhood | v15 | Une prise a passé les contrôles. La progression vers la fin est désormais explicite dans `r4-pacingImmersion`, contrairement à l'essai v14. Le texte reste surtout centré sur le début lent ; la mention de worldbuilding dépasse la précision des deux passages retenus. |
-| Death Note | v15 | Le modèle a renvoyé `take: null`, sans rejet local. L'ancien texte v14 avec guillemets est maintenant refusé par le validateur. Un nouvel essai est différé. |
+| Death Note | v15 | Les deux essais, y compris l'essai différé, ont renvoyé `take: null`, sans erreur fournisseur ni rejet local. Aucune prise v15 à publier. L'ancien texte v14 avec guillemets est maintenant refusé par le validateur. |
 | Parasyte -the maxim- | v15 | L'essai différé a réussi. La réserve visuelle s'appuie sur `r2-visualDirection`, qui critique particulièrement l'animation après les premiers épisodes ; `r6-characters` loue l'écriture des personnages. Le compromis est cohérent avec ces passages. « Flawless artwork » reste une formulation trop absolue pour une voix mesurée. |
 
-Les sept scores IA des drafts FMAB, Parasyte et du premier draft Death Note v15
+Les sept scores IA des drafts FMAB, Parasyte et des deux drafts Death Note v15
 sont à `null` : les résultats déterministes sont conservés, y compris lorsqu'une
 prise valide accompagne FMAB ou Parasyte. Une absence volontaire de prise et un
 refus du fournisseur ne sont donc pas comptés comme une validation éditoriale.
 
-La calibration des cinq fiches reste **en cours**. Les références sont vérifiées
+Les essais différés sont terminés. La calibration des cinq fiches reste
+**partielle** : Death Note n'a pas de prise v15, et les réserves de relecture sur
+FMAB et Parasyte restent documentées ci-dessus. Les références sont vérifiées
 automatiquement ; la fidélité des interprétations est relue séparément. Les rapports
-bruts restent locaux (`editorial-review-v14.json`, `editorial-review-v15-remaining.json`
-et les rapports différés), hors du dépôt.
+bruts restent locaux (`editorial-review-v14.json`, `editorial-review-v15-remaining.json`,
+`editorial-review-v15-parasyte.json` et `editorial-review-v15-death-note.json`), hors du dépôt.
 
 ### Vérification du raccordement au site le 3 novembre 2026
 
