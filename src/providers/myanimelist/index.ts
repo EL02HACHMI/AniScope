@@ -10,7 +10,11 @@ export function mapMAL(m: any): Anime {
   return {
     id: `myanimelist:${m.id}`,
     malId: m.id,
-    title: m.title,
+    // Keep the public title aligned with the other providers (AniList, Tenrai,
+    // Kitsu), which all prefer the English title. A romaji title here produced
+    // a different canonical slug than the sitemap and forced a 301 on every
+    // crawl of an English-slug URL.
+    title: m.alternative_titles?.en || m.title,
     japaneseTitle: m.alternative_titles?.ja || null,
     titles: [
       m.title,

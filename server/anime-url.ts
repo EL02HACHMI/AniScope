@@ -3,13 +3,26 @@ import { detail, parseId, providers } from "./catalog.js";
 import { seoEntries } from "./seo-index.js";
 import type { Anime } from "../src/shared/types.js";
 import {
+  animeIdentity,
   isProviderAnimeId,
   parsePublicAnimeParam,
   publicAnimePath,
   type AnimePathInput,
 } from "../src/shared/slug.js";
 
+/**
+ * One anime keeps one public URL. The first slug recorded in the SEO index
+ * wins, so a provider title change (or a fallback provider answering with a
+ * different language) cannot silently move an indexed page to a new address.
+ * Without this, the sitemap and the served canonical could disagree and every
+ * crawler hit would land on a 301.
+ */
 export async function canonicalPathFor(anime: AnimePathInput) {
+  const identity = animeIdentity(anime);
+  const stored = (await seoEntries()).find(
+    (row) => row.id === anime.id || row.identity === identity,
+  );
+  if (stored?.slug) return `/anime/${stored.slug}`;
   return publicAnimePath({ ...anime, publicPath: undefined });
 }
 export async function withPublicPath<T extends Anime>(anime: T) {

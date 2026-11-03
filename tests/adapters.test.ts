@@ -28,6 +28,15 @@ describe("provider contracts", () => {
     expect(a.episodes).toBe(26);
     expect(a.episodeMinutes).toBe(24);
   });
+  it("prefers the English MAL title so slugs match the sitemap", () => {
+    const a = mapMAL({
+      id: 16498,
+      title: "Shingeki no Kyojin",
+      alternative_titles: { en: "Attack on Titan", ja: "進撃の巨人" },
+    });
+    expect(a.title).toBe("Attack on Titan");
+    expect(a.titles).toContain("Shingeki no Kyojin");
+  });
   it("does not make a histogram from a MAL aggregate mean", () => {
     const a = mapMAL({
       id: 1,

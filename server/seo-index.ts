@@ -23,6 +23,9 @@ const entry = z.object({
 });
 let queue: Promise<unknown> = Promise.resolve();
 export async function seoEntries() {
+  // The index is a production artefact. Reading the developer's local file in
+  // tests made fixtures collide with real anime that shared a MAL id.
+  if (env.NODE_ENV === "test") return [];
   try {
     return z
       .array(entry)
@@ -51,18 +54,30 @@ export async function rememberAnime(
   const operation = queue
     .catch(() => undefined)
     .then(async () => {
-      const rows = await seoEntries(),
-        previous = rows.find((row) => row.id === anime.id);
-      const expiries = { ...previous?.languageExpiresAt };
+      const rows = await seoEntries();
+      const identity = animeIdentity(anime);
+      // One anime, one row. The same MAL identity can arrive from two different
+      // providers with two different titles; keeping both made the sitemap and
+      // the canonical disagree and produced a redirect on every crawl.
+      const existing = rows.find(
+        (row) => row.identity === identity || row.id === anime.id,
+      );
+      const previous = rows.find((row) => row.id === anime.id);
+      const expiries = { ...(existing ?? previous)?.languageExpiresAt };
       for (const language of languages)
         expiries[language] =
           language === "en"
             ? Date.now() + 30 * 86400000
             : (translatedAt ? Date.parse(translatedAt) : Date.now()) +
               7 * 86400000;
-      const identity = animeIdentity(anime);
       const base = baseSlug(anime);
-      const slug = publicAnimePath({ ...anime, publicPath: undefined }).slice("/anime/".length);
+      // The first slug recorded for an identity is kept for good: an already
+      // indexed URL must not move because a provider renamed the series.
+      const slug =
+        existing?.slug ??
+        publicAnimePath({ ...anime, publicPath: undefined }).slice(
+          "/anime/".length,
+        );
       const value = {
         id: anime.id,
         title: anime.title,
@@ -71,15 +86,18 @@ export async function rememberAnime(
         identity,
         malId: anime.malId,
         updatedAt: new Date().toISOString(),
-        languages: [...new Set([...(previous?.languages || []), ...languages])],
+        languages: [
+          ...new Set([...(existing ?? previous)?.languages || [], ...languages]),
+        ],
         languageExpiresAt: expiries,
       };
+      const kept = rows.filter(
+        (row) => row.id !== anime.id && row.identity !== identity,
+      );
       await mkdir(resolve(".local", "seo"), { recursive: true });
       await writeFile(
         indexPath + ".tmp",
-        JSON.stringify(
-          [...rows.filter((row) => row.id !== anime.id), value].slice(-2000),
-        ),
+        JSON.stringify([...kept, value].slice(-2000)),
       );
       await rename(indexPath + ".tmp", indexPath);
     });

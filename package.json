@@ -25,7 +25,8 @@
     "test:db": "tsx scripts/test-database.ts",
     "test:production": "tsx scripts/smoke-production.ts",
     "test:html": "tsx scripts/check-rendered-html.ts",
-    "stripe:check": "tsx scripts/check-stripe.ts"
+    "stripe:check": "tsx scripts/check-stripe.ts",
+    "seo:audit": "tsx scripts/audit-sitemap.ts"
   },
   "dependencies": {
     "@fastify/compress": "^8.3.1",

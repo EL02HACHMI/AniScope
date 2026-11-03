@@ -75,7 +75,9 @@ docker compose -f compose.public.yaml exec app npm run retention
 - Les pages sans synopsis exploitable, les données indisponibles et les variantes encore non traduites ne sont pas proposées comme pages indexables. Une panne source produit une erreur HTTP temporaire, pas un faux contenu.
 - Pas de multiplication de pages par mot-clé, pas de faux avis ou fausses étoiles de résultats enrichis, pas de génération d’articles en masse. [Google : abus de contenu produit à grande échelle](https://developers.google.com/search/docs/essentials/spam-policies), [sites multilingues](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), [JavaScript SEO](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics).
 
-Le pSEO est ici une fiche utile par anime et langue réellement disponible. Il ne garantit ni l’indexation de chaque anime ni une position. Les traductions automatiques doivent être relues sur un échantillon et les droits de contenu restent à valider par l’exploitant.
+Le pSEO est ici une fiche utile par anime et langue réellement disponible. Il ne garantit ni l'indexation de chaque anime ni une position. Les traductions automatiques doivent être relues sur un échantillon et les droits de contenu restent à valider par l'exploitant.
+
+`npm run seo:audit` vérifie que chaque URL annoncée dans le sitemap répond directement en 200, sans redirection : une 301 signifie que le sitemap et l'URL canonique ont divergé, et Search Console classe alors la page en « Page avec redirection » au lieu de l'indexer. Options : `--base https://…`, `--family anime|compare|pages`, `--limit 50`, `--spread`, `--concurrency 4`. À lancer après chaque déploiement qui touche aux titres, aux slugs ou au catalogue.
 
 ## 6. À faire de ton côté
 

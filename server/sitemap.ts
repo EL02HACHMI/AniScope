@@ -4,7 +4,6 @@ import { publicAnimePath } from "../src/shared/slug.js";
 import { guides } from "../src/shared/guides.js";
 import { aniwaPosts } from "../src/shared/aniwa.js";
 import {
-  comparePath,
   rivalPairs,
   universeEntries,
   type UniverseEntry,
@@ -124,8 +123,19 @@ async function compareURLs(): Promise<SitemapURL[]> {
   const universe: UniverseEntry[] = await universeEntries();
   if (universe.length < 2) return [];
   const pairs = rivalPairs(universe, { titles: 80, rivalsPerTitle: 2 });
+  // A comparison URL is built from the canonical slug of each anime. When the
+  // SEO index already recorded one, use it: the page itself would otherwise
+  // 301 the sitemap URL to that canonical slug.
+  const canonical = new Map<string, string>();
+  for (const row of await seoEntries())
+    if (row.slug) canonical.set(identityOf(`/anime/${row.slug}`), row.slug);
+  const slugOf = (entry: UniverseEntry) =>
+    canonical.get(identityOf(entry.path)) ||
+    entry.path.slice("/anime/".length);
   return pairs.map((pair) =>
-    englishOnly(`${BASE}${comparePath(pair.a, pair.b)}`),
+    englishOnly(
+      `${BASE}/compare/${slugOf(pair.a)}-vs-${slugOf(pair.b)}`,
+    ),
   );
 }
 
